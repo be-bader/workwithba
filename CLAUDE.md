@@ -2,7 +2,7 @@
 
 Interaktive Lernpfade (je eine HTML-Datei, alles inline) für das Otto-Hahn-Gymnasium Nagold (Gymnasium BW).
 Erstes Fach: Französisch. Sprache der Seiten: Deutsch mit französischen Inhalten, du-Ansprache.
-Cloudflare veröffentlicht automatisch von `main` (Domain wird noch gekauft). Adressen ohne `.html`.
+Cloudflare veröffentlicht automatisch von `main`: https://workwithba.party/ (Worker „workwithba“). Adressen ohne `.html`. QR-Codes und Links immer mit workwithba.party.
 Aufbau: `README.md`.
 
 ## Gestaltung

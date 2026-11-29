@@ -1,7 +1,7 @@
 # workwithba
 
 Interaktive Lernpfade für Schülerinnen und Schüler am Otto-Hahn-Gymnasium Nagold – zuerst Französisch.
-Veröffentlicht über einen Cloudflare-Worker, automatisch bei jedem Push auf `main` (Domain folgt).
+Veröffentlicht über den Cloudflare-Worker „workwithba“ unter https://workwithba.party/ (automatisch bei jedem Push auf `main`).
 Regeln für neue Lernpfade: `CLAUDE.md`.
 
 ## Struktur
