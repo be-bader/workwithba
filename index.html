@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workwithba · Lernpfade am Otto-Hahn-Gymnasium Nagold</title>
+<meta name="description" content="Kostenlose interaktive Lernpfade für Schülerinnen und Schüler am Otto-Hahn-Gymnasium Nagold – zuerst Französisch.">
+<script src="/brand/theme.js"></script>
+<style>
+  main section { margin-top: 2rem; }
+  .werkzeug { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-top: 1.2rem; }
+  .klasse h2 { margin: 2rem 0 .4rem; font-size: 1.5rem; }
+  .klasse h2 small { color: var(--leise); font-weight: 400; font-size: 1rem; }
+  details.thema { margin: .6rem 0 1rem; }
+  details.thema > summary {
+    cursor: pointer; font-weight: 600; font-size: 1.1rem; padding: .4rem 0; list-style: none;
+  }
+  details.thema > summary::before { content: '▸ '; color: var(--mark); }
+  details.thema[open] > summary::before { content: '▾ '; }
+  .leer { color: var(--leise); }
+  .themawahl { display: flex; gap: .4rem; flex-wrap: wrap; }
+</style>
+<link rel="stylesheet" href="/brand/brand.css">
+</head>
+<body>
+<div class="tricolore" aria-hidden="true"></div>
+<header class="kopf">
+  <div class="wrap">
+    <h1><span class="b">work</span>with<span class="r">ba</span></h1>
+    <p class="unter">Interaktive Lernpfade für das Otto-Hahn-Gymnasium Nagold. Wähle deine Klasse und dein Thema – oder such direkt nach einem Lernpfad.</p>
+    <div class="werkzeug">
+      <input type="search" id="suche" placeholder="Lernpfad suchen …" aria-label="Lernpfad suchen">
+      <div class="themawahl" role="group" aria-label="Darstellung">
+        <button data-t="auto">Automatisch</button>
+        <button data-t="light">Hell</button>
+        <button data-t="dark">Dunkel</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section aria-labelledby="alle">
+    <h2 id="alle" style="position:absolute;left:-9999px">Alle Lernpfade</h2>
+    <div id="liste"></div>
+    <p id="nichts" class="leer" hidden>Kein Lernpfad gefunden.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Dein Lernfortschritt wird nur in deinem Browser gespeichert. Es werden keine Daten über dich erhoben.</p>
+    <p class="rechtl"><a href="/impressum">Impressum · Datenschutz</a></p>
+  </div>
+</footer>
+
+<script>
+/* KURSE: Fach → Klasse → Thema → Lernpfade.
+   Neuer Lernpfad: HTML-Datei in den Ordner legen und hier unter „seiten“ eintragen.
+   Seiten ohne „datei“ erscheinen als „bald verfügbar“. */
+const KURSE = [
+  {
+    fach: 'Französisch', klasse: 6, ordner: 'Franzoesisch6',
+    themen: [
+      { titel: 'Unité 1 · Bonjour !', seiten: [
+        { titel: 'Sich begrüßen und vorstellen', text: 'Bonjour, salut, je m’appelle … – erste Sätze auf Französisch.' }
+      ]}
+    ]
+  }
+];
+
+const liste = document.getElementById('liste');
+function bauen(filter) {
+  const f = (filter || '').trim().toLowerCase();
+  liste.innerHTML = '';
+  let treffer = 0;
+  for (const k of KURSE) {
+    const block = document.createElement('div');
+    block.className = 'klasse';
+    block.innerHTML = `<h2>${k.fach} <small>Klasse ${k.klasse}</small></h2>`;
+    let inKlasse = 0;
+    for (const t of k.themen) {
+      const seiten = t.seiten.filter(s => !f ||
+        (k.fach + ' ' + t.titel + ' ' + s.titel + ' ' + (s.text || '')).toLowerCase().includes(f));
+      if (!seiten.length) continue;
+      const d = document.createElement('details');
+      d.className = 'thema';
+      d.open = true;
+      d.innerHTML = `<summary>${t.titel}</summary>`;
+      const g = document.createElement('div');
+      g.className = 'kacheln';
+      for (const s of seiten) {
+        const a = document.createElement('a');
+        a.className = 'kachel' + (s.datei ? '' : ' bald');
+        if (s.datei) a.href = `/${k.ordner}/${s.datei}`;
+        a.innerHTML = `<div class="streifen"></div><div class="inhalt"><h4>${s.titel}</h4><p>${s.text || ''}${s.datei ? '' : ' <em>– bald verfügbar</em>'}</p></div>`;
+        g.appendChild(a);
+      }
+      d.appendChild(g);
+      block.appendChild(d);
+      inKlasse += seiten.length;
+    }
+    if (inKlasse) { liste.appendChild(block); treffer += inKlasse; }
+  }
+  document.getElementById('nichts').hidden = treffer > 0;
+}
+bauen();
+document.getElementById('suche').addEventListener('input', e => bauen(e.target.value));
+
+const knoepfe = document.querySelectorAll('[data-t]');
+function markieren() { knoepfe.forEach(b => b.classList.toggle('aktiv', b.dataset.t === wwbTheme.get())); }
+knoepfe.forEach(b => b.addEventListener('click', () => { wwbTheme.set(b.dataset.t); markieren(); }));
+markieren();
+</script>
+</body>
+</html>
