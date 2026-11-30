@@ -36,6 +36,30 @@
   details.thema[open] > summary::before { content: '▾ '; }
   .leer { color: var(--leise); }
   .themawahl { display: flex; gap: .4rem; flex-wrap: wrap; }
+
+  /* VKL in eigener Farbwelt Grün-Türkis (wie die VKL-Lernpfade) */
+  #vkl, .rubrik-kachel[href="#vkl"] { --vkl-verlauf: linear-gradient(90deg, #0f5c55, #0b7a75 35%, #14b8a6 70%, #6ee7b7); }
+  #vkl {
+    padding: 1.4rem 1.4rem .6rem; border-radius: calc(var(--radius) + 4px);
+    background:
+      radial-gradient(600px 260px at 0% 0%, light-dark(#d3f1e8, #133b35) 0%, transparent 70%),
+      radial-gradient(520px 260px at 100% 100%, light-dark(#d9f2f4, #10323b) 0%, transparent 70%),
+      light-dark(#f1f9f7, #0f1d1b);
+    border: 1px solid light-dark(#cfe5df, #24403b);
+  }
+  #vkl > h2 { border-left-color: transparent; border-image: linear-gradient(#0b7a75, #6ee7b7) 1; color: light-dark(#0f5c55, #e3f2ef); }
+  #vkl .kachel { border-color: light-dark(#cfe5df, #24403b); background: light-dark(#ffffff, #12211f); }
+  #vkl .kachel .streifen { background: var(--vkl-verlauf); }
+  #vkl .kachel:hover { box-shadow: 0 8px 22px light-dark(rgb(15 92 85 / .16), rgb(0 0 0 / .35)); }
+  #vkl details.thema > summary::before { color: light-dark(#0b7a75, #4fd1c5); }
+  .rubrik-kachel[href="#vkl"] {
+    border-top-color: transparent; position: relative; overflow: hidden;
+    background: linear-gradient(160deg, light-dark(#f1faf7, #12221f), var(--flaeche) 60%);
+  }
+  .rubrik-kachel[href="#vkl"]::before {
+    content: ''; position: absolute; inset: 0 0 auto 0; height: 8px; background: var(--vkl-verlauf);
+  }
+  .rubrik-kachel[href="#vkl"]:hover { box-shadow: 0 8px 22px light-dark(rgb(15 92 85 / .18), rgb(0 0 0 / .35)); }
 </style>
 <link rel="stylesheet" href="/brand/brand.css">
 </head>
