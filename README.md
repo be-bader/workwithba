@@ -12,6 +12,7 @@ impressum.html      Impressum und Datenschutz (Link im Fuß jeder Seite)
 404.html            Fehlerseite
 brand/brand.css     gemeinsames Design (Trikolore: Bleu #000091, Weiß, Rouge #E1000F; hell/dunkel)
 brand/theme.js      Hell/Dunkel-Umschaltung (nur im Browser gespeichert)
+brand/qr.js         QR-Code oben rechts auf jeder Seite (führt auf die Seite unter workwithba.party)
 wrangler.jsonc      Cloudflare-Worker „workwithba“ (nur statische Dateien, kein Build)
 .assetsignore       interne Dateien, die nicht ausgeliefert werden
 Franzoesisch6/      Lernpfade Französisch Klasse 6 (je eine HTML-Datei)

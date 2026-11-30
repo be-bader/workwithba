@@ -114,3 +114,39 @@ footer {
   font-size: .9rem;
 }
 footer .rechtl a { color: var(--leise); }
+
+/* QR-Code oben rechts (brand/qr.js) – immer schwarz auf weiß, damit jede Kamera ihn liest */
+header.kopf .wrap { display: flow-root; }
+.qr-ecke {
+  float: right;
+  margin: 0 0 .6rem 1rem;
+  padding: 0;
+  width: 104px;
+  height: 104px;
+  border: 1px solid var(--linie);
+  border-radius: 8px;
+  background: #fff;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+.qr-ecke svg, .qr-gross svg { display: block; width: 100%; height: 100%; }
+.qr-ecke:hover { box-shadow: 0 4px 14px rgb(0 0 60 / .15); }
+@media (max-width: 600px) { .qr-ecke { width: 72px; height: 72px; } }
+.qr-gross {
+  position: fixed; inset: 0; z-index: 1000;
+  display: grid; place-items: center;
+  background: rgb(0 0 30 / .75);
+  padding: 1rem;
+}
+.qr-gross[hidden] { display: none; }
+.qr-karte {
+  background: #fff; color: #1a1a2e;
+  border-radius: var(--radius);
+  padding: 1rem 1rem 1.2rem;
+  width: min(90vw, 80vh, 560px);
+  text-align: center;
+}
+.qr-karte svg { aspect-ratio: 1; height: auto; }
+.qr-karte p { margin: .6rem 0 .8rem; font-weight: 600; word-break: break-all; }
+.qr-karte button { background: #000091; border-color: #000091; color: #fff; }
+@media print { .qr-ecke { border: 0; } .qr-gross { display: none !important; } }
