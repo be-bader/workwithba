@@ -21,4 +21,4 @@ Aufbau: `README.md`.
 
 ## Prüfen und Veröffentlichen
 - Lokal mit `python3 -m http.server` prüfen: keine JS-Fehler, Desktop 1280 px und Handy 390 px ohne seitliches Scrollen.
-- Fertige Lernpfade auf `main` pushen, danach Live-Adresse prüfen.
+- Alle Änderungen nach der Prüfung automatisch auf `main` committen und pushen, ohne vorher nachzufragen; danach Live-Adresse prüfen.
