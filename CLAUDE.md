@@ -19,6 +19,13 @@ Aufbau: `README.md`.
 - Französisch: Vokabeln mit Artikel, Aussprachehilfen, typische Fehler als Rückmeldung.
 - Fortschritt nur im Browser (localStorage), keine Datenerhebung, keine echten Schülernamen.
 
+## VKL (Vorbereitungsklasse) – Niveaustufen
+Ordner `VKL/A1.1`, `VKL/A1`, `VKL/A2-B1`. Viele Lernende sprechen Ukrainisch. Maßstab sind die bisherigen Unterrichtsmaterialien der Lehrkraft:
+- **A1.1** (Einstieg, auch Alphabetisierung): Bilder/Emojis, Vorlesen per Sprachausgabe (`speechSynthesis`, `de-DE`, langsam), ukrainische Übersetzung zu jedem Wort. Kurze Alltagsverben und -wörter, nur ich – du – er/sie, Sätze aus 2–3 Wörtern. Lautgruppen lesen (ei, sch, ch, au, ie, eu, sp, st …). Nur Auswahlaufgaben mit großen Knöpfen, kein freies Schreiben.
+- **A1**: Präsens mit allen Personen (auch wir/ihr/sie Plural), sein/haben, Modalverben, Vokalwechsel (nimmst, isst). Nomen → Pronomen, Singular/Plural. Lückensätze mit eingetippter Form, kurze Lesetexte mit Verständnisfragen, erste eigene Sätze. Hilfen auf Deutsch und Ukrainisch.
+- **A2–B1**: einsprachig Deutsch, keine Übersetzungshilfen. Wortschatz im Kontext (Synonyme und Bedeutungsnuancen), Themen Schule, Alltag, Ausbildung und Berufe, Berufsorientierung. Längere Aufgabensätze und Lesetexte.
+- In VKL-Lernpfaden keine echten Namen von Lernenden (Beispielpersonen frei erfinden), keine Namensabfrage und kein Ergebnis-Export mit Namen; Fortschritt nur im Browser.
+
 ## Prüfen und Veröffentlichen
 - Lokal mit `python3 -m http.server` prüfen: keine JS-Fehler, Desktop 1280 px und Handy 390 px ohne seitliches Scrollen.
 - Alle Änderungen nach der Prüfung automatisch auf `main` committen und pushen, ohne vorher nachzufragen; danach Live-Adresse prüfen.
