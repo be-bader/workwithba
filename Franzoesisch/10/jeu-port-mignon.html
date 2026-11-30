@@ -31,7 +31,7 @@
   @keyframes zwinker { 50% { opacity: .3; } }
   .ecran { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
     background: rgb(28 34 46 / .78); color: #fff; text-align: center; padding: 16px; }
-  .ecran[hidden], .bulle[hidden] { display: none; }
+  .ecran[hidden], .bulle[hidden], .hud[hidden] { display: none; }
   .ecran h2 { color: #ffd600 !important; margin: 0; font-size: clamp(1.5rem, 4.5vw, 2.4rem); }
   .ecran p { margin: 0; max-width: 34rem; color: #e3e8f2; }
   .ecran button { font-size: 1.1rem; }
@@ -99,10 +99,12 @@
 
 <main>
   <article id="jeu">
+    <div id="infos" hidden>
     <h2>Une semaine en Bretagne 🐱🎙️</h2>
     <p>Tu passes une semaine chez ta correspondante <b>Léa</b> à <b>Port-Mignon</b>, un petit port en Bretagne. Ce soir, c’est la <b>Fête de la Musique</b>, et la radio des jeunes, <b>Radio Croissant</b>, fait une émission en direct. Mais le micro a disparu … et le chat <b>Minou</b> a l’air très suspect !</p>
     <p>Parle avec les gens, résous les quêtes et retrouve le micro à temps. Il y a aussi deux <b>quêtes secondaires</b> : cherche les personnages avec un <b>?</b> jaune.</p>
     <div id="ansporn"></div>
+    </div>
     <div class="hud" aria-live="polite">
       <span class="quete" id="quete">Quête : <b>Va voir Léa à la gare.</b></span>
       <span class="knoepfe">
@@ -162,6 +164,11 @@
   </article>
 </main>
 
+<dialog class="quete-fenetre" id="infoFenetre" aria-labelledby="infoTitre">
+  <div class="qf-kopf"><h2 id="infoTitre">Avant de jouer 📻</h2></div>
+  <div class="qf-inhalt"><div id="infoCopie"></div>
+    <div class="outils"><button type="button" class="primary" id="compris">Compris ! 👍</button></div></div>
+</dialog>
 <dialog class="quete-fenetre" id="fenetre" aria-labelledby="qfTitre">
   <div class="qf-kopf"><div><h2 id="qfTitre"></h2><span class="punkte" id="qfPunkte"></span></div><button type="button" id="qfFermer" aria-label="Fermer">✕</button></div>
   <div class="qf-inhalt" id="qfInhalt"></div>
@@ -854,24 +861,37 @@ cv.addEventListener('click', () => { cadre.focus(); if (bulleOffen) bulleOffen.w
 /* Passwortschutz (nur eine Hürde im Unterricht, keine echte Sicherheit): gespeichert wird nur der Hash */
 const MDP_HASH = '00a289c3224e6187ea9c46e6f10da2a5863e2208a3fe1f3115590262f7742bf3';
 const verrou = document.getElementById('verrou'), jouerK = document.getElementById('jouer');
-let ouvert = false;
-try { ouvert = localStorage.getItem('wwb-fr10-jeu-ouvert') === MDP_HASH; } catch (e) {}
+let ouvert = false, compris = false;
+try { ouvert = localStorage.getItem('wwb-fr10-jeu-ouvert') === MDP_HASH; compris = ouvert && localStorage.getItem('wwb-fr10-jeu-compris') === '1'; } catch (e) {}
+/* Nach dem Passwort: Infos zum Spiel als Fenster, mit „Compris“ bestätigen – danach stehen sie über dem Spiel */
+const infos = document.getElementById('infos'), infoFen = document.getElementById('infoFenetre');
+function montrerInfos() {
+  const kopie = infos.cloneNode(true); kopie.hidden = false; kopie.removeAttribute('id');
+  kopie.querySelector('h2').remove(); kopie.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+  document.getElementById('infoCopie').replaceChildren(...kopie.childNodes);
+  infoFen.showModal(); document.getElementById('compris').focus();
+}
+document.getElementById('compris').onclick = () => {
+  compris = true; try { localStorage.setItem('wwb-fr10-jeu-compris', '1'); } catch (e) {}
+  infoFen.close(); verrouiller(); infos.scrollIntoView({ behavior: 'smooth', block: 'start' }); jouerK.focus({ preventScroll: true });
+};
+infoFen.addEventListener('cancel', e => e.preventDefault());   // nur mit „Compris“ schließen
 async function hacher(t) {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('fr10-jeu:' + t));
   return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
-function verrouiller() { verrou.hidden = ouvert; jouerK.hidden = !ouvert; if (!ouvert) setTimeout(() => document.getElementById('mdp').focus({ preventScroll: true }), 0); }
+function verrouiller() { verrou.hidden = ouvert; jouerK.hidden = !(ouvert && compris); infos.hidden = !(ouvert && compris); document.querySelector('.hud').hidden = infos.hidden; if (!ouvert) setTimeout(() => document.getElementById('mdp').focus({ preventScroll: true }), 0); }
 verrou.addEventListener('submit', async e => {
   e.preventDefault();
   const v = document.getElementById('mdp').value.trim().toLowerCase();
   if (v && await hacher(v) === MDP_HASH) {
     ouvert = true; try { localStorage.setItem('wwb-fr10-jeu-ouvert', MDP_HASH); } catch (e) {}
-    verrouiller(); jouerK.focus();
+    verrouiller(); montrerInfos();
   } else { document.getElementById('mdpRetour').textContent = 'Ce n’est pas le bon mot de passe.'; }
 });
 verrouiller();
 document.getElementById('jouer').onclick = () => {
-  if (!ouvert) return;
+  if (!ouvert || !compris) return;
   actif = true; document.getElementById('titre').hidden = true; cadre.focus();
   if (!queteFinie(Q('gare')) && !etat.vu) { etat.vu = 1; sauver(); dialogue('Toi', ['Ouf, enfin arrivé·e à Port-Mignon ! 🚆', 'Où est Léa ? Elle m’attend sûrement devant la gare …']); }
 };
