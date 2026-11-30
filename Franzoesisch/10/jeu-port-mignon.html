@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mission Micro à Port-Mignon · Jeu · Classe 10 · workwithba</title>
+<title>Mission Feu d’artifice à Port-Mignon · Jeu · Classe 10 · workwithba</title>
 <meta name="robots" content="noindex">
 <meta name="description" content="Jeu pixel pour réviser (classe 10, B1) : pronoms compléments, en et y, pronoms relatifs, subjonctif, temps, médias et « être jeune » – une quête principale et deux quêtes secondaires en Bretagne.">
 <script src="/brand/theme.js"></script>
@@ -12,7 +12,7 @@
 <script src="/brand/belohnung.js"></script>
 <style>
   /* VOICE: petite aventure tendre en Bretagne, phrases courtes, on te tutoie
-     IDEA: le chat Minou a volé le micro de la radio des jeunes – retrouve-le avant l'émission de la Fête de la Musique
+     IDEA: Kim cherche d’abord sa correspondante Léa, puis ils retrouvent ensemble le feu d’artifice volé de la Fête de la Musique (deux garçons du village)
      COLOUR: pastels de bord de mer (ciel, sable, ardoise), bleu de la classe, jaune pour ce qui est important */
   .jeu-cadre { position: relative; margin: 10px 0 0; border-radius: 14px; overflow: hidden; background: #2c3645; border: 2px solid var(--rand); outline: none; }
   .jeu-cadre:focus-visible { box-shadow: 0 0 0 3px var(--gelb); }
@@ -93,7 +93,7 @@
 <header class="kopf lp"><div class="wrap">
   <p class="zurueck"><a href="/#franzoesisch">← Tous les parcours</a></p>
   <small>FRANÇAIS · CLASSE 10 · JEU DE RÉVISION · ENV. 45–60 MIN</small>
-  <h1>Mission Micro à Port-Mignon</h1>
+  <h1>Mission Feu d’artifice à Port-Mignon</h1>
   <p class="unter">Pronoms · relatifs · subjonctif · temps · les médias · être jeune</p>
 </div></header>
 
@@ -117,7 +117,7 @@
       <canvas id="cv" width="320" height="180"></canvas>
       <div class="bulle" id="bulle" hidden><span class="qui"></span><span class="txt"></span><span class="suite">▼ Espace / toucher</span></div>
       <div class="ecran" id="titre">
-        <h2>Mission Micro à Port-Mignon</h2>
+        <h2>Mission Feu d’artifice à Port-Mignon</h2>
         <p>Marcher : flèches ou WASD · Parler / continuer : Espace, E ou le bouton A</p>
         <form id="verrou" hidden>
           <p>🔒 Ce jeu est protégé par un mot de passe. Ton prof te le donne.</p>
@@ -228,8 +228,8 @@ const QUETES = [
   { id: 'kiosque', nom: 'Le kiosque – enfin Léa !', pnj: 'benali', principale: true,
     avant: ['Bonjour, bonjour ! Journaux, magazines, chargeurs … Qu’est-ce qu’il te faut ?', 'Léa : KIM !!! C’est toi ? Enfin ! 😭 Je t’ai cherché partout !',
             'Léa : Désolée, mon portable n’avait plus de batterie … M. Benali me prête un chargeur. On reste un peu ici, d’accord ?'],
-    apres: ['Léa : Oh non … Mon portable remarche, et j’ai un message de Théo : le micro de Radio Croissant a disparu ! 😱',
-            'Léa : Ce soir, c’est notre émission pour la Fête de la Musique … Viens, Kim, on y va ensemble ! On va le retrouver, ce micro !'],
+    apres: ['Léa : Oh non … Mon portable remarche, et j’ai un message de Théo : le feu d’artifice pour la Fête de la Musique a disparu ! 😱',
+            'Léa : Sans feu d’artifice, la fête de ce soir est fichue … Viens, Kim, on y va ensemble ! On va le retrouver !'],
     taches: [
       { typ: 'mc', et: 1, qui: 'Léa', dit: 'Je suis tellement désolée ! Tu m’en veux ?', consigne: 'Que réponds-tu à Léa ?',
         opts: ['Mais non, ce n’est pas grave ! Je suis trop content de te voir enfin !', 'Mais non, ce n’est pas grave ! Je suis trop contente de te voir hier !', 'Mais non, c’est pas grave ! Je te suis content de voir.'],
@@ -248,44 +248,45 @@ const QUETES = [
         debut: '', mots: ['c’est', 'l’émission', 'dont', 'tout le monde', 'parle'], ok: ['c\'est l\'emission dont tout le monde parle', 'c\'est l\'émission dont tout le monde parle'], fin: ' !',
         indice: 'parler de l’émission → l’émission dont on parle.' }
     ] },
-  { id: 'radio', nom: 'Radio Croissant – avec Léa', pnj: 'theo', principale: true,
-    avant: ['Salut Léa ! Et toi, tu dois être Kim ? Moi, c’est Théo, le technicien. Sans micro, pas d’émission … C’est la catastrophe ! 😱',
+  { id: 'radio', nom: 'La Maison des jeunes – avec Léa', pnj: 'theo', principale: true,
+    avant: ['Salut Léa ! Et toi, tu dois être Kim ? Moi, c’est Théo. J’organise la Fête de la Musique avec Inès. Le feu d’artifice a disparu de notre cave … C’est la catastrophe ! 😱',
             'Léa : Ne panique pas, Théo. Kim et moi, on va t’aider ! On fait ça ensemble.'],
-    apres: ['Inès : Je viens d’avoir un message : un pêcheur a vu un chat avec un micro près du phare !',
-            'Léa : Minou !!! C’est le chat de ma voisine, il vole tout ! Allez Kim, on court au phare, au bord de la mer !'],
+    apres: ['Inès : Je viens d’avoir un message : un pêcheur a vu deux garçons avec de grosses caisses près du phare !',
+            'Léa : Deux garçons du village ? Je crois que je sais qui c’est … Allez Kim, on court au phare, au bord de la mer !'],
     taches: [
-      { typ: 'mc', et: 1, qui: 'Théo', dit: 'Je suis trop stressé. L’émission commence dans deux heures !', consigne: 'Léa te regarde. Que réponds-tu pour calmer Théo ?',
+      { typ: 'mc', et: 1, qui: 'Théo', dit: 'Je suis trop stressé. La fête commence dans deux heures !', consigne: 'Léa te regarde. Que réponds-tu pour calmer Théo ?',
         opts: ['Ne t’inquiète pas, on va trouver une solution !', 'Ne t’inquiètes pas, on trouve une solution hier !', 'Tu ne t’inquiètes pas, on a trouvé une solution demain.'],
         pourquoi: 'Impératif négatif : ne t’inquiète pas (sans -s). Futur proche : on va trouver.', indice: 'À l’impératif, les verbes en -er n’ont pas de -s à la 2e personne.' },
       { typ: 'luecke', et: 3, qui: 'Léa', dit: 'Inès a fait une liste pour ce soir. On la complète ensemble ? Mets les verbes au subjonctif.', consigne: 'Écris seulement le verbe.',
         lignes: [['Il faut que nous ', ['soyons'], ' prêts à 20 heures. <span class="verbe">(être)</span>'],
-                 ['Je veux que tu ', ['fasses'], ' l’interview avec moi, Kim ! <span class="verbe">(faire)</span>'],
-                 ['Bien qu’on n’', ['ait'], ' pas de micro, on reste positifs ! <span class="verbe">(avoir)</span>'],
-                 ['Je ne pense pas que le micro ', ['puisse'], ' disparaître tout seul. <span class="verbe">(pouvoir)</span>']],
+                 ['Je veux que tu ', ['fasses'], ' une interview avec moi à la radio, Kim ! <span class="verbe">(faire)</span>'],
+                 ['Bien qu’on n’', ['ait'], ' pas de feu d’artifice, on reste positifs ! <span class="verbe">(avoir)</span>'],
+                 ['Je ne pense pas que le feu d’artifice ', ['puisse'], ' disparaître tout seul. <span class="verbe">(pouvoir)</span>']],
         indice: 'être → soyons · faire → fass- · avoir → ait · pouvoir → puiss-.' },
-      { typ: 'mc', et: 2, qui: 'Théo', dit: 'J’espère que vous ___ le micro avant ce soir.', consigne: 'Subjonctif ou indicatif ?',
+      { typ: 'mc', et: 2, qui: 'Théo', dit: 'J’espère que vous ___ le feu d’artifice avant ce soir.', consigne: 'Subjonctif ou indicatif ?',
         opts: ['retrouverez', 'retrouviez', 'retrouvassiez'], pourquoi: 'Espérer que → indicatif (ici futur) !', indice: 'Attention, piège : espérer que …' },
-      { typ: 'libre', et: 3, qui: 'Inès', dit: 'Pour l’émission, on collecte des souhaits des jeunes. Et toi, Kim, qu’est-ce que tu veux pour ta ville ?', consigne: 'Commence par « Je voudrais que … » ou « J’aimerais que … » (au moins 5 mots).',
+      { typ: 'libre', et: 3, qui: 'Inès', dit: 'Pour la radio de la fête, on collecte des souhaits des jeunes. Et toi, Kim, qu’est-ce que tu veux pour ta ville ?', consigne: 'Commence par « Je voudrais que … » ou « J’aimerais que … » (au moins 5 mots).',
         test: s => /^(je voudrais|j'aimerais|je veux|je souhaite) qu/.test(s) && s.split(' ').length >= 5,
         exemple: 'Je voudrais qu’il y ait plus de concerts gratuits pour les jeunes.', indice: 'Après « je voudrais que », on met le subjonctif : qu’il y ait, que nous puissions, qu’on fasse …' }
     ] },
-  { id: 'phare', nom: 'Le phare – avec Léa', pnj: 'minou', principale: true,
-    avant: ['Miaou ! 🐱', 'Léa : Le voilà ! Sur le rocher, avec notre micro ! Kim, à nous deux, on va le convaincre …'],
-    apres: ['Léa : Le micro ! On l’a ! On forme une super équipe, toi et moi ! 🎙️', 'Léa : Vite, au studio ! L’émission commence …'],
+  { id: 'phare', nom: 'Le phare – avec Léa', pnj: 'lucas', principale: true,
+    avant: ['Lucas : Oh non … on est grillés ! 😳', 'Léa : Lucas ? Nathan ? C’est vous qui avez pris le feu d’artifice ?!', 'Nathan : Euh … on peut tout vous expliquer …'],
+    apres: ['Lucas : Pardon … On voulait juste faire notre propre spectacle. Personne ne demande jamais aux jeunes ce qu’ils veulent !',
+            'Léa : Alors venez avec nous ! Ce soir, vous allumez le feu d’artifice avec Théo. 🎆', 'Nathan : C’est vrai ? Trop bien ! Merci Kim, merci Léa !'],
     taches: [
-      { typ: 'mc', et: 2, qui: 'Léa', dit: 'Regarde : quand on est arrivés, Minou ___ tranquillement sur le micro !', consigne: 'Choisis le bon temps.',
-        opts: ['dormait', 'a dormi', 'dormira'], pourquoi: 'Description, action en cours au moment où … → imparfait.', indice: 'Une action en cours quand une autre arrive → quel temps ?' },
-      { typ: 'luecke', et: 3, qui: 'Léa', dit: 'Minou ne bouge pas … Pendant qu’on attend, racontons notre journée ensemble !', consigne: 'Écris les formes conjuguées.',
+      { typ: 'mc', et: 2, qui: 'Léa', dit: 'Regarde, Kim : quand on est arrivés, les garçons ___ les caisses derrière les rochers !', consigne: 'Choisis le bon temps.',
+        opts: ['cachaient', 'ont caché', 'cacheront'], pourquoi: 'Action en cours au moment où une autre arrive → imparfait.', indice: 'Une action en cours quand une autre arrive → quel temps ?' },
+      { typ: 'luecke', et: 3, qui: 'Léa', dit: 'Pendant que les garçons s’expliquent, racontons notre journée ensemble !', consigne: 'Écris les formes conjuguées.',
         lignes: [['Quand tu es arrivé à la gare, je n’', ['étais'], ' pas là. <span class="verbe">(être)</span>'],
-                 ['Si j’avais un chat, je l’', ['appellerais'], ' Minou aussi. <span class="verbe">(appeler)</span>'],
-                 ['Demain, nous ', ['écouterons', 'allons écouter'], ' l’émission en podcast. <span class="verbe">(écouter)</span>']],
-        indice: 'Situation dans le passé → imparfait · si + imparfait → conditionnel · demain → futur.' },
-      { typ: 'mc', et: 2, qui: 'Inès (à la radio)', dit: 'On est en direct avec Léa et Kim ! 🎙️ Kim, qu’est-ce que tu penses des réseaux sociaux ?', consigne: 'Choisis la réponse correcte.',
-        opts: ['Je pense qu’ils sont utiles, mais il faut qu’on fasse attention aux fake news.', 'Je pense qu’ils soient utiles, mais il faut qu’on fait attention aux fake news.', 'Je pense qu’ils sont utiles, mais il faut qu’on fait attention aux fake news.'],
-        pourquoi: 'Je pense que → indicatif (sont). Il faut que → subjonctif (fasse).', indice: 'Deux déclencheurs : « je pense que » et « il faut que ».' },
-      { typ: 'libre', et: 2, qui: 'Inès (à la radio)', dit: 'Dernière question : pour toi, être jeune, c’est quoi ?', consigne: 'Réponds en français (au moins 5 mots).',
+                 ['Si j’avais un feu d’artifice, je l’', ['allumerais'], ' sur la plage. <span class="verbe">(allumer)</span>'],
+                 ['Ce soir, nous ', ['regarderons', 'allons regarder'], ' le feu d’artifice ensemble. <span class="verbe">(regarder)</span>']],
+        indice: 'Situation dans le passé → imparfait · si + imparfait → conditionnel · ce soir → futur.' },
+      { typ: 'mc', et: 2, qui: 'Lucas', dit: 'Vous n’allez pas nous dénoncer, hein ?', consigne: 'Que réponds-tu ?',
+        opts: ['Non, mais il faut que vous rendiez le feu d’artifice à Théo.', 'Non, mais il faut que vous rendez le feu d’artifice à Théo.', 'Non, mais il faut que vous rendrez le feu d’artifice à Théo.'],
+        pourquoi: 'Il faut que → subjonctif : que vous rendiez.', indice: 'Il faut que + … ?' },
+      { typ: 'libre', et: 2, qui: 'Nathan', dit: 'Et toi, Kim ? Pour toi, être jeune, c’est quoi ?', consigne: 'Réponds en français (au moins 5 mots).',
         test: s => s.split(' ').length >= 5,
-        exemple: 'Pour moi, être jeune, c’est être libre et avoir beaucoup de rêves.', indice: 'Commence par « Pour moi, être jeune, c’est … ».' }
+        exemple: 'Pour moi, être jeune, c’est avoir des idées et vouloir changer les choses.', indice: 'Commence par « Pour moi, être jeune, c’est … ».' }
     ] },
   { id: 'papi', nom: 'La carte postale de Papi Jean', pnj: 'papi', principale: false,
     avant: ['Bonjour, jeune homme ! Tu es Kim, l’Allemand dont tout le monde parle ? 👴', 'J’écris une carte postale à mon petit-fils, mais j’ai oublié quelques mots. Tu m’aides ?'],
@@ -360,7 +361,7 @@ const $ = (tag, attr, ...kinder) => {
    Quête-Fenster: Aufgaben nacheinander
    ========================================================= */
 const fen = document.getElementById('fenetre'), inhalt = document.getElementById('qfInhalt');
-const VISAGE = { 'M. Le Goff': '🧑‍✈️', 'Léa': '👧', 'Madame Dupain': '👩‍🍳', 'Kim': '🙂', 'M. Benali': '👨🏽', 'Théo': '🧑‍🔧', 'Inès': '👩🏾‍🎤', 'Inès (à la radio)': '🎙️', 'Papi Jean': '👴', 'Zoé': '🛹' };
+const VISAGE = { 'M. Le Goff': '🧑‍✈️', 'Lucas': '🧢', 'Nathan': '😅', 'Léa': '👧', 'Madame Dupain': '👩‍🍳', 'Kim': '🙂', 'M. Benali': '👨🏽', 'Théo': '🧑‍🔧', 'Inès': '👩🏾‍🎤', 'Inès (à la radio)': '🎙️', 'Papi Jean': '👴', 'Zoé': '🛹' };
 let queteOuverte = null;
 document.getElementById('qfFermer').onclick = () => fen.close();
 fen.addEventListener('close', () => { queteOuverte = null; majQuete(); document.getElementById('cadre').focus(); });
@@ -424,7 +425,9 @@ function montrerTache(q, k) {
     $('p', { class: 'consigne' }, $('span', { class: 'etoiles', 'aria-label': t.et + ' étoile(s)' }, '★'.repeat(t.et) + ' '), t.consigne),
     corps, $('div', { class: 'outils' }, verifier, indiceK, solK, suite), retour, extra);
   fen.scrollTop = 0;
-  const erst = corps.querySelector('input, textarea, select, button'); if (erst) erst.focus();
+  // Fokus nur in Eingabefelder; sonst auf die Überschrift – damit keine Antwort vorab umrandet ist
+  const erst = corps.querySelector('input, textarea');
+  if (erst) erst.focus(); else { const h = document.getElementById('qfTitre'); h.tabIndex = -1; h.focus(); }
 }
 function victoireQuete(q) {
   punkteZeile(q);
@@ -600,6 +603,8 @@ const LOOK = {
   papi: { peau: '#efc4a0', cheveux: '#eeeeee', haut: '#5d6b8a', bas: '#4a4f5a', detail: '#2c3645', beret: '#2c3645' },
   zoe: { peau: '#f6d2b0', cheveux: '#1f8a7a', haut: '#ffb3d1', bas: '#2c3645', detail: '#fff', long: 1, casquette: '#ffd600' },
   chef: { peau: '#efc4a0', cheveux: '#5b4636', haut: '#2f3f6b', bas: '#2c3645', detail: '#ffd600', casquette: '#2f3f6b' },
+  lucas: { peau: '#f2c9a0', cheveux: '#2b1d14', haut: '#3f8f4a', bas: '#2c3645', detail: '#ffffff', casquette: '#e1000f' },
+  nathan: { peau: '#c58c5c', cheveux: '#1d1410', haut: '#f2b700', bas: '#3a3f4a', detail: '#2c3645' },
   pecheur: { peau: '#e3b48c', cheveux: '#8a8a8a', haut: '#ffd600', bas: '#2f4f6f', detail: '#2c3645', casquette: '#2f4f6f' }
 };
 const PNJ = [
@@ -610,12 +615,15 @@ const PNJ = [
   { id: 'benali', nom: 'M. Benali', look: 'benali', ou: () => [25, 11] },
   { id: 'theo', nom: 'Théo', look: 'theo', ou: () => [31, 11] },
   { id: 'ines', nom: 'Inès', look: 'ines', ou: () => [33, 11], parle: () => queteFinie(Q('radio'))
-      ? ['Le pêcheur a vu Minou près du phare ! Dépêche-toi ! 🏃']
-      : ['Salut ! Je suis Inès, la présentatrice. Ce soir, on parle de « être jeune » à la radio.', 'Mais sans micro … Parle avec Théo, il t’explique tout.'] },
+      ? ['Le pêcheur a vu deux garçons près du phare ! Dépêchez-vous ! 🏃']
+      : ['Salut ! Je suis Inès. Ce soir, j’anime la fête et notre radio des jeunes, Radio Croissant.', 'Mais sans feu d’artifice … Parle avec Théo, il t’explique tout.'] },
   { id: 'papi', nom: 'Papi Jean', look: 'papi', ou: () => [13, 19] },
   { id: 'zoe', nom: 'Zoé', look: 'zoe', ou: () => [30, 17] },
   { id: 'pecheur', nom: 'Le pêcheur', look: 'pecheur', ou: () => [15, 23], parle: () => ['Il fait beau aujourd’hui, hein ? Parfait pour la Fête de la Musique !', 'Moi, je préférais la radio d’avant … mais les jeunes, ils font du bon travail ! 🎣'] },
-  { id: 'minou', nom: 'Minou', chat: true, ou: () => queteFinie(Q('phare')) ? [29, 11] : [33, 23] }
+  { id: 'lucas', nom: 'Lucas', look: 'lucas', ou: () => queteFinie(Q('phare')) ? [24, 22] : [33, 23] },
+  { id: 'nathan', nom: 'Nathan', look: 'nathan', ou: () => queteFinie(Q('phare')) ? [26, 22] : [34, 22], parle: () => queteFinie(Q('phare'))
+      ? ['On a trop hâte d’allumer le feu d’artifice ce soir ! 🎆'] : ['Euh … salut ! On … on ne fait rien du tout ! 😅'] },
+  { id: 'minou', nom: 'Minou', chat: true, ou: () => [17, 10], parle: () => ['Miaou ! 🐱', '(C’est Minou, le chat de la voisine de Léa. Il adore les croissants de Madame Dupain.)'] }
 ];
 const nomPnj = id => (PNJ.find(p => p.id === id) || {}).nom || '';
 const queteDe = id => QUETES.find(q => q.pnj === id);
@@ -836,6 +844,13 @@ function personne(px, py, L, dir, pas) {
   R(px + 3 + ex, py + 5 - bob, 1, 1, '#f5a3a3'); R(px + 8 + ex, py + 5 - bob, 1, 1, '#f5a3a3');
   R(px + 5 + ex, py + 5 - bob, 2, 1, '#c26a5a');
 }
+function caisses(px, py) {
+  R(px - 2, py + 12, 26, 3, 'rgb(0 0 0 / .2)');
+  for (const [dx, dy] of [[0, 2], [11, 4]]) {
+    R(px + dx, py + dy, 12, 10, '#b07a3a'); R(px + dx, py + dy, 12, 1, '#d7a964'); R(px + dx, py + dy + 4, 12, 1, '#8a5a2f'); R(px + dx + 1, py + dy + 1, 1, 9, '#8a5a2f'); R(px + dx + 10, py + dy + 1, 1, 9, '#8a5a2f');
+    R(px + dx + 3, py + dy - 5, 2, 6, '#e1000f'); R(px + dx + 3, py + dy - 7, 2, 2, '#ffd600'); R(px + dx + 7, py + dy - 4, 2, 5, '#2350c8'); R(px + dx + 7, py + dy - 6, 2, 2, '#ffd600');
+  }
+}
 function chat(px, py, avecMicro) {
   const b = (temps >> 4) % 2;
   R(px + 1, py + 13, 13, 2, 'rgb(0 0 0 / .2)');
@@ -864,6 +879,7 @@ function dessiner() {
   fontaine(ox, oy);
   BATIMENTS.forEach(b => batiment(b, ox, oy));
   phare(ox, oy);
+  if (!queteFinie(Q('phare'))) caisses(35 * TS - ox, 23 * TS - oy);
   // Figuren nach y sortiert
   const liste = PNJ.filter(p => p.ou()).map(p => { const [x, y] = p.ou(); return { p, x: x * TS + 2, y: y * TS }; });
   liste.push({ moi: true, x: moi.x, y: moi.y });
@@ -872,7 +888,7 @@ function dessiner() {
     const px = Math.round(o.x - ox), py = Math.round(o.y - oy);
     if (o.moi) { personne(px, py, LOOK.moi, moi.dir, moi.pas); return; }
     if (o.suit) { personne(px, py, LOOK.lea, o.dir, moi.pas); return; }
-    if (o.p.chat) chat(px - 2, py, !queteFinie(Q('phare'))); else personne(px, py, LOOK[o.p.look], 'bas', 0);
+    if (o.p.chat) chat(px - 2, py, false); else personne(px, py, LOOK[o.p.look], 'bas', 0);
     const q = queteDe(o.p.id);
     if ((q && !queteFinie(q) && disponible(q)) || (o.p.id === 'lea' && !queteFinie(Q('kiosque')))) marqueur(px, py, !q || q.principale ? '!' : '?', !q || q.principale ? '#2350c8' : '#f2b700');
   });
@@ -920,17 +936,16 @@ function parler(p) {
     if (!queteFinie(Q('kiosque'))) { parler(PNJ.find(x => x.id === 'benali')); return; }   // Wiedersehen am Kiosk
     dialogue('Léa', !queteFinie(Q('radio')) ? ['On va à la Maison des jeunes ensemble ! C’est à droite, après le kiosque. Théo nous attend. 🏃']
       : !queteFinie(Q('phare')) ? ['Le phare, c’est en bas, au bord de la mer, à droite. Vite, Kim !']
-      : ['On forme une super équipe, toi et moi ! Écoute, l’émission commence … 🎶']);
+      : ['On forme une super équipe, toi et moi ! Regarde, le feu d’artifice va commencer … 🎆']);
     return;
   }
   const q = queteDe(p.id);
   if (p.parle && !q) { dialogue(p.nom, p.parle()); return; }
   if (!q) return;
-  if (p.id === 'minou' && queteFinie(q)) { dialogue('Minou', ['Ronron … 😺', 'Léa : Il a l’air content d’être la star de la radio !']); return; }
   if (!disponible(q)) {
     const n = prochaine();
     dialogue(p.nom, q.principale
-      ? [p.id === 'minou' ? 'Miaou ? 🐱 (Minou ne te regarde même pas.)' : 'Bonjour Kim ! Je suis un peu occupé pour le moment.', 'Peut-être plus tard ! Ta quête maintenant : ' + texteQuete(n)]
+      ? [p.id === 'lucas' ? 'Euh … salut. On est occupés, là. 😬' : 'Bonjour Kim ! Je suis un peu occupé pour le moment.', 'Peut-être plus tard ! Ta quête maintenant : ' + texteQuete(n)]
       : ['Bonjour ! Tu ne serais pas Kim, le correspondant de Léa ?', 'Elle te cherche partout ! Va d’abord demander au chef de gare, et reviens après !']);
     return;
   }
@@ -940,7 +955,7 @@ function parler(p) {
 function texteQuete(n) {
   if (!n) return 'Profite de la Fête de la Musique ! 🎶';
   return { gare: 'Léa n’est pas là ! Demande au chef de gare.', boulangerie: 'Cherche Léa : demande à Madame Dupain, à la boulangerie.', kiosque: 'Cherche Léa au kiosque de M. Benali.',
-    radio: 'Avec Léa : aidez Théo à Radio Croissant (Maison des jeunes).', phare: 'Avec Léa : trouvez Minou près du phare, au bord de la mer.' }[n.id];
+    radio: 'Avec Léa : aidez Théo à la Maison des jeunes.', phare: 'Avec Léa : cherchez le feu d’artifice près du phare, au bord de la mer.' }[n.id];
 }
 function majQuete() {
   const n = prochaine(), sec = QUETES.filter(q => !q.principale && disponible(q) && !queteFinie(q)).length;
@@ -948,7 +963,7 @@ function majQuete() {
 }
 function finale() {
   finaleAn = 1; majQuete();
-  dialogue('Radio Croissant', ['Inès : Bonsoir Port-Mignon ! Ici Radio Croissant, en direct pour la Fête de la Musique ! 🎶', 'Théo : Et un grand merci à Kim, notre héros allemand … et à Minou ! 🐱',
+  dialogue('Fête de la Musique', ['Inès : Bonsoir Port-Mignon ! Bienvenue à la Fête de la Musique, en direct sur Radio Croissant ! 🎶', 'Théo : Et voici le feu d’artifice … allumé par Lucas et Nathan ! Un grand merci à Kim et Léa ! 🎆',
     'Léa : Merci pour tout, Kim ! Tu reviens l’année prochaine, hein ? 💙'], () => setTimeout(() => Belohnung.bilanz(), 300));
 }
 
