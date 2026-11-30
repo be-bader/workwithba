@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subjonctif ou indicatif ? · Classe 10 · workwithba</title>
+<meta name="description" content="Subjonctif ou indicatif ? Exercices B1 (classe 10) : déclencheurs, choisir la bonne forme, conjuguer.">
+<script src="/brand/theme.js"></script>
+<script src="/brand/qr.js" defer></script>
+<script src="/brand/sprechblasen.js" defer></script>
+<style>
+  .zeile { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .zeile input { flex: 1 1 220px; width: auto; }
+  .q .frage { margin: 0 0 8px; font-weight: 550; }
+  .q .verbe { color: var(--leise); font-weight: 400; }
+  .choix { display: flex; flex-wrap: wrap; gap: 8px; }
+  .choix button { min-width: 7rem; }
+  .choix button.juste { background: light-dark(#e0f5e8, #163a28); border-color: light-dark(#22854c, #5fd49b); color: light-dark(#125b2d, #b9f0d0); opacity: 1; }
+  .choix button.faux { background: light-dark(#fdecea, #3d1c1f); border-color: var(--falsch); color: light-dark(#87261e, #ffb4b0); opacity: 1; }
+  .score { font-weight: 600; margin-top: 14px; }
+  .rule table { border-collapse: collapse; margin: 8px 0; }
+  .rule td, .rule th { padding: 3px 10px 3px 0; text-align: left; vertical-align: top; }
+  .rule ul { margin: .3rem 0 .6rem; padding-left: 1.2rem; }
+  .rule p { margin: .4rem 0; }
+  .luecke { display: inline-block; min-width: 4.5rem; border-bottom: 2px solid var(--acc); }
+  a.knopf.primary { display: inline-block; padding: .5rem 1.1rem; border-radius: 999px; background: var(--acc); color: var(--auf-acc); text-decoration: none; }
+  @media (max-width: 560px) { .rule table, .rule tbody, .rule tr, .rule td { display: block; } .rule td { padding: 0; } .rule tr { margin-bottom: 6px; } }
+</style>
+<link rel="stylesheet" href="/brand/brand.css">
+<link rel="stylesheet" href="/brand/lernpfad.css">
+</head>
+<body>
+<div class="tricolore" aria-hidden="true"></div>
+<header class="kopf lp"><div class="wrap">
+  <p class="zurueck"><a href="/#franzoesisch">← Tous les parcours</a></p>
+  <small>FRANÇAIS · CLASSE 10 · GRAMMAIRE · ENV. 15–20 MIN</small>
+  <h1>Subjonctif ou indicatif ?</h1>
+  <p class="unter">Déclencheurs · choisir la bonne forme · conjuguer</p>
+</div></header>
+<main>
+  <nav id="nav" aria-label="Étapes"></nav>
+  <article id="app"></article>
+</main>
+<footer><div class="wrap">
+  <p>Ta progression est enregistrée uniquement dans ton navigateur.</p>
+  <p class="rechtl"><a href="/impressum" lang="de">Impressum · Datenschutz</a></p>
+</div></footer>
+<script>
+const SPEICHER = 'wwb-fr10-subjonctif-indicatif';
+const S = 'subjonctif', I = 'indicatif';
+/* [déclencheur, mode, raison] */
+const DECLENCHEURS = [
+  ['Il faut que …', S, 'nécessité'], ['Je veux que …', S, 'volonté'], ['Je pense que …', I, 'opinion (phrase affirmative)'],
+  ['Je ne pense pas que …', S, 'opinion niée → doute'], ['J’espère que …', I, 'espérer que → indicatif (piège !)'],
+  ['Je suis content que …', S, 'sentiment'], ['Je suis sûr que …', I, 'certitude'], ['Il est possible que …', S, 'possibilité'],
+  ['Il est probable que …', I, 'il est probable que → indicatif (piège !)'], ['Bien que …', S, 'concession'],
+  ['Parce que …', I, 'cause'], ['Pour que …', S, 'but'], ['Après que …', I, 'après que → indicatif (piège !)'],
+  ['Avant que …', S, 'avant que → subjonctif'], ['J’ai peur que …', S, 'sentiment (peur)'], ['Je sais que …', I, 'certitude'],
+  ['Il est important que …', S, 'jugement / nécessité'], ['Il est évident que …', I, 'certitude'], ['Je doute que …', S, 'doute'],
+  ['Je trouve que …', I, 'opinion (phrase affirmative)'], ['À condition que …', S, 'condition'], ['Pendant que …', I, 'temps'],
+  ['Je regrette que …', S, 'sentiment'], ['Quand …', I, 'temps']
+];
+/* [phrase, bonne forme, mauvaise forme, raison] */
+const CHOIX = [
+  ['Je pense que Léo ___ raison.', 'a', 'ait', 'Je pense que (affirmatif) → indicatif.'],
+  ['Je ne crois pas que ce film ___ intéressant.', 'soit', 'est', 'Opinion niée → subjonctif.'],
+  ['Mes parents veulent que je ___ un stage cet été.', 'fasse', 'fais', 'Volonté → subjonctif.'],
+  ['J’espère que tu ___ à ma fête samedi.', 'viens', 'viennes', 'Espérer que → indicatif.'],
+  ['Il est possible que le match ___ annulé.', 'soit', 'est', 'Possibilité → subjonctif.'],
+  ['Nous sommes sûrs que notre équipe ___ gagner.', 'va', 'aille', 'Certitude → indicatif.'],
+  ['Le prof parle lentement pour que tout le monde ___ comprendre.', 'puisse', 'peut', 'Pour que (but) → subjonctif.'],
+  ['Bien que Hugo ___ fatigué, il va à l’entraînement.', 'soit', 'est', 'Bien que → subjonctif.'],
+  ['Je suis super content que tu ___ là.', 'sois', 'es', 'Sentiment → subjonctif.'],
+  ['Après que nous ___ mangé, on regarde la série.', 'avons', 'ayons', 'Après que → indicatif.'],
+  ['Il est évident que les réseaux sociaux ___ beaucoup d’influence.', 'ont', 'aient', 'Certitude → indicatif.'],
+  ['J’ai peur que mon portable ___ cassé.', 'soit', 'est', 'Peur (sentiment) → subjonctif.'],
+  ['Je sais que tu ___ la réponse.', 'sais', 'saches', 'Savoir que → indicatif.'],
+  ['Il faut qu’on ___ le bus de 7 h 30.', 'prenne', 'prend', 'Il faut que → subjonctif.'],
+  ['Il est probable qu’il ___ demain.', 'pleuvra', 'pleuve', 'Il est probable que → indicatif.'],
+  ['Je trouve que ce prof ___ sympa.', 'est', 'soit', 'Je trouve que (affirmatif) → indicatif.']
+];
+/* [phrase avec (verbe), bonne forme, forme dans l’autre mode, raison] */
+const CONJ = [
+  ['Il faut que tu ___ ton exposé avant vendredi. <span class="verbe">(finir)</span>', 'finisses', 'finis', 'Il faut que → subjonctif.'],
+  ['Je crois que Sarah ___ un nouveau copain. <span class="verbe">(avoir)</span>', 'a', 'ait', 'Je crois que (affirmatif) → indicatif.'],
+  ['Bien que nous ___ en retard, le prof ne dit rien. <span class="verbe">(être)</span>', 'soyons', 'sommes', 'Bien que → subjonctif.'],
+  ['Je suis sûr que tu ___ réussir. <span class="verbe">(pouvoir)</span>', 'peux', 'puisses', 'Je suis sûr que → indicatif.'],
+  ['Mes parents ne veulent pas que je ___ le soir. <span class="verbe">(sortir)</span>', 'sorte', 'sors', 'Vouloir que → subjonctif.'],
+  ['C’est dommage que ton correspondant ne ___ pas. <span class="verbe">(venir)</span>', 'vienne', 'vient', 'C’est dommage que (sentiment) → subjonctif.'],
+  ['J’espère que vous ___ bien. <span class="verbe">(aller)</span>', 'allez', 'alliez', 'Espérer que → indicatif.'],
+  ['Je t’explique encore une fois pour que tu ___ l’exercice. <span class="verbe">(comprendre)</span>', 'comprennes', 'comprends', 'Pour que → subjonctif.'],
+  ['Comme il ___ beau, on va au lac. <span class="verbe">(faire)</span>', 'fait', 'fasse', 'Comme (cause) → indicatif.'],
+  ['Il est important que vous ___ vos droits. <span class="verbe">(connaître)</span>', 'connaissiez', 'connaissez', 'Il est important que → subjonctif.'],
+  ['Je ne pense pas que ce ___ une bonne idée. <span class="verbe">(être)</span>', 'soit', 'est', 'Opinion niée → subjonctif.'],
+  ['Quand tu ___ le temps, appelle-moi. <span class="verbe">(avoir)</span>', 'as', 'aies', 'Quand → indicatif.']
+];
+const itemDecl = ([d, mode, r]) => ({ typ: 'wahl', frage: d, optionen: mode === S ? [S, I] : [I, S], raison: '(' + r + ')', indice: 'Volonté, sentiment, doute, but ? Ou plutôt opinion, certitude, cause, temps ?' });
+const itemChoix = ([p, bon, faux, r]) => ({ typ: 'wahl', frage: p.replace('___', '<span class="luecke"></span>'), optionen: [bon, faux], raison: r, indice: 'Regarde l’expression au début de la phrase.' });
+
+const ETAPES = [
+  { titre: '1 · Rappel', temps: '3 min', regleOuverte: true,
+    intro: 'Subjonctif ou indicatif ? Tout dépend de l’expression qui introduit la phrase. Relis la règle.',
+    regle: `<p><b>Merksatz: Subjonctif oder Indicatif?</b></p>
+<p><b>Subjonctif</b> nach Ausdrücken von …</p>
+<ul>
+<li><b>Wille, Notwendigkeit:</b> il faut que, vouloir que, souhaiter que, préférer que, il est important / nécessaire que</li>
+<li><b>Gefühl:</b> être content / triste / surpris que, avoir peur que, regretter que, c’est dommage que</li>
+<li><b>Zweifel, Möglichkeit:</b> douter que, il est possible que, <b>verneinte Meinung</b>: je ne pense pas que, je ne crois pas que</li>
+<li><b>Konjunktionen:</b> bien que, pour que, avant que, sans que, à condition que, jusqu’à ce que</li></ul>
+<p><b>Indicatif</b> nach Ausdrücken von <b>Meinung und Gewissheit</b>: je pense que, je crois que, je trouve que, je suis sûr que, je sais que, il est certain / évident que – und nach parce que, comme, quand, pendant que.</p>
+<p><b>Achtung, Fallen:</b> <i>espérer que</i>, <i>il est probable que</i> und <i>après que</i> → Indicatif.</p>` },
+  { titre: '2 · Déclencheurs ★', temps: '3 min', nombre: 12, items: () => DECLENCHEURS.map(itemDecl),
+    intro: 'Après ces expressions, on utilise le subjonctif ou l’indicatif ?',
+    regle: '<p>Subjonctif: Wille, Gefühl, Zweifel, Möglichkeit, bien que, pour que, avant que … Indicatif: Meinung, Gewissheit, parce que, quand, après que. Fallen: espérer que, il est probable que.</p>' },
+  { titre: '3 · La bonne forme ★★', temps: '4 min', nombre: 10, items: () => CHOIX.map(itemChoix),
+    intro: 'Choisis la forme qui convient.',
+    regle: '<p>Zuerst den Auslöser am Satzanfang finden, dann den Modus wählen.</p>' },
+  { titre: '4 · Conjugue ★★★', temps: '6 min', nombre: 8,
+    items: () => CONJ.map(([p, bon, autre, r]) => ({ typ: 'tippen', frage: p.replace('___', '<span class="luecke"></span>'), antwort: [bon], autre, raison: r, tipp: 'Quel mode ? ' + r.split('→')[0].trim() + ' …' })),
+    intro: 'Écris la forme correcte du verbe : subjonctif ou indicatif ? Écris seulement le verbe.',
+    regle: '<p>Erst den Modus bestimmen, dann bilden. Subjonctif: Stamm von ils + -e, -es, -e, -ions, -iez, -ent; unregelmäßig: sois, aie, aille, fasse, puisse, sache, veuille.</p>' },
+  { titre: '5 · Test final', temps: '2 min', nombre: 8,
+    items: () => melanger(DECLENCHEURS).slice(0, 4).map(itemDecl).concat(melanger(CHOIX).slice(0, 4).map(itemChoix)),
+    intro: 'Un mélange de tout. Bonne chance ! Tu veux revoir les formes ? <a href="/Franzoesisch/10/subjonctif-formes">Le subjonctif : les formes</a>' }
+];
+
+'use strict';
+/* ---------- Ablauf (gemeinsam für beide Subjonctif-Lernpfade) ----------
+   Aufgaben:
+   { typ: 'tippen', frage, antwort: ['…'], autre: '…' (Form im anderen Modus), raison, tipp }
+   { typ: 'wahl',   frage, optionen: ['richtig', 'falsch', …], raison }
+   Prüfung über Werte (nie über Positionen); Reihenfolge der Antworten wird gemischt.
+   Klasse 10: ç = c, alle Apostrophe gleich, Accents zählen; Groß-/Kleinschreibung und Satzzeichen am Ende egal. */
+const $ = (tag, attr, ...kinder) => {
+  const e = document.createElement(tag);
+  for (const [k, w] of Object.entries(attr || {})) {
+    if (w === null || w === undefined || w === false) continue;
+    if (k === 'class') e.className = w; else if (k === 'html') e.innerHTML = w;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), w); else e.setAttribute(k, w === true ? '' : w);
+  }
+  for (const k of kinder) if (k !== null && k !== undefined && k !== false) e.append(k instanceof Node ? k : document.createTextNode(String(k)));
+  return e;
+};
+const melanger = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const norm = s => s.normalize('NFC').toLowerCase().trim().replace(/ç/g, 'c').replace(/[’‘`´ʼʹ′]/g, "'")
+  .replace(/[.!?…]+$/, '').replace(/\s+/g, ' ').replace(/\s*'\s*/g, "'").trim();
+/* „que tu viennes“ oder „tu viennes“ eingetippt? Nur die Verbform zählt. */
+const ohnePronom = s => s.replace(/^(que |qu')/, '').replace(/^(je |j'|tu |il |elle |on |nous |vous |ils |elles )/, '');
+
+let speicher = {};
+try { speicher = JSON.parse(localStorage.getItem(SPEICHER) || '{}') || {}; } catch (e) { speicher = {}; }
+const merken = () => { try { localStorage.setItem(SPEICHER, JSON.stringify(speicher)); } catch (e) {} };
+
+const app = document.getElementById('app'), nav = document.getElementById('nav');
+let etape = 0;
+function navZeigen() {
+  nav.replaceChildren($('div', { class: 'navgroup' }, ...ETAPES.map((s, i) => $('button', {
+    type: 'button', class: i === etape ? 'active' : null, 'aria-current': i === etape ? 'step' : null, onclick: () => aller(i)
+  }, s.titre, speicher['e' + i] ? ' ✓' : ''))));
+}
+function aller(i) { etape = i; navZeigen(); afficher(ETAPES[i], i); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+function afficher(s, i) {
+  const items = s.items ? melanger(s.items()).slice(0, s.nombre || 99) : [];
+  let reussi = 0, faits = 0;
+  const score = $('p', { class: 'score', 'aria-live': 'polite' });
+  const majScore = () => {
+    score.textContent = items.length ? reussi + ' / ' + items.length + ' correct(s) du premier coup' + (faits === items.length ? (reussi >= .8 * items.length ? ' – bravo, étape terminée ! 🎉' : ' – étape terminée. Recommence avec « Nouvelles questions » pour t’entraîner encore.') : '') : '';
+    if (items.length && faits === items.length) { speicher['e' + i] = Math.max(speicher['e' + i] || 0, reussi) || 0.5; merken(); navZeigen(); }
+  };
+  const termine = premier => { faits++; if (premier) reussi++; majScore(); };
+  const suivant = i < ETAPES.length - 1
+    ? $('button', { type: 'button', class: 'primary', onclick: () => aller(i + 1) }, 'Étape suivante →')
+    : $('a', { class: 'knopf primary', href: '/#franzoesisch' }, 'Tous les parcours →');
+  const contenu = [
+    $('span', { class: 'tag' }, 'Étape ' + (i + 1) + ' / ' + ETAPES.length + (s.temps ? ' · ' + s.temps : '')),
+    $('h2', null, s.titre.replace(/^\d+ · /, '')),
+    s.intro ? $('p', { html: s.intro }) : null,
+    s.regle ? (s.regleOuverte ? $('div', { class: 'rule', lang: 'de', html: s.regle })
+      : $('details', { lang: 'de' }, $('summary', { lang: 'fr' }, 'Aide grammaticale (en allemand)'), $('div', { class: 'rule', html: s.regle }))) : null,
+    ...items.map((q, k) => q.typ === 'wahl' ? itemWahl(q, k, termine) : itemTippen(q, k, termine)),
+    items.length ? score : null,
+    $('div', { class: 'actions' },
+      items.length ? $('button', { type: 'button', onclick: () => aller(i) }, '🔁 Nouvelles questions') : null, suivant)
+  ];
+  app.replaceChildren(...contenu.filter(Boolean));
+  if (!items.length) { speicher['e' + i] = 1; merken(); navZeigen(); }
+  majScore();
+}
+
+function itemTippen(q, k, termine) {
+  let essais = 0, fini = false;
+  const id = 'q' + k;
+  const champ = $('input', { id, type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', lang: 'fr', placeholder: 'Ta réponse' });
+  const retour = $('p', { class: 'feedback', 'aria-live': 'polite' });
+  const solution = $('button', { type: 'button', hidden: true }, 'Voir la solution');
+  const verifier = $('button', { type: 'button', class: 'primary' }, 'Vérifier');
+  const fermer = (premier, texte) => {
+    fini = true; champ.disabled = verifier.disabled = true; solution.hidden = true;
+    retour.className = 'feedback ok'; retour.textContent = texte; termine(premier);
+  };
+  const tester = () => {
+    if (fini) return;
+    const brut = norm(champ.value);
+    if (!brut) { retour.className = 'feedback bad'; retour.textContent = 'Écris d’abord ta réponse.'; return; }
+    const v = ohnePronom(brut);
+    essais++;
+    if (q.antwort.some(a => norm(a) === v || norm(a) === brut)) { fermer(essais === 1, '✓ Correct ! ' + (q.raison || '')); return; }
+    retour.className = 'feedback bad';
+    if (q.autre && norm(q.autre) === v) retour.textContent = '✗ « ' + q.autre + ' » est le bon verbe, mais pas le bon mode. ' + (q.raison || '');
+    else if (q.antwort.some(a => norm(a).normalize('NFD').replace(/[̀-ͯ]/g, '') === v.normalize('NFD').replace(/[̀-ͯ]/g, '')))
+      retour.textContent = '✗ Presque ! Vérifie les accents.';
+    else retour.textContent = '✗ Pas encore. Indice : ' + q.tipp;
+    if (essais >= 2) solution.hidden = false;
+  };
+  verifier.addEventListener('click', tester);
+  champ.addEventListener('keydown', e => { if (e.key === 'Enter') tester(); });
+  solution.addEventListener('click', () => { champ.value = q.antwort[0]; fermer(false, 'Solution : ' + q.antwort[0] + '. ' + (q.raison || '')); retour.className = 'feedback'; });
+  return $('div', { class: 'q' }, $('label', { for: id, html: q.frage }), $('div', { class: 'zeile' }, champ, verifier, solution), retour);
+}
+
+function itemWahl(q, k, termine) {
+  let erreur = false;
+  const retour = $('p', { class: 'feedback', 'aria-live': 'polite' });
+  const choix = $('div', { class: 'choix' });
+  melanger(q.optionen).forEach(o => {
+    const b = $('button', { type: 'button', lang: 'fr' }, o);
+    b.addEventListener('click', () => {
+      if (o === q.optionen[0]) {
+        b.classList.add('juste'); choix.querySelectorAll('button').forEach(x => x.disabled = true);
+        retour.className = 'feedback ok'; retour.textContent = (erreur ? '✓ Oui, maintenant c’est juste. ' : '✓ Correct ! ') + (q.raison || '');
+        termine(!erreur);
+      } else {
+        erreur = true; b.classList.add('faux'); b.disabled = true;
+        retour.className = 'feedback bad'; retour.textContent = '✗ Non. ' + (q.indice || 'Regarde bien le début de la phrase.');
+      }
+    });
+    choix.append(b);
+  });
+  return $('div', { class: 'q' }, $('p', { class: 'frage', html: q.frage }), choix, retour);
+}
+
+aller(0);
+</script>
+</body>
+</html>

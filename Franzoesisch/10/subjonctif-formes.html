@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le subjonctif : les formes · Classe 10 · workwithba</title>
+<meta name="description" content="Révision du subjonctif présent (classe 10, B1) : formes régulières, verbes à deux radicaux et verbes irréguliers.">
+<script src="/brand/theme.js"></script>
+<script src="/brand/qr.js" defer></script>
+<script src="/brand/sprechblasen.js" defer></script>
+<style>
+  .zeile { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .zeile input { flex: 1 1 220px; width: auto; }
+  .q .frage { margin: 0 0 8px; font-weight: 550; }
+  .q .verbe { color: var(--leise); font-weight: 400; }
+  .choix { display: flex; flex-wrap: wrap; gap: 8px; }
+  .choix button { min-width: 7rem; }
+  .choix button.juste { background: light-dark(#e0f5e8, #163a28); border-color: light-dark(#22854c, #5fd49b); color: light-dark(#125b2d, #b9f0d0); opacity: 1; }
+  .choix button.faux { background: light-dark(#fdecea, #3d1c1f); border-color: var(--falsch); color: light-dark(#87261e, #ffb4b0); opacity: 1; }
+  .score { font-weight: 600; margin-top: 14px; }
+  .rule table { border-collapse: collapse; margin: 8px 0; }
+  .rule td, .rule th { padding: 3px 10px 3px 0; text-align: left; vertical-align: top; }
+  .rule ul { margin: .3rem 0 .6rem; padding-left: 1.2rem; }
+  .rule p { margin: .4rem 0; }
+  .luecke { display: inline-block; min-width: 4.5rem; border-bottom: 2px solid var(--acc); }
+  a.knopf.primary { display: inline-block; padding: .5rem 1.1rem; border-radius: 999px; background: var(--acc); color: var(--auf-acc); text-decoration: none; }
+  @media (max-width: 560px) { .rule table, .rule tbody, .rule tr, .rule td { display: block; } .rule td { padding: 0; } .rule tr { margin-bottom: 6px; } }
+</style>
+<link rel="stylesheet" href="/brand/brand.css">
+<link rel="stylesheet" href="/brand/lernpfad.css">
+</head>
+<body>
+<div class="tricolore" aria-hidden="true"></div>
+<header class="kopf lp"><div class="wrap">
+  <p class="zurueck"><a href="/#franzoesisch">← Tous les parcours</a></p>
+  <small>FRANÇAIS · CLASSE 10 · GRAMMAIRE · ENV. 15 MIN</small>
+  <h1>Le subjonctif : les formes</h1>
+  <p class="unter">Révision · formes régulières · deux radicaux · verbes irréguliers</p>
+</div></header>
+<main>
+  <nav id="nav" aria-label="Étapes"></nav>
+  <article id="app"></article>
+</main>
+<footer><div class="wrap">
+  <p>Ta progression est enregistrée uniquement dans ton navigateur.</p>
+  <p class="rechtl"><a href="/impressum" lang="de">Impressum · Datenschutz</a></p>
+</div></footer>
+<script>
+const SPEICHER = 'wwb-fr10-subjonctif-formes';
+/* [que + pronom, infinitif, subjonctif, indicatif présent (pour reconnaître l’erreur typique), indice] */
+const t = ([pro, inf, subj, ind, tipp]) => ({
+  typ: 'tippen', frage: pro + ' <span class="luecke"></span> <span class="verbe">(' + inf + ')</span>',
+  antwort: [subj], autre: ind !== subj ? ind : null, tipp,
+  raison: ind !== subj ? '(indicatif : ' + ind + ')' : ''
+});
+const REGULIERS = [
+  ['que je', 'parler', 'parle', 'parle', 'ils parlent → parl- + e'],
+  ['que tu', 'finir', 'finisses', 'finis', 'ils finissent → finiss- + es'],
+  ['qu’il', 'vendre', 'vende', 'vend', 'ils vendent → vend- + e'],
+  ['que nous', 'choisir', 'choisissions', 'choisissons', 'nous : radical + -ions'],
+  ['que vous', 'attendre', 'attendiez', 'attendez', 'vous : radical + -iez'],
+  ['que j’', 'écrire', 'écrive', 'écris', 'ils écrivent → écriv- + e'],
+  ['que tu', 'lire', 'lises', 'lis', 'ils lisent → lis- + es'],
+  ['qu’on', 'dire', 'dise', 'dit', 'ils disent → dis- + e'],
+  ['que nous', 'mettre', 'mettions', 'mettons', 'nous : radical + -ions'],
+  ['qu’elles', 'sortir', 'sortent', 'sortent', 'ils sortent → sort- + ent']
+];
+const DEUX = [
+  ['que je', 'prendre', 'prenne', 'prends', 'ils prennent → prenn- + e'],
+  ['que nous', 'prendre', 'prenions', 'prenons', 'nous prenons → pren- + ions'],
+  ['que tu', 'venir', 'viennes', 'viens', 'ils viennent → vienn- + es'],
+  ['que vous', 'venir', 'veniez', 'venez', 'nous venons → ven- + iez'],
+  ['qu’il', 'boire', 'boive', 'boit', 'ils boivent → boiv- + e'],
+  ['que nous', 'boire', 'buvions', 'buvons', 'nous buvons → buv- + ions'],
+  ['que je', 'voir', 'voie', 'vois', 'ils voient → voi- + e'],
+  ['que vous', 'voir', 'voyiez', 'voyez', 'nous voyons → voy- + iez'],
+  ['qu’elle', 'devoir', 'doive', 'doit', 'ils doivent → doiv- + e'],
+  ['que tu', 'recevoir', 'reçoives', 'reçois', 'ils reçoivent → reçoiv- + es'],
+  ['que nous', 'croire', 'croyions', 'croyons', 'nous croyons → croy- + ions']
+];
+const IRREG = [
+  ['que je', 'être', 'sois', 'suis', 'être : sois, sois, soit, soyons, soyez, soient'],
+  ['que nous', 'être', 'soyons', 'sommes', 'être : … soyons, soyez, soient (sans i !)'],
+  ['qu’ils', 'être', 'soient', 'sont', 'être : sois, sois, soit, soyons, soyez, soient'],
+  ['que tu', 'avoir', 'aies', 'as', 'avoir : aie, aies, ait, ayons, ayez, aient'],
+  ['qu’il', 'avoir', 'ait', 'a', 'avoir : aie, aies, ait …'],
+  ['que nous', 'avoir', 'ayons', 'avons', 'avoir : … ayons, ayez (sans i !)'],
+  ['que j’', 'aller', 'aille', 'vais', 'aller : aille, ailles, aille, allions, alliez, aillent'],
+  ['que vous', 'aller', 'alliez', 'allez', 'aller : nous allions, vous alliez'],
+  ['qu’elle', 'faire', 'fasse', 'fait', 'faire : fass- + e'],
+  ['que nous', 'faire', 'fassions', 'faisons', 'faire : fass- + ions'],
+  ['que je', 'pouvoir', 'puisse', 'peux', 'pouvoir : puiss- + e'],
+  ['qu’il', 'savoir', 'sache', 'sait', 'savoir : sach- + e'],
+  ['que tu', 'vouloir', 'veuilles', 'veux', 'vouloir : veuill- + es']
+];
+const TEST = [
+  ['Il faut que tu ___ tes devoirs ce soir. <span class="verbe">(faire)</span>', 'fasses', 'fais', 'faises'],
+  ['Ma mère veut que je ___ avant minuit. <span class="verbe">(rentrer)</span>', 'rentre', 'rentrerai', 'rentrais'],
+  ['Il est important que nous ___ à l’heure. <span class="verbe">(être)</span>', 'soyons', 'sommes', 'soyions'],
+  ['Le prof veut que vous ___ ce roman. <span class="verbe">(lire)</span>', 'lisiez', 'lisez', 'lissiez'],
+  ['Il faut qu’elles ___ le bus de 7 h 30. <span class="verbe">(prendre)</span>', 'prennent', 'prenent', 'prendent'],
+  ['Avant que tu ___, donne-moi ton numéro. <span class="verbe">(partir)</span>', 'partes', 'pars', 'partisses'],
+  ['Je voudrais que tu ___ la vérité. <span class="verbe">(savoir)</span>', 'saches', 'sais', 'saves'],
+  ['Il faut que j’___ chez le dentiste. <span class="verbe">(aller)</span>', 'aille', 'vais', 'alle'],
+  ['Bien qu’il ___ froid, on joue au foot. <span class="verbe">(faire)</span>', 'fasse', 'fait', 'faise'],
+  ['Il faut que vous ___ patience. <span class="verbe">(avoir)</span>', 'ayez', 'avez', 'ayiez']
+].map(([frage, ...optionen]) => ({ typ: 'wahl', frage, optionen, raison: 'Il faut le subjonctif : ' + optionen[0] + '.', indice: 'Pense au radical et aux terminaisons du subjonctif.' }));
+
+const ETAPES = [
+  { titre: '1 · Rappel', temps: '2 min',
+    intro: 'Tu connais déjà le subjonctif. Relis la règle, puis entraîne-toi : formes régulières, verbes à deux radicaux et verbes irréguliers.',
+    regleOuverte: true,
+    regle: `<p><b>Merksatz: So bildest du den Subjonctif présent</b></p>
+<p>Stamm der 3. Person Plural Präsens (<i>ils parlent → parl-</i>) + Endungen <b>-e, -es, -e, -ions, -iez, -ent</b>.</p>
+<table><tbody>
+<tr><td>que je parl<b>e</b></td><td>que nous parl<b>ions</b></td></tr>
+<tr><td>que tu parl<b>es</b></td><td>que vous parl<b>iez</b></td></tr>
+<tr><td>qu’il parl<b>e</b></td><td>qu’ils parl<b>ent</b></td></tr></tbody></table>
+<p><b>Zwei Stämme:</b> Bei nous und vous nimmst du den Stamm der nous-Form: ils prennent → que je prenne, aber nous prenons → que nous pren<b>ions</b>.</p>
+<p><b>Unregelmäßig</b> (auswendig lernen): être (sois, soyons), avoir (aie, ayons), aller (aille, allions), faire (fasse), pouvoir (puisse), savoir (sache), vouloir (veuille, voulions).</p>` },
+  { titre: '2 · Formes régulières ★', temps: '3 min', nombre: 6, items: () => REGULIERS.map(t),
+    intro: 'Écris la forme du subjonctif. Tu peux écrire seulement le verbe (par ex. <i>parle</i>).',
+    regle: '<p>Stamm der 3. Person Plural (ils …ent) + -e, -es, -e, -ions, -iez, -ent.</p>' },
+  { titre: '3 · Deux radicaux ★★', temps: '4 min', nombre: 8, items: () => DEUX.map(t),
+    intro: 'Attention : pour <i>nous</i> et <i>vous</i>, le radical change.',
+    regle: '<p>je, tu, il, ils: Stamm von <i>ils</i> (ils prennent → prenn-). nous, vous: Stamm von <i>nous</i> (nous prenons → pren-) + -ions, -iez.</p>' },
+  { titre: '4 · Verbes irréguliers ★★★', temps: '4 min', nombre: 10, items: () => IRREG.map(t),
+    intro: 'Ces verbes ont des formes spéciales. Courage !',
+    regle: `<table><tbody>
+<tr><td><b>être</b></td><td>sois, sois, soit, soyons, soyez, soient</td></tr>
+<tr><td><b>avoir</b></td><td>aie, aies, ait, ayons, ayez, aient</td></tr>
+<tr><td><b>aller</b></td><td>aille, ailles, aille, allions, alliez, aillent</td></tr>
+<tr><td><b>faire</b></td><td>fasse, fasses, fasse, fassions, fassiez, fassent</td></tr>
+<tr><td><b>pouvoir</b></td><td>puisse, puisses, puisse, puissions, puissiez, puissent</td></tr>
+<tr><td><b>savoir</b></td><td>sache, saches, sache, sachions, sachiez, sachent</td></tr>
+<tr><td><b>vouloir</b></td><td>veuille, veuilles, veuille, voulions, vouliez, veuillent</td></tr></tbody></table>` },
+  { titre: '5 · Test final', temps: '2 min', nombre: 6, items: () => TEST,
+    intro: 'Choisis la bonne forme. Ensuite, tu peux t’entraîner à choisir entre subjonctif et indicatif : <a href="/Franzoesisch/10/subjonctif-indicatif">Subjonctif ou indicatif ?</a>' }
+];
+
+'use strict';
+/* ---------- Ablauf (gemeinsam für beide Subjonctif-Lernpfade) ----------
+   Aufgaben:
+   { typ: 'tippen', frage, antwort: ['…'], autre: '…' (Form im anderen Modus), raison, tipp }
+   { typ: 'wahl',   frage, optionen: ['richtig', 'falsch', …], raison }
+   Prüfung über Werte (nie über Positionen); Reihenfolge der Antworten wird gemischt.
+   Klasse 10: ç = c, alle Apostrophe gleich, Accents zählen; Groß-/Kleinschreibung und Satzzeichen am Ende egal. */
+const $ = (tag, attr, ...kinder) => {
+  const e = document.createElement(tag);
+  for (const [k, w] of Object.entries(attr || {})) {
+    if (w === null || w === undefined || w === false) continue;
+    if (k === 'class') e.className = w; else if (k === 'html') e.innerHTML = w;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), w); else e.setAttribute(k, w === true ? '' : w);
+  }
+  for (const k of kinder) if (k !== null && k !== undefined && k !== false) e.append(k instanceof Node ? k : document.createTextNode(String(k)));
+  return e;
+};
+const melanger = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const norm = s => s.normalize('NFC').toLowerCase().trim().replace(/ç/g, 'c').replace(/[’‘`´ʼʹ′]/g, "'")
+  .replace(/[.!?…]+$/, '').replace(/\s+/g, ' ').replace(/\s*'\s*/g, "'").trim();
+/* „que tu viennes“ oder „tu viennes“ eingetippt? Nur die Verbform zählt. */
+const ohnePronom = s => s.replace(/^(que |qu')/, '').replace(/^(je |j'|tu |il |elle |on |nous |vous |ils |elles )/, '');
+
+let speicher = {};
+try { speicher = JSON.parse(localStorage.getItem(SPEICHER) || '{}') || {}; } catch (e) { speicher = {}; }
+const merken = () => { try { localStorage.setItem(SPEICHER, JSON.stringify(speicher)); } catch (e) {} };
+
+const app = document.getElementById('app'), nav = document.getElementById('nav');
+let etape = 0;
+function navZeigen() {
+  nav.replaceChildren($('div', { class: 'navgroup' }, ...ETAPES.map((s, i) => $('button', {
+    type: 'button', class: i === etape ? 'active' : null, 'aria-current': i === etape ? 'step' : null, onclick: () => aller(i)
+  }, s.titre, speicher['e' + i] ? ' ✓' : ''))));
+}
+function aller(i) { etape = i; navZeigen(); afficher(ETAPES[i], i); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+function afficher(s, i) {
+  const items = s.items ? melanger(s.items()).slice(0, s.nombre || 99) : [];
+  let reussi = 0, faits = 0;
+  const score = $('p', { class: 'score', 'aria-live': 'polite' });
+  const majScore = () => {
+    score.textContent = items.length ? reussi + ' / ' + items.length + ' correct(s) du premier coup' + (faits === items.length ? (reussi >= .8 * items.length ? ' – bravo, étape terminée ! 🎉' : ' – étape terminée. Recommence avec « Nouvelles questions » pour t’entraîner encore.') : '') : '';
+    if (items.length && faits === items.length) { speicher['e' + i] = Math.max(speicher['e' + i] || 0, reussi) || 0.5; merken(); navZeigen(); }
+  };
+  const termine = premier => { faits++; if (premier) reussi++; majScore(); };
+  const suivant = i < ETAPES.length - 1
+    ? $('button', { type: 'button', class: 'primary', onclick: () => aller(i + 1) }, 'Étape suivante →')
+    : $('a', { class: 'knopf primary', href: '/#franzoesisch' }, 'Tous les parcours →');
+  const contenu = [
+    $('span', { class: 'tag' }, 'Étape ' + (i + 1) + ' / ' + ETAPES.length + (s.temps ? ' · ' + s.temps : '')),
+    $('h2', null, s.titre.replace(/^\d+ · /, '')),
+    s.intro ? $('p', { html: s.intro }) : null,
+    s.regle ? (s.regleOuverte ? $('div', { class: 'rule', lang: 'de', html: s.regle })
+      : $('details', { lang: 'de' }, $('summary', { lang: 'fr' }, 'Aide grammaticale (en allemand)'), $('div', { class: 'rule', html: s.regle }))) : null,
+    ...items.map((q, k) => q.typ === 'wahl' ? itemWahl(q, k, termine) : itemTippen(q, k, termine)),
+    items.length ? score : null,
+    $('div', { class: 'actions' },
+      items.length ? $('button', { type: 'button', onclick: () => aller(i) }, '🔁 Nouvelles questions') : null, suivant)
+  ];
+  app.replaceChildren(...contenu.filter(Boolean));
+  if (!items.length) { speicher['e' + i] = 1; merken(); navZeigen(); }
+  majScore();
+}
+
+function itemTippen(q, k, termine) {
+  let essais = 0, fini = false;
+  const id = 'q' + k;
+  const champ = $('input', { id, type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', lang: 'fr', placeholder: 'Ta réponse' });
+  const retour = $('p', { class: 'feedback', 'aria-live': 'polite' });
+  const solution = $('button', { type: 'button', hidden: true }, 'Voir la solution');
+  const verifier = $('button', { type: 'button', class: 'primary' }, 'Vérifier');
+  const fermer = (premier, texte) => {
+    fini = true; champ.disabled = verifier.disabled = true; solution.hidden = true;
+    retour.className = 'feedback ok'; retour.textContent = texte; termine(premier);
+  };
+  const tester = () => {
+    if (fini) return;
+    const brut = norm(champ.value);
+    if (!brut) { retour.className = 'feedback bad'; retour.textContent = 'Écris d’abord ta réponse.'; return; }
+    const v = ohnePronom(brut);
+    essais++;
+    if (q.antwort.some(a => norm(a) === v || norm(a) === brut)) { fermer(essais === 1, '✓ Correct ! ' + (q.raison || '')); return; }
+    retour.className = 'feedback bad';
+    if (q.autre && norm(q.autre) === v) retour.textContent = '✗ « ' + q.autre + ' » est le bon verbe, mais pas le bon mode. ' + (q.raison || '');
+    else if (q.antwort.some(a => norm(a).normalize('NFD').replace(/[̀-ͯ]/g, '') === v.normalize('NFD').replace(/[̀-ͯ]/g, '')))
+      retour.textContent = '✗ Presque ! Vérifie les accents.';
+    else retour.textContent = '✗ Pas encore. Indice : ' + q.tipp;
+    if (essais >= 2) solution.hidden = false;
+  };
+  verifier.addEventListener('click', tester);
+  champ.addEventListener('keydown', e => { if (e.key === 'Enter') tester(); });
+  solution.addEventListener('click', () => { champ.value = q.antwort[0]; fermer(false, 'Solution : ' + q.antwort[0] + '. ' + (q.raison || '')); retour.className = 'feedback'; });
+  return $('div', { class: 'q' }, $('label', { for: id, html: q.frage }), $('div', { class: 'zeile' }, champ, verifier, solution), retour);
+}
+
+function itemWahl(q, k, termine) {
+  let erreur = false;
+  const retour = $('p', { class: 'feedback', 'aria-live': 'polite' });
+  const choix = $('div', { class: 'choix' });
+  melanger(q.optionen).forEach(o => {
+    const b = $('button', { type: 'button', lang: 'fr' }, o);
+    b.addEventListener('click', () => {
+      if (o === q.optionen[0]) {
+        b.classList.add('juste'); choix.querySelectorAll('button').forEach(x => x.disabled = true);
+        retour.className = 'feedback ok'; retour.textContent = (erreur ? '✓ Oui, maintenant c’est juste. ' : '✓ Correct ! ') + (q.raison || '');
+        termine(!erreur);
+      } else {
+        erreur = true; b.classList.add('faux'); b.disabled = true;
+        retour.className = 'feedback bad'; retour.textContent = '✗ Non. ' + (q.indice || 'Regarde bien le début de la phrase.');
+      }
+    });
+    choix.append(b);
+  });
+  return $('div', { class: 'q' }, $('p', { class: 'frage', html: q.frage }), choix, retour);
+}
+
+aller(0);
+</script>
+</body>
+</html>
