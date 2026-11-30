@@ -122,14 +122,14 @@ const ETAPES = [
 <tr><td>que je parl<b>e</b></td><td>que nous parl<b>ions</b></td></tr>
 <tr><td>que tu parl<b>es</b></td><td>que vous parl<b>iez</b></td></tr>
 <tr><td>qu’il parl<b>e</b></td><td>qu’ils parl<b>ent</b></td></tr></tbody></table>
-<p><b>Zwei Stämme:</b> Bei nous und vous nimmst du den Stamm der nous-Form: ils prennent → que je prenne, aber nous prenons → que nous pren<b>ions</b>.</p>
+<p><b>Zwei Stämme:</b> Manche Verben haben im Präsens zwei verschiedene Stämme: einen in der ils-Form und einen anderen in der nous-Form (z. B. <i>prendre</i>: ils <b>prenn</b>ent – nous <b>pren</b>ons; <i>venir</i>: ils <b>vienn</b>ent – nous <b>ven</b>ons; <i>boire</i>: ils <b>boiv</b>ent – nous <b>buv</b>ons). Wenn das Verb zwei Stämme hat, dann nimmst du für <b>je, tu, il/elle/on</b> und <b>ils/elles</b> den Stamm der <b>ils-Form</b> und für <b>nous</b> und <b>vous</b> den Stamm der <b>nous-Form</b>. Die Endungen bleiben gleich.</p><p>Beispiel <i>prendre</i> (ils prennent → <b>prenn-</b> · nous prenons → <b>pren-</b>):</p><table><tbody><tr><td>que je <b>prenn</b>e</td><td>que nous <b>pren</b>ions</td></tr><tr><td>que tu <b>prenn</b>es</td><td>que vous <b>pren</b>iez</td></tr><tr><td>qu’il <b>prenn</b>e</td><td>qu’ils <b>prenn</b>ent</td></tr></tbody></table>
 <p><b>Unregelmäßig</b> (auswendig lernen): être (sois, soyons), avoir (aie, ayons), aller (aille, allions), faire (fasse), pouvoir (puisse), savoir (sache), vouloir (veuille, voulions).</p>` },
   { titre: '2 · Formes régulières ★', wert: 1, temps: '3 min', nombre: 6, items: () => REGULIERS.map(t),
     intro: 'Écris la forme du subjonctif. Tu peux écrire seulement le verbe (par ex. <i>parle</i>).',
     regle: '<p>Stamm der 3. Person Plural (ils …ent) + -e, -es, -e, -ions, -iez, -ent.</p>' },
   { titre: '3 · Deux radicaux ★★', wert: 2, temps: '4 min', nombre: 8, items: () => DEUX.map(t),
     intro: 'Attention : pour <i>nous</i> et <i>vous</i>, le radical change.',
-    regle: '<p>je, tu, il, ils: Stamm von <i>ils</i> (ils prennent → prenn-). nous, vous: Stamm von <i>nous</i> (nous prenons → pren-) + -ions, -iez.</p>' },
+    regle: '<p>Wenn das Verb zwei Stämme hat (z. B. <i>venir</i>: ils <b>vienn</b>ent – nous <b>ven</b>ons), dann nimmst du für je, tu, il/elle/on und ils/elles den Stamm der ils-Form und für nous und vous den Stamm der nous-Form. Die Endungen bleiben -e, -es, -e, -ions, -iez, -ent.</p><p>Beispiel <i>venir</i>: que je <b>vienn</b>e, que tu <b>vienn</b>es, qu’il <b>vienn</b>e, qu’ils <b>vienn</b>ent – aber: que nous <b>ven</b>ions, que vous <b>ven</b>iez.</p>' },
   { titre: '4 · Verbes irréguliers ★★★', wert: 3, temps: '4 min', nombre: 10, items: () => IRREG.map(t),
     intro: 'Ces verbes ont des formes spéciales. Courage !',
     regle: `<table><tbody>
@@ -219,6 +219,7 @@ function afficher(s, i) {
     $('span', { class: 'tag' }, 'Étape ' + (i + 1) + ' / ' + ETAPES.length + (s.temps ? ' · ' + s.temps : '')),
     $('h2', null, s.titre.replace(/^\d+ · /, '')),
     s.intro ? $('p', { html: s.intro }) : null,
+    i === 0 ? Belohnung.hinweis() : null,
     s.regle ? (s.regleOuverte ? $('div', { class: 'rule', lang: 'de', html: s.regle })
       : $('details', { lang: 'de' }, $('summary', { lang: 'fr' }, 'Aide grammaticale (en allemand)'), $('div', { class: 'rule', html: s.regle }))) : null,
     ...aufgaben.map(a => a.el),

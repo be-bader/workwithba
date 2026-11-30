@@ -14,11 +14,13 @@
   var TEXT = {
     baguette: { zeichen: '🥖', eins: 'baguette', viele: 'baguettes', lang: 'fr',
       titel: function (h, m) { return 'Tu as collecté ' + h + ' ' + (h === 1 ? 'baguette' : 'baguettes') + ' sur ' + m + ' possibles !'; },
+      ansporn: function (m, h) { return 'Dans ce parcours, tu peux collecter jusqu’à <b>' + m + ' baguettes</b> ! ' + (h ? 'Tu en as déjà ' + h + '. ' : '') + 'Plus l’exercice est difficile (★, ★★, ★★★), plus il y a de baguettes.'; },
       lob: ['Continue, chaque baguette compte ! 💪', 'Bien joué ! 👍', 'Bravo, quelle boulangerie ! 🎉', 'Parfait ! Tu es le roi / la reine de la baguette ! 👑'],
       regel: 'Bonne réponse du premier coup : toutes les baguettes. Après une erreur : la moitié. Avec la solution : aucune.',
       zu: 'Fermer', etikett: 'Baguettes collectées' },
     brezel: { zeichen: '🥨', eins: 'Brezel', viele: 'Brezeln', lang: 'de',
       titel: function (h, m) { return 'Du hast ' + h + ' von ' + m + ' Brezeln gesammelt!'; },
+      ansporn: function (m, h) { return 'In diesem Lernpfad kannst du bis zu <b>' + m + ' Brezeln</b> sammeln! ' + (h ? 'Du hast schon ' + h + '. ' : '') + 'Je schwerer die Aufgabe (★, ★★, ★★★), desto mehr Brezeln gibt es.'; },
       lob: ['Weiter so – jede Brezel zählt! 💪', 'Gut gemacht! 👍', 'Super, eine ganze Bäckerei! 🎉', 'Perfekt! Alle Brezeln gesammelt! 👑'],
       regel: 'Beim ersten Versuch richtig: alle Brezeln. Nach einem Fehler: die Hälfte. Mit Lösung: keine.',
       zu: 'Schließen', etikett: 'Gesammelte Brezeln' }
@@ -61,6 +63,9 @@
       '.bl-karte .bl-leer{opacity:.25;filter:grayscale(1)}' +
       '.bl-karte p{margin:.5rem 0}.bl-karte .bl-klein{font-size:.9rem;color:#5b6170}' +
       '.bl-karte button{margin-top:10px;font:inherit;padding:.5rem 1.2rem;border-radius:999px;border:0;background:#2c3645;color:#ffd600;cursor:pointer}' +
+      '.bl-ansporn{display:flex;gap:12px;align-items:flex-start;margin:14px 0;padding:12px 16px;border-radius:16px 20px 18px 14px;' +
+      'background:#fff7cc;color:#2c3645;border:1.5px solid #f2b700}' +
+      '.bl-ansporn .bz{font-size:2rem;line-height:1}.bl-ansporn p{margin:.15rem 0;color:#2c3645}.bl-ansporn .bl-klein{font-size:.88rem;color:#5b6170}' +
       '@media (prefers-reduced-motion: reduce){.belohnung.hupf,.bl-plus{animation:none}.bl-plus{display:none}}' +
       '@media print{.belohnung,.bl-plus{display:none!important}}';
     document.head.appendChild(s);
@@ -141,6 +146,14 @@
       document.addEventListener('keydown', esc);
       document.body.appendChild(w);
       zu.focus();
+    },
+    // Ansporn für den ersten Abschnitt: wie viele Baguettes/Brezeln möglich sind und wie gezählt wird
+    hinweis: function () {
+      if (!cfg) return null;
+      var s = stand(), d = document.createElement('div');
+      d.className = 'bl-ansporn'; d.lang = t.lang;
+      d.innerHTML = '<span class="bz" aria-hidden="true">' + t.zeichen + '</span><div><p>' + t.ansporn(s.max, s.hat) + '</p><p class="bl-klein">' + t.regel + '</p></div>';
+      return d;
     },
     loeschen: function () { daten = {}; speichern(); malen(); }
   };

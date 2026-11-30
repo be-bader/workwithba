@@ -132,6 +132,7 @@ function start() {
       el('p', { class: 'uk' }, 'Подивись на малюнок. Прочитай слово. Послухай. Повтори вголос.')),
     VKL.kannSprechen ? null : el('p', { class: 'hinweis-ton' },
       'Hinweis: Dieser Browser kann nicht vorlesen. Lies die Wörter dann gemeinsam mit deiner Lehrkraft.'),
+    Belohnung.hinweis(),
     el('div', { class: 'aktionen' }, weiterKnopf('Los geht’s! →'))
   );
 }

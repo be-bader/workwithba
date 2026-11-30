@@ -205,6 +205,7 @@ function afficher(s, i) {
     $('span', { class: 'tag' }, 'Étape ' + (i + 1) + ' / ' + ETAPES.length + (s.temps ? ' · ' + s.temps : '')),
     $('h2', null, s.titre.replace(/^\d+ · /, '')),
     s.intro ? $('p', { html: s.intro }) : null,
+    i === 0 ? Belohnung.hinweis() : null,
     s.regle ? (s.regleOuverte ? $('div', { class: 'rule', lang: 'de', html: s.regle })
       : $('details', { lang: 'de' }, $('summary', { lang: 'fr' }, 'Aide grammaticale (en allemand)'), $('div', { class: 'rule', html: s.regle }))) : null,
     ...aufgaben.map(a => a.el),
