@@ -11,7 +11,7 @@ Aufbau: `README.md`.
 - Farben in Seiten mit `light-dark(hell,dunkel)` bzw. den Variablen aus brand.css.
 - Keine externen Dienste (keine Google Fonts, kein CDN, kein Tracking). Neue Dienste nur nach Ergänzung in `impressum.html`.
 - Im Fuß jeder Seite: `<p class="rechtl"><a href="/impressum">Impressum · Datenschutz</a></p>`.
-- Neuer Lernpfad: Eintrag in `KURSE` in `index.html`, README-Liste ergänzen.
+- Startseite: zwei große Kategorien in `RUBRIKEN` (VKL, Französisch). Neuer Lernpfad: Eintrag in `KURSE` in `index.html` mit passender `rubrik`, README-Liste ergänzen.
 
 ## Didaktik
 - Phasen: Einstieg/Wiederholen → Entdecken → Festhalten (Heftaufschrieb mit Musterlösung) → Üben (★/★★/★★★, Tipps, Lösungen).

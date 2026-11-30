@@ -7,7 +7,7 @@ Regeln für neue Lernpfade: `CLAUDE.md`.
 ## Struktur
 
 ```
-index.html          Startseite: baut aus der Liste KURSE Klassen, Themen, Kacheln und Suche
+index.html          Startseite: zwei große Kategorien (RUBRIKEN: VKL, Französisch), darunter aus KURSE Klassen, Themen, Kacheln und Suche
 impressum.html      Impressum und Datenschutz (Link im Fuß jeder Seite)
 404.html            Fehlerseite
 brand/brand.css     gemeinsames Design (Trikolore: Bleu #000091, Weiß, Rouge #E1000F; hell/dunkel)
@@ -16,6 +16,7 @@ brand/qr.js         QR-Code oben rechts auf jeder Seite (führt auf die Seite un
 wrangler.jsonc      Cloudflare-Worker „workwithba“ (nur statische Dateien, kein Build)
 .assetsignore       interne Dateien, die nicht ausgeliefert werden
 Franzoesisch6/      Lernpfade Französisch Klasse 6 (je eine HTML-Datei)
+VKL/                Lernpfade für die Vorbereitungsklasse (Ordner entsteht mit dem ersten Lernpfad)
 ```
 
 Jedes Fach/jede Klasse bekommt einen eigenen Ordner. Die Adresse ist der Pfad ohne `.html`,
@@ -24,7 +25,7 @@ z. B. `/Franzoesisch6/bonjour`.
 ## Neuen Lernpfad hinzufügen
 
 1. HTML-Datei in den passenden Ordner legen.
-2. In `index.html` in `KURSE` unter `seiten` eintragen (`titel`, `text`, `datei` ohne `.html`).
+2. In `index.html` in `KURSE` (mit `rubrik`: `vkl` oder `franzoesisch`) unter `seiten` eintragen (`titel`, `text`, `datei` ohne `.html`).
 3. Committen und pushen – Cloudflare veröffentlicht automatisch.
 
 ## Cloudflare einrichten (einmalig)
