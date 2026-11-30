@@ -19,6 +19,11 @@
   .choix button.juste { background: light-dark(#e0f5e8, #163a28); border-color: light-dark(#22854c, #5fd49b); color: light-dark(#125b2d, #b9f0d0); opacity: 1; }
   .choix button.faux { background: light-dark(#fdecea, #3d1c1f); border-color: var(--falsch); color: light-dark(#87261e, #ffb4b0); opacity: 1; }
   .score { font-weight: 600; margin-top: 14px; }
+  .choix button.gewaehlt { background: var(--zart); border-color: var(--acc); border-width: 2px; font-weight: 600; }
+  .zeile input.falsch { border-color: var(--falsch); }
+  .zeile input.richtig { border-color: light-dark(#22854c, #5fd49b); }
+  .pruefen { margin: 18px 0 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .pruefen .feedback { margin: 0; }
   .rule table { border-collapse: collapse; margin: 8px 0; }
   .rule td, .rule th { padding: 3px 10px 3px 0; text-align: left; vertical-align: top; }
   .rule ul { margin: .3rem 0 .6rem; padding-left: 1.2rem; }
@@ -174,10 +179,27 @@ function afficher(s, i) {
     faits++; if (premier) reussi++;
     if (s.wert) Belohnung.gutschrift('e' + i, cle, Belohnung.punkte(s.wert, fehler, loesung));
     majScore();
-    if (faits === items.length && i === ETAPES.length - 1) setTimeout(() => Belohnung.bilanz(), 700);
+    if (faits === items.length) { pruefen.disabled = true; if (i === ETAPES.length - 1) setTimeout(() => Belohnung.bilanz(), 700); }
   };
+  const aufgaben = items.map((q, k) => q.typ === 'wahl' ? itemWahl(q, k, termine) : itemTippen(q, k, termine));
+  /* Ein Knopf prüft alle Lücken der Étape; leere Lücken zählen nicht als Versuch */
+  const pruefErgebnis = $('p', { class: 'feedback', 'aria-live': 'polite' });
+  const pruefen = $('button', { type: 'button', class: 'primary' }, 'Tout vérifier');
+  pruefen.addEventListener('click', () => {
+    let leer = 0;
+    aufgaben.forEach(a => { if (a.pruefen() === 'leer') leer++; });
+    const offen = aufgaben.filter(a => !a.fertig()).length;
+    pruefErgebnis.className = 'feedback ' + (offen ? 'bad' : 'ok');
+    pruefErgebnis.textContent = offen
+      ? (aufgaben.length - offen) + ' / ' + aufgaben.length + ' correct(s)' + (leer ? ' · ' + leer + ' sans réponse' : '') + ' – corrige ce qui est en rouge et vérifie encore une fois.'
+      : 'Tout est correct !';
+    const erste = aufgaben.find(a => !a.fertig());
+    if (erste) erste.fokus();
+  });
+  const naechstes = k => { const n = aufgaben.slice(k + 1).find(a => !a.fertig()); if (n) n.fokus(); else pruefen.focus(); };
+  aufgaben.forEach((a, k) => a.weiter = () => naechstes(k));
   const suivant = i < ETAPES.length - 1
-    ? $('button', { type: 'button', class: 'primary', onclick: () => aller(i + 1) }, 'Étape suivante →')
+    ? $('button', { type: 'button', class: items.length ? null : 'primary', onclick: () => aller(i + 1) }, 'Étape suivante →')
     : $('a', { class: 'knopf primary', href: '/#franzoesisch' }, 'Tous les parcours →');
   const contenu = [
     $('span', { class: 'tag' }, 'Étape ' + (i + 1) + ' / ' + ETAPES.length + (s.temps ? ' · ' + s.temps : '')),
@@ -185,7 +207,8 @@ function afficher(s, i) {
     s.intro ? $('p', { html: s.intro }) : null,
     s.regle ? (s.regleOuverte ? $('div', { class: 'rule', lang: 'de', html: s.regle })
       : $('details', { lang: 'de' }, $('summary', { lang: 'fr' }, 'Aide grammaticale (en allemand)'), $('div', { class: 'rule', html: s.regle }))) : null,
-    ...items.map((q, k) => q.typ === 'wahl' ? itemWahl(q, k, termine) : itemTippen(q, k, termine)),
+    ...aufgaben.map(a => a.el),
+    items.length ? $('div', { class: 'pruefen' }, pruefen, pruefErgebnis) : null,
     items.length ? score : null,
     $('div', { class: 'actions' },
       items.length ? $('button', { type: 'button', onclick: () => aller(i) }, '🔁 Nouvelles questions') : null, suivant)
@@ -201,50 +224,75 @@ function itemTippen(q, k, termine) {
   const champ = $('input', { id, type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', lang: 'fr', placeholder: 'Ta réponse' });
   const retour = $('p', { class: 'feedback', 'aria-live': 'polite' });
   const solution = $('button', { type: 'button', hidden: true }, 'Voir la solution');
-  const verifier = $('button', { type: 'button', class: 'primary' }, 'Vérifier');
   const fermer = (premier, texte, loesung) => {
-    fini = true; champ.disabled = verifier.disabled = true; solution.hidden = true;
-    retour.className = 'feedback ok'; retour.textContent = texte; termine(premier, essais - (premier ? 1 : loesung ? 0 : 1), loesung, q.frage);
+    fini = true; champ.disabled = true; solution.hidden = true;
+    champ.classList.remove('falsch'); champ.classList.add('richtig');
+    retour.className = 'feedback ok'; retour.textContent = texte;
+    termine(premier, essais - (premier ? 1 : loesung ? 0 : 1), loesung, q.frage);
   };
-  const tester = () => {
-    if (fini) return;
-    const brut = norm(champ.value);
-    if (!brut) { retour.className = 'feedback bad'; retour.textContent = 'Écris d’abord ta réponse.'; return; }
-    const v = ohnePronom(brut);
-    essais++;
-    if (q.antwort.some(a => norm(a) === v || norm(a) === brut)) { fermer(essais === 1, '✓ Correct ! ' + (q.raison || '')); return; }
-    retour.className = 'feedback bad';
-    if (q.autre && norm(q.autre) === v) retour.textContent = '✗ « ' + q.autre + ' » est le bon verbe, mais pas le bon mode. ' + (q.raison || '');
-    else if (q.antwort.some(a => norm(a).normalize('NFD').replace(/[̀-ͯ]/g, '') === v.normalize('NFD').replace(/[̀-ͯ]/g, '')))
-      retour.textContent = '✗ Presque ! Vérifie les accents.';
-    else retour.textContent = '✗ Pas encore. Indice : ' + q.tipp;
-    if (essais >= 2) solution.hidden = false;
-  };
-  verifier.addEventListener('click', tester);
-  champ.addEventListener('keydown', e => { if (e.key === 'Enter') tester(); });
+  champ.addEventListener('input', () => { champ.classList.remove('falsch'); });
+  champ.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); obj.weiter(); } });
   solution.addEventListener('click', () => { champ.value = q.antwort[0]; fermer(false, 'Solution : ' + q.antwort[0] + '. ' + (q.raison || ''), true); retour.className = 'feedback'; });
-  return $('div', { class: 'q' }, $('label', { for: id, html: q.frage }), $('div', { class: 'zeile' }, champ, verifier, solution), retour);
+  const obj = {
+    el: $('div', { class: 'q' }, $('label', { for: id, html: q.frage }), $('div', { class: 'zeile' }, champ, solution), retour),
+    fertig: () => fini,
+    fokus: () => champ.focus(),
+    pruefen: () => {
+      if (fini) return 'ok';
+      const brut = norm(champ.value);
+      if (!brut) { retour.className = 'feedback'; retour.textContent = ''; return 'leer'; }
+      const v = ohnePronom(brut);
+      essais++;
+      if (q.antwort.some(a => norm(a) === v || norm(a) === brut)) { fermer(essais === 1, '✓ Correct ! ' + (q.raison || '')); return 'ok'; }
+      champ.classList.add('falsch');
+      retour.className = 'feedback bad';
+      if (q.autre && norm(q.autre) === v) retour.textContent = '✗ C’est le bon verbe, mais pas le bon mode. ' + (q.raison || '');
+      else if (q.antwort.some(a => norm(a).normalize('NFD').replace(/[̀-ͯ]/g, '') === v.normalize('NFD').replace(/[̀-ͯ]/g, '')))
+        retour.textContent = '✗ Presque ! Vérifie les accents.';
+      else retour.textContent = '✗ Pas encore. Indice : ' + q.tipp;
+      if (essais >= 2) solution.hidden = false;
+      return 'faux';
+    }
+  };
+  return obj;
 }
 
 function itemWahl(q, k, termine) {
-  let erreur = false, fehler = 0;
+  let fehler = 0, fini = false, gewaehlt = null;
   const retour = $('p', { class: 'feedback', 'aria-live': 'polite' });
-  const choix = $('div', { class: 'choix' });
-  melanger(q.optionen).forEach(o => {
-    const b = $('button', { type: 'button', lang: 'fr' }, o);
+  const choix = $('div', { class: 'choix', role: 'group' });
+  const knoepfe = melanger(q.optionen).map(o => {
+    const b = $('button', { type: 'button', lang: 'fr', 'aria-pressed': 'false' }, o);
     b.addEventListener('click', () => {
-      if (o === q.optionen[0]) {
-        b.classList.add('juste'); choix.querySelectorAll('button').forEach(x => x.disabled = true);
-        retour.className = 'feedback ok'; retour.textContent = (erreur ? '✓ Oui, maintenant c’est juste. ' : '✓ Correct ! ') + (q.raison || '');
-        termine(!erreur, fehler, false, q.frage);
-      } else {
-        erreur = true; fehler++; b.classList.add('faux'); b.disabled = true;
-        retour.className = 'feedback bad'; retour.textContent = '✗ Non. ' + (q.indice || 'Regarde bien le début de la phrase.');
-      }
+      if (fini || b.disabled) return;
+      gewaehlt = o;
+      knoepfe.forEach(x => { x.classList.toggle('gewaehlt', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      retour.className = 'feedback'; retour.textContent = '';
+      obj.weiter();
     });
     choix.append(b);
+    return b;
   });
-  return $('div', { class: 'q' }, $('p', { class: 'frage', html: q.frage }), choix, retour);
+  const obj = {
+    el: $('div', { class: 'q' }, $('p', { class: 'frage', html: q.frage }), choix, retour),
+    fertig: () => fini,
+    fokus: () => { const b = knoepfe.find(x => !x.disabled); if (b) b.focus(); },
+    pruefen: () => {
+      if (fini) return 'ok';
+      if (gewaehlt === null) { retour.className = 'feedback'; retour.textContent = ''; return 'leer'; }
+      const b = knoepfe.find(x => x.textContent === gewaehlt);
+      if (gewaehlt === q.optionen[0]) {
+        fini = true; b.classList.remove('gewaehlt'); b.classList.add('juste'); knoepfe.forEach(x => x.disabled = true);
+        retour.className = 'feedback ok'; retour.textContent = (fehler ? '✓ Oui, maintenant c’est juste. ' : '✓ Correct ! ') + (q.raison || '');
+        termine(!fehler, fehler, false, q.frage);
+        return 'ok';
+      }
+      fehler++; b.classList.remove('gewaehlt'); b.classList.add('faux'); b.disabled = true; gewaehlt = null;
+      retour.className = 'feedback bad'; retour.textContent = '✗ Non. ' + (q.indice || 'Regarde bien le début de la phrase.');
+      return 'faux';
+    }
+  };
+  return obj;
 }
 
 Belohnung.start({ art: 'baguette', name: SPEICHER.replace(/^wwb-/, ''),

@@ -19,6 +19,7 @@ Aufbau: `README.md`.
 ## Didaktik
 - Phasen: Einstieg/Wiederholen → Entdecken → Festhalten (Heftaufschrieb mit Musterlösung) → Üben (★/★★/★★★, Tipps, Lösungen).
 - Antwortreihenfolge nie fest; Prüf-Logik über Werte, nicht über Positionen.
+- Français: keine Prüf-Knöpfe je Lücke – alle Lücken einer Étape bzw. eines Abschnitts (Merksatz, Übungen) mit einem Knopf „Tout vérifier“ prüfen; leere Lücken zählen nicht als Versuch; Rückmeldung je Lücke; Enter springt zur nächsten Lücke; „Voir la solution“ nach zwei Fehlversuchen.
 - Französisch: Vokabeln mit Artikel, Aussprachehilfen, typische Fehler als Rückmeldung.
 - Französisch, Eingaben prüfen (Klasse 10): ç = c und alle Apostroph-Varianten (’ ‘ ` ´ ') gelten als gleich; Accents (é, è, ê, à, ù, î …) müssen stimmen. Groß-/Kleinschreibung und Satzzeichen am Ende egal.
 - Fortschritt nur im Browser (localStorage), keine Datenerhebung, keine echten Schülernamen.
