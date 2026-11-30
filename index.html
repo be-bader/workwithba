@@ -245,11 +245,14 @@ document.getElementById('rubriken').innerHTML = RUBRIKEN.map(r => {
 }).join('');
 
 const liste = document.getElementById('liste');
+/* Gewählte Kategorie steht direkt unter der Auswahl (auch beim Aufruf mit #franzoesisch bzw. #vkl). */
+let oben = RUBRIKEN.some(r => '#' + r.id === location.hash) ? location.hash.slice(1) : null;
+const reihenfolge = () => oben ? [...RUBRIKEN.filter(r => r.id === oben), ...RUBRIKEN.filter(r => r.id !== oben)] : RUBRIKEN;
 function bauen(filter) {
   const f = (filter || '').trim().toLowerCase();
   liste.innerHTML = '';
   let treffer = 0;
-  for (const r of RUBRIKEN) {
+  for (const r of reihenfolge()) {
     const sek = document.createElement('section');
     sek.className = 'rubrik';
     sek.id = r.id;
@@ -297,6 +300,28 @@ function bauen(filter) {
 }
 bauen();
 document.getElementById('suche').addEventListener('input', e => bauen(e.target.value));
+
+// Klick auf vkl/français: diese Sprechblase rutscht direkt unter die Auswahl (die andere darunter).
+document.getElementById('rubriken').addEventListener('click', e => {
+  const a = e.target.closest('a.rubrik-kachel');
+  if (!a) return;
+  e.preventDefault();
+  oben = a.getAttribute('href').slice(1);
+  const ziel = document.getElementById(oben);
+  if (!ziel) return;
+  history.replaceState(null, '', '#' + oben);
+  const sek = [...liste.querySelectorAll('section.rubrik')];
+  const vorher = new Map(sek.map(x => [x, x.getBoundingClientRect().top]));
+  if (liste.firstElementChild !== ziel) liste.prepend(ziel);
+  const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!ruhig) sek.forEach(x => {
+    const d = vorher.get(x) - x.getBoundingClientRect().top;
+    if (d) x.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 550, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  });
+  // Nur scrollen, wenn der Anfang der Sprechblase sonst nicht zu sehen wäre (Position ohne laufende Animation)
+  const y = ziel.offsetTop - 16;
+  if (y < scrollY || y > scrollY + innerHeight - 160) scrollTo({ top: y, behavior: ruhig ? 'auto' : 'smooth' });
+});
 
 const knoepfe = document.querySelectorAll('[data-t]');
 function markieren() { knoepfe.forEach(b => b.classList.toggle('aktiv', b.dataset.t === wwbTheme.get())); }

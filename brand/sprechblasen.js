@@ -78,8 +78,8 @@
       document.querySelectorAll('main .navgroup').forEach(el => { if (!el._kritzel) anmelden(el, { radius: 18 }); });
       return;
     }
-    document.querySelectorAll('.rubrik-kachel').forEach((el, i) => { if (!el._kritzel) anmelden(el, { radius: 32, spitze: i % 2 ? 'rechts' : 'links', abstand: 64 }); });
-    document.querySelectorAll('section.rubrik').forEach((el, i) => { if (!el._kritzel) anmelden(el, { radius: 34, spitze: i % 2 ? 'rechts' : 'links', abstand: 80 }); });
+    document.querySelectorAll('.rubrik-kachel').forEach((el, i) => { if (!el._kritzel) anmelden(el, { radius: 32, spitze: el.getAttribute('href') === '#franzoesisch' ? 'rechts' : 'links', abstand: 64 }); });
+    document.querySelectorAll('section.rubrik').forEach((el, i) => { if (!el._kritzel) anmelden(el, { radius: 34, spitze: el.id === 'franzoesisch' ? 'rechts' : 'links', abstand: 80 }); });
     document.querySelectorAll('section.rubrik .kachel').forEach(el => { if (!el._kritzel) anmelden(el, { radius: 20 }); });
   }
 
