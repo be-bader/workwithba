@@ -28,7 +28,7 @@ Franzoesisch/       Lernpfade Französisch, nach Stufe:
 VKL/                Lernpfade für die Vorbereitungsklasse, nach Niveau:
   A1.1/             Einstieg (Niveau A1.1): buchstaben-lesen.html (Buchstaben-Kombinationen), verben-lesen.html (17 Verben, ich – du – er/sie)
   A1/               Niveau A1
-  A2-B1/            Niveau A2 bis B1: wort-challenge.html (Synonyme, Ausbildung, Berufe)
+  A2-B1/            Niveau A2 bis B1: wort-challenge.html (Synonyme, Ausbildung, Berufe), satzbau.html (Verbstellung in Haupt- und Nebensätzen)
 ```
 
 Jedes Fach/jede Klasse bekommt einen eigenen Ordner. Die Adresse ist der Pfad ohne `.html`,

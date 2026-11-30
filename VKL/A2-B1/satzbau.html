@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Satzbau: Das Verb auf Platz 2 · VKL A2–B1 · workwithba</title>
+<meta name="description" content="Deutsch A2–B1 (VKL): Satzbau in Haupt- und Nebensätzen entdecken – Verbzweitstellung, Satzklammer, Fragen, Nebensätze mit weil, dass, wenn, obwohl. Merksatz und Satzteile ordnen.">
+<script src="/brand/theme.js"></script>
+<script src="/brand/qr.js" defer></script>
+<script src="/brand/sprechblasen.js" defer></script>
+<script src="/brand/vkl.js"></script>
+<style>
+  /* Satzglieder als Bausteine */
+  .saetze { display: grid; gap: 14px; margin: 14px 0; }
+  .satzzeile { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; padding: 10px 12px; border-radius: 14px; background: var(--zart); }
+  .baustein {
+    position: relative; font: inherit; font-size: 1.12rem; line-height: 1.3; min-height: 46px;
+    padding: .45rem .9rem; border-radius: 12px; border: 2px solid var(--linie);
+    background: var(--flaeche); color: var(--text); cursor: pointer;
+  }
+  .baustein:hover:not(:disabled) { border-color: var(--acc); }
+  .baustein:disabled { cursor: default; opacity: 1; }
+  .baustein.verb { background: light-dark(#fff1c2, #5a4416); border-color: var(--sonne); font-weight: 600; }
+  .baustein.daneben { border-color: var(--falsch); animation: wackeln .3s; }
+  .baustein .pos {
+    position: absolute; top: -.75rem; left: 50%; transform: translateX(-50%);
+    font-size: .78rem; font-weight: 600; min-width: 1.5rem; padding: 0 .35rem; border-radius: 999px;
+    background: var(--acc); color: var(--auf-acc); text-align: center; line-height: 1.4;
+  }
+  .satzzeile.mitpos { padding-top: 18px; }
+  .zeichen { font-size: 1.4rem; font-weight: 600; align-self: center; }
+  @keyframes wackeln { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+  @media (prefers-reduced-motion: reduce) { .baustein.daneben { animation: none; } }
+
+  /* Ordnen */
+  .ablage { min-height: 70px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px;
+    border: 2px dashed var(--acc); border-radius: 14px; background: var(--flaeche); margin: 10px 0; }
+  .ablage .leer { color: var(--leise); }
+  .vorrat { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; min-height: 50px; }
+  .ablage.ok { border-style: solid; border-color: light-dark(#22854c, #5fd49b); background: light-dark(#e0f5e8, #163a28); }
+  .tipp { background: var(--zart); border-radius: 12px; padding: 10px 14px; margin: 10px 0; }
+
+  /* Merksatz */
+  .merksatz ol { padding-left: 1.3rem; margin: .4rem 0; }
+  .merksatz li { margin: .55rem 0; line-height: 1.9; }
+  .merksatz select { font: inherit; font-size: 1rem; padding: .2rem .4rem; border-radius: 8px; border: 2px solid var(--acc); background: var(--flaeche); color: var(--text); }
+  .merksatz select.richtig { border-color: light-dark(#22854c, #5fd49b); background: light-dark(#e0f5e8, #163a28); }
+  .merksatz select.falsch { border-color: var(--falsch); background: light-dark(#fdecea, #3d1c1f); }
+  .heft { background: light-dark(#fffdf3, #2c2430); border: 2px solid var(--sonne); border-radius: 14px; padding: 14px 18px; margin: 14px 0; }
+  .heft h3 { margin-top: 0; }
+  .heft p { margin: .35rem 0; }
+  .heft .bsp { padding-left: 1rem; }
+  .v { background: light-dark(#fff1c2, #5a4416); border-radius: 4px; padding: 0 .2rem; font-weight: 600; }
+  .zahl1 { font-size: .8rem; vertical-align: super; color: var(--acc); font-weight: 600; }
+  .frage-entdecken { margin-top: 16px; }
+  @media print { .stationen, .aktionen, .qr-ecke, header .zurueck { display: none !important; } }
+</style>
+<link rel="stylesheet" href="/brand/brand.css">
+<link rel="stylesheet" href="/brand/lernpfad.css">
+<link rel="stylesheet" href="/brand/vkl.css">
+</head>
+<body>
+<div class="tricolore" aria-hidden="true"></div>
+<header class="kopf lp"><div class="wrap">
+  <p class="zurueck"><a href="/#vkl">← Alle Lernpfade</a></p>
+  <small>DEUTSCH · VKL · A2–B1 · CA. 60 MIN</small>
+  <h1>Satzbau: Das Verb auf Platz 2</h1>
+  <p class="unter">Hauptsatz · Satzklammer · Fragen · Nebensatz · Satzteile ordnen</p>
+</div></header>
+
+<main>
+  <nav class="stationen" id="stationen" aria-label="Stationen"></nav>
+  <article id="app"></article>
+</main>
+
+<footer><div class="wrap">
+  <p>Dein Lernfortschritt wird nur in deinem Browser gespeichert.</p>
+  <p class="rechtl"><a href="/impressum">Impressum · Datenschutz</a></p>
+</div></footer>
+
+<script>
+'use strict';
+const { el, mischen } = VKL;
+
+/* Schreibweise der Bausteine (Satzglieder):
+   *  konjugiertes Verb im Hauptsatz      +  zweiter Verbteil (Satzende)
+   ^  Konjunktion am Anfang des Nebensatzes   ~  Verb am Ende des Nebensatzes   =  Subjekt
+   Alle Personen sind frei erfunden. */
+
+/* ---------- Entdecken: Sätze (Satzglieder durch | getrennt) ---------- */
+const E_HAUPT = [
+  'Milan|*spielt|am Samstag|Fußball.',
+  'Am Samstag|*spielt|Milan|Fußball.',
+  'Nach dem Training|*isst|die Mannschaft|zusammen|Pizza.',
+  'Heute Abend|*zockt|Arda|mit seinem Cousin|ein Rennspiel.',
+  'Mein Bruder|*fährt|jeden Tag|mit dem Skateboard|zur Schule.'
+];
+const E_KLAMMER = [
+  'Bohdan|*will|heute Abend|ins Fitnessstudio|+gehen.',
+  'Wir|*haben|gestern|3:1|+gewonnen.',
+  'Das Spiel|*fängt|um 18 Uhr|+an.',
+  'Jonas|*muss|vor dem Spiel|sein Handy|+aufladen.'
+];
+const E_FRAGEN = [
+  '*Kommst|du|heute|zum Training?',
+  'Wann|*beginnt|das Spiel?',
+  'Wer|*hat|das Tor|+geschossen?',
+  '*Hast|du|die Hausaufgaben|schon|+gemacht?'
+];
+const E_NEBEN = [
+  'Ich|bleibe|heute|zu Hause,|^weil|mein Knie|~wehtut.',
+  'Emir|sagt,|^dass|das neue Spiel|richtig gut|~ist.',
+  'Wir|spielen|draußen,|^obwohl|es|sehr kalt|~ist.',
+  '^Wenn|es|~regnet,|fällt|das Training|aus.'
+];
+
+/* ---------- Üben: Satzteile ordnen ----------
+   hs = Hauptsatz in einer richtigen Reihenfolge, ns = Nebensatz (falls vorhanden),
+   ns: 'hinten' | 'vorne' | 'beide' (wo der Nebensatz stehen darf), art: 'aussage' | 'ja' | 'w',
+   vorfeld: erlaubte Satzteile auf Position 1 (sonst jeder). Mustersatz: Subjekt vor den anderen Satzteilen. */
+const U_HAUPT = [
+  { hs: ['=Milan', '*trainiert', 'dreimal pro Woche', 'im Verein'] },
+  { hs: ['=ich', '*zocke', 'nach den Hausaufgaben', 'mit meinem Cousin'] },
+  { hs: ['=unser Trainer', '*pfeift', 'beim Training', 'sehr laut'] },
+  { hs: ['=Arda', '*fährt', 'jeden Morgen', 'mit dem Skateboard', 'zur Schule'] },
+  { hs: ['=es', '*gibt', 'heute', 'in der Mensa', 'Pizza'] },
+  { hs: ['=mein Bruder', '*schaut', 'jeden Abend', 'Basketball-Videos'] },
+  { hs: ['=wir', '*fliegen', 'in den Ferien', 'zu meinen Großeltern'] },
+  { hs: ['=der Akku von meinem Handy', '*hält', 'nur noch zwei Stunden'] }
+];
+const U_KLAMMER = [
+  { hs: ['=Bohdan', '*will', 'heute Abend', 'ins Fitnessstudio', '+gehen'] },
+  { hs: ['=wir', '*haben', 'gestern', '3:1', '+gewonnen'] },
+  { hs: ['=das Spiel', '*fängt', 'um 18 Uhr', '+an'] },
+  { hs: ['=Jonas', '*muss', 'vor dem Spiel', 'sein Handy', '+aufladen'] },
+  { hs: ['=ich', '*kann', 'am Wochenende', 'leider', '+nicht mitkommen'] },
+  { hs: ['=Dima', '*hat', 'im Turnier', 'drei Tore', '+geschossen'] },
+  { hs: ['=der Bus', '*kommt', 'heute', 'zehn Minuten zu spät', '+an'] },
+  { hs: ['=du', '*darfst', 'im Unterricht', 'dein Handy', '+nicht benutzen'] },
+  { hs: ['=Karim', '*ist', 'am Sonntag', 'mit dem Fahrrad', 'zum Badesee', '+gefahren'] }
+];
+const U_FRAGEN = [
+  { art: 'ja', hs: ['*spielst', '=du', 'heute', 'mit uns', 'Basketball'] },
+  { art: 'w', hs: ['wann', '*beginnt', '=das Training'] },
+  { art: 'w', hs: ['=wer', '*hat', 'das Tor', '+geschossen'] },
+  { art: 'ja', hs: ['*kommst', '=du', 'morgen', 'zum Spiel', '+mit'] },
+  { art: 'w', hs: ['wie lange', '*darfst', '=du', 'am Abend', '+zocken'] },
+  { art: 'w', hs: ['warum', '*bist', '=du', 'heute', 'so müde'] },
+  { art: 'ja', hs: ['*hast', '=du', 'die Hausaufgaben', 'schon', '+gemacht'] }
+];
+const U_NEBEN = [
+  { hs: ['=ich', '*bleibe', 'heute', 'zu Hause'], ns: ['^weil', '=mein Knie', '~wehtut'], wo: 'beide' },
+  { hs: ['=Emir', '*sagt'], ns: ['^dass', '=das neue Spiel', 'richtig gut', '~ist'], wo: 'hinten' },
+  { hs: ['=das Training', '*fällt', '+aus'], ns: ['^wenn', '=es', '~regnet'], wo: 'beide' },
+  { hs: ['=wir', '*spielen', 'draußen'], ns: ['^obwohl', '=es', 'sehr kalt', '~ist'], wo: 'beide' },
+  { hs: ['=ich', '*brauche', 'ein neues Handy'], ns: ['^weil', '=mein Display', 'kaputt', '~ist'], wo: 'beide' },
+  { hs: ['=Leon', '*hofft'], ns: ['^dass', '=er', 'am Samstag', '~spielen darf'], wo: 'hinten' },
+  { hs: ['=meine Mutter', '*wird', 'sauer'], ns: ['^wenn', '=ich', 'zu spät', 'nach Hause', '~komme'], wo: 'beide', vorfeld: ['meine Mutter'] },
+  { hs: ['=Arda', '*macht', 'ein Praktikum', 'in einer Autowerkstatt'], ns: ['^weil', '=er', 'später', 'Kfz-Mechatroniker', '~werden will'], wo: 'beide' }
+];
+
+/* ---------- Abschlusstest: Welcher Satz ist richtig? (erste Antwort = richtig) ---------- */
+const TEST = [
+  ['Am Freitag spielen wir gegen die 8b.', 'Am Freitag wir spielen gegen die 8b.', 'Wir am Freitag spielen gegen die 8b.'],
+  ['Nach der Schule geht Kemal ins Fitnessstudio.', 'Nach der Schule Kemal geht ins Fitnessstudio.', 'Nach der Schule Kemal ins Fitnessstudio geht.'],
+  ['Ich will mir ein neues Fahrrad kaufen.', 'Ich will kaufen mir ein neues Fahrrad.', 'Ich mir will ein neues Fahrrad kaufen.'],
+  ['Gestern hat Dima zwei Tore geschossen.', 'Gestern hat Dima geschossen zwei Tore.', 'Gestern Dima hat zwei Tore geschossen.'],
+  ['Wann fängt das Spiel an?', 'Wann das Spiel fängt an?', 'Wann fängt an das Spiel?'],
+  ['Hast du schon gegessen?', 'Du hast schon gegessen?', 'Hast schon du gegessen?'],
+  ['Ich komme nicht mit, weil ich keine Zeit habe.', 'Ich komme nicht mit, weil ich habe keine Zeit.', 'Ich komme nicht mit, weil habe ich keine Zeit.'],
+  ['Wenn ich Zeit habe, gehe ich skaten.', 'Wenn ich Zeit habe, ich gehe skaten.', 'Wenn ich habe Zeit, gehe ich skaten.'],
+  ['Leon sagt, dass das Training heute ausfällt.', 'Leon sagt, dass das Training fällt heute aus.', 'Leon sagt, dass fällt das Training heute aus.'],
+  ['Ich spiele gern Basketball, aber mein Bruder mag lieber Fußball.', 'Ich spiele gern Basketball, aber mein Bruder lieber Fußball mag.', 'Ich spiele gern Basketball, aber mag mein Bruder lieber Fußball.'],
+  ['Obwohl es regnet, trainieren wir draußen.', 'Obwohl es regnet, wir trainieren draußen.', 'Obwohl regnet es, trainieren wir draußen.'],
+  ['Ich bleibe zu Hause, denn ich bin krank.', 'Ich bleibe zu Hause, denn ich krank bin.', 'Ich bleibe zu Hause, denn bin ich krank.']
+];
+
+/* ---------- Merksatz (Lücken mit Auswahl) ---------- */
+const POS = ['Position 1', 'Position 2', 'am Satzende'];
+const MERKSATZ = [
+  ['Im Aussagesatz steht das konjugierte Verb immer auf ', ['Position 2', 'Position 1', 'am Satzende'], '. Eine Position kann aus mehreren Wörtern bestehen (z. B. „am Samstag“).'],
+  ['Hat das Verb zwei Teile (Modalverb, Perfekt, trennbares Verb), steht Teil 1 auf Position 2 und Teil 2 ', ['am Satzende', 'auf Position 3', 'auf Position 1'], '. Das ist die Satzklammer.'],
+  ['Bei Ja/Nein-Fragen steht das Verb auf ', ['Position 1', 'Position 2', 'am Satzende'], '. Bei W-Fragen (wann, wer, warum …) steht es auf Position 2.'],
+  ['Im Nebensatz mit weil, dass, wenn, obwohl steht das konjugierte Verb ', ['am Satzende', 'auf Position 2', 'auf Position 1'], '.'],
+  ['Steht der Nebensatz vorne, ist der ganze Nebensatz Position 1. Nach dem Komma kommt sofort ', ['das Verb', 'das Subjekt', 'ein Nomen'], '.'],
+  ['Nach und, aber, oder, denn bleibt das Verb auf ', ['Position 2', 'am Satzende', 'Position 1'], '.']
+];
+
+const STATIONEN = [
+  { titel: 'Start', zeigen: start },
+  { titel: '1 · Entdecken: Hauptsatz', zeigen: () => entdecken(1, {
+      text: 'Lies die Sätze. Klicke in jedem Satz auf das Verb.', saetze: E_HAUPT, rollen: '*',
+      frage: 'Was fällt dir auf? Zähle die Positionen (Satzglieder).',
+      antworten: ['Das Verb steht immer auf Position 2.', 'Das Verb steht immer am Satzende.', 'Das Subjekt steht immer auf Position 1.'],
+      erklaerung: 'Genau! Position 1 kann sich ändern (Milan, Am Samstag, Nach dem Training …). Das Verb bleibt auf Position 2. Achtung: Eine Position kann aus mehreren Wörtern bestehen.' }) },
+  { titel: '2 · Entdecken: Satzklammer', zeigen: () => entdecken(2, {
+      text: 'In diesen Sätzen hat das Verb zwei Teile. Klicke auf beide Teile.', saetze: E_KLAMMER, rollen: '*+',
+      frage: 'Wo stehen die beiden Verbteile?',
+      antworten: ['Teil 1 auf Position 2, Teil 2 am Satzende.', 'Beide Teile stehen zusammen auf Position 2.', 'Teil 1 am Satzende, Teil 2 auf Position 2.'],
+      erklaerung: 'Richtig! Die zwei Verbteile bilden eine Klammer um den Satz: die Satzklammer. So ist es bei Modalverben (will … gehen), im Perfekt (haben … gewonnen) und bei trennbaren Verben (fängt … an).' }) },
+  { titel: '3 · Entdecken: Fragen', zeigen: () => entdecken(3, {
+      text: 'Klicke in jeder Frage auf das konjugierte Verb.', saetze: E_FRAGEN, rollen: '*',
+      frage: 'Wo steht das Verb in der Frage?',
+      antworten: ['Ja/Nein-Frage: Position 1 · W-Frage: Position 2', 'Immer auf Position 2', 'Immer am Satzende'],
+      erklaerung: 'Super! „Kommst du …?“ – darauf antwortet man mit Ja oder Nein: Verb auf Position 1. „Wann beginnt …?“ – mit Fragewort: Das Fragewort ist Position 1, das Verb Position 2. Ein zweiter Verbteil steht auch hier am Ende.' }) },
+  { titel: '4 · Entdecken: Nebensatz', zeigen: () => entdecken(4, {
+      text: 'Jeder Satz hat einen Nebensatz (mit weil, dass, obwohl, wenn). Klicke auf das Verb im Nebensatz.', saetze: E_NEBEN, rollen: '~',
+      frage: 'Wo steht das Verb im Nebensatz?',
+      antworten: ['Am Ende des Nebensatzes', 'Auf Position 2 im Nebensatz', 'Direkt nach weil, dass, wenn …'],
+      erklaerung: 'Richtig! Im Nebensatz wandert das Verb ans Ende. Schau dir den letzten Satz an: „Wenn es regnet, fällt das Training aus.“ Der ganze Nebensatz ist Position 1 – deshalb kommt nach dem Komma sofort das Verb (Position 2).',
+      extra: () => el('div', { class: 'merke' },
+        el('h3', null, 'Und was ist mit und, aber, oder, denn?'),
+        el('p', null, 'Nach diesen Wörtern ändert sich nichts. Das Verb bleibt auf Position 2:'),
+        el('p', null, 'Ich spiele gern Basketball, ', el('b', null, 'aber'), ' mein Bruder ', el('span', { class: 'v' }, 'mag'), ' lieber Fußball.'),
+        el('p', null, 'Ich bleibe zu Hause, ', el('b', null, 'denn'), ' ich ', el('span', { class: 'v' }, 'bin'), ' krank.')) }) },
+  { titel: '5 · Festhalten: Merksatz', zeigen: merksatz },
+  { titel: '6 · Ordnen: Hauptsatz ★', zeigen: () => ordnenStation(6, U_HAUPT, 'Bilde einen richtigen Satz. Klicke die Satzteile in der richtigen Reihenfolge an. Es gibt oft mehrere richtige Lösungen.') },
+  { titel: '7 · Ordnen: Satzklammer ★★', zeigen: () => ordnenStation(7, U_KLAMMER, 'Das Verb hat zwei Teile. Denke an die Satzklammer!') },
+  { titel: '8 · Ordnen: Fragen ★★', zeigen: () => ordnenStation(8, U_FRAGEN, 'Bilde eine Frage. Ja/Nein-Frage oder W-Frage?') },
+  { titel: '9 · Ordnen: Nebensatz ★★★', zeigen: () => ordnenStation(9, U_NEBEN, 'Bilde einen Satz mit Hauptsatz und Nebensatz. Das Komma setzt die Seite automatisch. Der Nebensatz darf oft vorne oder hinten stehen.') },
+  { titel: '10 · Abschlusstest ★★★', zeigen: abschlusstest }
+];
+const speicher = VKL.speicher('vkl-a2b1-satzbau');
+const app = document.getElementById('app');
+const fuellen = (...teile) => app.replaceChildren(...teile.filter(t => t !== null && t !== undefined && t !== false));
+let station = 0;
+
+function navZeigen() {
+  document.getElementById('stationen').replaceChildren(...STATIONEN.map((s, i) => {
+    const fertig = i > 0 && speicher.lesen('s' + i, null) !== null;
+    return el('button', { type: 'button', class: i === station ? 'active' : '', 'aria-current': i === station ? 'step' : null,
+      onclick: () => gehe(i) }, s.titel, fertig ? el('span', { class: 'haken', 'aria-label': ' erledigt' }, ' ✓') : null);
+  }));
+}
+function gehe(i) {
+  station = i;
+  navZeigen();
+  STATIONEN[i].zeigen();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function erledigt(i, punkte) {
+  const alt = speicher.lesen('s' + i, null);
+  if (alt === null || punkte > alt) speicher.schreiben('s' + i, punkte);
+  navZeigen();
+}
+function weiterKnopf(text) {
+  return el('button', { type: 'button', class: 'primary gross', onclick: () => gehe(Math.min(station + 1, STATIONEN.length - 1)) }, text || 'Weiter →');
+}
+const titelVon = nr => STATIONEN[nr].titel.replace(/^\d+ · /, '').replace(/ ★+$/, '');
+const gross = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+/* Baustein-Text ohne Markierung, Rolle aus dem ersten Zeichen */
+function baustein(roh) {
+  const rolle = '*+^~='.includes(roh[0]) ? roh[0] : '';
+  return { rolle, text: rolle ? roh.slice(1) : roh };
+}
+
+/* ---------- Start ---------- */
+function start() {
+  fuellen(
+    el('h2', null, 'Wo steht das Verb? 🤔'),
+    el('p', { class: 'gross-text' }, 'Im Deutschen hat das Verb einen festen Platz im Satz.'),
+    el('p', null, 'In diesem Lernpfad entdeckst du die Regeln selbst. Dann schreibst du einen Merksatz in dein Heft. Zum Schluss baust du Sätze aus Satzteilen – über Fußball, Zocken, Training, Handy und Praktikum.'),
+    el('div', { class: 'merke' },
+      el('h3', null, 'So geht es'),
+      el('p', null, '🔍 Stationen 1–4: Entdecken – klicke auf die Verben und finde die Regel.'),
+      el('p', null, '✍️ Station 5: Merksatz ergänzen und ins Heft schreiben.'),
+      el('p', null, '🧩 Stationen 6–9: Satzteile ordnen (★ leicht bis ★★★ schwer).'),
+      el('p', null, '🏁 Station 10: Abschlusstest.')),
+    el('p', null, 'Ein Satzteil (Satzglied) = eine Position. „Am Samstag“ sind zwei Wörter, aber nur eine Position.'),
+    el('div', { class: 'aktionen' }, weiterKnopf('Los geht’s! →'))
+  );
+}
+
+/* ---------- Entdecken ---------- */
+function entdecken(nr, o) {
+  const zeilen = o.saetze.map(s => s.split('|').map(baustein));
+  const zuFinden = zeilen.reduce((n, z) => n + z.filter(b => (b.rolle && o.rollen.includes(b.rolle))).length, 0);
+  let gefunden = 0, fehler = 0;
+  const rueck = el('p', { class: 'rueck', 'aria-live': 'polite' });
+  const unten = el('div');
+  const liste = el('div', { class: 'saetze' }, ...zeilen.map(z => {
+    const zeile = el('div', { class: 'satzzeile' });
+    z.forEach(b => {
+      const knopf = el('button', { type: 'button', class: 'baustein' }, b.text);
+      knopf.addEventListener('click', () => {
+        if (knopf.disabled) return;
+        if ((b.rolle && o.rollen.includes(b.rolle))) {
+          knopf.classList.add('verb'); knopf.disabled = true; gefunden++;
+          rueck.className = 'rueck ok'; rueck.textContent = '✓ Richtig, das ist ein Verb' + (gefunden < zuFinden ? '. Weiter so!' : '.');
+          if (gefunden === zuFinden) fertig();
+        } else {
+          fehler++;
+          knopf.classList.remove('daneben'); void knopf.offsetWidth; knopf.classList.add('daneben');
+          rueck.className = 'rueck nein';
+          rueck.textContent = '✗ Das ist kein ' + (o.rollen === '~' ? 'Verb im Nebensatz' : 'Verb') + '. Das Verb sagt, was jemand macht oder was passiert.';
+        }
+      });
+      zeile.append(knopf);
+    });
+    return zeile;
+  }));
+  function fertig() {
+    // Positionen anzeigen (Hauptsätze und Fragen) – im Nebensatz-Beispiel nicht nötig
+    if (o.rollen !== '~') liste.querySelectorAll('.satzzeile').forEach(z => {
+      z.classList.add('mitpos');
+      [...z.children].forEach((k, i) => k.prepend(el('span', { class: 'pos', 'aria-hidden': 'true' }, i + 1)));
+    });
+    rueck.textContent = '✓ Du hast alle Verben gefunden!';
+    const wahl = el('div', { class: 'wahl' });
+    const erkl = el('p', { class: 'rueck', 'aria-live': 'polite' });
+    let versuche = 0;
+    mischen(o.antworten).forEach(a => {
+      const b = el('button', { type: 'button', class: 'antwort' }, a);
+      b.addEventListener('click', () => {
+        if (a === o.antworten[0]) {
+          b.classList.add('richtig'); wahl.querySelectorAll('button').forEach(k => k.disabled = true);
+          erkl.className = 'rueck ok'; erkl.textContent = '✓ ' + o.erklaerung;
+          erledigt(nr, Math.max(0, zuFinden - fehler) + (versuche === 0 ? 1 : 0));
+          unten.append(...[o.extra ? o.extra() : null, el('div', { class: 'aktionen' }, weiterKnopf())].filter(Boolean));
+        } else {
+          versuche++; b.classList.add('falsch'); b.disabled = true;
+          erkl.className = 'rueck nein'; erkl.textContent = '✗ Schau noch einmal auf die gelb markierten Verben und die Zahlen.';
+        }
+      });
+      wahl.append(b);
+    });
+    unten.append(el('div', { class: 'frage-entdecken' }, el('h3', null, o.frage), wahl, erkl));
+  }
+  fuellen(el('h2', null, titelVon(nr)), el('p', null, o.text), liste, rueck, unten);
+}
+
+/* ---------- Merksatz ---------- */
+function merksatz() {
+  const auswahl = [];
+  const liste = el('ol', null, ...MERKSATZ.map(([vor, optionen, nach]) => {
+    const s = el('select', { 'aria-label': 'Lücke' }, el('option', { value: '' }, '– wählen –'),
+      ...mischen(optionen).map(x => el('option', { value: x }, x)));
+    s.dataset.richtig = optionen[0];
+    s.addEventListener('change', () => s.classList.remove('richtig', 'falsch'));
+    auswahl.push(s);
+    return el('li', null, vor, s, nach);
+  }));
+  const rueck = el('p', { class: 'rueck', 'aria-live': 'polite' });
+  const heft = el('div');
+  function zeigeHeft() {
+    heft.replaceChildren(heftaufschrieb(), el('div', { class: 'aktionen' },
+      el('button', { type: 'button', onclick: () => window.print() }, '🖨️ Drucken'),
+      el('button', { type: 'button', class: 'primary gross', onclick: () => { erledigt(5, MERKSATZ.length); gehe(6); } }, 'Ich habe den Merksatz abgeschrieben ✓')));
+    heft.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  let versuche = 0;
+  const pruefen = el('button', { type: 'button', class: 'primary' }, 'Prüfen');
+  pruefen.addEventListener('click', () => {
+    let ok = 0;
+    auswahl.forEach(s => { const r = s.value === s.dataset.richtig; s.classList.toggle('richtig', r); s.classList.toggle('falsch', !r); if (r) ok++; });
+    versuche++;
+    if (ok === auswahl.length) { rueck.className = 'rueck ok'; rueck.textContent = '✓ Alles richtig! Schreibe jetzt den Merksatz mit den Beispielen in dein Heft.'; zeigeHeft(); }
+    else {
+      rueck.className = 'rueck nein';
+      rueck.textContent = '✗ ' + ok + ' von ' + auswahl.length + ' richtig. Die roten Lücken stimmen noch nicht. Tipp: Schau in den Stationen 1–4 nach.';
+      if (versuche >= 2 && !loesung.isConnected) pruefen.after(loesung);
+    }
+  });
+  const loesung = el('button', { type: 'button', onclick: () => {
+    auswahl.forEach(s => { s.value = s.dataset.richtig; s.classList.add('richtig'); s.classList.remove('falsch'); });
+    rueck.className = 'rueck ok'; rueck.textContent = 'Lösung eingesetzt. Lies den Merksatz genau und schreibe ihn ab.'; zeigeHeft();
+  } }, 'Lösung zeigen');
+  fuellen(
+    el('h2', null, 'Festhalten: Merksatz'),
+    el('p', null, 'Ergänze die Lücken. Wenn alles stimmt, bekommst du den Heftaufschrieb mit Beispielen.'),
+    el('div', { class: 'merke merksatz' }, el('h3', null, 'Merksatz: Wo steht das Verb?'), liste),
+    el('div', { class: 'aktionen' }, pruefen), rueck, heft);
+}
+function heftaufschrieb() {
+  const v = t => el('span', { class: 'v' }, t);
+  const p = (...k) => el('p', { class: 'bsp' }, ...k);
+  return el('div', { class: 'heft' },
+    el('h3', null, '✍️ Heftaufschrieb: Satzbau – Wo steht das Verb?'),
+    el('p', null, el('b', null, '1. Aussagesatz: '), 'Das konjugierte Verb steht immer auf Position 2.'),
+    p('Milan ', v('spielt'), ' am Samstag Fußball. / Am Samstag ', v('spielt'), ' Milan Fußball.'),
+    el('p', null, el('b', null, '2. Satzklammer: '), 'Hat das Verb zwei Teile, steht Teil 1 auf Position 2, Teil 2 am Satzende.'),
+    p('Bohdan ', v('will'), ' heute ins Fitnessstudio ', v('gehen'), '. (Modalverb)'),
+    p('Wir ', v('haben'), ' gestern 3:1 ', v('gewonnen'), '. (Perfekt)'),
+    p('Das Spiel ', v('fängt'), ' um 18 Uhr ', v('an'), '. (trennbares Verb)'),
+    el('p', null, el('b', null, '3. Fragen: '), 'Ja/Nein-Frage → Verb auf Position 1. W-Frage → Verb auf Position 2.'),
+    p(v('Kommst'), ' du heute zum Training? / Wann ', v('beginnt'), ' das Spiel?'),
+    el('p', null, el('b', null, '4. Nebensatz '), '(weil, dass, wenn, obwohl …): Das konjugierte Verb steht am Ende.'),
+    p('Ich bleibe zu Hause, weil mein Knie ', v('wehtut'), '.'),
+    el('p', null, el('b', null, '5. Nebensatz vorne: '), 'Der Nebensatz ist Position 1 → nach dem Komma kommt sofort das Verb.'),
+    p('Wenn es ', v('regnet'), ', ', v('fällt'), ' das Training aus.  (Verb, Verb)'),
+    el('p', null, el('b', null, '6. und, aber, oder, denn: '), 'Das Verb bleibt auf Position 2.'),
+    p('Ich bleibe zu Hause, denn ich ', v('bin'), ' krank.'));
+}
+
+/* ---------- Ordnen ---------- */
+function aufgabeBauen(roh) {
+  const hs = roh.hs.map(baustein), ns = roh.ns ? roh.ns.map(baustein) : null;
+  let id = 0;
+  hs.forEach(b => { b.id = id++; b.teil = 'hs'; });
+  if (ns) ns.forEach(b => { b.id = id++; b.teil = 'ns'; });
+  return { hs, ns, art: roh.art || 'aussage', wo: roh.wo || 'hinten', vorfeld: roh.vorfeld || null, alle: hs.concat(ns || []) };
+}
+/* Satz aus der Reihenfolge der Bausteine bilden (Komma zwischen Haupt- und Nebensatz, Satzzeichen am Ende) */
+function satzText(a, folge) {
+  const teile = [];
+  folge.forEach((b, i) => {
+    let t = b.text;
+    const naechster = folge[i + 1];
+    if (naechster && b.teil !== naechster.teil) t += ',';
+    teile.push(t);
+  });
+  let s = teile.join(' ');
+  return gross(s) + (a.art === 'aussage' ? '.' : '?');
+}
+function musterloesung(a) {
+  const folge = a.ns && a.wo === 'vorne' ? [...a.ns, a.hs.find(b => b.rolle === '*'), ...a.hs.filter(b => b.rolle !== '*')] : [...a.hs, ...(a.ns || [])];
+  return satzText(a, folge);
+}
+/* Prüfen über Regeln: liefert null (richtig), einen Hinweis zum typischen Fehler (Text)
+   oder { anders: true } – Verbstellung richtig, nur die übrigen Satzteile in ungewöhnlicher Reihenfolge (zählt als richtig). */
+function pruefeFolge(a, folge) {
+  let hs = folge, nsVorne = false;
+  if (a.ns) {
+    const idx = folge.map((b, i) => b.teil === 'ns' ? i : -1).filter(i => i >= 0);
+    const zusammen = idx[idx.length - 1] - idx[0] === idx.length - 1;
+    const nsFolge = idx.map(i => folge[i]);
+    if (!zusammen) return 'Der Nebensatz gehört zusammen. Er beginnt mit „' + a.ns[0].text + '“ und darf nicht vom Hauptsatz unterbrochen werden.';
+    if (nsFolge[0].rolle !== '^') return 'Der Nebensatz beginnt mit „' + a.ns[0].text + '“.';
+    if (nsFolge[nsFolge.length - 1].rolle !== '~') return 'Im Nebensatz steht das Verb am Ende. Wo ist „' + a.ns.find(b => b.rolle === '~').text + '“?';
+    const nsSubj = a.ns.find(b => b.rolle === '=');
+    if (nsSubj && nsFolge[1] !== nsSubj) return 'Im Nebensatz steht das Subjekt („' + nsSubj.text + '“) direkt nach „' + a.ns[0].text + '“.';
+    var nsAnders = nsFolge.some((b, i) => b !== a.ns[i]);
+    nsVorne = idx[0] === 0;
+    if (!nsVorne && idx[idx.length - 1] !== folge.length - 1) return 'Der Nebensatz steht vor oder nach dem Hauptsatz – nicht in der Mitte.';
+    if (nsVorne && a.wo === 'hinten') return 'Hier passt der Nebensatz nur hinter den Hauptsatz: „' + gross(a.hs.map(b => b.text).join(' ')) + ', ' + a.ns[0].text + ' …“';
+    hs = folge.filter(b => b.teil === 'hs');
+  }
+  const v = hs.findIndex(b => b.rolle === '*');
+  const vText = a.hs.find(b => b.rolle === '*').text;
+  // Wo muss das Verb stehen?
+  if (nsVorne) { if (v !== 0) return 'Der Nebensatz steht vorne – er ist Position 1. Deshalb kommt nach dem Komma sofort das Verb „' + vText + '“.'; }
+  else if (a.art === 'ja') { if (v !== 0) return 'Bei einer Ja/Nein-Frage steht das Verb „' + vText + '“ auf Position 1.'; }
+  else if (v !== 1) return 'Achte auf das Verb „' + vText + '“: Es muss auf Position 2 stehen.' + (v > 1 ? ' Vor dem Verb steht nur ein Satzteil.' : '');
+  if (a.art === 'w' && hs[0] !== a.hs[0]) return 'Bei einer W-Frage steht das Fragewort („' + a.hs[0].text + '“) auf Position 1.';
+  if (a.vorfeld && !nsVorne && !a.vorfeld.includes(hs[0].text)) return 'Das Verb steht richtig! 👍 Beginne den Satz aber besser mit „' + gross(a.vorfeld[0]) + '“.';
+  const subj = a.hs.find(b => b.rolle === '=');
+  if (subj && hs[0] !== subj) {
+    const nach = hs[hs.indexOf(hs.find(b => b.rolle === '*')) + 1];
+    if (nach !== subj) return 'Das Verb steht richtig! 👍 Aber das Subjekt („' + subj.text + '“) steht direkt nach dem Verb.';
+  }
+  const v2 = a.hs.find(b => b.rolle === '+');
+  if (v2 && hs[hs.length - 1] !== v2) return 'Denke an die Satzklammer: „' + v2.text + '“ gehört ans Satzende.';
+  // Übrige Satzteile: Position 1 ist frei, der Rest folgt der Reihenfolge des Mustersatzes
+  const vorfeld = (nsVorne || a.art === 'ja') ? null : hs[0];
+  const rest = hs.filter(b => b !== vorfeld && b.rolle !== '*' && b.rolle !== '+');
+  const muster = a.hs.filter(b => b !== vorfeld && b.rolle !== '*' && b.rolle !== '+');
+  if (nsAnders || rest.some((b, i) => b !== muster[i])) return { anders: true };
+  return null;
+}
+/* Üblichere Fassung mit demselben Satzanfang wie die Lösung der Schülerin / des Schülers */
+function musterNah(a, folge) {
+  const nsVorne = a.ns && folge[0].teil === 'ns';
+  if (nsVorne) return satzText(a, [...a.ns, a.hs.find(b => b.rolle === '*'), ...a.hs.filter(b => b.rolle !== '*')]);
+  const erstes = folge[0], v = a.hs.find(b => b.rolle === '*'), v2 = a.hs.find(b => b.rolle === '+');
+  const mitte = a.hs.filter(b => b !== erstes && b !== v && b !== v2);
+  const hs = a.art === 'ja' ? [v, ...mitte, ...(v2 ? [v2] : [])] : [erstes, v, ...mitte, ...(v2 ? [v2] : [])];
+  return satzText(a, [...hs, ...(a.ns || [])]);
+}
+function ordnenStation(nr, daten, auftrag) {
+  const aufgaben = mischen(daten).map(aufgabeBauen);
+  let k = 0, punkte = 0;
+  const ziel = el('div');
+  fuellen(el('h2', null, titelVon(nr)), el('p', null, auftrag), ziel);
+  function zeige() {
+    if (k >= aufgaben.length) {
+      erledigt(nr, punkte);
+      VKL.ergebnis(app, punkte, aufgaben.length, [
+        el('button', { type: 'button', onclick: () => gehe(nr) }, '🔁 Noch einmal'),
+        weiterKnopf('Nächste Station →')]);
+      return;
+    }
+    const a = aufgaben[k];
+    let folge = [], fehler = 0, fertig = false;
+    let vorrat = mischen(a.alle);
+    for (let n = 0; n < 8 && (pruefeFolge(a, vorrat) === null || pruefeFolge(a, vorrat).anders); n++) vorrat = mischen(a.alle); // nicht schon gelöst anzeigen
+    const ablage = el('div', { class: 'ablage', 'aria-label': 'Dein Satz' });
+    const kasten = el('div', { class: 'vorrat', 'aria-label': 'Satzteile' });
+    const rueck = el('p', { class: 'rueck', 'aria-live': 'polite' });
+    const tipp = el('div', { class: 'tipp', hidden: true });
+    const knoepfe = el('div', { class: 'aktionen' });
+    function malen() {
+      ablage.replaceChildren(...(folge.length ? folge.map((b, i) => el('button', { type: 'button', class: 'baustein', disabled: fertig,
+        onclick: () => { folge.splice(i, 1); malen(); } }, i === 0 ? gross(b.text) : b.text)).concat(
+        folge.length === a.alle.length ? [el('span', { class: 'zeichen' }, a.art === 'aussage' ? '.' : '?')] : [])
+        : [el('span', { class: 'leer' }, 'Klicke unten die Satzteile in der richtigen Reihenfolge an.')]));
+      kasten.replaceChildren(...vorrat.filter(b => !folge.includes(b)).map(b => el('button', { type: 'button', class: 'baustein', disabled: fertig,
+        onclick: () => { folge.push(b); malen(); } }, b.text)));
+      pruefen.disabled = fertig || folge.length !== a.alle.length;
+    }
+    const pruefen = el('button', { type: 'button', class: 'primary' }, 'Prüfen');
+    const zurueck = el('button', { type: 'button', onclick: () => { if (!fertig) { folge = []; malen(); } } }, '↺ Neu ordnen');
+    const loesungKnopf = el('button', { type: 'button', hidden: true }, 'Lösung zeigen');
+    const weiter = el('button', { type: 'button', class: 'primary gross', hidden: true, onclick: () => { k++; zeige(); } },
+      k === aufgaben.length - 1 ? 'Fertig ✓' : 'Weiter →');
+    pruefen.addEventListener('click', () => {
+      const hinweis = pruefeFolge(a, folge);
+      if (hinweis === null || hinweis.anders) {
+        fertig = true; if (!fehler) punkte++;
+        ablage.classList.add('ok');
+        rueck.className = 'rueck ok';
+        rueck.textContent = (fehler ? '✓ Jetzt stimmt es! ' : '✓ Richtig! ') + satzText(a, folge) +
+          (hinweis && hinweis.anders ? ' – Die Verben stehen richtig. Üblicher klingt: ' + musterNah(a, folge) : '');
+        VKL.sprechen(satzText(a, folge), .85);
+        weiter.hidden = false; loesungKnopf.hidden = true; malen(); weiter.focus();
+      } else {
+        fehler++;
+        rueck.className = 'rueck nein'; rueck.textContent = '✗ ' + hinweis;
+        if (fehler >= 2) loesungKnopf.hidden = false;
+      }
+    });
+    loesungKnopf.addEventListener('click', () => {
+      tipp.hidden = false;
+      tipp.replaceChildren(el('b', null, 'Eine richtige Lösung: '), musterloesung(a),
+        a.ns && a.wo === 'beide' ? el('div', null, 'Der Nebensatz darf auch vorne stehen.') : null);
+      folge = []; malen();
+      rueck.className = 'rueck'; rueck.textContent = 'Lies die Lösung und baue den Satz dann selbst.';
+    });
+    knoepfe.append(pruefen, zurueck, loesungKnopf, weiter);
+    ziel.replaceChildren(
+      el('div', { class: 'quizkopf' }, el('span', { class: 'tag' }, 'Satz ' + (k + 1) + ' von ' + aufgaben.length),
+        el('span', { class: 'sterne', 'aria-label': punkte + ' Sterne' }, '⭐ ' + punkte)),
+      el('div', { class: 'balken', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': aufgaben.length, 'aria-valuenow': k },
+        el('div', { style: 'width:' + (100 * k / aufgaben.length) + '%' })),
+      ablage, kasten, rueck, tipp, knoepfe);
+    malen();
+  }
+  zeige();
+}
+
+/* ---------- Abschlusstest ---------- */
+function abschlusstest() {
+  const ziel = el('div');
+  fuellen(el('h2', null, 'Abschlusstest'), el('p', null, 'Welcher Satz ist richtig? Achte genau auf das Verb.'), ziel);
+  VKL.quiz(ziel, {
+    aufgaben: mischen(TEST).slice(0, 10).map(([richtig, ...falsch]) => ({
+      frage: el('span', { class: 'mitte', style: 'display:block' }, 'Welcher Satz ist richtig?'),
+      antworten: [richtig, ...falsch].map(t => ({ text: t, wert: t })),
+      richtig, loesung: richtig
+    })),
+    ende: (punkte, anzahl) => {
+      erledigt(10, punkte);
+      VKL.ergebnis(app, punkte, anzahl, [
+        el('button', { type: 'button', onclick: () => gehe(10) }, '🔁 Noch einmal'),
+        el('button', { type: 'button', onclick: () => gehe(5) }, '✍️ Merksatz ansehen'),
+        el('a', { class: 'knopf primary', href: '/#vkl' }, 'Zu allen Lernpfaden →')]);
+    }
+  });
+}
+
+gehe(0);
+</script>
+</body>
+</html>
