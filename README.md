@@ -16,7 +16,10 @@ brand/qr.js         QR-Code oben rechts auf jeder Seite (führt auf die Seite un
 wrangler.jsonc      Cloudflare-Worker „workwithba“ (nur statische Dateien, kein Build)
 .assetsignore       interne Dateien, die nicht ausgeliefert werden
 Franzoesisch6/      Lernpfade Französisch Klasse 6 (je eine HTML-Datei)
-VKL/                Lernpfade für die Vorbereitungsklasse (Ordner entsteht mit dem ersten Lernpfad)
+VKL/                Lernpfade für die Vorbereitungsklasse, nach Niveau:
+  A1.1/             Einstieg (Niveau A1.1)
+  A1/               Niveau A1
+  A2-B1/            Niveau A2 bis B1
 ```
 
 Jedes Fach/jede Klasse bekommt einen eigenen Ordner. Die Adresse ist der Pfad ohne `.html`,
