@@ -12,13 +12,15 @@ impressum.html      Impressum und Datenschutz (Link im Fuß jeder Seite)
 404.html            Fehlerseite
 brand/brand.css     gemeinsames Design (Trikolore: Bleu #000091, Weiß, Rouge #E1000F; hell/dunkel)
 brand/theme.js      Hell/Dunkel-Umschaltung (nur im Browser gespeichert)
+brand/lernpfad.css  Design für Lernpfade im Atelier-Aufbau (Navigation, Merksatz, Übungen)
+tools/lernpfad_anpassen.py  passt neue Atelier-Lernpfade an (Design, QR-Code, Impressum im Fuß)
 brand/qr.js         QR-Code oben rechts auf jeder Seite (führt auf die Seite unter workwithba.party)
 wrangler.jsonc      Cloudflare-Worker „workwithba“ (nur statische Dateien, kein Build)
 .assetsignore       interne Dateien, die nicht ausgeliefert werden
 Franzoesisch6/      Lernpfade Französisch Klasse 6 (je eine HTML-Datei)
 Franzoesisch/       Lernpfade Französisch, nach Stufe:
   KS1-2/            Kursstufe 1–2: objektpronomen.html (Les pronoms compléments, en et y), relativpronomen.html (Les pronoms relatifs)
-  10/               Klasse 10
+  10/               Klasse 10: objektpronomen.html (Les pronoms compléments, en et y), relativpronomen.html (Les pronoms relatifs)
 VKL/                Lernpfade für die Vorbereitungsklasse, nach Niveau:
   A1.1/             Einstieg (Niveau A1.1)
   A1/               Niveau A1

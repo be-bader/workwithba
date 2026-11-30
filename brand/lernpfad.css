@@ -1,0 +1,97 @@
+/* Lernpfade im „Atelier“-Aufbau (Navigation, Merksatz, Übungen) im Trikolore-Design.
+   Nach /brand/brand.css einbinden. Farben hell/dunkel über die Variablen aus brand.css. */
+
+main, .wrap { max-width: 1000px; }
+main { margin: 0 auto; padding: 20px 1.2rem; }
+
+header.kopf.lp small {
+  display: block;
+  font-weight: 700;
+  letter-spacing: .08em;
+  color: var(--mark);
+}
+header.kopf.lp .zurueck { margin: 0 0 .6rem; font-size: .95rem; }
+header.kopf.lp .zurueck a { text-decoration: none; }
+
+nav { display: grid; gap: 12px; margin: 20px 0; }
+.navgroup {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--flaeche);
+  border: 1px solid var(--linie);
+  border-left: 5px solid var(--acc);
+}
+.navgroup.final { border-left-color: var(--mark); }
+.navgroup h3 { width: 100%; margin: 0; font-size: 1rem; color: var(--acc); }
+.navgroup.final h3 { color: var(--mark); }
+
+main button { border-radius: 10px; padding: 9px 14px; }
+button.active, .primary { background: var(--acc); border-color: var(--acc); color: #fff; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+
+article, .panel {
+  background: var(--flaeche);
+  border: 1px solid var(--linie);
+  border-radius: 18px;
+  padding: 24px;
+  margin-bottom: 16px;
+}
+article h2, article h3, .panel h3 { margin: 0 0 12px; }
+
+.examples {
+  background: light-dark(#eef0ff, #1f2240);
+  border-left: 5px solid var(--acc);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 20px;
+}
+.examples p { margin: 8px 0; }
+.examples img { max-width: 100%; height: auto; }
+
+.rule {
+  background: light-dark(#fff1f2, #2e1c22);
+  border-left: 5px solid var(--mark);
+  border-radius: 12px;
+  padding: 18px;
+  margin: 16px 0;
+}
+
+.q { padding: 14px 0; border-bottom: 1px solid var(--linie); }
+.q label { display: block; margin-bottom: 8px; font-weight: 550; }
+.q input, .q select {
+  font: inherit;
+  border: 1px solid var(--linie);
+  border-radius: 8px;
+  padding: 10px;
+  width: min(100%, 580px);
+  max-width: 100%;
+  background: var(--flaeche);
+  color: var(--text);
+}
+.q select { width: auto; }
+
+.feedback { font-size: .95rem; margin-top: 6px; }
+.ok { color: light-dark(#08764c, #5fd49b); }
+.bad { color: var(--mark); }
+
+.tag {
+  display: inline-block;
+  margin-bottom: .4rem;
+  padding: 4px 12px;
+  border-radius: 20px;
+  background: light-dark(#e8e8ff, #26284a);
+  color: var(--acc);
+  font-size: .85rem;
+  font-weight: 700;
+}
+
+progress { width: 100%; height: 18px; accent-color: var(--acc); }
+details { margin: 12px 0; white-space: pre-line; }
+summary { cursor: pointer; font-weight: 700; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+@media (max-width: 600px) {
+  main { padding: 12px; }
+  article, .panel { padding: 16px; }
+}
