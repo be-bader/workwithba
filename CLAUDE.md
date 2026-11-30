@@ -17,6 +17,7 @@ Aufbau: `README.md`.
 - Phasen: Einstieg/Wiederholen → Entdecken → Festhalten (Heftaufschrieb mit Musterlösung) → Üben (★/★★/★★★, Tipps, Lösungen).
 - Antwortreihenfolge nie fest; Prüf-Logik über Werte, nicht über Positionen.
 - Französisch: Vokabeln mit Artikel, Aussprachehilfen, typische Fehler als Rückmeldung.
+- Französisch, Eingaben prüfen (Klasse 10): ç = c und alle Apostroph-Varianten (’ ‘ ` ´ ') gelten als gleich; Accents (é, è, ê, à, ù, î …) müssen stimmen. Groß-/Kleinschreibung und Satzzeichen am Ende egal.
 - Fortschritt nur im Browser (localStorage), keine Datenerhebung, keine echten Schülernamen.
 
 ## VKL (Vorbereitungsklasse) – Niveaustufen
