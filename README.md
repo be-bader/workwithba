@@ -17,6 +17,7 @@ brand/vkl.css       VKL-Design: große Knöpfe, Bildkarten, Lesehilfen
 brand/lernpfad.css  Design für Lernpfade im Atelier-Aufbau (Navigation, Merksatz, Übungen)
 tools/lernpfad_anpassen.py  passt neue Atelier-Lernpfade an (Design, QR-Code, Impressum im Fuß)
 brand/qr.js         QR-Code oben rechts auf jeder Seite (führt auf die Seite unter workwithba.party)
+brand/fonts/       Comic Relief (OFL, selbst gehostet) – Handschrift-Ersatz für die Startseite
 wrangler.jsonc      Cloudflare-Worker „workwithba“ (nur statische Dateien, kein Build)
 .assetsignore       interne Dateien, die nicht ausgeliefert werden
 Franzoesisch6/      Lernpfade Französisch Klasse 6 (je eine HTML-Datei)
