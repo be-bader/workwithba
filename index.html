@@ -103,7 +103,7 @@
    Seiten ohne „datei“ erscheinen als „bald verfügbar“. */
 const RUBRIKEN = [
   { id: 'vkl', titel: 'VKL', text: 'Vorbereitungsklasse – Deutsch lernen und gut in der Schule ankommen.', farbe: 'light-dark(#0b7a75, #4fd1c5)' },
-  { id: 'franzoesisch', titel: 'Französisch', text: 'Lernpfade für den Französischunterricht – Wortschatz, Grammatik und Sprechen.', farbe: 'var(--mark)' }
+  { id: 'franzoesisch', titel: 'Français', text: 'Parcours pour le cours de français – vocabulaire, grammaire et expression orale.', farbe: 'var(--mark)', lang: 'fr', wort: ['parcours', 'parcours', 'Parcours bientôt disponibles'], bald: '– bientôt disponible' }
 ];
 const KURSE = [
   {
@@ -124,28 +124,28 @@ const KURSE = [
     ]
   },
   {
-    rubrik: 'franzoesisch', gruppe: 'Klasse 10', ordner: 'Franzoesisch/10',
+    rubrik: 'franzoesisch', gruppe: 'Classe 10', ordner: 'Franzoesisch/10',
     themen: [
-      { titel: 'Grammatik · Les pronoms', seiten: [
-        { titel: 'Les pronoms compléments, en et y', datei: 'objektpronomen', text: 'COD, COI, en und y, Stellung im Satz und zwei Pronomen hintereinander – mit Merksätzen und Übungen (55–65 min).' },
-        { titel: 'Les pronoms relatifs', datei: 'relativpronomen', text: 'qui, que, où und dont – entdecken, Merksatz ergänzen, üben und Test final (45–50 min).' }
+      { titel: 'Grammaire · Les pronoms', seiten: [
+        { titel: 'Les pronoms compléments, en et y', datei: 'objektpronomen', text: 'COD, COI, en et y, leur place dans la phrase et deux pronoms à la suite – avec règles et exercices (55–65 min).' },
+        { titel: 'Les pronoms relatifs', datei: 'relativpronomen', text: 'qui, que, où et dont – découvrir, compléter la règle, s’entraîner et test final (45–50 min).' }
       ]}
     ]
   },
   {
-    rubrik: 'franzoesisch', gruppe: 'Kursstufe 1–2', ordner: 'Franzoesisch/KS1-2',
+    rubrik: 'franzoesisch', gruppe: 'Kursstufe 1–2 (Première et Terminale)', ordner: 'Franzoesisch/KS1-2',
     themen: [
-      { titel: 'Grammatik · Les pronoms', seiten: [
-        { titel: 'Les pronoms compléments, en et y', datei: 'objektpronomen', text: 'Direkte und indirekte Objektpronomen, en und y, Satzstellung – mit Merksätzen und Übungen (35–45 min).' },
-        { titel: 'Les pronoms relatifs', datei: 'relativpronomen', text: 'qui, que, où, dont und Präposition + lequel – entdecken, festhalten, üben (30–40 min).' }
+      { titel: 'Grammaire · Les pronoms', seiten: [
+        { titel: 'Les pronoms compléments, en et y', datei: 'objektpronomen', text: 'Pronoms COD et COI, en et y, place dans la phrase – avec règles et exercices (35–45 min).' },
+        { titel: 'Les pronoms relatifs', datei: 'relativpronomen', text: 'qui, que, où, dont et préposition + lequel – découvrir, retenir, s’entraîner (30–40 min).' }
       ]}
     ]
   },
   {
-    rubrik: 'franzoesisch', gruppe: 'Klasse 6', ordner: 'Franzoesisch6',
+    rubrik: 'franzoesisch', gruppe: 'Classe 6', ordner: 'Franzoesisch6',
     themen: [
       { titel: 'Unité 1 · Bonjour !', seiten: [
-        { titel: 'Sich begrüßen und vorstellen', text: 'Bonjour, salut, je m’appelle … – erste Sätze auf Französisch.' }
+        { titel: 'Saluer et se présenter', text: 'Bonjour, salut, je m’appelle … – tes premières phrases en français.' }
       ]}
     ]
   }
@@ -158,8 +158,8 @@ function anzahl(r) {
 }
 document.getElementById('rubriken').innerHTML = RUBRIKEN.map(r => {
   const n = anzahl(r);
-  return `<a class="rubrik-kachel" href="#${r.id}" style="--farbe:${r.farbe}"><h2>${r.titel}</h2><p>${r.text}</p>` +
-    `<span class="zahl">${n ? n + (n === 1 ? ' Lernpfad' : ' Lernpfade') : 'Lernpfade folgen bald'} →</span></a>`;
+  return `<a class="rubrik-kachel" href="#${r.id}" style="--farbe:${r.farbe}"${r.lang ? ` lang="${r.lang}"` : ''}><h2>${r.titel}</h2><p>${r.text}</p>` +
+    `<span class="zahl">${n ? n + ' ' + (r.wort || ['Lernpfad', 'Lernpfade'])[n === 1 ? 0 : 1] : (r.wort ? r.wort[2] : 'Lernpfade folgen bald')} →</span></a>`;
 }).join('');
 
 const liste = document.getElementById('liste');
@@ -172,6 +172,7 @@ function bauen(filter) {
     sek.className = 'rubrik';
     sek.id = r.id;
     sek.style.setProperty('--farbe', r.farbe);
+    if (r.lang) sek.lang = r.lang;
     sek.innerHTML = `<h2>${r.titel}</h2><p class="rtext">${r.text}</p>`;
     let inRubrik = 0;
     for (const k of KURSE.filter(k => k.rubrik === r.id)) {
@@ -193,7 +194,7 @@ function bauen(filter) {
           const a = document.createElement('a');
           a.className = 'kachel' + (s.datei ? '' : ' bald');
           if (s.datei) a.href = `/${k.ordner}/${s.datei}`;
-          a.innerHTML = `<div class="streifen"></div><div class="inhalt"><h4>${s.titel}</h4><p>${s.text || ''}${s.datei ? '' : ' <em>– bald verfügbar</em>'}</p></div>`;
+          a.innerHTML = `<div class="streifen"></div><div class="inhalt"><h4>${s.titel}</h4><p>${s.text || ''}${s.datei ? '' : ` <em>${r.bald || '– bald verfügbar'}</em>`}</p></div>`;
           g.appendChild(a);
         }
         d.appendChild(g);
