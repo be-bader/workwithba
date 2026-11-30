@@ -160,10 +160,13 @@ header.kopf .wrap { display: flow-root; }
 
 /* ===== Sprechblasen-Look (Startseite und Lernpfade) =====
    Grund dunkles Blaugrau, Hintergrund-Blasen und gezeichnete Umrisse aus /brand/sprechblasen.js.
-   Handschrift nur für große Überschriften; Comic Relief (OFL) liegt selbst gehostet in brand/fonts. */
-@font-face { font-family: "Comic Relief"; src: local("Comic Relief"), url("/brand/fonts/ComicRelief-Regular.ttf") format("truetype"); font-display: swap; }
+   Handschrift nur für große Überschriften: auf Apple-Geräten Noteworthy (vorinstalliert), überall sonst die
+   ähnliche Patrick Hand (OFL, selbst gehostet in brand/fonts), damit Handy und Computer gleich aussehen.
+   Patrick Hand hat keine kyrillischen Buchstaben – dafür springt Comic Relief (OFL) ein (nur U+0400–04FF). */
+@font-face { font-family: "Patrick Hand"; src: local("Patrick Hand"), local("PatrickHand-Regular"), url("/brand/fonts/PatrickHand-Regular.woff") format("woff"); font-display: swap; size-adjust: 122%; }
+@font-face { font-family: "Comic Relief"; src: local("Comic Relief"), url("/brand/fonts/ComicRelief-Regular.ttf") format("truetype"); font-display: swap; unicode-range: U+0400-04FF; }
 :root {
-  --hand: "Ink Free", "Segoe Print", "Noteworthy", "Bradley Hand", "Chalkboard SE", "Comic Relief", cursive;
+  --hand: "Noteworthy", "Patrick Hand", "Comic Relief", cursive;
   --grund: light-dark(#2c3645, #1b222c);
   --gelb: #ffd600;
 }

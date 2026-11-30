@@ -18,7 +18,7 @@ brand/lernpfad.css  Design für Lernpfade im Sprechblasen-Look der Startseite (f
 brand/sprechblasen.js  Hintergrund-Sprechblasen und handgezeichnete Umrisse („kritzeln“) für Startseite und Lernpfade
 tools/lernpfad_anpassen.py  passt neue Atelier-Lernpfade an (Design, QR-Code, Impressum im Fuß)
 brand/qr.js         QR-Code oben rechts auf jeder Seite (führt auf die Seite unter workwithba.party)
-brand/fonts/       Comic Relief (OFL, selbst gehostet) – Handschrift-Ersatz für die Startseite
+brand/fonts/       Patrick Hand und Comic Relief (OFL, selbst gehostet) – Handschrift für Überschriften (auf Apple-Geräten Noteworthy)
 wrangler.jsonc      Cloudflare-Worker „workwithba“ (nur statische Dateien, kein Build)
 .assetsignore       interne Dateien, die nicht ausgeliefert werden
 Franzoesisch6/      Lernpfade Französisch Klasse 6 (je eine HTML-Datei)
