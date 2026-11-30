@@ -25,7 +25,7 @@ wrangler.jsonc      Cloudflare-Worker „workwithba“ (nur statische Dateien, k
 Franzoesisch6/      Lernpfade Französisch Klasse 6 (je eine HTML-Datei)
 Franzoesisch/       Lernpfade Französisch, nach Stufe:
   KS1-2/            Kursstufe 1–2: objektpronomen.html (Les pronoms compléments, en et y), relativpronomen.html (Les pronoms relatifs)
-  10/               Klasse 10: objektpronomen.html (Les pronoms compléments, en et y), relativpronomen.html (Les pronoms relatifs), subjonctif-formes.html (Subjonctif: Bildung, Wiederholung), subjonctif-indicatif.html (Subjonctif oder Indicatif, B1)
+  10/               Klasse 10: objektpronomen.html (Les pronoms compléments, en et y), relativpronomen.html (Les pronoms relatifs), subjonctif-formes.html (Subjonctif: Bildung, Wiederholung), subjonctif-indicatif.html (Subjonctif oder Indicatif, B1), jeu-port-mignon.html (Pixel-Spiel zur Wiederholung: Hauptquest + 2 Nebenquests)
 VKL/                Lernpfade für die Vorbereitungsklasse, nach Niveau:
   A1.1/             Einstieg (Niveau A1.1): buchstaben-lesen.html (Buchstaben-Kombinationen), verben-lesen.html (17 Verben, ich – du – er/sie)
   A1/               Niveau A1
