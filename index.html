@@ -62,8 +62,64 @@
   .rubrik-kachel[href="#vkl"]:hover { box-shadow: 0 8px 22px light-dark(rgb(15 92 85 / .18), rgb(0 0 0 / .35)); }
 </style>
 <link rel="stylesheet" href="/brand/brand.css">
+<style>
+  /* Hintergrund der Startseite: verbindet Trikolore (Français) und Grün-Türkis (VKL) */
+  :root {
+    --hg-bleu:  light-dark(rgb(0 0 145 / .13), rgb(106 106 244 / .22));
+    --hg-rouge: light-dark(rgb(225 0 15 / .08), rgb(255 90 95 / .14));
+    --hg-tuerk: light-dark(rgb(20 184 166 / .18), rgb(20 184 166 / .20));
+    --hg-mint:  light-dark(rgb(110 231 183 / .30), rgb(11 122 117 / .30));
+    --hg-band:  light-dark(.55, .7);
+  }
+  body {
+    background:
+      linear-gradient(160deg, light-dark(#f3f4fd, #11131f) 0%, light-dark(#f7f8fb, #121820) 50%, light-dark(#eff9f6, #0f1c1b) 100%) fixed;
+  }
+  .hintergrund { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+  .hintergrund .s-bleu  { stop-color: light-dark(#000091, #6a6af4); }
+  .hintergrund .s-violett { stop-color: light-dark(#4b3fc9, #8b7cf6); }
+  .hintergrund .s-tuerk { stop-color: #14b8a6; }
+  .hintergrund .s-mint  { stop-color: light-dark(#34d399, #6ee7b7); }
+  .hintergrund .s-rouge { stop-color: light-dark(#e1000f, #ff5a5f); }
+  .hintergrund .baender { opacity: var(--hg-band); }
+  .hintergrund .punkte  { fill: light-dark(rgb(0 0 145 / .12), rgb(180 190 255 / .12)); }
+  header.kopf {
+    background: light-dark(rgb(255 255 255 / .62), rgb(28 30 43 / .55));
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    border-bottom-color: light-dark(rgb(0 0 145 / .10), rgb(255 255 255 / .08));
+  }
+  footer { background: transparent; }
+</style>
 </head>
 <body>
+<svg class="hintergrund" aria-hidden="true" focusable="false" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="hg-a"><stop offset="0" style="stop-color:var(--hg-bleu)"/><stop offset="1" stop-opacity="0" style="stop-color:var(--hg-bleu)"/></radialGradient>
+    <radialGradient id="hg-b"><stop offset="0" style="stop-color:var(--hg-tuerk)"/><stop offset="1" stop-opacity="0" style="stop-color:var(--hg-tuerk)"/></radialGradient>
+    <radialGradient id="hg-c"><stop offset="0" style="stop-color:var(--hg-mint)"/><stop offset="1" stop-opacity="0" style="stop-color:var(--hg-mint)"/></radialGradient>
+    <radialGradient id="hg-d"><stop offset="0" style="stop-color:var(--hg-rouge)"/><stop offset="1" stop-opacity="0" style="stop-color:var(--hg-rouge)"/></radialGradient>
+    <linearGradient id="hg-band" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" class="s-bleu"/><stop offset=".4" class="s-violett"/><stop offset=".75" class="s-tuerk"/><stop offset="1" class="s-mint"/>
+    </linearGradient>
+    <linearGradient id="hg-linie" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" class="s-rouge"/><stop offset=".5" class="s-violett"/><stop offset="1" class="s-tuerk"/>
+    </linearGradient>
+    <pattern id="hg-punkte" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" class="punkte"/></pattern>
+  </defs>
+  <circle cx="120" cy="60" r="560" fill="url(#hg-a)"/>
+  <circle cx="1380" cy="120" r="380" fill="url(#hg-d)"/>
+  <circle cx="1320" cy="860" r="620" fill="url(#hg-b)"/>
+  <circle cx="200" cy="900" r="460" fill="url(#hg-c)"/>
+  <g class="baender" fill="none" stroke-linecap="round">
+    <path d="M-80 640 C 260 520, 480 760, 820 600 S 1300 380, 1540 470" stroke="url(#hg-band)" stroke-width="70" stroke-opacity=".10"/>
+    <path d="M-80 700 C 300 600, 520 820, 860 660 S 1320 450, 1540 540" stroke="url(#hg-band)" stroke-width="22" stroke-opacity=".16"/>
+    <path d="M-80 590 C 240 470, 470 700, 800 545 S 1290 330, 1540 410" stroke="url(#hg-band)" stroke-width="3" stroke-opacity=".55"/>
+    <path d="M-80 760 C 330 670, 560 870, 900 720 S 1340 520, 1540 610" stroke="url(#hg-linie)" stroke-width="1.6" stroke-opacity=".5"/>
+    <path d="M-80 250 C 300 150, 600 330, 940 200 S 1340 60, 1540 110" stroke="url(#hg-band)" stroke-width="1.4" stroke-opacity=".35"/>
+  </g>
+  <rect x="1090" y="150" width="300" height="180" fill="url(#hg-punkte)" opacity=".9"/>
+  <rect x="40" y="380" width="200" height="140" fill="url(#hg-punkte)" opacity=".7"/>
+</svg>
 <div class="tricolore" aria-hidden="true"></div>
 <header class="kopf">
   <div class="wrap">
