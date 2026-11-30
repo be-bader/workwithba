@@ -133,7 +133,7 @@ function start() {
       el('a', { href: '/VKL/A1.1/buchstaben-lesen' }, 'Buchstaben lesen (sch, ch, ei …)'), '.'),
     VKL.kannSprechen ? null : el('p', { class: 'hinweis-ton' },
       'Hinweis: Dieser Browser kann nicht vorlesen. Lies die Wörter dann gemeinsam mit deiner Lehrkraft.'),
-    Belohnung.hinweis(),
+    Belohnung.hinweis({ uk: true }),
     el('div', { class: 'aktionen' }, weiterKnopf('Los geht’s! →'))
   );
 }

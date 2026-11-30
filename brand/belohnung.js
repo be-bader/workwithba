@@ -65,7 +65,7 @@
       '.bl-karte button{margin-top:10px;font:inherit;padding:.5rem 1.2rem;border-radius:999px;border:0;background:#2c3645;color:#ffd600;cursor:pointer}' +
       '.bl-ansporn{display:flex;gap:12px;align-items:flex-start;margin:14px 0;padding:12px 16px;border-radius:16px 20px 18px 14px;' +
       'background:#fff7cc;color:#2c3645;border:1.5px solid #f2b700}' +
-      '.bl-ansporn .bz{font-size:2rem;line-height:1}.bl-ansporn p{margin:.15rem 0;color:#2c3645}.bl-ansporn .bl-klein{font-size:.88rem;color:#5b6170}' +
+      '.bl-ansporn .uk{margin-top:.4rem}.bl-ansporn .bz{font-size:2rem;line-height:1}.bl-ansporn p{margin:.15rem 0;color:#2c3645}.bl-ansporn .bl-klein{font-size:.88rem;color:#5b6170}' +
       '@media (prefers-reduced-motion: reduce){.belohnung.hupf,.bl-plus{animation:none}.bl-plus{display:none}}' +
       '@media print{.belohnung,.bl-plus{display:none!important}}';
     document.head.appendChild(s);
@@ -148,11 +148,14 @@
       zu.focus();
     },
     // Ansporn für den ersten Abschnitt: wie viele Baguettes/Brezeln möglich sind und wie gezählt wird
-    hinweis: function () {
+    // opt.uk: zusätzliche ukrainische Zeile (VKL A1.1)
+    hinweis: function (opt) {
       if (!cfg) return null;
       var s = stand(), d = document.createElement('div');
       d.className = 'bl-ansporn'; d.lang = t.lang;
-      d.innerHTML = '<span class="bz" aria-hidden="true">' + t.zeichen + '</span><div><p>' + t.ansporn(s.max, s.hat) + '</p><p class="bl-klein">' + t.regel + '</p></div>';
+      d.innerHTML = '<span class="bz" aria-hidden="true">' + t.zeichen + '</span><div><p>' + t.ansporn(s.max, s.hat) + '</p><p class="bl-klein">' + t.regel + '</p>' +
+        (opt && opt.uk ? '<p class="uk" lang="uk">Тут ти можеш зібрати до ' + s.max + ' брецелів (кренделів) 🥨. Правильно з першого разу – усі брецелі, після однієї помилки – половина, з підказкою – жодного.</p>' : '') +
+        '</div>';
       return d;
     },
     loeschen: function () { daten = {}; speichern(); malen(); }
