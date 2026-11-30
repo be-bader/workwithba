@@ -16,6 +16,9 @@ brand/qr.js         QR-Code oben rechts auf jeder Seite (führt auf die Seite un
 wrangler.jsonc      Cloudflare-Worker „workwithba“ (nur statische Dateien, kein Build)
 .assetsignore       interne Dateien, die nicht ausgeliefert werden
 Franzoesisch6/      Lernpfade Französisch Klasse 6 (je eine HTML-Datei)
+Franzoesisch/       Lernpfade Französisch, nach Stufe:
+  KS1-2/            Kursstufe 1–2: objektpronomen.html (Les pronoms compléments, en et y), relativpronomen.html (Les pronoms relatifs)
+  10/               Klasse 10
 VKL/                Lernpfade für die Vorbereitungsklasse, nach Niveau:
   A1.1/             Einstieg (Niveau A1.1)
   A1/               Niveau A1
