@@ -77,8 +77,8 @@
   .hintergrund .bl-violett { --f: light-dark(#7c3aed, #b69cff); }
   .hintergrund path { fill: none; stroke: var(--f); stroke-linecap: round; stroke-linejoin: round; }
   .hintergrund .flaeche { fill: color-mix(in srgb, var(--f) 7%, transparent); stroke: none; }
-  .hintergrund .strich  { stroke: color-mix(in srgb, var(--f) 60%, transparent); stroke-width: 5; }
-  .hintergrund .strich2 { stroke: color-mix(in srgb, var(--f) 45%, transparent); stroke-width: 2; stroke-dasharray: 260 14 90 10; }
+  .hintergrund .strich  { stroke: color-mix(in srgb, var(--f) 60%, transparent); stroke-width: 2.2; }
+  .hintergrund .strich2 { stroke: color-mix(in srgb, var(--f) 45%, transparent); stroke-width: 1.1; stroke-dasharray: 260 14 90 10; }
   .hintergrund text {
     fill: color-mix(in srgb, var(--f) 30%, transparent); text-anchor: middle; font-weight: 700;
     font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", "Chalkboard SE", "Comic Neue", cursive;
@@ -96,30 +96,30 @@
   }
   .rubrik-kachel[href], section.rubrik[id] {
     position: relative; overflow: visible;
-    border: 3px solid var(--rand); border-top-width: 3px;
+    border: 1.5px solid var(--rand); border-top-width: 1.5px;
     border-radius: 34px 46px 38px 30px / 30px 38px 46px 34px;
     background: var(--blase);
   }
   .rubrik-kachel[href]::before, section.rubrik[id]::before {
     content: ''; position: absolute; inset: -7px -4px -3px -6px; height: auto;
-    border: 1.5px solid color-mix(in srgb, var(--rand2) 70%, transparent);
+    border: 1px solid color-mix(in srgb, var(--rand2) 75%, transparent);
     border-radius: 40px 34px 46px 30px / 34px 46px 30px 40px;
     background: none; pointer-events: none; transform: rotate(-.5deg);
   }
   .rubrik-kachel[href]::after, section.rubrik[id]::after {
     content: ''; position: absolute; left: 56px; bottom: -17px; width: 30px; height: 30px;
     background: var(--blase);
-    border-right: 3px solid var(--rand); border-bottom: 3px solid var(--rand);
+    border-right: 1.5px solid var(--rand); border-bottom: 1.5px solid var(--rand);
     transform: rotate(45deg) skew(12deg, 12deg); border-radius: 0 0 6px 0;
   }
   .rubrik-kachel[href="#franzoesisch"][href]::after { left: auto; right: 64px; background: light-dark(#fff1f2, #22161d); }
-  .rubrik-kachel[href] { padding: 1.5rem 1.6rem 1.4rem; margin-bottom: 14px; border-top: 3px solid var(--rand); }
+  .rubrik-kachel[href] { padding: 1.5rem 1.6rem 1.4rem; margin-bottom: 14px; border-top: 1.5px solid var(--rand); }
   .rubrik-kachel[href="#vkl"] { background: linear-gradient(160deg, light-dark(#e2f5ef, #12221f), var(--blase) 60%); }
   .rubrik-kachel[href="#franzoesisch"] { background: linear-gradient(160deg, light-dark(#e8eaff, #1b1d38), var(--blase) 55%, light-dark(#fff1f2, #22161d)); }
   .rubrik-kachel h2, .rubrik-kachel .zahl { color: var(--rand); }
   .rubrik-kachel:hover { transform: translateY(-3px) rotate(-.4deg); box-shadow: none; }
   .rubrik-kachel[href="#franzoesisch"]:hover { transform: translateY(-3px) rotate(.4deg); }
-  #vkl, #franzoesisch { padding: 1.5rem 1.6rem 1rem; margin-bottom: 2.2rem; border: 3px solid var(--rand); }
+  #vkl, #franzoesisch { padding: 1.5rem 1.6rem 1rem; margin-bottom: 2.2rem; border: 1.5px solid var(--rand); }
   section#franzoesisch::after { left: auto; right: 72px; }
   #vkl {
     background:
@@ -138,7 +138,7 @@
   /* Lernpfad-Kacheln: kleine Sprechblasen mit farbiger Kontur */
   section.rubrik .kachel {
     overflow: visible; position: relative;
-    border: 2px solid color-mix(in srgb, var(--rand) 55%, transparent);
+    border: 1px solid color-mix(in srgb, var(--rand) 55%, transparent);
     border-radius: 22px 28px 24px 18px / 18px 24px 28px 22px;
   }
   section.rubrik .kachel .streifen { margin: 10px 14px 0; height: 4px; border-radius: 4px; }
@@ -148,35 +148,29 @@
   /* Kopf als große gezeichnete Sprechblase; Titel in leuchtendem Gelb mit Tusche-Kontur */
   header.kopf { background: none; border: 0; padding: 1.6rem 0 1.4rem; }
   header.kopf > .wrap {
-    --rand: light-dark(#23234a, #e9e9f2); --rand2: light-dark(#f5c400, #ffe14d);
+    --rand: light-dark(#f5c400, #ffd600); --rand2: light-dark(#ffd600, #ffe14d);
     --blase: light-dark(rgb(255 255 255 / .82), rgb(28 30 43 / .82));
     position: relative; width: calc(100% - 1.6rem);
     padding: 1.6rem 1.8rem 1.5rem; margin-bottom: 18px;
-    border: 3px solid var(--rand);
+    border: 1.5px solid var(--rand);
     border-radius: 44px 30px 52px 36px / 36px 52px 30px 44px;
     background: var(--blase);
     -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
   }
   header.kopf > .wrap::before {
     content: ''; position: absolute; inset: -8px -5px -3px -7px; pointer-events: none;
-    border: 2.5px solid color-mix(in srgb, var(--rand2) 85%, transparent);
+    border: 1px solid var(--rand2);
     border-radius: 36px 50px 34px 48px / 48px 34px 50px 36px; transform: rotate(-.6deg);
   }
   header.kopf > .wrap::after {
     content: ''; position: absolute; left: 90px; bottom: -19px; width: 32px; height: 32px;
     background: light-dark(#ffffff, #1c1e2b);
-    border-right: 3px solid var(--rand); border-bottom: 3px solid var(--rand);
+    border-right: 1.5px solid var(--rand); border-bottom: 1.5px solid var(--rand);
     transform: rotate(45deg) skew(12deg, 12deg); border-radius: 0 0 6px 0;
   }
-  header.kopf h1 {
-    font-size: clamp(2.2rem, 6vw, 3.4rem); font-weight: 800; letter-spacing: -.01em;
-    transform: rotate(-1.5deg); transform-origin: left center; display: inline-block;
-  }
-  header.kopf h1, header.kopf h1 .b, header.kopf h1 .r {
-    color: #ffd600;
-    -webkit-text-stroke: 2px light-dark(#23234a, #0f1020); paint-order: stroke fill;
-    text-shadow: 3px 3px 0 light-dark(#23234a, #000000);
-  }
+  /* Titel wie vorher (Schrift, Größe, Stärke), nur in leuchtendem Gelb; feiner Schatten für Lesbarkeit auf Hell */
+  header.kopf h1, header.kopf h1 .b, header.kopf h1 .r { color: #ffd600; }
+  header.kopf h1 { text-shadow: 0 1px 1px light-dark(rgb(60 50 0 / .35), transparent); }
   footer { background: transparent; }
 </style>
 </head>
@@ -268,8 +262,8 @@
    Neuer Lernpfad: HTML-Datei in den Ordner legen und hier unter „seiten“ eintragen.
    Seiten ohne „datei“ erscheinen als „bald verfügbar“. */
 const RUBRIKEN = [
-  { id: 'vkl', titel: 'VKL', text: 'Vorbereitungsklasse – Deutsch lernen und gut in der Schule ankommen.', farbe: 'light-dark(#0b7a75, #4fd1c5)' },
-  { id: 'franzoesisch', titel: 'Français', text: 'Parcours pour le cours de français – vocabulaire, grammaire et expression orale.', farbe: 'var(--mark)', lang: 'fr', wort: ['parcours', 'parcours', 'Parcours bientôt disponibles'], bald: '– bientôt disponible' }
+  { id: 'vkl', titel: 'vkl', text: 'Vorbereitungsklasse – Deutsch lernen und gut in der Schule ankommen.', farbe: 'light-dark(#0b7a75, #4fd1c5)' },
+  { id: 'franzoesisch', titel: 'français', text: 'Parcours pour le cours de français – vocabulaire, grammaire et expression orale.', farbe: 'var(--mark)', lang: 'fr', wort: ['parcours', 'parcours', 'Parcours bientôt disponibles'], bald: '– bientôt disponible' }
 ];
 const KURSE = [
   {
