@@ -83,6 +83,68 @@
     fill: color-mix(in srgb, var(--f) 30%, transparent); text-anchor: middle; font-weight: 700;
     font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", "Chalkboard SE", "Comic Neue", cursive;
   }
+
+  /* Kategorien und Ordner als gezeichnete Sprechblasen (passend zum Hintergrund).
+     --rand: Kontur, --rand2: nachgefahrene zweite Linie, --blase: Füllfarbe (auch für die Spitze). */
+  #vkl, .rubrik-kachel[href="#vkl"] {
+    --rand: light-dark(#0b7a75, #4fd1c5); --rand2: light-dark(#14b8a6, #6ee7b7);
+    --blase: light-dark(#f1f9f7, #0f1d1b);
+  }
+  #franzoesisch, .rubrik-kachel[href="#franzoesisch"] {
+    --rand: light-dark(#1d2bd6, #8b93ff); --rand2: light-dark(#e1000f, #ff6b70);
+    --blase: light-dark(#f5f6ff, #161827);
+  }
+  .rubrik-kachel[href], section.rubrik[id] {
+    position: relative; overflow: visible;
+    border: 3px solid var(--rand); border-top-width: 3px;
+    border-radius: 34px 46px 38px 30px / 30px 38px 46px 34px;
+    background: var(--blase);
+  }
+  .rubrik-kachel[href]::before, section.rubrik[id]::before {
+    content: ''; position: absolute; inset: -7px -4px -3px -6px; height: auto;
+    border: 1.5px solid color-mix(in srgb, var(--rand2) 70%, transparent);
+    border-radius: 40px 34px 46px 30px / 34px 46px 30px 40px;
+    background: none; pointer-events: none; transform: rotate(-.5deg);
+  }
+  .rubrik-kachel[href]::after, section.rubrik[id]::after {
+    content: ''; position: absolute; left: 56px; bottom: -17px; width: 30px; height: 30px;
+    background: var(--blase);
+    border-right: 3px solid var(--rand); border-bottom: 3px solid var(--rand);
+    transform: rotate(45deg) skew(12deg, 12deg); border-radius: 0 0 6px 0;
+  }
+  .rubrik-kachel[href="#franzoesisch"][href]::after { left: auto; right: 64px; background: light-dark(#fff1f2, #22161d); }
+  .rubrik-kachel[href] { padding: 1.5rem 1.6rem 1.4rem; margin-bottom: 14px; border-top: 3px solid var(--rand); }
+  .rubrik-kachel[href="#vkl"] { background: linear-gradient(160deg, light-dark(#e2f5ef, #12221f), var(--blase) 60%); }
+  .rubrik-kachel[href="#franzoesisch"] { background: linear-gradient(160deg, light-dark(#e8eaff, #1b1d38), var(--blase) 55%, light-dark(#fff1f2, #22161d)); }
+  .rubrik-kachel h2, .rubrik-kachel .zahl { color: var(--rand); }
+  .rubrik-kachel:hover { transform: translateY(-3px) rotate(-.4deg); box-shadow: none; }
+  .rubrik-kachel[href="#franzoesisch"]:hover { transform: translateY(-3px) rotate(.4deg); }
+  #vkl, #franzoesisch { padding: 1.5rem 1.6rem 1rem; margin-bottom: 2.2rem; border: 3px solid var(--rand); }
+  section#franzoesisch::after { left: auto; right: 72px; }
+  #vkl {
+    background:
+      radial-gradient(600px 260px at 0% 0%, light-dark(#d3f1e8, #133b35) 0%, transparent 70%),
+      var(--blase);
+  }
+  #franzoesisch {
+    background:
+      radial-gradient(620px 280px at 0% 0%, light-dark(#e3e6ff, #1d2147) 0%, transparent 70%),
+      radial-gradient(520px 240px at 100% 30%, light-dark(#ffe9ea, #2b1820) 0%, transparent 70%),
+      var(--blase);
+  }
+  .rubrik > h2 { border-left-color: var(--rand); }
+  #franzoesisch > h2 { border-left: 8px solid transparent; border-image: linear-gradient(var(--bleu), #ffffff, var(--rouge)) 1; }
+  #franzoesisch details.thema > summary::before { color: var(--rand2); }
+  /* Lernpfad-Kacheln: kleine Sprechblasen mit farbiger Kontur */
+  section.rubrik .kachel {
+    overflow: visible; position: relative;
+    border: 2px solid color-mix(in srgb, var(--rand) 55%, transparent);
+    border-radius: 22px 28px 24px 18px / 18px 24px 28px 22px;
+  }
+  section.rubrik .kachel .streifen { margin: 10px 14px 0; height: 4px; border-radius: 4px; }
+  #franzoesisch .kachel .streifen { background: linear-gradient(90deg, var(--bleu), #c9c9f5 50%, var(--rouge)); }
+  section.rubrik .kachel:hover { box-shadow: 4px 5px 0 color-mix(in srgb, var(--rand2) 45%, transparent); transform: translate(-2px, -2px); }
+  section.rubrik .kachel.bald { border-style: dashed; }
   header.kopf {
     background: light-dark(rgb(255 255 255 / .6), rgb(28 30 43 / .55));
     -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
