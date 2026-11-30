@@ -101,7 +101,7 @@
   <article id="jeu">
     <div id="infos" hidden>
     <h2>Une semaine en Bretagne 🐱🎙️</h2>
-    <p>Tu passes une semaine chez ta correspondante <b>Léa</b> à <b>Port-Mignon</b>, un petit port en Bretagne. Ce soir, c’est la <b>Fête de la Musique</b>, et la radio des jeunes, <b>Radio Croissant</b>, fait une émission en direct. Mais le micro a disparu … et le chat <b>Minou</b> a l’air très suspect !</p>
+    <p>Tu es <b>Kim</b>, le correspondant allemand de <b>Léa</b>, et tu passes une semaine chez elle à <b>Port-Mignon</b>, un petit port en Bretagne. Ce soir, c’est la <b>Fête de la Musique</b>, et la radio des jeunes, <b>Radio Croissant</b>, fait une émission en direct. Mais le micro a disparu … et le chat <b>Minou</b> a l’air très suspect !</p>
     <p>Parle avec les gens, résous les quêtes et retrouve le micro à temps. Il y a aussi deux <b>quêtes secondaires</b> : cherche les personnages avec un <b>?</b> jaune.</p>
     <div id="ansporn"></div>
     </div>
@@ -135,7 +135,7 @@
       </div>
       <button type="button" class="a primary" id="boutonA" aria-label="Parler">A</button>
     </div>
-    <p class="commandes">Marcher : flèches ou WASD · Parler et continuer : Espace ou E · Sur la tablette : la croix et le bouton A.</p>
+    <p class="commandes">Marcher : flèches ou WASD · Pour parler, va vers une personne (ou Espace / E) · Continuer : Espace · Sur la tablette : la croix et le bouton A.</p>
 
     <details class="aide-memoire" lang="de">
       <summary lang="fr">Aide-mémoire (en allemand)</summary>
@@ -189,44 +189,37 @@
    ========================================================= */
 const QUETES = [
   { id: 'gare', nom: 'À la gare', pnj: 'lea', principale: true,
-    avant: ['Salut ! Te voilà enfin ! Bienvenue à Port-Mignon ! 😊', 'Je suis Léa, ta correspondante. On s’est écrit plein de messages, mais c’est mieux en vrai, non ?'],
+    avant: ['Salut ! Tu dois être Kim ! Bienvenue à Port-Mignon ! 😊', 'Moi, c’est Léa, ta correspondante. On s’est écrit plein de messages, mais c’est mieux en vrai, non ?'],
     apres: ['Bon … on a un gros problème : le micro de Radio Croissant a disparu ! Et ce soir, c’est notre émission spéciale pour la Fête de la Musique …',
             'Madame Dupain, à la boulangerie, voit tout ce qui se passe dans la rue. Va lui demander ! Moi, je cours aider Théo au studio.'],
     taches: [
       { typ: 'mc', et: 1, qui: 'Léa', dit: 'Alors, le voyage s’est bien passé ?', consigne: 'Que réponds-tu ?',
         opts: ['Oui, super, merci ! Mais le train avait vingt minutes de retard.', 'Oui, je suis bien passée, merci beaucoup.', 'Bonjour Madame, enchanté de faire votre connaissance.'],
         pourquoi: 'Avec une amie de ton âge, on reste simple et on utilise « tu ». Et « le voyage s’est bien passé » ≠ « je suis passée ».', indice: 'Léa a ton âge. Et elle parle du voyage.' },
-      { typ: 'mc', et: 1, qui: 'Léa', dit: 'Tu n’es pas trop fatigué·e ? Tu veux qu’on rentre d’abord à la maison ?', consigne: 'Que réponds-tu ?',
-        opts: ['Non, ça va ! J’ai bien dormi dans le train.', 'Non, ça va ! Je dormirai bien dans le train hier.', 'Non, ça va ! Je dormais dans le train demain.'],
-        pourquoi: 'Le voyage est fini → passé composé : j’ai dormi.', indice: 'Le voyage, c’est passé ou c’est l’avenir ?' },
       { typ: 'luecke', et: 2, qui: 'Léa', dit: 'Je t’explique le problème. Complète ce que je dis.', consigne: 'Écris les verbes au bon temps.',
         lignes: [['Ce soir, notre radio ', ['fait', 'va faire'], ' une émission en direct. <span class="verbe">(faire)</span>'],
                  ['Hier, Théo ', ['a installé'], ' tout le studio. <span class="verbe">(installer)</span>'],
                  ['Mais ce matin, le micro ', ['a disparu'], ' ! <span class="verbe">(disparaître)</span>']],
         indice: 'Ce soir → présent ou futur proche. Hier et ce matin → passé composé (avoir + participe).' },
-      { typ: 'libre', et: 2, qui: 'Léa', dit: 'Au fait, présente-toi pour notre émission ! Tu t’appelles comment et tu as quel âge ?', consigne: 'Réponds en une ou deux phrases en français.',
+      { typ: 'libre', et: 2, qui: 'Léa', dit: 'Au fait, présente-toi pour les auditeurs de notre radio ! Dis ton prénom et ton âge.', consigne: 'Réponds en une ou deux phrases en français.',
         test: s => /(je m'appelle|je suis|moi,? c'est) \S+/.test(s) && /j'ai \S+ ans/.test(s),
-        exemple: 'Je m’appelle Jonas et j’ai seize ans.', indice: 'Utilise « Je m’appelle … » et « J’ai … ans ».' }
+        exemple: 'Je m’appelle Kim et j’ai seize ans.', indice: 'Utilise « Je m’appelle … » et « J’ai … ans ».' }
     ] },
   { id: 'boulangerie', nom: 'La boulangerie', pnj: 'dupain', principale: true,
-    avant: ['Bonjour ! Ah, c’est toi, le correspondant ou la correspondante de Léa ? Tout le quartier en parle !', 'Ici, on a les meilleurs croissants de Bretagne. Et je vois tout ce qui se passe dans la rue …'],
+    avant: ['Bonjour ! Ah, c’est toi, Kim, le correspondant allemand de Léa ? Tout le quartier en parle !', 'Ici, on a les meilleurs croissants de Bretagne. Et je vois tout ce qui se passe dans la rue …'],
     apres: ['Le chat Minou ? Oui ! Il est parti vers le kiosque de Monsieur Benali. Il adore dormir sur les journaux.', 'Tiens, prends un croissant pour la route ! 🥐'],
     taches: [
       { typ: 'mc', et: 1, qui: 'Madame Dupain', dit: 'Bonjour ! Qu’est-ce que je te sers ?', consigne: 'Choisis la réponse polie et correcte.',
         opts: ['Bonjour Madame, je voudrais deux croissants, s’il vous plaît.', 'Salut, donne-moi deux croissants.', 'Bonjour Madame, je veux deux croissant.'],
-        pourquoi: 'Avec une adulte : « Madame », « je voudrais » et « s’il vous plaît ». Et deux croissants avec -s.', indice: 'Elle est adulte et tu es client·e.' },
-      { typ: 'mc', et: 2, qui: 'Madame Dupain', dit: 'Et des pains au chocolat, tu en veux aussi ?', consigne: 'Réponds avec un pronom.',
-        opts: ['Oui, j’en veux trois.', 'Oui, je les veux trois.', 'Oui, j’y veux trois.'],
-        pourquoi: '« des pains au chocolat » + une quantité → en. Le nombre reste : j’en veux trois.', indice: 'Une quantité (trois) → quel pronom ?' },
-      { typ: 'ordre', et: 2, qui: 'Toi', dit: 'Madame, vous avez vu le chat Minou ?', consigne: 'Madame Dupain répond. Remets les mots dans l’ordre.',
+        pourquoi: 'Avec une adulte : « Madame », « je voudrais » et « s’il vous plaît ». Et deux croissants avec -s.', indice: 'Elle est adulte et tu es client.' },
+      { typ: 'ordre', et: 2, qui: 'Kim', dit: 'Madame, vous avez vu le chat Minou ?', consigne: 'Madame Dupain répond. Remets les mots dans l’ordre.',
         debut: 'Oui, ', mots: ['je', 'l’', 'ai', 'vu', 'ce matin'], ok: ['je l\'ai vu ce matin', 'ce matin je l\'ai vu'], fin: '.',
         indice: 'Au passé composé, le pronom se place devant l’auxiliaire : je l’ai vu.' },
       { typ: 'luecke', et: 2, qui: 'Madame Dupain', dit: 'Ce chat, quel voleur ! Remplace les mots soulignés par un pronom.', consigne: 'Écris seulement le pronom.',
         lignes: [['Il a pris le micro <u>à Théo</u>. → Il ', ['lui'], ' a pris le micro.'],
                  ['Il est allé <u>au kiosque</u>. → Il ', ['y'], ' est allé.'],
-                 ['Il a mangé <u>deux croissants</u> ! → Il ', ['en'], ' a mangé deux !'],
-                 ['Il a regardé <u>les clients</u>. → Il ', ['les'], ' a regardés.']],
-        indice: 'à + personne → lui/leur · à + lieu → y · une quantité → en · COD pluriel → les.' },
+                 ['Il a mangé <u>deux croissants</u> ! → Il ', ['en'], ' a mangé deux !']],
+        indice: 'à + personne → lui/leur · à + lieu → y · une quantité → en.' },
       { typ: 'libre', et: 3, qui: 'Madame Dupain', dit: 'Tu donnes ce croissant à Léa ?', consigne: 'Réponds avec deux pronoms (le croissant et à Léa).',
         test: s => /^(oui )?je le lui donne/.test(s.replace(/,/g, '')) || /^(non )?je ne le lui donne pas/.test(s.replace(/,/g, '')),
         exemple: 'Oui, je le lui donne.', indice: 'le croissant → le · à Léa → lui · Ordre : le avant lui.' }
@@ -238,8 +231,6 @@ const QUETES = [
       { typ: 'mc', et: 1, qui: 'M. Benali', dit: 'Et toi, comment tu t’informes ? Tu lis la presse ?', consigne: 'Que réponds-tu ?',
         opts: ['Pas trop. Je m’informe surtout sur les réseaux sociaux et avec des podcasts.', 'Pas trop. Je m’informe surtout sur les réseaux sociaux que des podcasts.', 'Pas trop. Je m’information surtout sur les réseaux sociaux.'],
         pourquoi: 's’informer (sur / avec) – « je m’informe ».', indice: 'Quel est le verbe ? s’informer.' },
-      { typ: 'mc', et: 2, qui: 'M. Benali', dit: 'Minou, c’est le chat ___ vole tout dans le quartier !', consigne: 'Choisis le pronom relatif.',
-        opts: ['qui', 'que', 'dont', 'où'], pourquoi: 'Le chat vole → sujet → qui.', indice: 'Qui vole ? Le chat est sujet du verbe.' },
       { typ: 'luecke', et: 2, qui: 'M. Benali', dit: 'Regarde mon kiosque ! Complète avec qui, que, où ou dont.', consigne: 'Écris le pronom relatif.',
         lignes: [['Voilà le journal ', ['dont'], ' je t’ai parlé.'],
                  ['C’est la une ', ['que'], ' tout le monde regarde.'],
@@ -261,8 +252,6 @@ const QUETES = [
       { typ: 'mc', et: 1, qui: 'Théo', dit: 'Je suis trop stressé. L’émission commence dans deux heures !', consigne: 'Que réponds-tu pour le calmer ?',
         opts: ['Ne t’inquiète pas, on va trouver une solution !', 'Ne t’inquiètes pas, on trouve une solution hier !', 'Tu ne t’inquiètes pas, on a trouvé une solution demain.'],
         pourquoi: 'Impératif négatif : ne t’inquiète pas (sans -s). Futur proche : on va trouver.', indice: 'À l’impératif, les verbes en -er n’ont pas de -s à la 2e personne.' },
-      { typ: 'mc', et: 2, qui: 'Inès', dit: 'Il faut que tu ___ vite ce chat !', consigne: 'Choisis la bonne forme.',
-        opts: ['trouves', 'trouveras', 'trouvais'], pourquoi: 'Il faut que → subjonctif : que tu trouves.', indice: 'Il faut que + … ?' },
       { typ: 'luecke', et: 3, qui: 'Inès', dit: 'Voilà ma liste pour ce soir. Mets les verbes au subjonctif.', consigne: 'Écris seulement le verbe.',
         lignes: [['Il faut que nous ', ['soyons'], ' prêts à 20 heures. <span class="verbe">(être)</span>'],
                  ['Je veux que tu ', ['fasses'], ' l’interview avec moi. <span class="verbe">(faire)</span>'],
@@ -282,13 +271,10 @@ const QUETES = [
       { typ: 'mc', et: 2, qui: 'Léa', dit: 'Quand on est arrivés, Minou ___ tranquillement sur le micro.', consigne: 'Choisis le bon temps.',
         opts: ['dormait', 'a dormi', 'dormira'], pourquoi: 'Description, action en cours au moment où … → imparfait.', indice: 'Une action en cours quand une autre arrive → quel temps ?' },
       { typ: 'luecke', et: 3, qui: 'Léa', dit: 'Pendant qu’on attend, raconte avec moi. Mets les verbes au bon temps.', consigne: 'Écris les formes conjuguées.',
-        lignes: [['Quand je suis arrivé·e, Léa m’', ['attendait'], ' déjà à la gare. <span class="verbe">(attendre)</span>'],
+        lignes: [['Quand je suis arrivé, Léa m’', ['attendait'], ' déjà à la gare. <span class="verbe">(attendre)</span>'],
                  ['Si j’avais un chat, je l’', ['appellerais'], ' Minou aussi. <span class="verbe">(appeler)</span>'],
                  ['Demain, nous ', ['écouterons', 'allons écouter'], ' l’émission en podcast. <span class="verbe">(écouter)</span>']],
         indice: 'Situation dans le passé → imparfait · si + imparfait → conditionnel · demain → futur.' },
-      { typ: 'ordre', et: 3, qui: 'Léa', dit: 'Le micro ? Théo l’attend ! Qu’est-ce que je lui dis au téléphone ?', consigne: 'Remets les mots dans l’ordre.',
-        debut: 'Théo, ', mots: ['je', 'te', 'le', 'rapporte', 'tout de suite'], ok: ['je te le rapporte tout de suite'], fin: ' !',
-        indice: 'Deux pronoms : te avant le.' },
       { typ: 'mc', et: 2, qui: 'Inès (à la radio)', dit: 'On est en direct ! 🎙️ Qu’est-ce que tu penses des réseaux sociaux ?', consigne: 'Choisis la réponse correcte.',
         opts: ['Je pense qu’ils sont utiles, mais il faut qu’on fasse attention aux fake news.', 'Je pense qu’ils soient utiles, mais il faut qu’on fait attention aux fake news.', 'Je pense qu’ils sont utiles, mais il faut qu’on fait attention aux fake news.'],
         pourquoi: 'Je pense que → indicatif (sont). Il faut que → subjonctif (fasse).', indice: 'Deux déclencheurs : « je pense que » et « il faut que ».' },
@@ -297,7 +283,7 @@ const QUETES = [
         exemple: 'Pour moi, être jeune, c’est être libre et avoir beaucoup de rêves.', indice: 'Commence par « Pour moi, être jeune, c’est … ».' }
     ] },
   { id: 'papi', nom: 'La carte postale de Papi Jean', pnj: 'papi', principale: false,
-    avant: ['Bonjour, jeune homme … ou jeune fille ? Mes yeux ne sont plus très bons ! 👴', 'J’écris une carte postale à mon petit-fils, mais j’ai oublié quelques mots. Tu m’aides ?'],
+    avant: ['Bonjour, jeune homme ! Tu es Kim, l’Allemand dont tout le monde parle ? 👴', 'J’écris une carte postale à mon petit-fils, mais j’ai oublié quelques mots. Tu m’aides ?'],
     apres: ['Merci beaucoup ! Mon petit-fils va être content. Tiens, voilà un vieux disque pour la radio. 💿', 'De mon temps, on n’avait pas de portables, mais on avait des étoiles !'],
     taches: [
       { typ: 'mc', et: 1, qui: 'Papi Jean', dit: 'Tu n’es pas d’ici, toi ?', consigne: 'Que réponds-tu ?',
@@ -310,10 +296,6 @@ const QUETES = [
         indice: 'Description et habitude → imparfait · un événement précis → passé composé.' },
       { typ: 'mc', et: 2, qui: 'Papi Jean', dit: 'Si j’avais seize ans aujourd’hui, j’___ sûrement un smartphone !', consigne: 'Choisis la bonne forme.',
         opts: ['aurais', 'aurai', 'avais'], pourquoi: 'Si + imparfait → conditionnel : j’aurais.', indice: 'Si + imparfait, … ?' },
-      { typ: 'luecke', et: 2, qui: 'Papi Jean', dit: 'Et pour finir, une promesse !', consigne: 'Mets les verbes au futur simple.',
-        lignes: [['Demain, je te ', ['montrerai'], ' mes vieilles photos. <span class="verbe">(montrer)</span>'],
-                 ['Tu ', ['viendras'], ' prendre un café ? <span class="verbe">(venir)</span>']],
-        indice: 'Futur simple : infinitif + -ai, -as … · venir → viendr-.' }
     ] },
   { id: 'zoe', nom: 'La vidéo de Zoé', pnj: 'zoe', principale: false,
     avant: ['Coucou ! Moi, c’est Zoé. Je fais des vidéos sur le skate pour ma chaîne. 🛹', 'Aujourd’hui, mon thème, c’est « être jeune ». Tu m’aides ?'],
@@ -324,7 +306,7 @@ const QUETES = [
         pourquoi: 'la vidéo → féminin, COD → la.', indice: 'une vidéo : masculin ou féminin ?' },
       { typ: 'paires', et: 1, qui: 'Zoé', dit: 'Pour ma vidéo, j’ai besoin de mots sur la vie des jeunes.', consigne: 'Associe chaque mot à sa définition.',
         paires: [['l’argent de poche', 'l’argent que les parents donnent chaque semaine ou chaque mois'], ['sortir avec ses potes', 'passer du temps avec ses amis en dehors de la maison'],
-                 ['la pression', 'le stress qu’on ressent pour les notes ou pour plaire aux autres'], ['l’indépendance', 'pouvoir décider seul·e'],
+                 ['la pression', 'le stress qu’on ressent pour les notes ou pour plaire aux autres'], ['l’indépendance', 'pouvoir décider seul, sans les parents'],
                  ['le harcèlement', 'quand une personne est attaquée ou insultée plusieurs fois']],
         indice: 'Pense à ta propre vie !' },
       { typ: 'luecke', et: 2, qui: 'Zoé', dit: 'Mes followers me posent souvent des questions. Remplace les mots soulignés par un pronom.', consigne: 'Écris seulement le pronom.',
@@ -373,7 +355,7 @@ const $ = (tag, attr, ...kinder) => {
    Quête-Fenster: Aufgaben nacheinander
    ========================================================= */
 const fen = document.getElementById('fenetre'), inhalt = document.getElementById('qfInhalt');
-const VISAGE = { 'Léa': '👧', 'Madame Dupain': '👩‍🍳', 'Toi': '🙂', 'M. Benali': '👨🏽', 'Théo': '🧑‍🔧', 'Inès': '👩🏾‍🎤', 'Inès (à la radio)': '🎙️', 'Papi Jean': '👴', 'Zoé': '🛹' };
+const VISAGE = { 'Léa': '👧', 'Madame Dupain': '👩‍🍳', 'Kim': '🙂', 'M. Benali': '👨🏽', 'Théo': '🧑‍🔧', 'Inès': '👩🏾‍🎤', 'Inès (à la radio)': '🎙️', 'Papi Jean': '👴', 'Zoé': '🛹' };
 let queteOuverte = null;
 document.getElementById('qfFermer').onclick = () => fen.close();
 fen.addEventListener('close', () => { queteOuverte = null; majQuete(); document.getElementById('cadre').focus(); });
@@ -603,7 +585,7 @@ const SOLIDE = new Set(['T', 'w', 'K', 'O', 'L', 'X', 'H', 'B', 'r']);
 
 /* Figuren */
 const LOOK = {
-  moi: { peau: '#f2c9a0', cheveux: '#6b4a2f', haut: '#2f5fd0', bas: '#2c3645', detail: '#ffd600' },
+  moi: { peau: '#f2c9a0', cheveux: '#e0b04a', haut: '#2f5fd0', bas: '#2c3645', detail: '#ffd600' },   // Kim
   lea: { peau: '#f6d2b0', cheveux: '#8a3b20', haut: '#e1000f', bas: '#2c3645', detail: '#ffffff', long: 1 },
   dupain: { peau: '#f2c9a0', cheveux: '#d8dee0', haut: '#ffffff', bas: '#6d7787', detail: '#c8644a', chignon: 1 },
   benali: { peau: '#b97f55', cheveux: '#2b1d14', haut: '#2f6b4f', bas: '#3a3f4a', detail: '#e8d8b0', casquette: '#2f6b4f' },
@@ -635,6 +617,12 @@ const moi = { x: etat.x ?? depart.x, y: etat.y ?? depart.y, dir: 'bas', pas: 0 }
 const touches = new Set();
 let actif = false, bulleOffen = null, temps = 0, finaleAn = 0;
 
+/* Figur, gegen die man läuft (für „Anlaufen = Ansprechen“) */
+function pnjEn(px, py) {
+  for (const p of PNJ) { const [nx, ny] = p.ou(); const ax = nx * TS + 2, ay = ny * TS; if (px + 10 > ax + 1 && px + 1 < ax + 10 && py + 15 > ay + 9 && py + 10 < ay + 15) return p; }
+  return null;
+}
+let contact = null;
 function bloque(px, py) {
   // Fußbereich 10 × 6 px
   const pts = [[px + 1, py + 10], [px + 10, py + 10], [px + 1, py + 15], [px + 10, py + 15]];
@@ -652,106 +640,208 @@ function bouger() {
   if (touches.has('haut')) dy -= 1; if (touches.has('bas')) dy += 1;
   if (!dx && !dy) { moi.pas = 0; return; }
   const v = 1.25;
+  const vorher = [moi.x, moi.y];
   if (dx) { moi.dir = dx < 0 ? 'gauche' : 'droite'; if (!bloque(moi.x + dx * v, moi.y)) moi.x += dx * v; }
   if (dy) { if (!dx) moi.dir = dy < 0 ? 'haut' : 'bas'; if (!bloque(moi.x, moi.y + dy * v)) moi.y += dy * v; }
+  // Läuft man gegen eine Figur, fängt sie an zu reden (einmal, bis man sich wieder entfernt)
+  const gegen = pnjEn(moi.x + dx * v, moi.y + dy * v);
+  if (gegen && gegen !== contact) { contact = gegen; touches.clear(); moi.pas = 0; parler(gegen); return; }
+  if (!gegen && (moi.x !== vorher[0] || moi.y !== vorher[1])) contact = null;
   moi.pas += 1;
   if (moi.pas % 30 === 0) { etat.x = Math.round(moi.x); etat.y = Math.round(moi.y); sauver(); }
 }
 
-/* Zeichnen */
-function tuile(c, x, y, px, py) {
+/* Zeichnen – detaillierte Pixelgrafik (alles im Code, keine Bilddateien) */
+const GRAS = ['#94d46f', '#8ccd67', '#99d874'];
+function gras(px, py, x, y) {
   const h = hash(x, y);
-  switch (c) {
-    case '.': case 'f': case 'T': case 'L': case 'X': case 'K':
-      R(px, py, TS, TS, h < .5 ? '#93d36f' : '#8acb66');
-      if (h > .82) { R(px + 4, py + 6, 1, 2, '#6fb34f'); R(px + 10, py + 11, 1, 2, '#6fb34f'); }
-      break;
-    case ',': R(px, py, TS, TS, '#ead9b3'); R(px + (h * 8 | 0), py + 3, 5, 3, '#dcc79b'); R(px + 2, py + 10, 4, 3, '#dcc79b'); R(px + 10, py + 9, 4, 3, '#e2cfa7'); break;
-    case 's': R(px, py, TS, TS, '#f5e3a4'); if (h > .6) R(px + (h * 12 | 0), py + 7, 1, 1, '#e3cd84'); break;
-    case 'w': { R(px, py, TS, TS, y > 26 ? '#3f8fd4' : '#58a8e6'); const o = Math.floor((temps / 18 + x * 3 + y * 5) % 16); R(px + o, py + 5 + (y % 2) * 5, 4, 1, '#bfe3ff'); break; }
-    case 'r': R(px, py, TS, TS, '#58a8e6'); R(px + 1, py + 3, 14, 12, '#8a909c'); R(px + 3, py + 3, 9, 4, '#a7adb8'); R(px + 1, py + 13, 14, 2, '#6e7480'); break;
-    case 'H': R(px, py, TS, TS, '#9aa0a8'); R(px, py + 4, TS, 2, '#6b4a2f'); R(px, py + 10, TS, 2, '#6b4a2f'); for (let i = 1; i < TS; i += 5) R(px + i, py + 3, 2, 10, '#7a5a3a'); break;
-    case '_': R(px, py, TS, TS, '#c9ced8'); R(px, py, TS, 1, '#b5bbc7'); R(px, py, 1, TS, '#b5bbc7'); if (h > .85) R(px + 4, py + 9, 6, 1, '#ffb3d1'); break;
-    case 'O': R(px, py, TS, TS, '#93d36f'); break;
-    case 'B': R(px, py, TS, TS, '#93d36f'); break;
+  R(px, py, TS, TS, GRAS[(h * 3) | 0]);
+  // Grasbüschel (kleine „v“) und Lichtpunkte
+  for (let i = 0; i < 3; i++) {
+    const a = hash(x * 7 + i, y * 13 + i); if (a < .45) continue;
+    const gx = px + 1 + (a * 13 | 0), gy = py + 2 + (hash(x + i, y - i) * 11 | 0);
+    R(gx, gy, 1, 2, '#6fb34f'); R(gx + 2, gy, 1, 2, '#6fb34f'); R(gx + 1, gy + 1, 1, 2, '#5fa043');
   }
-  if (c === 'f') { const f = ['#ff8fb3', '#ffd600', '#ffffff', '#c39bff']; for (let i = 0; i < 4; i++) { const a = hash(x + i, y * 3 + i); R(px + 2 + (a * 11 | 0), py + 2 + i * 3 + (a * 3 | 0), 2, 2, f[i]); } }
-  if (c === 'T') { R(px + 7, py + 10, 3, 6, '#7a5230'); R(px + 2, py + 1, 12, 10, '#3f8f4a'); R(px + 4, py, 8, 2, '#4fa35a'); R(px + 3, py + 3, 4, 3, '#5db86a'); R(px + 1, py + 6, 1, 3, '#337a3e'); }
-  if (c === 'L') { R(px + 7, py + 3, 2, 13, '#3a3f4a'); R(px + 5, py + 1, 6, 4, '#3a3f4a'); R(px + 6, py + 2, 4, 2, '#ffe680'); }
-  if (c === 'X') { R(px + 7, py + 8, 2, 8, '#7a5230'); R(px + 2, py + 2, 12, 7, '#a0703a'); R(px + 3, py + 3, 10, 5, '#d7a964'); R(px + 4, py + 5, 8, 1, '#7a5230'); }
-  if (c === 'K') { R(px + 1, py + 6, 14, 3, '#a0703a'); R(px + 1, py + 3, 14, 2, '#8a5a2f'); R(px + 2, py + 9, 2, 4, '#5a3a1f'); R(px + 12, py + 9, 2, 4, '#5a3a1f'); }
+  if (h > .93) { R(px + 6, py + 9, 1, 1, '#ffffff'); R(px + 5, py + 8, 1, 1, '#ffffff'); R(px + 7, py + 8, 1, 1, '#ffffff'); R(px + 6, py + 8, 1, 1, '#ffd600'); }
+}
+function pave(px, py, x, y) {
+  R(px, py, TS, TS, '#d8c39a');
+  const off = (y % 2) * 4;
+  for (let r = 0; r < 4; r++) for (let c = -1; c < 3; c++) {
+    const sx = px + c * 8 + ((r % 2) ? 4 : 0) - off % 8, sy = py + r * 4;
+    if (sx + 7 < px || sx > px + TS) continue;
+    const t = hash(x * 5 + c, y * 9 + r);
+    const x0 = Math.max(sx, px), x1 = Math.min(sx + 7, px + TS);
+    R(x0, sy, x1 - x0, 3, t < .3 ? '#e9d9b6' : t < .7 ? '#e3d1aa' : '#efe2c4');
+    R(x0, sy, x1 - x0, 1, '#f6ecd5');
+  }
+}
+function sable(px, py, x, y) {
+  R(px, py, TS, TS, y === 24 ? '#eed892' : '#f6e4a6');
+  for (let i = 0; i < 4; i++) { const a = hash(x * 3 + i, y * 7 - i); R(px + (a * 15 | 0), py + (hash(x - i, y + i) * 15 | 0), 1, 1, a < .5 ? '#e2c97f' : '#fff4cf'); }
+  if (hash(x, y) > .9) { R(px + 6, py + 7, 3, 2, '#ffb3a1'); R(px + 7, py + 6, 1, 1, '#ffb3a1'); }   // Muschel
+}
+function eau(px, py, x, y) {
+  const tief = y > 26;
+  R(px, py, TS, TS, tief ? '#3c8ad0' : '#57a7e5');
+  if (!tief) R(px, py + 10, TS, 6, '#4b9bdc');
+  for (let i = 0; i < 2; i++) {
+    const o = Math.floor((temps / 16 + x * 5 + y * 7 + i * 8) % 18) - 2;
+    R(px + o, py + 4 + i * 7, 5, 1, tief ? '#6aaee6' : '#a9d8fb'); R(px + o + 1, py + 3 + i * 7, 3, 1, tief ? '#5aa0dc' : '#d4ecff');
+  }
+  if (y === 25) { const f = (temps >> 3) % 4; R(px, py, TS, 2, '#ffffff'); R(px + ((x * 5 + f * 3) % 14), py + 2, 3, 1, '#ffffff'); R(px + ((x * 3 + f * 5) % 12), py + 3, 2, 1, '#e4f4ff'); }
+}
+function arbre(px, py) {
+  R(px + 2, py + 13, 12, 3, 'rgb(0 0 0 / .16)');
+  R(px + 6, py + 9, 4, 7, '#7a5230'); R(px + 6, py + 9, 1, 7, '#5e3d22'); R(px + 9, py + 11, 1, 3, '#94683e');
+  R(px + 1, py + 3, 14, 8, '#3a8a46'); R(px + 3, py + 1, 10, 3, '#3a8a46'); R(px + 2, py + 10, 12, 2, '#2e7339');
+  R(px + 3, py + 2, 6, 4, '#4fa85a'); R(px + 9, py + 4, 4, 3, '#4fa85a'); R(px + 4, py + 2, 3, 2, '#6cc174'); R(px + 10, py + 4, 2, 1, '#6cc174');
+  R(px + 1, py + 7, 1, 3, '#2e7339'); R(px + 14, py + 6, 1, 3, '#2e7339');
+  if (hashA(px, py) > .6) { R(px + 5, py + 6, 2, 2, '#e1000f'); R(px + 10, py + 8, 2, 2, '#e1000f'); }   // Äpfel
+}
+const hashA = (a, b) => hash(Math.round(a + camX), Math.round(b + camY));
+function tuile(c, x, y, px, py) {
+  switch (c) {
+    case ',': pave(px, py, x, y); break;
+    case 's': sable(px, py, x, y); break;
+    case 'w': eau(px, py, x, y); break;
+    case 'r': eau(px, py, x, y);
+      R(px + 1, py + 4, 14, 11, '#7d838f'); R(px + 3, py + 2, 10, 4, '#959ba7'); R(px + 4, py + 3, 5, 2, '#b3b9c4');
+      R(px + 1, py + 13, 14, 2, '#5f6570'); if (hash(x, y) > .5) R(px + 9, py + 7, 3, 2, '#6aa864'); break;
+    case 'H': R(px, py, TS, TS, '#a7a39a'); for (let i = 0; i < TS; i += 3) R(px + i, py + (hash(x, i) * 14 | 0), 1, 1, '#8f8b82');
+      for (let i = 1; i < TS; i += 5) R(px + i, py + 2, 3, 12, '#7a5a3a'); R(px, py + 4, TS, 2, '#5d6470'); R(px, py + 10, TS, 2, '#5d6470'); R(px, py + 4, TS, 1, '#c7ccd6'); R(px, py + 10, TS, 1, '#c7ccd6'); break;
+    case '_': R(px, py, TS, TS, '#c4c9d3'); R(px, py, TS, 1, '#adb3bf'); R(px, py, 1, TS, '#adb3bf'); R(px + 1, py + 1, TS - 2, 1, '#d6dae2');
+      if (hash(x, y) > .8) { R(px + 3, py + 8, 7, 1, '#ff8fb3'); R(px + 4, py + 7, 2, 1, '#ff8fb3'); } if (hash(y, x) > .85) R(px + 9, py + 4, 4, 1, '#8fd0ff'); break;
+    default: gras(px, py, x, y);
+  }
+  if (c === 'f') { const f = ['#ff8fb3', '#ffd600', '#ffffff', '#c39bff', '#ff6b6b']; for (let i = 0; i < 5; i++) { const a = hash(x + i * 3, y * 5 + i); const fx = px + 1 + (a * 12 | 0), fy = py + 2 + i * 3; R(fx + 1, fy + 2, 1, 2, '#4f9a3f'); R(fx, fy, 3, 2, f[i]); R(fx + 1, fy, 1, 1, '#fff7cc'); } }
+  if (c === 'T') arbre(px, py);
+  if (c === 'L') { R(px + 5, py + 14, 6, 2, '#3a3f4a'); R(px + 7, py + 4, 2, 11, '#3a3f4a'); R(px + 8, py + 4, 1, 11, '#5d6470'); R(px + 4, py, 8, 2, '#3a3f4a'); R(px + 5, py + 2, 6, 3, '#ffe680'); R(px + 6, py + 2, 2, 2, '#fffbe0'); R(px + 5, py + 5, 6, 1, '#3a3f4a'); }
+  if (c === 'X') { R(px + 7, py + 8, 2, 8, '#7a5230'); R(px + 1, py + 2, 14, 8, '#7a5230'); R(px + 2, py + 3, 12, 6, '#d7a964'); R(px + 3, py + 4, 10, 1, '#b98a4a'); R(px + 3, py + 6, 7, 1, '#b98a4a'); R(px + 2, py + 3, 12, 1, '#e8c487'); }
+  if (c === 'K') { R(px + 1, py + 13, 14, 2, 'rgb(0 0 0 / .15)'); R(px + 1, py + 3, 14, 2, '#8a5a2f'); R(px + 1, py + 7, 14, 2, '#a0703a'); R(px + 1, py + 9, 14, 1, '#7a4c26'); R(px + 2, py + 5, 1, 2, '#5a3a1f'); R(px + 13, py + 5, 1, 2, '#5a3a1f'); R(px + 2, py + 10, 2, 4, '#3a3f4a'); R(px + 12, py + 10, 2, 4, '#3a3f4a'); }
+}
+function fenetre(px, py, volets) {
+  if (volets) { R(px - 3, py, 3, 9, '#2f6fb0'); R(px + 8, py, 3, 9, '#2f6fb0'); R(px - 3, py + 2, 3, 1, '#245a90'); R(px + 8, py + 2, 3, 1, '#245a90'); R(px - 3, py + 6, 3, 1, '#245a90'); R(px + 8, py + 6, 3, 1, '#245a90'); }
+  R(px - 1, py - 1, 10, 11, '#ffffff'); R(px, py, 8, 9, '#7cc6f2'); R(px, py, 8, 3, '#a9dcfa'); R(px + 3, py, 2, 9, '#ffffff'); R(px, py + 4, 8, 1, '#ffffff'); R(px + 1, py + 1, 1, 1, '#e8f6ff');
+  R(px - 2, py + 10, 12, 2, '#a0703a'); R(px - 1, py + 9, 2, 1, '#ff6b6b'); R(px + 3, py + 9, 2, 1, '#ffd600'); R(px + 7, py + 9, 2, 1, '#ff8fb3');
 }
 function batiment(b, ox, oy) {
   const px = b.x * TS - ox, py = b.y * TS - oy, w = b.w * TS, h = b.h * TS;
-  if (px > VW || py > VH || px + w < 0 || py + h < 0) return;
+  if (px > VW + 20 || py > VH + 20 || px + w < -20 || py + h < -30) return;
+  R(px + 2, py + h, w, 3, 'rgb(0 0 0 / .15)');
   if (b.kiosque) {
-    R(px, py + 6, w, h - 6, '#2f6b4f'); R(px - 2, py, w + 4, 8, '#3f8f6a'); R(px - 2, py + 6, w + 4, 2, '#24533d');
-    for (let i = 0; i < 4; i++) R(px + 4 + i * 10, py + 12, 8, 10, ['#ffffff', '#ffd600', '#ff8fb3', '#8fd0ff'][i]);
-    R(px + 4, py + 13, 8, 1, '#888'); R(px + 14, py + 15, 8, 1, '#888');
+    R(px, py + 7, w, h - 7, '#2f6b4f'); R(px + 1, py + 8, w - 2, 1, '#3f8f6a');
+    R(px - 3, py + 1, w + 6, 7, '#3f8f6a'); R(px - 3, py + 1, w + 6, 1, '#5aa884'); R(px - 3, py + 7, w + 6, 2, '#24533d');
+    for (let i = 0; i < w + 6; i += 4) R(px - 3 + i, py + 8, 2, 2, '#24533d');
+    R(px + w / 2 - 8, py - 3, 16, 5, '#ffd600'); R(px + w / 2 - 6, py - 2, 12, 1, '#2c3645'); R(px + w / 2 - 6, py, 9, 1, '#2c3645');
+    const C = ['#ffffff', '#ffd600', '#ff8fb3', '#8fd0ff', '#ffffff'];
+    for (let i = 0; i < 4; i++) { const mx = px + 3 + i * 11; R(mx, py + 12, 9, 12, C[i]); R(mx + 1, py + 13, 7, 3, '#e1000f'); R(mx + 1, py + 17, 7, 1, '#8a8f9a'); R(mx + 1, py + 19, 5, 1, '#8a8f9a'); R(mx + 1, py + 21, 6, 1, '#8a8f9a'); }
     return;
   }
-  const toitH = Math.min(14, h / 2);
+  const toitH = Math.min(16, Math.round(h / 2.2));
+  // Mauer aus Granit / Putz mit Fugen
   R(px, py + toitH, w, h - toitH, b.mur);
-  R(px - 2, py, w + 4, toitH, b.toit); R(px - 2, py + toitH - 2, w + 4, 2, 'rgb(0 0 0 / .25)');
-  for (let i = 0; i < w; i += 6) R(px + i, py + 3, 3, 1, 'rgb(255 255 255 / .15)');
-  // Fenster
-  for (let i = 0; i < b.w; i++) { if (b.x + i === b.porte) continue; if (i % 2 === 0) { R(px + i * TS + 4, py + toitH + 6, 8, 7, '#8fd0ff'); R(px + i * TS + 4, py + toitH + 6, 8, 1, '#fff'); R(px + i * TS + 3, py + toitH + 13, 10, 2, '#a0703a'); } }
-  // Tür
-  R(b.porte * TS - ox + 3, py + h - 13, 10, 13, '#8a5a3a'); R(b.porte * TS - ox + 10, py + h - 7, 1, 1, '#ffd600');
-  if (b.store) { for (let i = 0; i < w; i += 4) R(px + i, py + toitH, 4, 5, ['#2350c8', '#ffffff', '#e1000f'][(i / 4) % 3]); R(px + w / 2 - 9, py + toitH + 6, 18, 5, '#f5e3a4'); R(px + w / 2 - 7, py + toitH + 7, 14, 3, '#d99a4a'); }
-  if (b.radio) { R(px + w - 14, py - 14, 2, 14, '#6d7787'); R(px + w - 18, py - 14, 10, 2, '#6d7787'); R(px + 6, py + toitH + 3, 22, 7, '#2c3645'); R(px + 8, py + toitH + 5, 3, 3, (temps >> 5) % 2 ? '#e1000f' : '#5a1010'); R(px + 13, py + toitH + 5, 13, 3, '#ffd600'); }
-  if (b.id === 'gare') { R(px + w / 2 - 6, py + toitH + 2, 12, 12, '#ffffff'); R(px + w / 2 - 1, py + toitH + 4, 1, 5, '#2c3645'); R(px + w / 2 - 1, py + toitH + 8, 4, 1, '#2c3645'); }
-  if (b.id === 'creperie') { R(px + 6, py + toitH + 1, 36, 4, '#ffd600'); }
+  for (let yy = py + toitH + 4; yy < py + h - 2; yy += 5) for (let xx = px + ((yy / 5) % 2 ? 2 : 6); xx < px + w - 4; xx += 9) R(xx, yy, 5, 1, 'rgb(0 0 0 / .06)');
+  R(px, py + toitH, 2, h - toitH, 'rgb(0 0 0 / .08)'); R(px + w - 2, py + toitH, 2, h - toitH, 'rgb(0 0 0 / .12)');
+  R(px, py + h - 3, w, 3, '#b9b2a2');
+  // Dach: Schieferreihen
+  R(px - 3, py, w + 6, toitH, b.toit);
+  for (let r = 0; r < toitH; r += 3) { R(px - 3, py + r, w + 6, 1, 'rgb(0 0 0 / .18)'); for (let i = (r / 3) % 2 ? 2 : 5; i < w + 6; i += 6) R(px - 3 + i, py + r + 1, 1, 2, 'rgb(0 0 0 / .15)'); }
+  R(px - 3, py, w + 6, 1, 'rgb(255 255 255 / .25)'); R(px - 3, py + toitH - 1, w + 6, 2, 'rgb(0 0 0 / .3)');
+  if (!b.radio && b.w >= 4) { R(px + w - 14, py - 6, 6, 8, '#a7a39a'); R(px + w - 15, py - 7, 8, 2, '#7d7a72'); R(px + w - 12, py - 10 - ((temps >> 4) % 3), 2, 2, 'rgb(255 255 255 / .6)'); }
+  // Fenster mit blauen Fensterläden (bretonisch)
+  for (let i = 0; i < b.w; i++) { if (b.x + i === b.porte || i % 2) continue; fenetre(px + i * TS + 4, py + toitH + 5, !b.store); }
+  // Tür mit Rahmen und Stufe
+  const tx = b.porte * TS - ox;
+  R(tx + 2, py + h - 15, 12, 15, '#ffffff'); R(tx + 3, py + h - 14, 10, 14, '#2f6fb0'); R(tx + 4, py + h - 13, 8, 5, '#3f82c8'); R(tx + 4, py + h - 7, 8, 5, '#3f82c8');
+  R(tx + 10, py + h - 8, 1, 2, '#ffd600'); R(tx + 1, py + h - 1, 14, 2, '#b9b2a2');
+  if (b.store) {
+    for (let i = 0; i < w; i += 4) { const c = ['#2350c8', '#ffffff', '#e1000f'][(i / 4) % 3]; R(px + i, py + toitH, 4, 5, c); R(px + i + 1, py + toitH + 5, 2, 1, c); }
+    R(px + 3, py + toitH + 8, 20, 14, '#ffffff'); R(px + 4, py + toitH + 9, 18, 12, '#fff3d6');
+    R(px + 5, py + toitH + 17, 16, 2, '#d99a4a'); R(px + 5, py + toitH + 13, 14, 2, '#c8843a'); R(px + 6, py + toitH + 13, 1, 1, '#f5d39a'); R(px + 10, py + toitH + 13, 1, 1, '#f5d39a');
+    R(px + w - 22, py + toitH + 9, 6, 4, '#e0a050'); R(px + w - 15, py + toitH + 9, 6, 4, '#e0a050'); R(px + w - 21, py + toitH + 10, 4, 1, '#f5d39a');
+    R(px + w / 2 - 12, py + toitH - 6, 24, 6, '#2c3645'); R(px + w / 2 - 9, py + toitH - 4, 18, 2, '#e0a050'); R(px + w / 2 - 10, py + toitH - 4, 1, 2, '#c8843a');
+  }
+  if (b.radio) {
+    R(px + w - 16, py - 18, 2, 18, '#6d7787'); R(px + w - 21, py - 18, 12, 2, '#6d7787'); R(px + w - 19, py - 13, 8, 1, '#6d7787'); R(px + w - 16, py - 21, 2, 2, (temps >> 5) % 2 ? '#e1000f' : '#ff8f8f');
+    R(px + 6, py + toitH + 2, 30, 9, '#2c3645'); R(px + 8, py + toitH + 4, 4, 4, (temps >> 5) % 2 ? '#e1000f' : '#5a1010'); R(px + 14, py + toitH + 5, 19, 2, '#ffd600');
+    R(px + w - 30, py + h - 22, 10, 13, '#ff8fb3'); R(px + w - 27, py + h - 19, 2, 5, '#2c3645'); R(px + w - 25, py + h - 19, 3, 1, '#2c3645'); R(px + w - 28, py + h - 15, 3, 2, '#2c3645');
+  }
+  if (b.id === 'gare') {
+    R(px + w / 2 - 7, py + toitH + 1, 14, 14, '#2c3645'); R(px + w / 2 - 6, py + toitH + 2, 12, 12, '#ffffff');
+    R(px + w / 2, py + toitH + 4, 1, 5, '#2c3645'); R(px + w / 2, py + toitH + 8, 4, 1, '#e1000f');
+    R(px - 2, py + h - 20, w + 4, 3, '#8a2f2f');
+  }
+  if (b.id === 'creperie') { R(px + 4, py + toitH + 1, w - 8, 4, '#ffd600'); R(px + 8, py + toitH + 2, 6, 2, '#e0a050'); }
 }
 function phare(ox, oy) {
   const px = PHARE.x * TS - ox, py = PHARE.y * TS - oy;
-  for (let i = 0; i < 5; i++) R(px + 4, py + 8 + i * 12, 24, 12, i % 2 ? '#e1000f' : '#ffffff');
-  R(px + 2, py, 28, 9, '#2c3645'); R(px + 8, py + 2, 16, 5, (temps >> 4) % 4 ? '#ffe680' : '#fff7cc');
-  if ((temps >> 4) % 4 === 0) R(px - 30, py + 3, 30, 3, 'rgb(255 238 140 / .5)');
+  R(px + 2, py + 66, 30, 4, 'rgb(0 0 0 / .2)');
+  for (let i = 0; i < 5; i++) { const y = py + 10 + i * 12, wi = 20 + i * 2, x = px + 16 - wi / 2;
+    R(x, y, wi, 12, i % 2 ? '#d8262f' : '#ffffff'); R(x, y, 2, 12, i % 2 ? '#a81c24' : '#d9dde6'); R(x + wi - 3, y, 3, 12, i % 2 ? '#a81c24' : '#c9ced8'); }
+  R(px + 13, py + 52, 6, 16, '#2f6fb0'); R(px + 14, py + 53, 4, 7, '#3f82c8');
+  R(px + 4, py + 6, 24, 4, '#2c3645'); for (let i = 0; i < 24; i += 3) R(px + 4 + i, py + 4, 1, 3, '#2c3645');
+  R(px + 9, py - 4, 14, 10, '#2c3645'); R(px + 11, py - 2, 10, 7, (temps >> 4) % 4 ? '#ffe680' : '#fffbe0'); R(px + 12, py - 8, 8, 4, '#d8262f'); R(px + 15, py - 10, 2, 2, '#2c3645');
+  if ((temps >> 4) % 4 === 0) { R(px - 40, py, 50, 2, 'rgb(255 238 140 / .45)'); R(px - 30, py + 2, 40, 1, 'rgb(255 238 140 / .3)'); }
 }
 function fontaine(ox, oy) {
   const px = 9 * TS - ox, py = 17 * TS - oy;
-  R(px + 1, py + 3, 30, 27, '#b9c2d3'); R(px + 4, py + 6, 24, 21, '#6dbcf0'); R(px + 13, py + 6, 6, 14, '#b9c2d3');
-  const s = (temps >> 3) % 3; R(px + 15, py + 1 - s, 2, 6 + s, '#bfe3ff'); R(px + 10 + s, py + 8, 1, 1, '#ffffff'); R(px + 21 - s, py + 10, 1, 1, '#ffffff');
+  R(px + 2, py + 28, 30, 3, 'rgb(0 0 0 / .15)');
+  R(px + 1, py + 4, 30, 26, '#a7b1c4'); R(px + 1, py + 4, 30, 2, '#c9d1de'); R(px + 1, py + 27, 30, 3, '#8a94a8');
+  R(px + 4, py + 7, 24, 19, '#6dbcf0'); R(px + 4, py + 7, 24, 2, '#4fa3e0');
+  for (let i = 0; i < 3; i++) { const o = (temps / 12 + i * 7) % 20; R(px + 5 + o, py + 12 + i * 4, 3, 1, '#bfe3ff'); }
+  R(px + 13, py + 8, 6, 12, '#b9c2d3'); R(px + 11, py + 6, 10, 3, '#c9d1de');
+  const s = (temps >> 3) % 3; R(px + 15, py - s, 2, 7 + s, '#bfe3ff'); R(px + 13 - s, py + 2, 1, 2, '#e4f4ff'); R(px + 18 + s, py + 2, 1, 2, '#e4f4ff');
 }
 function personne(px, py, L, dir, pas) {
-  const bob = pas ? ((pas >> 3) % 2) : 0;
-  R(px + 2, py + 15, 8, 2, 'rgb(0 0 0 / .18)');
-  // Beine
-  const b1 = pas && (pas >> 3) % 2 ? 1 : 0;
-  R(px + 3, py + 11, 2, 4 - b1, L.bas); R(px + 7, py + 11, 2, 3 + b1, L.bas);
-  // Körper
-  R(px + 2, py + 6 - bob, 8, 6, L.haut); R(px + 2, py + 6 - bob, 8, 1, L.detail);
-  if (L.casque) R(px + 1, py + 1 - bob, 10, 2, '#222');
+  const marche = pas ? (pas >> 3) % 2 : 0, bob = marche;
+  R(px + 1, py + 15, 10, 2, 'rgb(0 0 0 / .2)');
+  // Beine und Schuhe
+  const l1 = marche ? 1 : 0;
+  R(px + 3, py + 11, 2, 3 - l1, L.bas); R(px + 7, py + 11, 2, 3 + l1 - 1, L.bas);
+  R(px + 2, py + 14 - l1, 3, 1, '#2c3645'); R(px + 7, py + 14 + l1 - 1, 3, 1, '#2c3645');
+  // Körper mit Schatten und Kragen
+  R(px + 2, py + 6 - bob, 8, 6, L.haut); R(px + 2, py + 10 - bob, 8, 2, 'rgb(0 0 0 / .15)'); R(px + 8, py + 6 - bob, 2, 6, 'rgb(0 0 0 / .1)');
+  R(px + 4, py + 6 - bob, 4, 1, L.detail); R(px + 5, py + 7 - bob, 2, 1, L.detail);
+  // Arme mit Händen (schwingen beim Laufen)
+  const a = marche ? 1 : 0;
+  R(px + 1, py + 7 - bob + a, 1, 4, L.haut); R(px + 10, py + 7 - bob - a + 1, 1, 4, L.haut);
+  R(px + 1, py + 11 - bob + a, 1, 1, L.peau); R(px + 10, py + 11 - bob - a + 1, 1, 1, L.peau);
   // Kopf
-  R(px + 3, py + 1 - bob, 6, 6, L.peau);
-  R(px + 3, py - bob, 6, 2, L.cheveux);
-  if (L.long) { R(px + 2, py + 1 - bob, 1, 6, L.cheveux); R(px + 9, py + 1 - bob, 1, 6, L.cheveux); }
-  if (L.chignon) R(px + 5, py - 2 - bob, 3, 2, L.cheveux);
-  if (L.casquette) { R(px + 2, py - 1 - bob, 8, 2, L.casquette); R(px + (dir === 'gauche' ? 0 : 8), py + 1 - bob, 3, 1, L.casquette); }
-  if (L.beret) R(px + 2, py - 1 - bob, 8, 2, L.beret);
-  if (L.casque) { R(px + 1, py + 2 - bob, 2, 3, '#222'); R(px + 9, py + 2 - bob, 2, 3, '#222'); }
-  if (dir !== 'haut') {
-    const ex = dir === 'gauche' ? -1 : dir === 'droite' ? 1 : 0;
-    R(px + 4 + ex, py + 3 - bob, 1, 1, '#2c3645'); R(px + 7 + ex, py + 3 - bob, 1, 1, '#2c3645');
-  } else R(px + 3, py + 1 - bob, 6, 4, L.cheveux);
+  R(px + 3, py + 1 - bob, 6, 6, L.peau); R(px + 8, py + 2 - bob, 1, 4, 'rgb(0 0 0 / .08)');
+  R(px + 3, py - bob, 6, 2, L.cheveux); R(px + 2, py + 1 - bob, 1, 3, L.cheveux); R(px + 9, py + 1 - bob, 1, 2, L.cheveux); R(px + 4, py - bob, 2, 1, 'rgb(255 255 255 / .25)');
+  if (L.long) { R(px + 2, py + 1 - bob, 1, 7, L.cheveux); R(px + 9, py + 1 - bob, 1, 7, L.cheveux); }
+  if (L.chignon) { R(px + 5, py - 3 - bob, 3, 3, L.cheveux); R(px + 6, py - 3 - bob, 1, 1, 'rgb(255 255 255 / .3)'); }
+  if (L.casquette) { R(px + 2, py - 1 - bob, 8, 2, L.casquette); R(px + (dir === 'gauche' ? -1 : dir === 'droite' ? 8 : 3), py + 1 - bob, 5, 1, L.casquette); }
+  if (L.beret) { R(px + 2, py - 1 - bob, 8, 2, L.beret); R(px + 6, py - 2 - bob, 1, 1, L.beret); }
+  if (L.casque) { R(px + 2, py - 1 - bob, 8, 1, '#222'); R(px + 1, py + 2 - bob, 2, 3, '#222'); R(px + 9, py + 2 - bob, 2, 3, '#222'); }
+  if (dir === 'haut') { R(px + 3, py + 1 - bob, 6, 5, L.cheveux); return; }
+  const ex = dir === 'gauche' ? -1 : dir === 'droite' ? 1 : 0;
+  R(px + 4 + ex, py + 3 - bob, 1, 2, '#2c3645'); R(px + 7 + ex, py + 3 - bob, 1, 2, '#2c3645');
+  R(px + 4 + ex, py + 3 - bob, 1, 1, '#5b6170'); R(px + 7 + ex, py + 3 - bob, 1, 1, '#5b6170');
+  R(px + 3 + ex, py + 5 - bob, 1, 1, '#f5a3a3'); R(px + 8 + ex, py + 5 - bob, 1, 1, '#f5a3a3');
+  R(px + 5 + ex, py + 5 - bob, 2, 1, '#c26a5a');
 }
 function chat(px, py, avecMicro) {
   const b = (temps >> 4) % 2;
-  R(px + 1, py + 13, 11, 2, 'rgb(0 0 0 / .18)');
-  R(px + 2, py + 8, 9, 5, '#8a8f9a'); R(px + 8, py + 5, 5, 5, '#8a8f9a'); R(px + 8, py + 4, 1, 2, '#8a8f9a'); R(px + 12, py + 4, 1, 2, '#8a8f9a');
-  R(px + 9, py + 7, 1, 1, '#2c3645'); R(px + 11, py + 7, 1, 1, '#2c3645'); R(px + 10, py + 8, 1, 1, '#ff8fb3');
-  R(px, py + 6 - b, 2, 5, '#8a8f9a'); R(px + 3, py + 12, 2, 2, '#6e7480'); R(px + 8, py + 12, 2, 2, '#6e7480');
-  if (avecMicro) { R(px + 12, py + 8, 4, 2, '#2c3645'); R(px + 15, py + 7, 3, 4, '#3a3f4a'); }
+  R(px + 1, py + 13, 13, 2, 'rgb(0 0 0 / .2)');
+  R(px + 2, py + 7, 9, 6, '#8a8f9a'); R(px + 3, py + 7, 3, 1, '#a9aeb8'); R(px + 4, py + 9, 1, 3, '#6e7480'); R(px + 7, py + 9, 1, 3, '#6e7480');
+  R(px + 8, py + 3, 6, 6, '#8a8f9a'); R(px + 8, py + 1, 2, 2, '#8a8f9a'); R(px + 12, py + 1, 2, 2, '#8a8f9a'); R(px + 9, py + 2, 1, 1, '#ff8fb3'); R(px + 12, py + 2, 1, 1, '#ff8fb3');
+  R(px + 9, py + 5, 1, 1, '#2c3645'); R(px + 12, py + 5, 1, 1, '#2c3645'); R(px + 10, py + 6, 2, 1, '#ff8fb3'); R(px + 10, py + 7, 2, 1, '#e8e8e8');
+  R(px + 14, py + 6, 2, 1, '#e8e8e8'); R(px + 6, py + 6, 2, 1, '#e8e8e8');
+  R(px, py + 4 - b, 2, 6, '#8a8f9a'); R(px - 1, py + 3 - b, 2, 2, '#8a8f9a');
+  R(px + 3, py + 12, 2, 2, '#e8e8e8'); R(px + 8, py + 12, 2, 2, '#e8e8e8');
+  if (avecMicro) { R(px + 13, py + 8, 5, 2, '#2c3645'); R(px + 17, py + 6, 4, 5, '#3a3f4a'); R(px + 18, py + 7, 2, 1, '#8a8f9a'); }
 }
 function marqueur(px, py, txt, col) {
   const b = Math.sin(temps / 10) * 2;
   R(px + 2, py - 13 + b, 8, 10, col); R(px + 3, py - 12 + b, 6, 8, '#fff7cc');
   cx.fillStyle = '#2c3645'; cx.font = 'bold 8px sans-serif'; cx.textAlign = 'center'; cx.fillText(txt, px + 6, py - 5 + b);
 }
+let camX = 0, camY = 0;
 function dessiner() {
-  const ox = Math.max(0, Math.min(MW * TS - VW, Math.round(moi.x + 6 - VW / 2)));
-  const oy = Math.max(0, Math.min(MH * TS - VH, Math.round(moi.y + 8 - VH / 2)));
+  const ox = camX = Math.max(0, Math.min(MW * TS - VW, Math.round(moi.x + 6 - VW / 2)));
+  const oy = camY = Math.max(0, Math.min(MH * TS - VH, Math.round(moi.y + 8 - VH / 2)));
   const x0 = Math.floor(ox / TS), y0 = Math.floor(oy / TS);
   for (let y = y0; y <= y0 + Math.ceil(VH / TS); y++) for (let x = x0; x <= x0 + Math.ceil(VW / TS); x++) {
     if (y < 0 || x < 0 || y >= MH || x >= MW) continue;
@@ -818,8 +908,8 @@ function parler(p) {
   if (!disponible(q)) {
     const n = prochaine();
     dialogue(p.nom, q.principale
-      ? [p.id === 'minou' ? 'Miaou ? 🐱 (Minou ne te regarde même pas.)' : 'Bonjour ! Je suis un peu occupé·e pour le moment.', 'Peut-être plus tard ! Ta quête maintenant : ' + texteQuete(n)]
-      : ['Bonjour ! Tu ne serais pas le correspondant ou la correspondante de Léa ?', 'Va d’abord la voir à la gare, et reviens après !']);
+      ? [p.id === 'minou' ? 'Miaou ? 🐱 (Minou ne te regarde même pas.)' : 'Bonjour Kim ! Je suis un peu occupé pour le moment.', 'Peut-être plus tard ! Ta quête maintenant : ' + texteQuete(n)]
+      : ['Bonjour ! Tu ne serais pas Kim, le correspondant de Léa ?', 'Va d’abord la voir à la gare, et reviens après !']);
     return;
   }
   if (queteFinie(q)) { dialogue(p.nom, q.apres); return; }
@@ -836,8 +926,8 @@ function majQuete() {
 }
 function finale() {
   finaleAn = 1; majQuete();
-  dialogue('Radio Croissant', ['Inès : Bonsoir Port-Mignon ! Ici Radio Croissant, en direct pour la Fête de la Musique ! 🎶', 'Théo : Et un grand merci à notre héros ou notre héroïne du jour … et à Minou ! 🐱',
-    'Léa : Merci pour tout ! Tu reviens l’année prochaine, hein ? 💙'], () => setTimeout(() => Belohnung.bilanz(), 300));
+  dialogue('Radio Croissant', ['Inès : Bonsoir Port-Mignon ! Ici Radio Croissant, en direct pour la Fête de la Musique ! 🎶', 'Théo : Et un grand merci à Kim, notre héros allemand … et à Minou ! 🐱',
+    'Léa : Merci pour tout, Kim ! Tu reviens l’année prochaine, hein ? 💙'], () => setTimeout(() => Belohnung.bilanz(), 300));
 }
 
 /* Steuerung */
@@ -918,7 +1008,7 @@ verrouiller();
 document.getElementById('jouer').onclick = () => {
   if (!ouvert || !compris) return;
   actif = true; document.getElementById('titre').hidden = true; cadre.focus();
-  if (!queteFinie(Q('gare')) && !etat.vu) { etat.vu = 1; sauver(); dialogue('Toi', ['Ouf, enfin arrivé·e à Port-Mignon ! 🚆', 'Où est Léa ? Elle m’attend sûrement devant la gare …']); }
+  if (!queteFinie(Q('gare')) && !etat.vu) { etat.vu = 1; sauver(); dialogue('Kim', ['Ouf, enfin arrivé à Port-Mignon ! 🚆', 'Où est Léa ? Elle m’attend sûrement devant la gare …']); }
 };
 document.getElementById('plein').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else if (cadre.requestFullscreen) cadre.requestFullscreen(); cadre.focus(); };
 document.getElementById('recommencer').onclick = () => {
