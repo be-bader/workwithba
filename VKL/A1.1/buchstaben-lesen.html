@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buchstaben lesen: sch, ch, ei, eu … · VKL A1.1 · workwithba</title>
+<meta name="description" content="Lesen lernen auf Deutsch (A1.1): wichtige Buchstaben-Kombinationen wie ei, ie, eu, au, sch, ch, pf, sp, st – mit Bildern, Vorlesen und ukrainischen Hilfen.">
+<script src="/brand/theme.js"></script>
+<script src="/brand/qr.js" defer></script>
+<script src="/brand/vkl.js"></script>
+<style>
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .chips span {
+    font-size: 1.5rem; font-weight: 800; padding: 4px 14px; border-radius: 999px;
+    background: light-dark(#ffe1e3, #4a1d24); color: var(--mark);
+  }
+  .entdecken-kopf { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+</style>
+<link rel="stylesheet" href="/brand/brand.css">
+<link rel="stylesheet" href="/brand/lernpfad.css">
+<link rel="stylesheet" href="/brand/vkl.css">
+</head>
+<body>
+<div class="tricolore" aria-hidden="true"></div>
+<header class="kopf lp"><div class="wrap">
+  <p class="zurueck"><a href="/#vkl">← Alle Lernpfade</a></p>
+  <small>DEUTSCH · VKL · A1.1 · CA. 45 MIN</small>
+  <h1>Buchstaben lesen: sch, ch, ei, eu …</h1>
+  <p class="unter">Sehen → hören → lesen → üben</p>
+</div></header>
+
+<main>
+  <nav class="stationen" id="stationen" aria-label="Stationen"></nav>
+  <article id="app"></article>
+</main>
+
+<footer><div class="wrap">
+  <p>Dein Lernfortschritt wird nur in deinem Browser gespeichert.</p>
+  <p class="rechtl"><a href="/impressum">Impressum · Datenschutz</a></p>
+</div></footer>
+
+<script>
+'use strict';
+const { el, mischen, zufall, sprechen, hoerKnopf, markieren } = VKL;
+
+/* Buchstaben-Kombinationen: lg = Buchstaben, laut = Lesehilfe (Deutsch), uk = Lesehilfe (Ukrainisch),
+   woerter = [Wort, Bild, Ukrainisch] */
+const GRUPPEN = [
+  { lg: 'ei', laut: 'ei klingt wie „ai“.', uk: 'ei читається як «ай».',
+    woerter: [['Ei', '🥚', 'яйце'], ['Eis', '🍦', 'морозиво'], ['drei', '3️⃣', 'три'], ['Bein', '🦵', 'нога']] },
+  { lg: 'ie', laut: 'ie ist ein langes i.', uk: 'ie читається як довге «і».',
+    woerter: [['Biene', '🐝', 'бджола'], ['vier', '4️⃣', 'чотири'], ['Brief', '✉️', 'лист'], ['spielen', '🧸', 'гратися']] },
+  { lg: 'au', laut: 'au klingt wie in „Haus“.', uk: 'au читається як «ау».',
+    woerter: [['Haus', '🏠', 'будинок'], ['Maus', '🐭', 'миша'], ['Auto', '🚗', 'автомобіль'], ['Baum', '🌳', 'дерево']] },
+  { lg: 'eu', laut: 'eu klingt wie „oi“.', uk: 'eu читається як «ой».',
+    woerter: [['neun', '9️⃣', 'дев’ять'], ['Feuer', '🔥', 'вогонь'], ['Eule', '🦉', 'сова'], ['heute', '📅', 'сьогодні']] },
+  { lg: 'äu', laut: 'äu klingt wie eu: „oi“.', uk: 'äu читається як «ой» – так само, як eu.',
+    woerter: [['Bäume', '🌳🌳', 'дерева'], ['Mäuse', '🐭🐭', 'миші'], ['Häuser', '🏠🏠', 'будинки'], ['träumen', '💤', 'бачити сни']] },
+  { lg: 'sch', laut: 'sch: drei Buchstaben – ein Laut.', uk: 'sch читається як «ш».',
+    woerter: [['Schule', '🏫', 'школа'], ['Fisch', '🐟', 'риба'], ['Schuh', '👟', 'черевик'], ['Tasche', '👜', 'сумка']] },
+  { lg: 'ch', laut: 'ch klingt in „ich“ weich und in „Buch“ hart.', uk: 'ch після i, e – м’яке «хь» (ich). Після a, o, u – тверде «х» (Buch).',
+    woerter: [['ich', '🙋', 'я'], ['Milch', '🥛', 'молоко'], ['Licht', '💡', 'світло'], ['Buch', '📖', 'книга'], ['Koch', '👨‍🍳', 'кухар'], ['Nacht', '🌙', 'ніч']] },
+  { lg: 'pf', laut: 'pf: p und f schnell zusammen.', uk: 'pf читається як «пф» – разом і швидко.',
+    woerter: [['Apfel', '🍎', 'яблуко'], ['Pferd', '🐴', 'кінь'], ['Kopf', '🙂', 'голова'], ['Topf', '🍲', 'каструля']] },
+  { lg: 'sp', laut: 'sp am Wortanfang klingt wie „schp“.', uk: 'sp на початку слова читається як «шп».',
+    woerter: [['Spiel', '🎲', 'гра'], ['Sport', '⚽', 'спорт'], ['Spinne', '🕷️', 'павук'], ['Spiegel', '🪞', 'дзеркало']] },
+  { lg: 'st', laut: 'st am Wortanfang klingt wie „scht“.', uk: 'st на початку слова читається як «шт».',
+    woerter: [['Stuhl', '🪑', 'стілець'], ['Stern', '⭐', 'зірка'], ['Stift', '✏️', 'олівець'], ['Stein', '🪨', 'камінь']] },
+  { lg: 'ck', laut: 'ck klingt wie k.', uk: 'ck читається як «к».',
+    woerter: [['Jacke', '🧥', 'куртка'], ['Socke', '🧦', 'шкарпетка'], ['Rucksack', '🎒', 'рюкзак'], ['Brücke', '🌉', 'міст']] },
+  { lg: 'tz', laut: 'tz klingt wie „ts“.', uk: 'tz читається як «ц».',
+    woerter: [['Katze', '🐱', 'кішка'], ['Mütze', '🧢', 'шапка'], ['Blitz', '⚡', 'блискавка'], ['Spatz', '🐦', 'горобець']] },
+  { lg: 'ng', laut: 'ng ist ein Laut. Man hört kein g.', uk: 'ng – один звук, як «н» у носі. Звук «г» не чути.',
+    woerter: [['Ring', '💍', 'каблучка'], ['Zunge', '👅', 'язик'], ['singen', '🎤', 'співати'], ['lang', '📏', 'довгий']] },
+  { lg: 'qu', laut: 'qu klingt wie „kw“.', uk: 'qu читається як «кв».',
+    woerter: [['Quadrat', '🟥', 'квадрат'], ['Aquarium', '🐠', 'акваріум'], ['quaken', '🐸', 'квакати'], ['Quiz', '❓', 'вікторина']] }
+];
+const ALLE = GRUPPEN.flatMap(g => g.woerter.map(([wort, bild, uk]) => ({ wort, bild, uk, g })));
+// Paare, die gleich klingen – in „Was fehlt?“ nicht gegeneinander anbieten
+const GLEICHER_LAUT = { eu: 'äu', 'äu': 'eu' };
+
+const STATIONEN = [
+  { titel: 'Start', zeigen: start },
+  { titel: '1 · Buchstaben entdecken', zeigen: entdecken },
+  { titel: '2 · Buchstaben finden ★', zeigen: () => quizStation(2, aufgabenFinden()) },
+  { titel: '3 · Bild → Wort ★', zeigen: () => quizStation(3, aufgabenBild()) },
+  { titel: '4 · Hören → Wort ★★', zeigen: () => quizStation(4, aufgabenHoeren()) },
+  { titel: '5 · Was fehlt? ★★', zeigen: () => quizStation(5, aufgabenLuecke()) },
+  { titel: '6 · Abschluss ★★★', zeigen: () => quizStation(6, aufgabenAbschluss()) }
+];
+const speicher = VKL.speicher('vkl-a11-buchstaben');
+const app = document.getElementById('app');
+// leere Teile (null) weglassen, damit kein „null“ auf der Seite steht
+const fuellen = (...teile) => app.replaceChildren(...teile.filter(t => t !== null && t !== undefined && t !== false));
+let station = 0, gruppeNr = 0;
+
+function navZeigen() {
+  const nav = document.getElementById('stationen');
+  nav.replaceChildren(...STATIONEN.map((s, i) => {
+    const fertig = i > 0 && speicher.lesen('s' + i, null) !== null;
+    return el('button', { type: 'button', class: i === station ? 'active' : '', 'aria-current': i === station ? 'step' : null,
+      onclick: () => gehe(i) }, s.titel, fertig ? el('span', { class: 'haken', 'aria-label': ' erledigt' }, ' ✓') : null);
+  }));
+}
+function gehe(i) {
+  station = i;
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  navZeigen();
+  STATIONEN[i].zeigen();
+}
+function erledigt(i, punkte) {
+  const alt = speicher.lesen('s' + i, null);
+  if (alt === null || punkte > alt) speicher.schreiben('s' + i, punkte);
+  navZeigen();
+}
+function weiterKnopf(text) {
+  return el('button', { type: 'button', class: 'primary gross', onclick: () => gehe(Math.min(station + 1, STATIONEN.length - 1)) }, text || 'Weiter →');
+}
+
+/* ---------- Start ---------- */
+function start() {
+  fuellen(
+    el('h2', null, 'Hallo! 👋 Heute lernst du Buchstaben lesen.'),
+    el('p', { class: 'gross-text' }, 'Im Deutschen gehören oft zwei oder drei Buchstaben zusammen.'),
+    el('p', null, 'Sie klingen dann anders. Diese Buchstaben übst du heute:'),
+    el('div', { class: 'chips', 'aria-label': 'Buchstaben-Kombinationen' }, ...GRUPPEN.map(g => el('span', null, g.lg))),
+    el('div', { class: 'merke' },
+      el('h3', null, 'So geht es'),
+      el('p', null, '👀 Schau die Bilder an. 📖 Lies das Wort. 🔊 Hör zu. 🗣️ Sprich laut nach.'),
+      el('p', { class: 'uk' }, 'Подивись на малюнок. Прочитай слово. Послухай. Повтори вголос.')),
+    VKL.kannSprechen ? null : el('p', { class: 'hinweis-ton' },
+      'Hinweis: Dieser Browser kann nicht vorlesen. Lies die Wörter dann gemeinsam mit deiner Lehrkraft.'),
+    el('div', { class: 'aktionen' }, weiterKnopf('Los geht’s! →'))
+  );
+}
+
+/* ---------- 1 · Entdecken (eine Buchstaben-Kombination pro Seite) ---------- */
+function entdecken() {
+  const g = GRUPPEN[gruppeNr];
+  const karten = el('div', { class: 'karten' }, ...g.woerter.map(([wort, bild, uk]) =>
+    el('div', { class: 'karte' },
+      el('span', { class: 'emoji', 'aria-hidden': 'true' }, bild),
+      markieren(wort, g.lg),
+      el('span', { class: 'uk' }, uk),
+      hoerKnopf(wort))));
+  const letzte = gruppeNr === GRUPPEN.length - 1;
+  fuellen(
+    el('div', { class: 'entdecken-kopf' },
+      el('span', { class: 'tag' }, 'Buchstaben ' + (gruppeNr + 1) + ' von ' + GRUPPEN.length),
+      hoerKnopf(g.woerter.map(w => w[0]).join('. '), 'Alle Wörter hören')),
+    el('div', { class: 'balken' }, el('div', { style: 'width:' + (100 * gruppeNr / GRUPPEN.length) + '%' })),
+    el('p', { class: 'lautgruppe' }, g.lg),
+    el('div', { class: 'merke' },
+      el('h3', null, 'Merke'),
+      el('p', null, g.laut),
+      el('p', { class: 'uk' }, g.uk)),
+    el('p', null, 'Lies zuerst selbst. Dann hör zu und sprich nach.'),
+    karten,
+    el('div', { class: 'aktionen' },
+      gruppeNr > 0 ? el('button', { type: 'button', onclick: () => { gruppeNr--; entdecken(); } }, '← Zurück') : null,
+      el('button', { type: 'button', class: 'primary gross', onclick: () => {
+        if (letzte) { erledigt(1, GRUPPEN.length); gruppeNr = 0; gehe(2); }
+        else { gruppeNr++; entdecken(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      } }, letzte ? 'Fertig! Zur Übung →' : 'Weiter →'))
+  );
+}
+
+/* ---------- Aufgaben bauen ---------- */
+function wortAntwort(x) { return { text: x.wort, wert: x.wort }; }
+function ablenker(ziel, n, passt) {
+  const gesehen = new Set([ziel.wort]);
+  return mischen(ALLE).filter(x => {
+    if (gesehen.has(x.wort) || !passt(x)) return false;
+    gesehen.add(x.wort); return true;
+  }).slice(0, n);
+}
+function einWortJeGruppe() { return mischen(GRUPPEN).map(g => ALLE.filter(x => x.g === g)).map(zufall); }
+
+function aufgabeFinden(ziel) {
+  const lg = ziel.g.lg;
+  const falsch = ablenker(ziel, 2, x => !x.wort.toLowerCase().includes(lg));
+  return {
+    frage: el('div', null, 'Welches Wort hat ', el('mark', { class: 'lg' }, lg), '?'),
+    antworten: [ziel, ...falsch].map(wortAntwort), richtig: ziel.wort,
+    loesung: ziel.wort
+  };
+}
+function aufgabeBild(ziel) {
+  const falsch = ablenker(ziel, 2, x => !x.bild.includes(ziel.bild) && !ziel.bild.includes(x.bild));
+  return {
+    frage: el('div', null, el('span', { class: 'emoji-gross', 'aria-label': 'Bild' }, ziel.bild), el('span', { class: 'mitte', style: 'display:block' }, 'Welches Wort passt zum Bild?')),
+    antworten: [ziel, ...falsch].map(wortAntwort), richtig: ziel.wort, loesung: ziel.wort
+  };
+}
+function aufgabeHoeren(ziel) {
+  const falsch = ablenker(ziel, 2, x => !x.bild.includes(ziel.bild) && !ziel.bild.includes(x.bild));
+  if (!VKL.kannSprechen) return aufgabeBild(ziel);
+  return {
+    frage: el('div', { class: 'mitte' }, '🔊 Hör gut zu. Welches Wort hörst du?'),
+    vorlesen: ziel.wort, sofortVorlesen: true,
+    antworten: [ziel, ...falsch].map(wortAntwort), richtig: ziel.wort, loesung: ziel.wort
+  };
+}
+function aufgabeLuecke(ziel) {
+  const lg = ziel.g.lg, w = ziel.wort, i = w.toLowerCase().indexOf(lg);
+  const gross = i === 0 && w[0] !== w[0].toLowerCase();
+  const form = s => gross ? s[0].toUpperCase() + s.slice(1) : s;
+  const andere = mischen(GRUPPEN.map(g => g.lg).filter(x => x !== lg && x !== GLEICHER_LAUT[lg])).slice(0, 2);
+  const luecke = el('span', { class: 'luecke', 'aria-label': 'Wort mit Lücke' },
+    w.slice(0, i), ...[...lg].map(() => el('span', { class: 'leer' }, '_')), w.slice(i + lg.length));
+  return {
+    frage: el('div', null, el('span', { class: 'emoji-gross', 'aria-hidden': 'true' }, ziel.bild), luecke,
+      el('span', { class: 'mitte', style: 'display:block' }, 'Welche Buchstaben fehlen?')),
+    antworten: [lg, ...andere].map(x => ({ text: form(x), wert: x })), richtig: lg,
+    loesung: w
+  };
+}
+function aufgabenFinden() { return einWortJeGruppe().map(aufgabeFinden); }
+function aufgabenBild() { return einWortJeGruppe().map(aufgabeBild); }
+function aufgabenHoeren() { return einWortJeGruppe().map(aufgabeHoeren); }
+function aufgabenLuecke() { return einWortJeGruppe().map(aufgabeLuecke); }
+function aufgabenAbschluss() {
+  const w = mischen(ALLE).slice(0, 12);
+  return w.map((x, k) => [aufgabeFinden, aufgabeBild, aufgabeLuecke][k % 3](x));
+}
+
+/* ---------- Quiz-Station ---------- */
+function quizStation(nr, aufgaben) {
+  const s = STATIONEN[nr];
+  const ziel = el('div');
+  fuellen(el('h2', null, s.titel.replace(/^\d+ · /, '').replace(/ ★+$/, '')), ziel);
+  if (nr === 4 && !VKL.kannSprechen)
+    app.insertBefore(el('p', { class: 'hinweis-ton' }, 'Dieser Browser kann nicht vorlesen. Du siehst deshalb Bilder statt Töne.'), ziel);
+  VKL.quiz(ziel, {
+    aufgaben,
+    ende: (punkte, anzahl) => {
+      erledigt(nr, punkte);
+      VKL.ergebnis(app, punkte, anzahl, [
+        el('button', { type: 'button', onclick: () => gehe(nr) }, '🔁 Noch einmal'),
+        nr < STATIONEN.length - 1 ? weiterKnopf('Nächste Station →')
+          : el('a', { class: 'knopf primary', href: '/VKL/A1.1/verben-lesen' }, 'Weiter: Verben lesen →')
+      ]);
+    }
+  });
+}
+
+gehe(0);
+</script>
+</body>
+</html>

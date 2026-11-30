@@ -1,0 +1,114 @@
+/* VKL-Lernpfade: große Knöpfe, Bildkarten, Lesehilfen. Nach brand.css (und lernpfad.css) einbinden. */
+
+/* Stationen-Navigation */
+.stationen { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; }
+.stationen button { border-radius: 10px; }
+.stationen button.active { background: var(--acc); border-color: var(--acc); color: #fff; }
+.stationen button .haken { color: light-dark(#08764c, #5fd49b); font-weight: 700; }
+.stationen button.active .haken { color: #fff; }
+
+/* Große Schrift zum Lesenlernen */
+#app { font-size: 1.1rem; }
+.gross-text { font-size: 1.35rem; font-weight: 700; }
+.mitte { text-align: center; }
+button.gross { font-size: 1.15rem; padding: 12px 20px; }
+.hoeren { border-radius: 999px; }
+
+/* Merke-Kasten (Festhalten) */
+.merke {
+  background: light-dark(#eef0ff, #1f2240);
+  border-left: 6px solid var(--acc);
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin: 14px 0;
+}
+.merke h3 { margin: 0 0 .5rem; color: var(--acc); }
+.uk { color: var(--leise); font-size: .95em; }
+.uk::before { content: '🇺🇦 '; }
+
+/* Bildkarten */
+.karten { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 12px; margin: 14px 0; }
+.karte {
+  border: 2px solid var(--linie);
+  border-radius: 14px;
+  padding: 12px;
+  text-align: center;
+  background: var(--flaeche);
+}
+.karte .emoji { font-size: 3.2rem; line-height: 1.2; display: block; }
+.karte .wort { font-size: 1.6rem; font-weight: 700; display: block; margin: .2rem 0; letter-spacing: .02em; }
+.karte .uk { display: block; margin-bottom: .5rem; }
+
+/* hervorgehobene Buchstabengruppe */
+mark.lg {
+  background: light-dark(#ffe1e3, #4a1d24);
+  color: var(--mark);
+  border-radius: 4px;
+  padding: 0 .08em;
+  text-decoration: underline 3px;
+  text-underline-offset: 4px;
+}
+.lautgruppe {
+  font-size: clamp(3rem, 12vw, 5rem);
+  font-weight: 800;
+  text-align: center;
+  color: var(--mark);
+  margin: .3rem 0;
+  letter-spacing: .05em;
+}
+
+/* Quiz */
+.quizkopf { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sterne { font-weight: 700; }
+.balken { height: 12px; background: var(--linie); border-radius: 20px; overflow: hidden; margin: 12px 0 18px; }
+.balken > div { height: 100%; background: var(--acc); transition: width .25s; }
+.frage { font-size: 1.4rem; line-height: 1.6; margin: 10px 0 16px; }
+.frage .emoji-gross { font-size: 5rem; line-height: 1.1; display: block; text-align: center; }
+.frage .satz { font-size: 1.9rem; font-weight: 700; text-align: center; display: block; letter-spacing: .02em; }
+.frage .luecke { font-size: 2.4rem; font-weight: 800; text-align: center; display: block; letter-spacing: .06em; }
+.frage .luecke .leer {
+  display: inline-block; min-width: 1.6em; border-bottom: 4px solid var(--mark);
+  color: transparent; margin: 0 .05em;
+}
+.wahl { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.wahl.bilder { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+button.antwort {
+  min-height: 64px;
+  font-size: 1.45rem;
+  font-weight: 700;
+  border-radius: 14px;
+  border-width: 2px;
+  padding: 10px;
+}
+button.antwort.bild { font-size: 3rem; min-height: 96px; }
+button.antwort:hover:not(:disabled) { border-color: var(--acc); }
+button.antwort.richtig {
+  background: light-dark(#e0f5e8, #163a28); border-color: light-dark(#22854c, #5fd49b);
+  color: light-dark(#125b2d, #b9f0d0); opacity: 1;
+}
+button.antwort.falsch {
+  background: light-dark(#ffe8e6, #3d1c1f); border-color: var(--mark);
+  color: light-dark(#87261e, #ffb4b0); opacity: 1;
+}
+button.antwort:disabled { cursor: default; }
+.rueck { min-height: 1.6em; font-weight: 700; margin: 14px 0 6px; }
+.rueck.ok { color: light-dark(#08764c, #5fd49b); }
+.rueck.nein { color: var(--mark); }
+.sterne-gross { font-size: 2.6rem; letter-spacing: .2em; margin: .2rem 0 1rem; }
+.hinweis-ton { color: var(--leise); font-size: .95rem; }
+
+/* Tabellen (Verbformen) */
+table.formen { border-collapse: collapse; font-size: 1.35rem; margin: 10px 0; }
+table.formen td { padding: 6px 14px; border-bottom: 1px solid var(--linie); }
+table.formen td:first-child { font-weight: 700; color: var(--acc); }
+.endung { color: var(--mark); font-weight: 800; }
+
+@media (max-width: 600px) {
+  .frage { font-size: 1.25rem; }
+  .frage .satz { font-size: 1.6rem; }
+  .wahl { grid-template-columns: 1fr 1fr; }
+  button.antwort { font-size: 1.25rem; }
+}
+
+a.knopf { display: inline-block; text-decoration: none; border: 1px solid var(--linie); border-radius: 10px; padding: 12px 20px; font-size: 1.15rem; }
+a.knopf.primary { color: #fff; }

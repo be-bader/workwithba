@@ -12,6 +12,8 @@ impressum.html      Impressum und Datenschutz (Link im Fuß jeder Seite)
 404.html            Fehlerseite
 brand/brand.css     gemeinsames Design (Trikolore: Bleu #000091, Weiß, Rouge #E1000F; hell/dunkel)
 brand/theme.js      Hell/Dunkel-Umschaltung (nur im Browser gespeichert)
+brand/vkl.js        VKL-Bausteine: Vorlesen (Sprachausgabe des Geräts), Mischen, Quiz-Ablauf, Speicher
+brand/vkl.css       VKL-Design: große Knöpfe, Bildkarten, Lesehilfen
 brand/lernpfad.css  Design für Lernpfade im Atelier-Aufbau (Navigation, Merksatz, Übungen)
 tools/lernpfad_anpassen.py  passt neue Atelier-Lernpfade an (Design, QR-Code, Impressum im Fuß)
 brand/qr.js         QR-Code oben rechts auf jeder Seite (führt auf die Seite unter workwithba.party)
@@ -22,7 +24,7 @@ Franzoesisch/       Lernpfade Französisch, nach Stufe:
   KS1-2/            Kursstufe 1–2: objektpronomen.html (Les pronoms compléments, en et y), relativpronomen.html (Les pronoms relatifs)
   10/               Klasse 10: objektpronomen.html (Les pronoms compléments, en et y), relativpronomen.html (Les pronoms relatifs)
 VKL/                Lernpfade für die Vorbereitungsklasse, nach Niveau:
-  A1.1/             Einstieg (Niveau A1.1)
+  A1.1/             Einstieg (Niveau A1.1): buchstaben-lesen.html (Buchstaben-Kombinationen), verben-lesen.html (17 Verben, ich – du – er/sie)
   A1/               Niveau A1
   A2-B1/            Niveau A2 bis B1
 ```

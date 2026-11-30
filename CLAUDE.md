@@ -25,6 +25,7 @@ Ordner `VKL/A1.1`, `VKL/A1`, `VKL/A2-B1`. Viele Lernende sprechen Ukrainisch. Ma
 - **A1.1** (Einstieg, auch Alphabetisierung): Bilder/Emojis, Vorlesen per Sprachausgabe (`speechSynthesis`, `de-DE`, langsam), ukrainische Übersetzung zu jedem Wort. Kurze Alltagsverben und -wörter, nur ich – du – er/sie, Sätze aus 2–3 Wörtern. Lautgruppen lesen (ei, sch, ch, au, ie, eu, sp, st …). Nur Auswahlaufgaben mit großen Knöpfen, kein freies Schreiben.
 - **A1**: Präsens mit allen Personen (auch wir/ihr/sie Plural), sein/haben, Modalverben, Vokalwechsel (nimmst, isst). Nomen → Pronomen, Singular/Plural. Lückensätze mit eingetippter Form, kurze Lesetexte mit Verständnisfragen, erste eigene Sätze. Hilfen auf Deutsch und Ukrainisch.
 - **A2–B1**: einsprachig Deutsch, keine Übersetzungshilfen. Wortschatz im Kontext (Synonyme und Bedeutungsnuancen), Themen Schule, Alltag, Ausbildung und Berufe, Berufsorientierung. Längere Aufgabensätze und Lesetexte.
+- Technik: `brand/vkl.js` (Vorlesen, Mischen, Quiz mit Wiederholung bei Fehlern, Speicher) und `brand/vkl.css` nach `lernpfad.css` einbinden; Muster: `VKL/A1.1/buchstaben-lesen.html`, `VKL/A1.1/verben-lesen.html`.
 - In VKL-Lernpfaden keine echten Namen von Lernenden (Beispielpersonen frei erfinden), keine Namensabfrage und kein Ergebnis-Export mit Namen; Fortschritt nur im Browser.
 
 ## Prüfen und Veröffentlichen

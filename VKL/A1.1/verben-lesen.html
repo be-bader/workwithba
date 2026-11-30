@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verben lesen: ich – du – er/sie · VKL A1.1 · workwithba</title>
+<meta name="description" content="Deutsch lernen (A1.1): 17 Alltagsverben mit Bildern lesen, hören und üben – ich, du, er/sie, kurze Sätze, mit ukrainischen Hilfen.">
+<script src="/brand/theme.js"></script>
+<script src="/brand/qr.js" defer></script>
+<script src="/brand/vkl.js"></script>
+<style>
+  .personen { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 10px 0; }
+  .personen div { text-align: center; padding: 10px; border-radius: 12px; background: var(--flaeche); border: 2px solid var(--linie); }
+  .personen b { display: block; font-size: 1.6rem; color: var(--acc); }
+  .personen .emoji { font-size: 2.4rem; display: block; }
+  .achtung td:first-child { color: var(--mark); }
+</style>
+<link rel="stylesheet" href="/brand/brand.css">
+<link rel="stylesheet" href="/brand/lernpfad.css">
+<link rel="stylesheet" href="/brand/vkl.css">
+</head>
+<body>
+<div class="tricolore" aria-hidden="true"></div>
+<header class="kopf lp"><div class="wrap">
+  <p class="zurueck"><a href="/#vkl">← Alle Lernpfade</a></p>
+  <small>DEUTSCH · VKL · A1.1 · CA. 45–60 MIN</small>
+  <h1>Verben lesen: ich – du – er/sie</h1>
+  <p class="unter">Bilder · Wörter · Verben · kurze Sätze</p>
+</div></header>
+
+<main>
+  <nav class="stationen" id="stationen" aria-label="Stationen"></nav>
+  <article id="app"></article>
+</main>
+
+<footer><div class="wrap">
+  <p>Dein Lernfortschritt wird nur in deinem Browser gespeichert.</p>
+  <p class="rechtl"><a href="/impressum">Impressum · Datenschutz</a></p>
+</div></footer>
+
+<script>
+'use strict';
+const { el, mischen, zufall, hoerKnopf } = VKL;
+
+/* [Grundform, Bild, Ukrainisch, ich-Form, du-Form, er/sie-Form] */
+const VERBEN = [
+  ['lesen', '📖', 'читати', 'lese', 'liest', 'liest'],
+  ['malen', '🎨', 'малювати', 'male', 'malst', 'malt'],
+  ['rechnen', '🧮', 'рахувати', 'rechne', 'rechnest', 'rechnet'],
+  ['schreiben', '✍️', 'писати', 'schreibe', 'schreibst', 'schreibt'],
+  ['schneiden', '✂️', 'різати', 'schneide', 'schneidest', 'schneidet'],
+  ['kleben', '🧴', 'клеїти', 'klebe', 'klebst', 'klebt'],
+  ['singen', '🎤', 'співати', 'singe', 'singst', 'singt'],
+  ['lernen', '📚', 'вчитися', 'lerne', 'lernst', 'lernt'],
+  ['frühstücken', '🥐', 'снідати', 'frühstücke', 'frühstückst', 'frühstückt'],
+  ['Fahrrad fahren', '🚲', 'їздити на велосипеді', 'fahre Fahrrad', 'fährst Fahrrad', 'fährt Fahrrad'],
+  ['essen', '🍎', 'їсти', 'esse', 'isst', 'isst'],
+  ['trinken', '🥤', 'пити', 'trinke', 'trinkst', 'trinkt'],
+  ['Freunde treffen', '🧑‍🤝‍🧑', 'зустрічатися з друзями', 'treffe Freunde', 'triffst Freunde', 'trifft Freunde'],
+  ['telefonieren', '📱', 'телефонувати', 'telefoniere', 'telefonierst', 'telefoniert'],
+  ['sprechen', '💬', 'говорити', 'spreche', 'sprichst', 'spricht'],
+  ['kochen', '🍳', 'готувати', 'koche', 'kochst', 'kocht'],
+  ['schlafen', '😴', 'спати', 'schlafe', 'schläfst', 'schläft']
+].map(([wort, bild, uk, ich, du, er]) => ({ wort, bild, uk, formen: { ich, du, er, sie: er } }));
+
+/* Personen → Pronomen (nur ich, du, er, sie) */
+const PERSONEN = [
+  ['der Lehrer', '👨‍🏫', 'er'], ['die Lehrerin', '👩‍🏫', 'sie'], ['der Vater', '👨', 'er'], ['die Mutter', '👩', 'sie'],
+  ['der Opa', '👴', 'er'], ['die Oma', '👵', 'sie'], ['der Bruder', '👦', 'er'], ['die Schwester', '👧', 'sie'],
+  ['der Junge', '👦', 'er'], ['die Frau', '👩', 'sie'], ['der Mann', '👨', 'er'], ['Lena', '👧', 'sie'],
+  ['Tim', '👦', 'er'], ['ich', '🙋', 'ich'], ['du', '👉', 'du']
+];
+const PRONOMEN = { ich: ['Ich', 'я'], du: ['Du', 'ти'], er: ['Er', 'він'], sie: ['Sie', 'вона'] };
+
+const STATIONEN = [
+  { titel: 'Start', zeigen: start },
+  { titel: '1 · Wörter sehen', zeigen: woerterSehen },
+  { titel: '2 · Bild → Wort ★', zeigen: () => quizStation(2, VERBEN.map(aufgabeBildWort)) },
+  { titel: '3 · Wort → Bild ★', zeigen: () => quizStation(3, VERBEN.map(aufgabeWortBild)) },
+  { titel: '4 · Wer ist das? ★', zeigen: () => quizStation(4, PERSONEN.map(aufgabePerson), merkePersonen()) },
+  { titel: '5 · Verbformen ★★', zeigen: () => quizStation(5, VERBEN.map(v => aufgabeForm(v, zufallsPerson())), merkeFormen()) },
+  { titel: '6 · Sätze lesen ★★', zeigen: () => quizStation(6, mischen(VERBEN).slice(0, 12).map(v => aufgabeSatz(v, zufallsPerson()))) },
+  { titel: '7 · Abschlusstest ★★★', zeigen: () => quizStation(7, aufgabenAbschluss()) }
+];
+const speicher = VKL.speicher('vkl-a11-verben');
+const app = document.getElementById('app');
+// leere Teile (null) weglassen, damit kein „null“ auf der Seite steht
+const fuellen = (...teile) => app.replaceChildren(...teile.filter(t => t !== null && t !== undefined && t !== false));
+let station = 0;
+
+function navZeigen() {
+  document.getElementById('stationen').replaceChildren(...STATIONEN.map((s, i) => {
+    const fertig = i > 0 && speicher.lesen('s' + i, null) !== null;
+    return el('button', { type: 'button', class: i === station ? 'active' : '', 'aria-current': i === station ? 'step' : null,
+      onclick: () => gehe(i) }, s.titel, fertig ? el('span', { class: 'haken', 'aria-label': ' erledigt' }, ' ✓') : null);
+  }));
+}
+function gehe(i) {
+  station = i;
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  navZeigen();
+  STATIONEN[i].zeigen();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function erledigt(i, punkte) {
+  const alt = speicher.lesen('s' + i, null);
+  if (alt === null || punkte > alt) speicher.schreiben('s' + i, punkte);
+  navZeigen();
+}
+function weiterKnopf(text) {
+  return el('button', { type: 'button', class: 'primary gross', onclick: () => gehe(Math.min(station + 1, STATIONEN.length - 1)) }, text || 'Weiter →');
+}
+function zufallsPerson() { return zufall(['ich', 'du', 'er', 'sie']); }
+function andere(ziel, n) { return mischen(VERBEN.filter(v => v !== ziel)).slice(0, n); }
+
+/* ---------- Start ---------- */
+function start() {
+  fuellen(
+    el('h2', null, 'Hallo! 👋'),
+    el('p', { class: 'gross-text' }, 'Heute übst du 17 Verben.'),
+    el('p', { class: 'uk' }, 'Сьогодні ти вивчаєш 17 дієслів.'),
+    el('div', { class: 'merke' },
+      el('h3', null, 'So geht es'),
+      el('p', null, '👀 Schau die Bilder an.'),
+      el('p', null, '🔊 Klicke auf „Anhören“.'),
+      el('p', null, '🗣️ Sprich die Wörter laut nach.'),
+      el('p', null, '✍️ Übe danach: ich – du – er/sie.'),
+      el('p', { class: 'uk' }, 'Подивись на малюнки, послухай, повтори вголос. Потім вправи: ich – du – er/sie.')),
+    el('p', null, 'Du kannst jede Übung wiederholen. Fehler sind erlaubt!'),
+    el('p', null, '🔤 Lesen ist noch schwer? Übe zuerst ',
+      el('a', { href: '/VKL/A1.1/buchstaben-lesen' }, 'Buchstaben lesen (sch, ch, ei …)'), '.'),
+    VKL.kannSprechen ? null : el('p', { class: 'hinweis-ton' },
+      'Hinweis: Dieser Browser kann nicht vorlesen. Lies die Wörter dann gemeinsam mit deiner Lehrkraft.'),
+    el('div', { class: 'aktionen' }, weiterKnopf('Los geht’s! →'))
+  );
+}
+
+/* ---------- 1 · Wörter sehen ---------- */
+function woerterSehen() {
+  fuellen(
+    el('h2', null, 'Wörter sehen, hören und lesen'),
+    el('p', null, 'Sieh dir das Bild an. Lies das Wort. Hör zu und sprich nach.'),
+    el('p', { class: 'uk' }, 'Подивись на малюнок. Прочитай слово. Послухай і повтори.'),
+    el('div', { class: 'karten' }, ...VERBEN.map(v => el('div', { class: 'karte' },
+      el('span', { class: 'emoji', 'aria-hidden': 'true' }, v.bild),
+      el('span', { class: 'wort' }, v.wort),
+      el('span', { class: 'uk' }, v.uk),
+      hoerKnopf(v.wort)))),
+    el('div', { class: 'aktionen' }, el('button', { type: 'button', class: 'primary gross',
+      onclick: () => { erledigt(1, VERBEN.length); gehe(2); } }, 'Ich habe alle Wörter gelesen ✓'))
+  );
+}
+
+/* ---------- Aufgaben ---------- */
+function aufgabeBildWort(v) {
+  return {
+    frage: el('div', null, el('span', { class: 'emoji-gross', 'aria-label': 'Bild' }, v.bild),
+      el('span', { class: 'mitte', style: 'display:block' }, 'Was macht die Person?')),
+    antworten: [v, ...andere(v, 3)].map(x => ({ text: x.wort, wert: x.wort })),
+    richtig: v.wort, loesung: v.wort
+  };
+}
+function aufgabeWortBild(v) {
+  return {
+    frage: el('div', null, el('span', { class: 'satz' }, v.wort), el('span', { class: 'mitte', style: 'display:block' }, 'Welches Bild passt?')),
+    vorlesen: v.wort,
+    antworten: [v, ...andere(v, 3)].map((x, k) => ({ text: x.bild, wert: x.wort, bild: true, aria: 'Bild ' + (k + 1) })),
+    richtig: v.wort, loesung: v.wort
+  };
+}
+function merkePersonen() {
+  return el('div', { class: 'merke' },
+    el('h3', null, 'Merke: Wer ist das?'),
+    el('div', { class: 'personen' }, ...[['🙋', 'ich'], ['👉', 'du'], ['👨', 'er'], ['👩', 'sie']].map(([b, p]) =>
+      el('div', null, el('span', { class: 'emoji', 'aria-hidden': 'true' }, b), el('b', null, p), el('span', { class: 'uk' }, PRONOMEN[p][1])))),
+    el('p', null, 'der Vater = er · die Mutter = sie · der Junge = er · die Lehrerin = sie'));
+}
+function aufgabePerson([wer, bild, p]) {
+  return {
+    frage: el('div', null, el('span', { class: 'emoji-gross', 'aria-hidden': 'true' }, bild),
+      el('span', { class: 'satz' }, wer + ' = ?')),
+    antworten: ['ich', 'du', 'er', 'sie'].map(x => ({ text: x, wert: x })),
+    richtig: p, loesung: wer + ' = ' + p
+  };
+}
+function merkeFormen() {
+  const zeile = (p, stamm, endung) => el('tr', null, el('td', null, p), el('td', null, stamm, el('span', { class: 'endung' }, endung)));
+  return el('div', { class: 'merke' },
+    el('h3', null, 'Merke: Das Verb ändert sich.'),
+    el('table', { class: 'formen' }, el('tbody', null,
+      zeile('ich', 'lern', 'e'), zeile('du', 'lern', 'st'), zeile('er / sie', 'lern', 't'))),
+    el('p', null, 'ich → -e · du → -st · er / sie → -t'),
+    el('p', { class: 'uk' }, 'Закінчення дієслова залежить від особи.'),
+    el('h3', null, 'Achtung! Hier ändert sich auch der Vokal:'),
+    el('table', { class: 'formen achtung' }, el('tbody', null,
+      ...[['lesen', 'du liest'], ['essen', 'du isst'], ['sprechen', 'du sprichst'], ['schlafen', 'du schläfst'], ['Fahrrad fahren', 'du fährst Fahrrad'], ['Freunde treffen', 'du triffst Freunde']]
+        .map(([a, b]) => el('tr', null, el('td', null, a), el('td', null, b))))));
+}
+function aufgabeForm(v, p) {
+  const formen = [...new Set(Object.values(v.formen))];
+  return {
+    frage: el('div', null, el('span', { class: 'emoji-gross', 'aria-hidden': 'true' }, v.bild),
+      el('span', { class: 'satz' }, PRONOMEN[p][0] + ' ______ .'),
+      el('span', { class: 'mitte', style: 'display:block' }, 'Verb: ', el('b', null, v.wort))),
+    antworten: formen.map(f => ({ text: f, wert: f })),
+    richtig: v.formen[p], loesung: PRONOMEN[p][0] + ' ' + v.formen[p] + '.'
+  };
+}
+function aufgabeSatz(v, p) {
+  const satz = PRONOMEN[p][0] + ' ' + v.formen[p] + '.';
+  return {
+    frage: el('div', null, el('span', { class: 'satz' }, satz), el('span', { class: 'mitte', style: 'display:block' }, 'Lies den Satz. Welches Bild passt?')),
+    vorlesen: satz,
+    antworten: [v, ...andere(v, 2)].map((x, k) => ({ text: x.bild, wert: x.wort, bild: true, aria: 'Bild ' + (k + 1) })),
+    richtig: v.wort, loesung: satz
+  };
+}
+function aufgabenAbschluss() {
+  const v = mischen(VERBEN).slice(0, 12);
+  return v.map((x, k) => [aufgabeBildWort(x), aufgabeForm(x, zufallsPerson()), aufgabeSatz(x, zufallsPerson())][k % 3]);
+}
+
+/* ---------- Quiz-Station ---------- */
+function quizStation(nr, aufgaben, merke) {
+  const ziel = el('div');
+  fuellen(...[el('h2', null, STATIONEN[nr].titel.replace(/^\d+ · /, '').replace(/ ★+$/, '')), merke, ziel].filter(Boolean));
+  VKL.quiz(ziel, {
+    aufgaben: mischen(aufgaben),
+    ende: (punkte, anzahl) => {
+      erledigt(nr, punkte);
+      VKL.ergebnis(app, punkte, anzahl, [
+        el('button', { type: 'button', onclick: () => gehe(nr) }, '🔁 Noch einmal'),
+        nr < STATIONEN.length - 1 ? weiterKnopf('Nächste Station →')
+          : el('a', { class: 'knopf primary', href: '/#vkl' }, 'Zu allen Lernpfaden →')
+      ]);
+    }
+  });
+}
+
+gehe(0);
+</script>
+</body>
+</html>
