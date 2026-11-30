@@ -156,3 +156,38 @@ header.kopf .wrap { display: flow-root; }
 .qr-karte p { margin: .6rem 0 .8rem; font-weight: 600; word-break: break-all; }
 .qr-karte button { background: #000091; border-color: #000091; color: #fff; }
 @media print { .qr-ecke { border: 0; } .qr-gross { display: none !important; } }
+
+
+/* ===== Sprechblasen-Look (Startseite und Lernpfade) =====
+   Grund dunkles Blaugrau, Hintergrund-Blasen und gezeichnete Umrisse aus /brand/sprechblasen.js.
+   Handschrift nur für große Überschriften; Comic Relief (OFL) liegt selbst gehostet in brand/fonts. */
+@font-face { font-family: "Comic Relief"; src: local("Comic Relief"), url("/brand/fonts/ComicRelief-Regular.ttf") format("truetype"); font-display: swap; }
+:root {
+  --hand: "Ink Free", "Segoe Print", "Noteworthy", "Bradley Hand", "Chalkboard SE", "Comic Relief", cursive;
+  --grund: light-dark(#2c3645, #1b222c);
+  --gelb: #ffd600;
+}
+
+/* Hintergrund-Sprechblasen (Farben aus dem Konzept, auf dunklem Grund) */
+.hintergrund { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+.hintergrund .bl-blau     { --f: #6f9bff; }
+.hintergrund .bl-himmel   { --f: #8fd0ff; }
+.hintergrund .bl-lavendel { --f: #a9b8ff; }
+.hintergrund .bl-magenta  { --f: #f472d0; }
+.hintergrund .bl-orange   { --f: #ffa25c; }
+.hintergrund .bl-rot      { --f: #ff6b7f; }
+.hintergrund .bl-gelb     { --f: #ffd84d; }
+.hintergrund path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.hintergrund .flaeche { fill: color-mix(in srgb, var(--f) 13%, transparent); }
+.hintergrund .strich  { stroke: color-mix(in srgb, var(--f) 72%, transparent); stroke-width: 2; }
+.hintergrund .strich2 { stroke: color-mix(in srgb, var(--f) 55%, transparent); stroke-width: 1; stroke-dasharray: 260 14 90 10; }
+.hintergrund text { fill: color-mix(in srgb, var(--f) 45%, transparent); text-anchor: middle; font-family: var(--hand); }
+
+/* Gezeichnete Sprechblasen: Fläche und Linien kommen aus dem SVG, das „kritzeln“ einsetzt */
+.kritzel { position: relative; isolation: isolate; background: none !important; border: 0 !important; box-shadow: none !important; overflow: visible !important; }
+.kritzel > svg.umriss { position: absolute; left: 0; top: 0; overflow: visible; z-index: -1; pointer-events: none; }
+svg.umriss .fl { fill: var(--blase); stroke: none; }
+svg.umriss .l1 { fill: none; stroke: var(--rand); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+svg.umriss .l2 { fill: none; stroke: var(--rand2); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; opacity: .85; }
+.kritzel.bald > svg.umriss .l1, .kritzel.bald > svg.umriss .l2 { stroke-dasharray: 7 6; }
+.kritzel::before, .kritzel::after { content: none !important; }

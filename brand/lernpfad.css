@@ -1,57 +1,110 @@
-/* Lernpfade im „Atelier“-Aufbau (Navigation, Merksatz, Übungen) im Trikolore-Design.
-   Nach /brand/brand.css einbinden. Farben hell/dunkel über die Variablen aus brand.css. */
+/* Lernpfade im Sprechblasen-Look der Startseite (Navigation, Merksatz, Übungen).
+   Nach /brand/brand.css einbinden, dazu /brand/sprechblasen.js (Hintergrund-Blasen, gezeichnete Umrisse).
+   Grund: dunkles Blaugrau. Kopf: hellgelbe Sprechblase. Inhalte: Sprechblasen in der Farbe des Fachs.
+   Standard hier: français in Blautönen. VKL überschreibt die Farben in /brand/vkl.css (Magenta–Rot–Orange). */
+
+/* ---------- Farbwelt français (Blautöne) ---------- */
+:root {
+  --rand:    light-dark(#2f5fd0, #8fb0ff);   /* Umrisslinie der Blasen */
+  --rand2:   light-dark(#7fb2ff, #c3d6ff);   /* zweite, nachgefahrene Linie */
+  --blase:   light-dark(#eef3ff, #212c45);   /* Fläche der Blasen */
+  --flaeche: light-dark(#ffffff, #27324d);   /* Karten, Eingabefelder, Knöpfe */
+  --text:    light-dark(#1a2238, #e9edf7);
+  --leise:   light-dark(#4f5a73, #a9b4cc);
+  --linie:   light-dark(#cdd8f0, #3d4a6a);
+  --acc:     light-dark(#2350c8, #8fb0ff);   /* Bedienelemente, Überschriften */
+  --auf-acc: light-dark(#ffffff, #0f1830);   /* Schrift auf --acc */
+  --mark:    light-dark(#1e3a8a, #c3d6ff);   /* Hervorhebung */
+  --zart:    light-dark(#e1eaff, #2c3a5c);   /* zarte Flächen (Beispiele, Tags) */
+  --falsch:  light-dark(#c81e2a, #ff9b94);   /* falsche Antworten bleiben rot */
+  --streifen: linear-gradient(90deg, #1e3a8a, #2f5fd0 45%, #7fb2ff);
+  --auf-grund: #e3e8f2;                       /* Text direkt auf dem dunklen Grund */
+  --auf-grund-leise: #b9c2d3;
+}
+
+body { background: var(--grund); color: var(--auf-grund); }
+h1, article h2 { font-family: var(--hand); font-weight: 400; letter-spacing: 0; }
+
+/* Farbleiste oben in der Farbe des Fachs */
+.tricolore { height: 6px; background: var(--streifen); }
 
 main, .wrap { max-width: 1000px; }
 main { margin: 0 auto; padding: 20px 1.2rem; }
 
+/* ---------- Kopf: hellgelbe Sprechblase wie auf der Startseite ---------- */
+header.kopf.lp { background: none; border: 0; padding: 1.4rem 0 .4rem; backdrop-filter: none; }
+header.kopf.lp > .wrap {
+  color-scheme: light;
+  --rand: #f2b700; --rand2: var(--gelb); --blase: #fff7cc;
+  width: calc(100% - 2.4rem);
+  max-width: calc(1000px - 2.4rem);
+  padding: 1.3rem 1.6rem 1.3rem;
+  color: #2c3645;
+  background: #fff7cc;              /* bis „kritzeln“ gezeichnet hat */
+  border-radius: 30px;
+}
+header.kopf.lp h1 { color: #2c3645; font-size: clamp(2rem, 4.6vw, 2.9rem); line-height: 1.15; margin: .1rem 0 .3rem; }
+header.kopf.lp p.unter { color: #5b6170; }
 header.kopf.lp small {
   display: block;
   font-weight: 700;
   letter-spacing: .08em;
-  color: var(--mark);
+  color: var(--acc);
 }
 header.kopf.lp .zurueck { margin: 0 0 .6rem; font-size: .95rem; }
-header.kopf.lp .zurueck a { text-decoration: none; }
+header.kopf.lp .zurueck a { text-decoration: none; color: var(--acc); font-weight: 600; }
+header.kopf.lp .qr-ecke { border-color: #ecd98a; }
 
-nav { display: grid; gap: 12px; margin: 20px 0; }
-.navgroup {
-  display: flex; flex-wrap: wrap; gap: 8px;
-  padding: 12px;
-  border-radius: 12px;
-  background: var(--flaeche);
-  border: 1px solid var(--linie);
-  border-left: 5px solid var(--acc);
-}
-.navgroup.final { border-left-color: var(--mark); }
-.navgroup h3 { width: 100%; margin: 0; font-size: 1rem; color: var(--acc); }
-.navgroup.final h3 { color: var(--mark); }
-
-main button { border-radius: 10px; padding: 9px 14px; }
-button.active, .primary { background: var(--acc); border-color: var(--acc); color: #fff; }
-button:disabled { opacity: .5; cursor: not-allowed; }
-
+/* ---------- Flächen als Sprechblasen ---------- */
 article, .panel {
-  background: var(--flaeche);
-  border: 1px solid var(--linie);
-  border-radius: 18px;
-  padding: 24px;
-  margin-bottom: 16px;
+  background: var(--blase);
+  color: var(--text);
+  border: 1px solid var(--rand);
+  border-radius: 24px;
+  padding: 24px 26px;
+  margin-bottom: 30px;              /* Platz für die Spitze der Blase */
 }
 article h2, article h3, .panel h3 { margin: 0 0 12px; }
+article h2 { color: var(--acc); font-size: clamp(1.6rem, 3.6vw, 2.1rem); line-height: 1.2; }
+article a, .panel a { color: var(--acc); }
+
+nav { display: grid; gap: 12px; margin: 20px 0 26px; }
+.navgroup {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--blase);
+  color: var(--text);
+  border: 1px solid var(--rand);
+}
+.navgroup.final { --rand: var(--gelb); --rand2: #ffe680; }
+.navgroup h3 { width: 100%; margin: 0; font-size: 1rem; color: var(--acc); }
+
+main button { border-radius: 12px; padding: 9px 14px; border-color: var(--linie); }
+main button:hover:not(:disabled) { border-color: var(--acc); }
+button.active, .primary { background: var(--acc); border-color: var(--acc); color: var(--auf-acc); }
+.primary:hover:not(:disabled) { filter: brightness(1.08); }
+button:disabled { opacity: .5; cursor: not-allowed; }
+:focus-visible { outline-color: var(--gelb); }
+
+/* Text direkt auf dem dunklen Grund (zwischen den Blasen) */
+main > p, main > .hinweis { color: var(--auf-grund-leise); }
+main > p a { color: #c3d6ff; }
 
 .examples {
-  background: light-dark(#eef0ff, #1f2240);
+  background: var(--zart);
   border-left: 5px solid var(--acc);
-  border-radius: 10px;
+  border-radius: 12px;
   padding: 16px;
   margin-bottom: 20px;
 }
 .examples p { margin: 8px 0; }
 .examples img { max-width: 100%; height: auto; }
 
+/* Merksatz/Regel: gelber Akzent wie der Kopf */
 .rule {
-  background: light-dark(#fff1f2, #2e1c22);
-  border-left: 5px solid var(--mark);
+  background: light-dark(#fff7cc, #3a3520);
+  border-left: 5px solid var(--gelb);
   border-radius: 12px;
   padding: 18px;
   margin: 16px 0;
@@ -62,7 +115,7 @@ article h2, article h3, .panel h3 { margin: 0 0 12px; }
 .q input, .q select {
   font: inherit;
   border: 1px solid var(--linie);
-  border-radius: 8px;
+  border-radius: 10px;
   padding: 10px;
   width: min(100%, 580px);
   max-width: 100%;
@@ -73,14 +126,14 @@ article h2, article h3, .panel h3 { margin: 0 0 12px; }
 
 .feedback { font-size: .95rem; margin-top: 6px; }
 .ok { color: light-dark(#08764c, #5fd49b); }
-.bad { color: var(--mark); }
+.bad { color: var(--falsch); }
 
 .tag {
   display: inline-block;
   margin-bottom: .4rem;
   padding: 4px 12px;
   border-radius: 20px;
-  background: light-dark(#e8e8ff, #26284a);
+  background: var(--zart);
   color: var(--acc);
   font-size: .85rem;
   font-weight: 700;
@@ -91,7 +144,12 @@ details { margin: 12px 0; white-space: pre-line; }
 summary { cursor: pointer; font-weight: 700; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
+/* Fuß auf dem dunklen Grund */
+footer { color: var(--auf-grund-leise); border-top-color: rgb(255 255 255 / .12); }
+footer .rechtl a { color: var(--auf-grund-leise); }
+
 @media (max-width: 600px) {
   main { padding: 12px; }
-  article, .panel { padding: 16px; }
+  article, .panel { padding: 18px 16px; }
+  header.kopf.lp > .wrap { width: calc(100% - 1.6rem); padding: 1.1rem 1.1rem 1.1rem; }
 }

@@ -3,7 +3,7 @@ eigener <style>-Block -> brand.css + lernpfad.css, Trikolore, Kopf mit QR-Code, 
 Aufruf: python3 tools/lernpfad_anpassen.py <datei.html> ...  (mehrfach ausführbar)"""
 import re, sys
 
-KOPF = ('<script src="/brand/theme.js"></script><script src="/brand/qr.js" defer></script>'
+KOPF = ('<script src="/brand/theme.js"></script><script src="/brand/qr.js" defer></script><script src="/brand/sprechblasen.js" defer></script>'
         '<link rel="stylesheet" href="/brand/brand.css"><link rel="stylesheet" href="/brand/lernpfad.css">')
 FUSS = ('<footer><div class="wrap"><p>Ta progression est enregistrée uniquement dans ton navigateur.</p>'
         '<p class="rechtl"><a href="/impressum" lang="de">Impressum · Datenschutz</a></p></div></footer>')

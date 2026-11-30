@@ -1,59 +1,31 @@
-/* VKL-Lernpfade: eigene Farbwelt Grün-Türkis, große Knöpfe, Bildkarten, Lesehilfen.
-   Nach brand.css (und lernpfad.css) einbinden. Überschreibt die Trikolore-Farben nur auf VKL-Seiten. */
+/* VKL-Lernpfade: Farbwelt Magenta–Rot–Orange wie die Kategorie vkl auf der Startseite,
+   große Knöpfe, Bildkarten, Lesehilfen.
+   Nach brand.css und lernpfad.css einbinden. Überschreibt die français-Blautöne aus lernpfad.css. */
 
-/* ---------- Farbwelt Grün-Türkis ---------- */
+/* ---------- Farbwelt Magenta–Rot–Orange ---------- */
 :root {
-  --tannengruen: #0f5c55;
-  --petrol: #0b7a75;
-  --tuerkis: #14b8a6;
-  --mint: #6ee7b7;
-  --koralle: #d9534f;
+  --magenta: #be185d;
+  --himbeer: #e11d48;
+  --orange:  #f97316;
+  --sonne:   #fbbf24;
 
-  --bg:      light-dark(#eef7f4, #0b1716);
-  --flaeche: light-dark(#ffffff, #12211f);
-  --text:    light-dark(#11302c, #e3f2ef);
-  --leise:   light-dark(#4d6b66, #9bbab4);
-  --linie:   light-dark(#cfe5df, #24403b);
-  --acc:     light-dark(var(--petrol), #4fd1c5);   /* Bedienelemente, Überschriften */
-  --mark:    light-dark(#0e8a5f, var(--mint));     /* Hervorhebung (Buchstaben, Endungen) */
-  --auf-acc: light-dark(#ffffff, #04211e);         /* Schrift auf --acc */
-  --zart:    light-dark(#e2f4ef, #173430);         /* helle Flächen (Merke, Tags) */
-  --falsch:  light-dark(#b8403b, #ff9b94);
+  --rand:    light-dark(#c0267d, #ff7ac8);
+  --rand2:   light-dark(#f97316, #ffb37a);
+  --blase:   light-dark(#fff3f7, #3a2533);
+  --flaeche: light-dark(#ffffff, #43293a);
+  --text:    light-dark(#2e1424, #f6e9f0);
+  --leise:   light-dark(#6e4d60, #c9a9bb);
+  --linie:   light-dark(#f1cfe0, #5e3d50);
+  --acc:     light-dark(var(--magenta), #ff7ac8);   /* Bedienelemente, Überschriften */
+  --auf-acc: light-dark(#ffffff, #2a0f1e);          /* Schrift auf --acc */
+  --mark:    light-dark(#c2410c, #ffb37a);          /* Hervorhebung (Buchstaben, Endungen) */
+  --zart:    light-dark(#fde4ef, #4c2c3f);          /* zarte Flächen (Merke, Tags) */
+  --falsch:  light-dark(#b8403b, #ff9b94);          /* falsche Antworten bleiben rot */
+  --streifen: linear-gradient(90deg, var(--magenta), var(--himbeer) 35%, var(--orange) 70%, var(--sonne));
 }
 
-body {
-  background:
-    radial-gradient(900px 520px at 8% -8%, light-dark(#c9eee3, #12403a) 0%, transparent 62%),
-    radial-gradient(760px 480px at 105% 4%, light-dark(#d4f1f4, #0f3440) 0%, transparent 58%),
-    radial-gradient(900px 700px at 50% 120%, light-dark(#dff5e7, #0f2a22) 0%, transparent 60%),
-    var(--bg);
-  background-attachment: fixed;
-}
-
-/* Farbleiste oben statt Trikolore */
-.tricolore { background: linear-gradient(90deg, var(--tannengruen), var(--petrol) 35%, var(--tuerkis) 70%, var(--mint)); }
-
-/* Kopf: leicht getönte, durchscheinende Fläche */
-header.kopf {
-  background: linear-gradient(135deg, light-dark(rgb(255 255 255 / .78), rgb(18 33 31 / .82)), light-dark(rgb(226 244 239 / .78), rgb(16 48 43 / .82)));
-  border-bottom: 1px solid var(--linie);
-  backdrop-filter: blur(6px);
-}
-header.kopf h1 { color: light-dark(var(--tannengruen), #e3f2ef); letter-spacing: -.01em; }
-header.kopf.lp small { color: var(--acc); }
-
-/* Flächen mit weichem Schatten */
-article, .panel, .karte {
-  box-shadow: 0 1px 2px light-dark(rgb(15 92 85 / .06), rgb(0 0 0 / .3)), 0 10px 30px light-dark(rgb(15 92 85 / .08), rgb(0 0 0 / .25));
-}
-footer { border-top-color: var(--linie); }
-
-/* Schrift auf Akzentfarbe (hell: weiß, dunkel: dunkel) */
-.primary, button.active, button.aktiv, .knopf.aktiv { color: var(--auf-acc); }
-.primary:hover:not(:disabled) { filter: brightness(1.06); }
+.qr-karte button { background: var(--magenta); border-color: var(--magenta); }
 .tag { background: var(--zart); color: var(--acc); }
-.qr-karte button { background: var(--petrol); border-color: var(--petrol); }
-
 
 /* Stationen-Navigation */
 .stationen { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; }
@@ -96,7 +68,7 @@ button.gross { font-size: 1.15rem; padding: 12px 20px; }
 
 /* hervorgehobene Buchstabengruppe */
 mark.lg {
-  background: light-dark(#d3f5e6, #1b4a3c);
+  background: var(--zart);
   color: var(--mark);
   border-radius: 4px;
   padding: 0 .08em;
@@ -116,7 +88,7 @@ mark.lg {
 .quizkopf { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 .sterne { font-weight: 700; }
 .balken { height: 12px; background: var(--linie); border-radius: 20px; overflow: hidden; margin: 12px 0 18px; }
-.balken > div { height: 100%; background: linear-gradient(90deg, var(--petrol), var(--tuerkis)); transition: width .25s; }
+.balken > div { height: 100%; background: var(--streifen); transition: width .25s; }
 .frage { font-size: 1.4rem; line-height: 1.6; margin: 10px 0 16px; }
 .frage .emoji-gross { font-size: 5rem; line-height: 1.1; display: block; text-align: center; }
 .frage .satz { font-size: 1.9rem; font-weight: 700; text-align: center; display: block; letter-spacing: .02em; }

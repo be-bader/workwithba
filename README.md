@@ -13,8 +13,9 @@ impressum.html      Impressum und Datenschutz (Link im Fuß jeder Seite)
 brand/brand.css     gemeinsames Design (Trikolore: Bleu #000091, Weiß, Rouge #E1000F; hell/dunkel)
 brand/theme.js      Hell/Dunkel-Umschaltung (nur im Browser gespeichert)
 brand/vkl.js        VKL-Bausteine: Vorlesen (Sprachausgabe des Geräts), Mischen, Quiz-Ablauf, Speicher
-brand/vkl.css       VKL-Design: große Knöpfe, Bildkarten, Lesehilfen
-brand/lernpfad.css  Design für Lernpfade im Atelier-Aufbau (Navigation, Merksatz, Übungen)
+brand/vkl.css       VKL-Design: Farbwelt Magenta–Rot–Orange, große Knöpfe, Bildkarten, Lesehilfen
+brand/lernpfad.css  Design für Lernpfade im Sprechblasen-Look der Startseite (français in Blau; Navigation, Merksatz, Übungen)
+brand/sprechblasen.js  Hintergrund-Sprechblasen und handgezeichnete Umrisse („kritzeln“) für Startseite und Lernpfade
 tools/lernpfad_anpassen.py  passt neue Atelier-Lernpfade an (Design, QR-Code, Impressum im Fuß)
 brand/qr.js         QR-Code oben rechts auf jeder Seite (führt auf die Seite unter workwithba.party)
 brand/fonts/       Comic Relief (OFL, selbst gehostet) – Handschrift-Ersatz für die Startseite

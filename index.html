@@ -7,6 +7,7 @@
 <meta name="description" content="Kostenlose interaktive Lernpfade für Schülerinnen und Schüler am Otto-Hahn-Gymnasium Nagold – zuerst Französisch.">
 <script src="/brand/theme.js"></script>
 <script src="/brand/qr.js" defer></script>
+<script src="/brand/sprechblasen.js" defer></script>
 <style>
   main section { margin-top: 2rem; }
   .werkzeug { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-top: 1.2rem; }
@@ -42,39 +43,9 @@
 <style>
   /* ===== Startseite im Sprechblasen-Stil – ein Farbkonzept =====
      Grund: dunkles Blaugrau. français: Blautöne. vkl: Petrol–Türkis–Mint. Akzent: Gelb (Kopf, Titel).
-     Umrandungen zeichnet das Skript „kritzeln“ als handgezeichnete SVG-Linien (Farben über --rand, --rand2, --blase). */
-  @font-face { font-family: "Comic Relief"; src: local("Comic Relief"), url("/brand/fonts/ComicRelief-Regular.ttf") format("truetype"); font-display: swap; }
-  :root {
-    --hand: "Ink Free", "Segoe Print", "Noteworthy", "Bradley Hand", "Chalkboard SE", "Comic Relief", cursive;
-    --grund: light-dark(#2c3645, #1b222c);
-    --gelb: #ffd600;
-  }
+     Umrandungen zeichnet „kritzeln“ in /brand/sprechblasen.js (Farben über --rand, --rand2, --blase; Grundstile in brand.css). */
   body { background: var(--grund); }
   h1, h2 { font-family: var(--hand); font-weight: 400; letter-spacing: 0; }
-
-  /* Hintergrund-Sprechblasen (Farben aus dem Konzept, auf dunklem Grund) */
-  .hintergrund { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
-  .hintergrund .bl-blau     { --f: #6f9bff; }
-  .hintergrund .bl-himmel   { --f: #8fd0ff; }
-  .hintergrund .bl-lavendel { --f: #a9b8ff; }
-  .hintergrund .bl-magenta  { --f: #f472d0; }
-  .hintergrund .bl-orange   { --f: #ffa25c; }
-  .hintergrund .bl-rot      { --f: #ff6b7f; }
-  .hintergrund .bl-gelb     { --f: #ffd84d; }
-  .hintergrund path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-  .hintergrund .flaeche { fill: color-mix(in srgb, var(--f) 13%, transparent); }
-  .hintergrund .strich  { stroke: color-mix(in srgb, var(--f) 72%, transparent); stroke-width: 2; }
-  .hintergrund .strich2 { stroke: color-mix(in srgb, var(--f) 55%, transparent); stroke-width: 1; stroke-dasharray: 260 14 90 10; }
-  .hintergrund text { fill: color-mix(in srgb, var(--f) 45%, transparent); text-anchor: middle; font-family: var(--hand); }
-
-  /* Gezeichnete Sprechblasen: Fläche und Linien kommen aus dem SVG, das „kritzeln“ einsetzt */
-  .kritzel { position: relative; isolation: isolate; background: none !important; border: 0 !important; box-shadow: none !important; overflow: visible !important; }
-  .kritzel > svg.umriss { position: absolute; left: 0; top: 0; overflow: visible; z-index: -1; pointer-events: none; }
-  svg.umriss .fl { fill: var(--blase); stroke: none; }
-  svg.umriss .l1 { fill: none; stroke: var(--rand); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-  svg.umriss .l2 { fill: none; stroke: var(--rand2); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; opacity: .85; }
-  .kritzel.bald > svg.umriss .l1, .kritzel.bald > svg.umriss .l2 { stroke-dasharray: 7 6; }
-  .kritzel::before, .kritzel::after { content: none !important; }
 
   /* Farben je Bereich */
   header.kopf > .wrap { color-scheme: light; --rand: #f2b700; --rand2: var(--gelb); --blase: #fff7cc; }
@@ -331,79 +302,6 @@ const knoepfe = document.querySelectorAll('[data-t]');
 function markieren() { knoepfe.forEach(b => b.classList.toggle('aktiv', b.dataset.t === wwbTheme.get())); }
 knoepfe.forEach(b => b.addEventListener('click', () => { wwbTheme.set(b.dataset.t); markieren(); }));
 markieren();
-</script>
-<script>
-/* kritzeln: zeichnet um Kopf, Kategorien, Bereiche und Kacheln eine handgezeichnete Sprechblase (SVG).
-   Fläche --blase, Linie --rand, zweite nachgefahrene Linie --rand2. Zufall ist je Element fest (Seed aus dem Text). */
-(function () {
-  const NS = 'http://www.w3.org/2000/svg';
-  function rng(seed) { let a = seed >>> 0 || 1; return () => ((a = (a * 1664525 + 1013904223) >>> 0) / 4294967296); }
-  function seedVon(t) { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return h >>> 0; }
-  function punkte(w, h, r, sp) {
-    const P = [], schritt = 16;
-    const linie = (x1, y1, x2, y2) => { const n = Math.max(1, Math.round(Math.hypot(x2 - x1, y2 - y1) / schritt)); for (let i = 0; i < n; i++) P.push([x1 + (x2 - x1) * i / n, y1 + (y2 - y1) * i / n]); };
-    const bogen = (cx, cy, a0, a1) => { const n = 6; for (let i = 0; i < n; i++) { const a = a0 + (a1 - a0) * i / n; P.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } };
-    const H = Math.PI / 2;
-    linie(r, 0, w - r, 0); bogen(w - r, r, -H, 0);
-    linie(w, r, w, h - r); bogen(w - r, h - r, 0, H);
-    if (sp) {
-      const x = sp.seite === 'rechts' ? w - sp.abstand : sp.abstand, b = sp.breite / 2;
-      linie(w - r, h, x + b, h); P.push([x + sp.knick, h + sp.tiefe, 'spitze']); linie(x - b, h, r, h);
-    } else linie(w - r, h, r, h);
-    bogen(r, h - r, H, Math.PI); linie(0, h - r, 0, r); bogen(r, r, Math.PI, Math.PI + H);
-    return P;
-  }
-  function pfad(P, zufall, amp, versatz, schliessen) {
-    const f1 = zufall() * 6, f2 = zufall() * 6, n = P.length;
-    const Q = P.map((p, i) => {
-      if (p[2]) return [p[0], p[1], 1];
-      const t = i / n * Math.PI * 2;
-      return [p[0] + versatz[0] + amp * Math.sin(t * 5 + f1) + amp * .6 * (zufall() - .5),
-              p[1] + versatz[1] + amp * Math.cos(t * 7 + f2) + amp * .6 * (zufall() - .5), 0];
-    });
-    if (!schliessen) { // Linie überlappt am Anfang leicht – wie mit dem Stift nachgezogen
-      const s = Math.floor(zufall() * n); const R = Q.slice(s).concat(Q.slice(0, s)); R.push(R[0], R[1], [R[2][0] + 3, R[2][1] + 2, 0]); Q.length = 0; Q.push(...R);
-    }
-    let d = `M${Q[0][0].toFixed(1)} ${Q[0][1].toFixed(1)}`;
-    for (let i = 1; i < Q.length; i++) {
-      const a = Q[i - 1], b = Q[i];
-      if (a[2] || b[2]) { d += ` L${b[0].toFixed(1)} ${b[1].toFixed(1)}`; continue; }
-      const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-      d += ` Q${a[0].toFixed(1)} ${a[1].toFixed(1)} ${m[0].toFixed(1)} ${m[1].toFixed(1)}`;
-    }
-    return d + (schliessen ? ' Z' : '');
-  }
-  function zeichnen(el) {
-    const w = el.offsetWidth, h = el.offsetHeight;
-    if (!w || !h) return;
-    const key = w + 'x' + h; if (el.dataset.kritzelGroesse === key) return; el.dataset.kritzelGroesse = key;
-    const o = el._kritzel, zufall = rng(o.seed);
-    const sp = o.spitze ? { seite: o.spitze, abstand: Math.min(o.abstand || 70, w / 3), breite: 26, tiefe: 20, knick: o.spitze === 'rechts' ? 6 : -6 } : null;
-    const P = punkte(w, h, Math.min(o.radius, h / 2.2, w / 2.2), sp);
-    let svg = el.querySelector(':scope > svg.umriss');
-    if (!svg) { svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'umriss'); svg.setAttribute('aria-hidden', 'true'); el.prepend(svg); }
-    svg.setAttribute('width', w); svg.setAttribute('height', h);
-    svg.innerHTML = `<path class="fl" d="${pfad(P, rng(o.seed), 1.2, [0, 0], true)}"/>` +
-      `<path class="l1" d="${pfad(P, zufall, 1.4, [0, 0], false)}"/>` +
-      `<path class="l2" d="${pfad(P, zufall, 2.2, [2.2, -1.8], false)}"/>`;
-  }
-  const ro = new ResizeObserver(e => e.forEach(x => zeichnen(x.target)));
-  function anmelden(el, opt) {
-    el.classList.add('kritzel');
-    el._kritzel = Object.assign({ radius: 30, seed: seedVon(el.textContent.slice(0, 80) + (opt.spitze || '')) }, opt);
-    delete el.dataset.kritzelGroesse; zeichnen(el); ro.observe(el);
-  }
-  function alle() {
-    const kopf = document.querySelector('header.kopf > .wrap');
-    if (kopf && !kopf._kritzel) anmelden(kopf, { radius: 38, spitze: 'links', abstand: 90 });
-    document.querySelectorAll('.rubrik-kachel').forEach((el, i) => { if (!el._kritzel) anmelden(el, { radius: 32, spitze: i % 2 ? 'rechts' : 'links', abstand: 64 }); });
-    document.querySelectorAll('section.rubrik').forEach((el, i) => { if (!el._kritzel) anmelden(el, { radius: 34, spitze: i % 2 ? 'rechts' : 'links', abstand: 80 }); });
-    document.querySelectorAll('section.rubrik .kachel').forEach(el => { if (!el._kritzel) anmelden(el, { radius: 20 }); });
-  }
-  alle();
-  new MutationObserver(alle).observe(document.getElementById('liste'), { childList: true, subtree: true });
-  if (document.fonts) document.fonts.ready.then(() => document.querySelectorAll('.kritzel').forEach(el => { delete el.dataset.kritzelGroesse; zeichnen(el); }));
-})();
 </script>
 </body>
 </html>
