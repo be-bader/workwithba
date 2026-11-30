@@ -869,22 +869,47 @@ function montrerInfos() {
   const kopie = infos.cloneNode(true); kopie.hidden = false; kopie.removeAttribute('id');
   kopie.querySelector('h2').remove(); kopie.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
   document.getElementById('infoCopie').replaceChildren(...kopie.childNodes);
-  infoFen.showModal(); document.getElementById('compris').focus();
+  if (typeof infoFen.showModal === 'function') infoFen.showModal(); else infoFen.setAttribute('open', '');
+  document.getElementById('compris').focus();
 }
 document.getElementById('compris').onclick = () => {
   compris = true; try { localStorage.setItem('wwb-fr10-jeu-compris', '1'); } catch (e) {}
-  infoFen.close(); verrouiller(); infos.scrollIntoView({ behavior: 'smooth', block: 'start' }); jouerK.focus({ preventScroll: true });
+  if (infoFen.open) { if (typeof infoFen.close === 'function') infoFen.close(); else infoFen.removeAttribute('open'); }
+  verrouiller(); infos.scrollIntoView({ behavior: 'smooth', block: 'start' }); jouerK.focus({ preventScroll: true });
 };
 infoFen.addEventListener('cancel', e => e.preventDefault());   // nur mit „Compris“ schließen
-async function hacher(t) {
-  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('fr10-jeu:' + t));
-  return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
+/* SHA-256 ohne crypto.subtle – funktioniert auch ohne https und in älteren Browsern */
+function sha256(text) {
+  const b = new TextEncoder().encode(text), K = [], H = [];
+  const frac = x => (x - Math.floor(x)) * 4294967296 | 0;
+  for (let n = 2, c = 0; c < 64; n++) { let p = true; for (let d = 2; d * d <= n; d++) if (n % d === 0) { p = false; break; }
+    if (p) { if (c < 8) H[c] = frac(Math.sqrt(n)); K[c++] = frac(Math.cbrt(n)); } }
+  const l = b.length, m = new Uint8Array(((l + 9 + 63) >> 6) << 6); m.set(b); m[l] = 0x80;
+  const dv = new DataView(m.buffer); dv.setUint32(m.length - 4, l * 8); dv.setUint32(m.length - 8, Math.floor(l / 536870912));
+  const r = (x, n) => (x >>> n) | (x << (32 - n)), w = new Array(64);
+  for (let o = 0; o < m.length; o += 64) {
+    for (let i = 0; i < 16; i++) w[i] = dv.getUint32(o + i * 4);
+    for (let i = 16; i < 64; i++) { const s0 = r(w[i - 15], 7) ^ r(w[i - 15], 18) ^ (w[i - 15] >>> 3), s1 = r(w[i - 2], 17) ^ r(w[i - 2], 19) ^ (w[i - 2] >>> 10); w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0; }
+    let [a, bb, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      const t1 = (h + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+      const t2 = ((r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & bb) ^ (a & c) ^ (bb & c))) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = bb; bb = a; a = (t1 + t2) | 0;
+    }
+    H[0] = (H[0] + a) | 0; H[1] = (H[1] + bb) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0; H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+  }
+  return H.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
 }
+/* Eingabe tolerant: Groß/klein, Akzente, Leer- und Satzzeichen egal */
+const mdpNorm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
 function verrouiller() { verrou.hidden = ouvert; jouerK.hidden = !(ouvert && compris); infos.hidden = !(ouvert && compris); document.querySelector('.hud').hidden = infos.hidden; if (!ouvert) setTimeout(() => document.getElementById('mdp').focus({ preventScroll: true }), 0); }
-verrou.addEventListener('submit', async e => {
+verrou.addEventListener('submit', e => {
   e.preventDefault();
-  const v = document.getElementById('mdp').value.trim().toLowerCase();
-  if (v && await hacher(v) === MDP_HASH) {
+  const v = mdpNorm(document.getElementById('mdp').value);
+  let ok = false;
+  try { ok = !!v && sha256('fr10-jeu:' + v) === MDP_HASH; } catch (err) { document.getElementById('mdpRetour').textContent = 'Erreur du navigateur : ' + err.message; return; }
+  if (ok) {
+    document.getElementById('mdpRetour').textContent = '';
     ouvert = true; try { localStorage.setItem('wwb-fr10-jeu-ouvert', MDP_HASH); } catch (e) {}
     verrouiller(); montrerInfos();
   } else { document.getElementById('mdpRetour').textContent = 'Ce n’est pas le bon mot de passe.'; }
