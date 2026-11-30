@@ -145,9 +145,37 @@
   #franzoesisch .kachel .streifen { background: linear-gradient(90deg, var(--bleu), #c9c9f5 50%, var(--rouge)); }
   section.rubrik .kachel:hover { box-shadow: 4px 5px 0 color-mix(in srgb, var(--rand2) 45%, transparent); transform: translate(-2px, -2px); }
   section.rubrik .kachel.bald { border-style: dashed; }
-  header.kopf {
-    background: light-dark(rgb(255 255 255 / .6), rgb(28 30 43 / .55));
-    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  /* Kopf als große gezeichnete Sprechblase; Titel in leuchtendem Gelb mit Tusche-Kontur */
+  header.kopf { background: none; border: 0; padding: 1.6rem 0 1.4rem; }
+  header.kopf > .wrap {
+    --rand: light-dark(#23234a, #e9e9f2); --rand2: light-dark(#f5c400, #ffe14d);
+    --blase: light-dark(rgb(255 255 255 / .82), rgb(28 30 43 / .82));
+    position: relative; width: calc(100% - 1.6rem);
+    padding: 1.6rem 1.8rem 1.5rem; margin-bottom: 18px;
+    border: 3px solid var(--rand);
+    border-radius: 44px 30px 52px 36px / 36px 52px 30px 44px;
+    background: var(--blase);
+    -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+  }
+  header.kopf > .wrap::before {
+    content: ''; position: absolute; inset: -8px -5px -3px -7px; pointer-events: none;
+    border: 2.5px solid color-mix(in srgb, var(--rand2) 85%, transparent);
+    border-radius: 36px 50px 34px 48px / 48px 34px 50px 36px; transform: rotate(-.6deg);
+  }
+  header.kopf > .wrap::after {
+    content: ''; position: absolute; left: 90px; bottom: -19px; width: 32px; height: 32px;
+    background: light-dark(#ffffff, #1c1e2b);
+    border-right: 3px solid var(--rand); border-bottom: 3px solid var(--rand);
+    transform: rotate(45deg) skew(12deg, 12deg); border-radius: 0 0 6px 0;
+  }
+  header.kopf h1 {
+    font-size: clamp(2.2rem, 6vw, 3.4rem); font-weight: 800; letter-spacing: -.01em;
+    transform: rotate(-1.5deg); transform-origin: left center; display: inline-block;
+  }
+  header.kopf h1, header.kopf h1 .b, header.kopf h1 .r {
+    color: #ffd600;
+    -webkit-text-stroke: 2px light-dark(#23234a, #0f1020); paint-order: stroke fill;
+    text-shadow: 3px 3px 0 light-dark(#23234a, #000000);
   }
   footer { background: transparent; }
 </style>
@@ -203,7 +231,6 @@
     <text x="1400" y="464" font-size="34" transform="rotate(-2.1 1400 450)">!</text>
   </g>
 </svg>
-<div class="tricolore" aria-hidden="true"></div>
 <header class="kopf">
   <div class="wrap">
     <h1><span class="b">work</span>with<span class="r">ba</span></h1>

@@ -7,7 +7,8 @@ Aufbau: `README.md`.
 
 ## Gestaltung
 - Design angelehnt an die französische Flagge: Bleu #000091, Weiß, Rouge #E1000F. Zentral in `brand/brand.css`, keine eigenen Grundfarben in den Seiten.
-- Jede Seite: im `<head>` `<script src="/brand/theme.js"></script>` (ohne defer) und `<script src="/brand/qr.js" defer></script>` (QR-Code oben rechts zur eigenen Adresse; nicht auf der 404-Seite), nach dem `<style>`-Block `<link rel="stylesheet" href="/brand/brand.css">`, oben `<div class="tricolore" aria-hidden="true"></div>`.
+- Jede Seite: im `<head>` `<script src="/brand/theme.js"></script>` (ohne defer) und `<script src="/brand/qr.js" defer></script>` (QR-Code oben rechts zur eigenen Adresse; nicht auf der 404-Seite), nach dem `<style>`-Block `<link rel="stylesheet" href="/brand/brand.css">`, oben `<div class="tricolore" aria-hidden="true"></div>` (Ausnahme: Startseite ohne Trikolore-Leiste).
+- Startseite im Sprechblasen-Stil: gezeichnete, bunt nachgefahrene Sprechblasen im Hintergrund; Kopf, Kategorien und Ordner als Sprechblasen; Titel „workwithba“ in leuchtendem Gelb (#ffd600) mit dunkler Kontur.
 - Schrift: Aptos Light (Fließtext `font-weight: 300`, Überschriften 600), zentral über `--schrift` in brand.css. Aptos nicht als Datei einbinden (Lizenz) – sie greift, wo sie installiert ist, sonst Segoe UI / Systemschrift.
 - Farben in Seiten mit `light-dark(hell,dunkel)` bzw. den Variablen aus brand.css.
 - Keine externen Dienste (keine Google Fonts, kein CDN, kein Tracking). Neue Dienste nur nach Ergänzung in `impressum.html`.
