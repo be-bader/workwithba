@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mission Micro à Port-Mignon · Jeu · Classe 10 · workwithba</title>
+<meta name="robots" content="noindex">
 <meta name="description" content="Jeu pixel pour réviser (classe 10, B1) : pronoms compléments, en et y, pronoms relatifs, subjonctif, temps, médias et « être jeune » – une quête principale et deux quêtes secondaires en Bretagne.">
 <script src="/brand/theme.js"></script>
 <script src="/brand/qr.js" defer></script>
@@ -81,7 +82,8 @@
   .victoire .gros { font-size: 2.4rem; }
   .aide-memoire h3 { margin: 1rem 0 .3rem; }
   .aide-memoire ul { margin: .3rem 0; padding-left: 1.2rem; }
-  @media (max-width: 560px) { .paire { grid-template-columns: 1fr; } .qf-inhalt { padding: 12px; } }
+  @media (max-width: 560px) { .paire { grid-template-columns: 1fr; } .qf-inhalt { padding: 12px; }
+    .ecran { gap: 4px; padding: 8px; } .ecran > p { display: none; } .ecran h2 { font-size: 1.3rem; } .ecran form p { font-size: .9rem; } }
 </style>
 <link rel="stylesheet" href="/brand/brand.css">
 <link rel="stylesheet" href="/brand/lernpfad.css">
@@ -114,6 +116,12 @@
       <div class="ecran" id="titre">
         <h2>Mission Micro à Port-Mignon</h2>
         <p>Marcher : flèches ou WASD · Parler / continuer : Espace, E ou le bouton A</p>
+        <form id="verrou" hidden>
+          <p>🔒 Ce jeu est protégé par un mot de passe. Ton prof te le donne.</p>
+          <p><label for="mdp">Mot de passe :</label> <input id="mdp" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" style="font:inherit;padding:6px 10px;border-radius:10px;border:1px solid #f2b700;max-width:12rem">
+          <button type="submit" class="primary">Ouvrir</button></p>
+          <p id="mdpRetour" role="status" style="color:#ffb4b0;min-height:1.4em"></p>
+        </form>
         <button type="button" class="primary" id="jouer">▶ Jouer</button>
       </div>
     </div>
@@ -843,7 +851,27 @@ document.querySelectorAll('.pave [data-dir]').forEach(b => {
 });
 document.getElementById('boutonA').addEventListener('click', () => interagir());
 cv.addEventListener('click', () => { cadre.focus(); if (bulleOffen) bulleOffen.weiter(); });
+/* Passwortschutz (nur eine Hürde im Unterricht, keine echte Sicherheit): gespeichert wird nur der Hash */
+const MDP_HASH = '00a289c3224e6187ea9c46e6f10da2a5863e2208a3fe1f3115590262f7742bf3';
+const verrou = document.getElementById('verrou'), jouerK = document.getElementById('jouer');
+let ouvert = false;
+try { ouvert = localStorage.getItem('wwb-fr10-jeu-ouvert') === MDP_HASH; } catch (e) {}
+async function hacher(t) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('fr10-jeu:' + t));
+  return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+function verrouiller() { verrou.hidden = ouvert; jouerK.hidden = !ouvert; if (!ouvert) setTimeout(() => document.getElementById('mdp').focus({ preventScroll: true }), 0); }
+verrou.addEventListener('submit', async e => {
+  e.preventDefault();
+  const v = document.getElementById('mdp').value.trim().toLowerCase();
+  if (v && await hacher(v) === MDP_HASH) {
+    ouvert = true; try { localStorage.setItem('wwb-fr10-jeu-ouvert', MDP_HASH); } catch (e) {}
+    verrouiller(); jouerK.focus();
+  } else { document.getElementById('mdpRetour').textContent = 'Ce n’est pas le bon mot de passe.'; }
+});
+verrouiller();
 document.getElementById('jouer').onclick = () => {
+  if (!ouvert) return;
   actif = true; document.getElementById('titre').hidden = true; cadre.focus();
   if (!queteFinie(Q('gare')) && !etat.vu) { etat.vu = 1; sauver(); dialogue('Toi', ['Ouf, enfin arrivé·e à Port-Mignon ! 🚆', 'Où est Léa ? Elle m’attend sûrement devant la gare …']); }
 };
