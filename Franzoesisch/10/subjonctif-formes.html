@@ -6,6 +6,7 @@
 <title>Le subjonctif : les formes · Classe 10 · workwithba</title>
 <meta name="description" content="Révision du subjonctif présent (classe 10, B1) : formes régulières, verbes à deux radicaux et verbes irréguliers.">
 <script src="/brand/theme.js"></script>
+<script src="/brand/belohnung.js"></script>
 <script src="/brand/qr.js" defer></script>
 <script src="/brand/sprechblasen.js" defer></script>
 <style>
@@ -118,13 +119,13 @@ const ETAPES = [
 <tr><td>qu’il parl<b>e</b></td><td>qu’ils parl<b>ent</b></td></tr></tbody></table>
 <p><b>Zwei Stämme:</b> Bei nous und vous nimmst du den Stamm der nous-Form: ils prennent → que je prenne, aber nous prenons → que nous pren<b>ions</b>.</p>
 <p><b>Unregelmäßig</b> (auswendig lernen): être (sois, soyons), avoir (aie, ayons), aller (aille, allions), faire (fasse), pouvoir (puisse), savoir (sache), vouloir (veuille, voulions).</p>` },
-  { titre: '2 · Formes régulières ★', temps: '3 min', nombre: 6, items: () => REGULIERS.map(t),
+  { titre: '2 · Formes régulières ★', wert: 1, temps: '3 min', nombre: 6, items: () => REGULIERS.map(t),
     intro: 'Écris la forme du subjonctif. Tu peux écrire seulement le verbe (par ex. <i>parle</i>).',
     regle: '<p>Stamm der 3. Person Plural (ils …ent) + -e, -es, -e, -ions, -iez, -ent.</p>' },
-  { titre: '3 · Deux radicaux ★★', temps: '4 min', nombre: 8, items: () => DEUX.map(t),
+  { titre: '3 · Deux radicaux ★★', wert: 2, temps: '4 min', nombre: 8, items: () => DEUX.map(t),
     intro: 'Attention : pour <i>nous</i> et <i>vous</i>, le radical change.',
     regle: '<p>je, tu, il, ils: Stamm von <i>ils</i> (ils prennent → prenn-). nous, vous: Stamm von <i>nous</i> (nous prenons → pren-) + -ions, -iez.</p>' },
-  { titre: '4 · Verbes irréguliers ★★★', temps: '4 min', nombre: 10, items: () => IRREG.map(t),
+  { titre: '4 · Verbes irréguliers ★★★', wert: 3, temps: '4 min', nombre: 10, items: () => IRREG.map(t),
     intro: 'Ces verbes ont des formes spéciales. Courage !',
     regle: `<table><tbody>
 <tr><td><b>être</b></td><td>sois, sois, soit, soyons, soyez, soient</td></tr>
@@ -134,7 +135,7 @@ const ETAPES = [
 <tr><td><b>pouvoir</b></td><td>puisse, puisses, puisse, puissions, puissiez, puissent</td></tr>
 <tr><td><b>savoir</b></td><td>sache, saches, sache, sachions, sachiez, sachent</td></tr>
 <tr><td><b>vouloir</b></td><td>veuille, veuilles, veuille, voulions, vouliez, veuillent</td></tr></tbody></table>` },
-  { titre: '5 · Test final', temps: '2 min', nombre: 6, items: () => TEST,
+  { titre: '5 · Test final', wert: 2, temps: '2 min', nombre: 6, items: () => TEST,
     intro: 'Choisis la bonne forme. Ensuite, tu peux t’entraîner à choisir entre subjonctif et indicatif : <a href="/Franzoesisch/10/subjonctif-indicatif">Subjonctif ou indicatif ?</a>' }
 ];
 
@@ -144,6 +145,7 @@ const ETAPES = [
    { typ: 'tippen', frage, antwort: ['…'], autre: '…' (Form im anderen Modus), raison, tipp }
    { typ: 'wahl',   frage, optionen: ['richtig', 'falsch', …], raison }
    Prüfung über Werte (nie über Positionen); Reihenfolge der Antworten wird gemischt.
+   Baguettes (brand/belohnung.js): Wert der Station (wert) je Aufgabe; nach einem Fehler die Hälfte, mit Lösung 0.
    Klasse 10: ç = c, alle Apostrophe gleich, Accents zählen; Groß-/Kleinschreibung und Satzzeichen am Ende egal. */
 const $ = (tag, attr, ...kinder) => {
   const e = document.createElement(tag);
@@ -182,7 +184,12 @@ function afficher(s, i) {
     score.textContent = items.length ? reussi + ' / ' + items.length + ' correct(s) du premier coup' + (faits === items.length ? (reussi >= .8 * items.length ? ' – bravo, étape terminée ! 🎉' : ' – étape terminée. Recommence avec « Nouvelles questions » pour t’entraîner encore.') : '') : '';
     if (items.length && faits === items.length) { speicher['e' + i] = Math.max(speicher['e' + i] || 0, reussi) || 0.5; merken(); navZeigen(); }
   };
-  const termine = premier => { faits++; if (premier) reussi++; majScore(); };
+  const termine = (premier, fehler, loesung, cle) => {
+    faits++; if (premier) reussi++;
+    if (s.wert) Belohnung.gutschrift('e' + i, cle, Belohnung.punkte(s.wert, fehler, loesung));
+    majScore();
+    if (faits === items.length && i === ETAPES.length - 1) setTimeout(() => Belohnung.bilanz(), 700);
+  };
   const suivant = i < ETAPES.length - 1
     ? $('button', { type: 'button', class: 'primary', onclick: () => aller(i + 1) }, 'Étape suivante →')
     : $('a', { class: 'knopf primary', href: '/#franzoesisch' }, 'Tous les parcours →');
@@ -209,9 +216,9 @@ function itemTippen(q, k, termine) {
   const retour = $('p', { class: 'feedback', 'aria-live': 'polite' });
   const solution = $('button', { type: 'button', hidden: true }, 'Voir la solution');
   const verifier = $('button', { type: 'button', class: 'primary' }, 'Vérifier');
-  const fermer = (premier, texte) => {
+  const fermer = (premier, texte, loesung) => {
     fini = true; champ.disabled = verifier.disabled = true; solution.hidden = true;
-    retour.className = 'feedback ok'; retour.textContent = texte; termine(premier);
+    retour.className = 'feedback ok'; retour.textContent = texte; termine(premier, essais - (premier ? 1 : loesung ? 0 : 1), loesung, q.frage);
   };
   const tester = () => {
     if (fini) return;
@@ -229,12 +236,12 @@ function itemTippen(q, k, termine) {
   };
   verifier.addEventListener('click', tester);
   champ.addEventListener('keydown', e => { if (e.key === 'Enter') tester(); });
-  solution.addEventListener('click', () => { champ.value = q.antwort[0]; fermer(false, 'Solution : ' + q.antwort[0] + '. ' + (q.raison || '')); retour.className = 'feedback'; });
+  solution.addEventListener('click', () => { champ.value = q.antwort[0]; fermer(false, 'Solution : ' + q.antwort[0] + '. ' + (q.raison || ''), true); retour.className = 'feedback'; });
   return $('div', { class: 'q' }, $('label', { for: id, html: q.frage }), $('div', { class: 'zeile' }, champ, verifier, solution), retour);
 }
 
 function itemWahl(q, k, termine) {
-  let erreur = false;
+  let erreur = false, fehler = 0;
   const retour = $('p', { class: 'feedback', 'aria-live': 'polite' });
   const choix = $('div', { class: 'choix' });
   melanger(q.optionen).forEach(o => {
@@ -243,9 +250,9 @@ function itemWahl(q, k, termine) {
       if (o === q.optionen[0]) {
         b.classList.add('juste'); choix.querySelectorAll('button').forEach(x => x.disabled = true);
         retour.className = 'feedback ok'; retour.textContent = (erreur ? '✓ Oui, maintenant c’est juste. ' : '✓ Correct ! ') + (q.raison || '');
-        termine(!erreur);
+        termine(!erreur, fehler, false, q.frage);
       } else {
-        erreur = true; b.classList.add('faux'); b.disabled = true;
+        erreur = true; fehler++; b.classList.add('faux'); b.disabled = true;
         retour.className = 'feedback bad'; retour.textContent = '✗ Non. ' + (q.indice || 'Regarde bien le début de la phrase.');
       }
     });
@@ -254,6 +261,8 @@ function itemWahl(q, k, termine) {
   return $('div', { class: 'q' }, $('p', { class: 'frage', html: q.frage }), choix, retour);
 }
 
+Belohnung.start({ art: 'baguette', name: SPEICHER.replace(/^wwb-/, ''),
+  gruppen: Object.fromEntries(ETAPES.map((s, i) => ['e' + i, (s.wert || 0) * (s.nombre || 0)]).filter(([, m]) => m > 0)) });
 aller(0);
 </script>
 </body>

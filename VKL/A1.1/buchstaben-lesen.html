@@ -8,6 +8,7 @@
 <script src="/brand/theme.js"></script>
 <script src="/brand/qr.js" defer></script>
 <script src="/brand/sprechblasen.js" defer></script>
+<script src="/brand/belohnung.js"></script>
 <script src="/brand/vkl.js"></script>
 <style>
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
@@ -233,9 +234,11 @@ function quizStation(nr, aufgaben) {
   if (nr === 4 && !VKL.kannSprechen)
     app.insertBefore(el('p', { class: 'hinweis-ton' }, 'Dieser Browser kann nicht vorlesen. Du siehst deshalb Bilder statt Töne.'), ziel);
   VKL.quiz(ziel, {
+    belohnung: { gruppe: 's' + nr, wert: sterne(nr) },
     aufgaben,
     ende: (punkte, anzahl) => {
       erledigt(nr, punkte);
+      if (nr === STATIONEN.length - 1) setTimeout(() => Belohnung.bilanz(), 600);
       VKL.ergebnis(app, punkte, anzahl, [
         el('button', { type: 'button', onclick: () => gehe(nr) }, '🔁 Noch einmal'),
         nr < STATIONEN.length - 1 ? weiterKnopf('Nächste Station →')
@@ -244,6 +247,11 @@ function quizStation(nr, aufgaben) {
     }
   });
 }
+
+/* Brezeln sammeln (brand/belohnung.js): Wert = Sterne der Station */
+const sterne = nr => (STATIONEN[nr].titel.match(/★/g) || []).length || 1;
+const n = einWortJeGruppe().length;
+Belohnung.start({ art: 'brezel', name: 'vkl-a11-buchstaben', gruppen: { s2: n * 1, s3: n * 1, s4: n * 2, s5: n * 2, s6: 12 * 3 } });
 
 gehe(0);
 </script>

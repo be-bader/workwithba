@@ -8,6 +8,7 @@
 <script src="/brand/theme.js"></script>
 <script src="/brand/qr.js" defer></script>
 <script src="/brand/sprechblasen.js" defer></script>
+<script src="/brand/belohnung.js"></script>
 <script src="/brand/vkl.js"></script>
 <style>
   /* Satzglieder als Bausteine */
@@ -317,6 +318,7 @@ function entdecken(nr, o) {
           b.classList.add('richtig'); wahl.querySelectorAll('button').forEach(k => k.disabled = true);
           erkl.className = 'rueck ok'; erkl.textContent = '✓ ' + o.erklaerung;
           erledigt(nr, Math.max(0, zuFinden - fehler) + (versuche === 0 ? 1 : 0));
+          Belohnung.gutschrift('s' + nr, 'regel', Belohnung.punkte(2, versuche, false));
           unten.append(...[o.extra ? o.extra() : null, el('div', { class: 'aktionen' }, weiterKnopf())].filter(Boolean));
         } else {
           versuche++; b.classList.add('falsch'); b.disabled = true;
@@ -353,7 +355,11 @@ function merksatz() {
   const pruefen = el('button', { type: 'button', class: 'primary' }, 'Prüfen');
   pruefen.addEventListener('click', () => {
     let ok = 0;
-    auswahl.forEach(s => { const r = s.value === s.dataset.richtig; s.classList.toggle('richtig', r); s.classList.toggle('falsch', !r); if (r) ok++; });
+    auswahl.forEach((s, n) => {
+      const r = s.value === s.dataset.richtig; s.classList.toggle('richtig', r); s.classList.toggle('falsch', !r);
+      if (r) { ok++; if (!s.dataset.loesung) Belohnung.gutschrift('s5', 'luecke' + n, Belohnung.punkte(1, +(s.dataset.fehler || 0), false)); }
+      else s.dataset.fehler = +(s.dataset.fehler || 0) + 1;
+    });
     versuche++;
     if (ok === auswahl.length) { rueck.className = 'rueck ok'; rueck.textContent = '✓ Alles richtig! Schreibe jetzt den Merksatz mit den Beispielen in dein Heft.'; zeigeHeft(); }
     else {
@@ -363,7 +369,7 @@ function merksatz() {
     }
   });
   const loesung = el('button', { type: 'button', onclick: () => {
-    auswahl.forEach(s => { s.value = s.dataset.richtig; s.classList.add('richtig'); s.classList.remove('falsch'); });
+    auswahl.forEach(s => { s.value = s.dataset.richtig; s.dataset.loesung = '1'; s.classList.add('richtig'); s.classList.remove('falsch'); });
     rueck.className = 'rueck ok'; rueck.textContent = 'Lösung eingesetzt. Lies den Merksatz genau und schreibe ihn ab.'; zeigeHeft();
   } }, 'Lösung zeigen');
   fuellen(
@@ -481,7 +487,7 @@ function ordnenStation(nr, daten, auftrag) {
       return;
     }
     const a = aufgaben[k];
-    let folge = [], fehler = 0, fertig = false;
+    let folge = [], fehler = 0, fertig = false, loesungGesehen = false;
     let vorrat = mischen(a.alle);
     for (let n = 0; n < 8 && (pruefeFolge(a, vorrat) === null || pruefeFolge(a, vorrat).anders); n++) vorrat = mischen(a.alle); // nicht schon gelöst anzeigen
     const ablage = el('div', { class: 'ablage', 'aria-label': 'Dein Satz' });
@@ -507,6 +513,7 @@ function ordnenStation(nr, daten, auftrag) {
       const hinweis = pruefeFolge(a, folge);
       if (hinweis === null || hinweis.anders) {
         fertig = true; if (!fehler) punkte++;
+        Belohnung.gutschrift('s' + nr, musterloesung(a), Belohnung.punkte(sterne(nr), fehler, loesungGesehen));
         ablage.classList.add('ok');
         rueck.className = 'rueck ok';
         rueck.textContent = (fehler ? '✓ Jetzt stimmt es! ' : '✓ Richtig! ') + satzText(a, folge) +
@@ -520,6 +527,7 @@ function ordnenStation(nr, daten, auftrag) {
       }
     });
     loesungKnopf.addEventListener('click', () => {
+      loesungGesehen = true;
       tipp.hidden = false;
       tipp.replaceChildren(el('b', null, 'Eine richtige Lösung: '), musterloesung(a),
         a.ns && a.wo === 'beide' ? el('div', null, 'Der Nebensatz darf auch vorne stehen.') : null);
@@ -543,6 +551,7 @@ function abschlusstest() {
   const ziel = el('div');
   fuellen(el('h2', null, 'Abschlusstest'), el('p', null, 'Welcher Satz ist richtig? Achte genau auf das Verb.'), ziel);
   VKL.quiz(ziel, {
+    belohnung: { gruppe: 's10', wert: 3 },
     aufgaben: mischen(TEST).slice(0, 10).map(([richtig, ...falsch]) => ({
       frage: el('span', { class: 'mitte', style: 'display:block' }, 'Welcher Satz ist richtig?'),
       antworten: [richtig, ...falsch].map(t => ({ text: t, wert: t })),
@@ -550,6 +559,7 @@ function abschlusstest() {
     })),
     ende: (punkte, anzahl) => {
       erledigt(10, punkte);
+      setTimeout(() => Belohnung.bilanz(), 600);
       VKL.ergebnis(app, punkte, anzahl, [
         el('button', { type: 'button', onclick: () => gehe(10) }, '🔁 Noch einmal'),
         el('button', { type: 'button', onclick: () => gehe(5) }, '✍️ Merksatz ansehen'),
@@ -558,6 +568,11 @@ function abschlusstest() {
   });
 }
 
+/* Brezeln sammeln (brand/belohnung.js): Wert = Sterne der Station; Entdecken 2, Merksatz 1 je Lücke */
+const sterne = nr => (STATIONEN[nr].titel.match(/★/g) || []).length || 1;
+Belohnung.start({ art: 'brezel', name: 'vkl-a2b1-satzbau', gruppen: {
+  s1: 2, s2: 2, s3: 2, s4: 2, s5: MERKSATZ.length,
+  s6: U_HAUPT.length * 1, s7: U_KLAMMER.length * 2, s8: U_FRAGEN.length * 2, s9: U_NEBEN.length * 3, s10: 10 * 3 } });
 gehe(0);
 </script>
 </body>

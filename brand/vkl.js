@@ -103,7 +103,8 @@
   // V.quiz(ziel, {
   //   aufgaben: [{ frage: Node|String, vorlesen: 'Text', antworten: [{ text, wert, bild:true, aria }],
   //                richtig: wert, loesung: 'Text, der nach der Antwort vorgelesen/angezeigt wird' }],
-  //   ende: function (ersterVersuch, anzahl) {}
+  //   ende: function (ersterVersuch, anzahl) {},
+  //   belohnung: { gruppe: 's3', wert: 2 }   // optional: Brezeln sammeln (brand/belohnung.js)
   // })
   // Falsche Antwort: Knopf wird rot und gesperrt, man versucht es noch einmal.
   // Gezählt werden nur Aufgaben, die beim ersten Versuch richtig sind.
@@ -112,7 +113,7 @@
     function zeigen() {
       ziel.replaceChildren();
       if (nr >= aufgaben.length) { opt.ende(punkte, aufgaben.length); return; }
-      var a = aufgaben[nr], fehler = false, fertig = false;
+      var a = aufgaben[nr], fehler = false, fehlerZahl = 0, fertig = false;
       var kopf = V.el('div', { class: 'quizkopf' },
         V.el('span', { class: 'tag' }, 'Aufgabe ' + (nr + 1) + ' von ' + aufgaben.length),
         V.el('span', { class: 'sterne', 'aria-label': punkte + ' Sterne' }, '⭐ ' + punkte));
@@ -134,6 +135,10 @@
           if (x.wert === a.richtig) {
             fertig = true;
             if (!fehler) punkte++;
+            if (opt.belohnung && window.Belohnung) {
+              var schluessel = (a.frage instanceof Node ? a.frage.textContent : String(a.frage)) + '|' + a.richtig;
+              window.Belohnung.gutschrift(opt.belohnung.gruppe, schluessel, window.Belohnung.punkte(opt.belohnung.wert || 1, fehlerZahl, false));
+            }
             b.classList.add('richtig');
             wahl.querySelectorAll('button').forEach(function (k) { k.disabled = true; });
             rueck.className = 'rueck ok';
@@ -142,7 +147,7 @@
             weiter.hidden = false;
             weiter.focus();
           } else {
-            fehler = true;
+            fehler = true; fehlerZahl++;
             b.classList.add('falsch');
             b.disabled = true;
             rueck.className = 'rueck nein';

@@ -6,6 +6,7 @@
 <title>Subjonctif ou indicatif ? · Classe 10 · workwithba</title>
 <meta name="description" content="Subjonctif ou indicatif ? Exercices B1 (classe 10) : déclencheurs, choisir la bonne forme, conjuguer.">
 <script src="/brand/theme.js"></script>
+<script src="/brand/belohnung.js"></script>
 <script src="/brand/qr.js" defer></script>
 <script src="/brand/sprechblasen.js" defer></script>
 <style>
@@ -109,17 +110,17 @@ const ETAPES = [
 <li><b>Konjunktionen:</b> bien que, pour que, avant que, sans que, à condition que, jusqu’à ce que</li></ul>
 <p><b>Indicatif</b> nach Ausdrücken von <b>Meinung und Gewissheit</b>: je pense que, je crois que, je trouve que, je suis sûr que, je sais que, il est certain / évident que – und nach parce que, comme, quand, pendant que.</p>
 <p><b>Achtung, Fallen:</b> <i>espérer que</i>, <i>il est probable que</i> und <i>après que</i> → Indicatif.</p>` },
-  { titre: '2 · Déclencheurs ★', temps: '3 min', nombre: 12, items: () => DECLENCHEURS.map(itemDecl),
+  { titre: '2 · Déclencheurs ★', wert: 1, temps: '3 min', nombre: 12, items: () => DECLENCHEURS.map(itemDecl),
     intro: 'Après ces expressions, on utilise le subjonctif ou l’indicatif ?',
     regle: '<p>Subjonctif: Wille, Gefühl, Zweifel, Möglichkeit, bien que, pour que, avant que … Indicatif: Meinung, Gewissheit, parce que, quand, après que. Fallen: espérer que, il est probable que.</p>' },
-  { titre: '3 · La bonne forme ★★', temps: '4 min', nombre: 10, items: () => CHOIX.map(itemChoix),
+  { titre: '3 · La bonne forme ★★', wert: 2, temps: '4 min', nombre: 10, items: () => CHOIX.map(itemChoix),
     intro: 'Choisis la forme qui convient.',
     regle: '<p>Zuerst den Auslöser am Satzanfang finden, dann den Modus wählen.</p>' },
-  { titre: '4 · Conjugue ★★★', temps: '6 min', nombre: 8,
+  { titre: '4 · Conjugue ★★★', wert: 3, temps: '6 min', nombre: 8,
     items: () => CONJ.map(([p, bon, autre, r]) => ({ typ: 'tippen', frage: p.replace('___', '<span class="luecke"></span>'), antwort: [bon], autre, raison: r, tipp: 'Quel mode ? ' + r.split('→')[0].trim() + ' …' })),
     intro: 'Écris la forme correcte du verbe : subjonctif ou indicatif ? Écris seulement le verbe.',
     regle: '<p>Erst den Modus bestimmen, dann bilden. Subjonctif: Stamm von ils + -e, -es, -e, -ions, -iez, -ent; unregelmäßig: sois, aie, aille, fasse, puisse, sache, veuille.</p>' },
-  { titre: '5 · Test final', temps: '2 min', nombre: 8,
+  { titre: '5 · Test final', wert: 2, temps: '2 min', nombre: 8,
     items: () => melanger(DECLENCHEURS).slice(0, 4).map(itemDecl).concat(melanger(CHOIX).slice(0, 4).map(itemChoix)),
     intro: 'Un mélange de tout. Bonne chance ! Tu veux revoir les formes ? <a href="/Franzoesisch/10/subjonctif-formes">Le subjonctif : les formes</a>' }
 ];
@@ -130,6 +131,7 @@ const ETAPES = [
    { typ: 'tippen', frage, antwort: ['…'], autre: '…' (Form im anderen Modus), raison, tipp }
    { typ: 'wahl',   frage, optionen: ['richtig', 'falsch', …], raison }
    Prüfung über Werte (nie über Positionen); Reihenfolge der Antworten wird gemischt.
+   Baguettes (brand/belohnung.js): Wert der Station (wert) je Aufgabe; nach einem Fehler die Hälfte, mit Lösung 0.
    Klasse 10: ç = c, alle Apostrophe gleich, Accents zählen; Groß-/Kleinschreibung und Satzzeichen am Ende egal. */
 const $ = (tag, attr, ...kinder) => {
   const e = document.createElement(tag);
@@ -168,7 +170,12 @@ function afficher(s, i) {
     score.textContent = items.length ? reussi + ' / ' + items.length + ' correct(s) du premier coup' + (faits === items.length ? (reussi >= .8 * items.length ? ' – bravo, étape terminée ! 🎉' : ' – étape terminée. Recommence avec « Nouvelles questions » pour t’entraîner encore.') : '') : '';
     if (items.length && faits === items.length) { speicher['e' + i] = Math.max(speicher['e' + i] || 0, reussi) || 0.5; merken(); navZeigen(); }
   };
-  const termine = premier => { faits++; if (premier) reussi++; majScore(); };
+  const termine = (premier, fehler, loesung, cle) => {
+    faits++; if (premier) reussi++;
+    if (s.wert) Belohnung.gutschrift('e' + i, cle, Belohnung.punkte(s.wert, fehler, loesung));
+    majScore();
+    if (faits === items.length && i === ETAPES.length - 1) setTimeout(() => Belohnung.bilanz(), 700);
+  };
   const suivant = i < ETAPES.length - 1
     ? $('button', { type: 'button', class: 'primary', onclick: () => aller(i + 1) }, 'Étape suivante →')
     : $('a', { class: 'knopf primary', href: '/#franzoesisch' }, 'Tous les parcours →');
@@ -195,9 +202,9 @@ function itemTippen(q, k, termine) {
   const retour = $('p', { class: 'feedback', 'aria-live': 'polite' });
   const solution = $('button', { type: 'button', hidden: true }, 'Voir la solution');
   const verifier = $('button', { type: 'button', class: 'primary' }, 'Vérifier');
-  const fermer = (premier, texte) => {
+  const fermer = (premier, texte, loesung) => {
     fini = true; champ.disabled = verifier.disabled = true; solution.hidden = true;
-    retour.className = 'feedback ok'; retour.textContent = texte; termine(premier);
+    retour.className = 'feedback ok'; retour.textContent = texte; termine(premier, essais - (premier ? 1 : loesung ? 0 : 1), loesung, q.frage);
   };
   const tester = () => {
     if (fini) return;
@@ -215,12 +222,12 @@ function itemTippen(q, k, termine) {
   };
   verifier.addEventListener('click', tester);
   champ.addEventListener('keydown', e => { if (e.key === 'Enter') tester(); });
-  solution.addEventListener('click', () => { champ.value = q.antwort[0]; fermer(false, 'Solution : ' + q.antwort[0] + '. ' + (q.raison || '')); retour.className = 'feedback'; });
+  solution.addEventListener('click', () => { champ.value = q.antwort[0]; fermer(false, 'Solution : ' + q.antwort[0] + '. ' + (q.raison || ''), true); retour.className = 'feedback'; });
   return $('div', { class: 'q' }, $('label', { for: id, html: q.frage }), $('div', { class: 'zeile' }, champ, verifier, solution), retour);
 }
 
 function itemWahl(q, k, termine) {
-  let erreur = false;
+  let erreur = false, fehler = 0;
   const retour = $('p', { class: 'feedback', 'aria-live': 'polite' });
   const choix = $('div', { class: 'choix' });
   melanger(q.optionen).forEach(o => {
@@ -229,9 +236,9 @@ function itemWahl(q, k, termine) {
       if (o === q.optionen[0]) {
         b.classList.add('juste'); choix.querySelectorAll('button').forEach(x => x.disabled = true);
         retour.className = 'feedback ok'; retour.textContent = (erreur ? '✓ Oui, maintenant c’est juste. ' : '✓ Correct ! ') + (q.raison || '');
-        termine(!erreur);
+        termine(!erreur, fehler, false, q.frage);
       } else {
-        erreur = true; b.classList.add('faux'); b.disabled = true;
+        erreur = true; fehler++; b.classList.add('faux'); b.disabled = true;
         retour.className = 'feedback bad'; retour.textContent = '✗ Non. ' + (q.indice || 'Regarde bien le début de la phrase.');
       }
     });
@@ -240,6 +247,8 @@ function itemWahl(q, k, termine) {
   return $('div', { class: 'q' }, $('p', { class: 'frage', html: q.frage }), choix, retour);
 }
 
+Belohnung.start({ art: 'baguette', name: SPEICHER.replace(/^wwb-/, ''),
+  gruppen: Object.fromEntries(ETAPES.map((s, i) => ['e' + i, (s.wert || 0) * (s.nombre || 0)]).filter(([, m]) => m > 0)) });
 aller(0);
 </script>
 </body>
