@@ -103,6 +103,8 @@
   .erzaehlt { font-style: italic; }
   .begriff { background: light-dark(#fff7cc, #3a3520); border: 2px solid var(--gelb); border-radius: 12px; padding: 12px 16px; margin: 12px 0; }
   .begriff h3 { margin: 0 0 .4rem; color: var(--text); }
+  ol.leitfragen { padding-left: 1.4rem; margin: .4rem 0; }
+  ol.leitfragen li { margin: .6rem 0; line-height: 1.55; }
   ul.punkte { padding-left: 1.2rem; margin: .4rem 0; }
   ul.punkte li { margin: .45rem 0; line-height: 1.55; }
   @media (max-width: 600px) { .ikonenreihe { grid-template-columns: 1fr; } .ikonenreihe svg { max-width: 200px; margin: 0 auto; } }
@@ -230,7 +232,7 @@ function start() {
       el('p', null, '🔢 Station 2: Wie viele Menschen gehören zu welcher Kirche und Religion?'),
       el('p', null, '🔍 Station 3: Lies den Kirchenbaum und verschaffe dir einen Überblick.'),
       el('p', null, '⛪ Stationen 4–5: Entdecke, warum sich 1054 die Kirchen im Osten und im Westen getrennt haben.'),
-      el('p', null, '✍️ Station 6: Ergänze den Merksatz und schreibe ihn in dein Heft.'),
+      el('p', null, '✍️ Station 6: Schreibe mit Hilfe von Leitfragen deinen eigenen Heftaufschrieb.'),
       el('p', null, '✔️ Station 7: Überprüfe dein Wissen.')),
     el('div', { class: 'aktionen' }, weiterKnopf('Zum Puzzle →'))
   );
@@ -909,105 +911,30 @@ function notiz(schluessel, platzhalter) {
   return t;
 }
 
-/* ---------- Station 6: Heftaufschrieb ---------- */
-const HEFT = [
-  ['📌', 'Fachbegriff: ', { r: 'Schisma', a: ['das Schisma'] }, ' (griechisch: ', { r: 'Spaltung', a: ['Trennung', 'Riss'] }, ') nennt man die Trennung einer Kirche in zwei Kirchen.'],
-  ['Alle christlichen Kirchen haben eine gemeinsame Wurzel: ', { r: 'Jesus Christus', a: ['Jesus', 'Christus'] }, '.'],
-  ['Die drei großen Äste des Kirchenbaums: die orthodoxen Kirchen, die ', { r: 'römisch-katholische', a: ['katholische', 'römisch katholische'] }, ' Kirche und die evangelischen Kirchen.'],
-  ['395 wurde das Römische Reich geteilt. Die Christen im Westen (Zentrum: ', { r: 'Rom', a: [] }, ', Sprache: Latein) und im Osten (Zentrum: ',
-    { r: 'Konstantinopel', a: ['Byzanz'] }, ', Sprache: ', { r: 'Griechisch', a: [] }, ') wurden sich immer fremder.'],
-  ['Streitpunkte waren vor allem die ', { r: 'Macht', a: ['Autorität', 'Vorherrschaft', 'Führung'] }, ' des Papstes, das Glaubensbekenntnis, das Brot beim Abendmahl und die ',
-    { r: 'Ikonen', a: ['Ikone', 'Bilder', 'Heiligenbilder'] }, '.'],
-  [{ r: '1054', a: [] }, ' belegten sich die Gesandten des Papstes und der Patriarch von Konstantinopel gegenseitig mit dem Bann. Dieses große ',
-    { r: 'Schisma', a: [] }, ' (Morgenländisches Schisma) trennte die römisch-katholische Kirche im Westen und die orthodoxen Kirchen im Osten.'],
-  ['1965 wurde der Bann aufgehoben. Heute arbeiten die Kirchen in der ', { r: 'Ökumene', a: [] }, ' zusammen.']
+/* ---------- Station 6: Heftaufschrieb (eigener Aufschrieb nach Leitfragen) ---------- */
+const LEITFRAGEN = [
+  'Was ist eine Konfession? Erkläre auch, woher das Wort kommt.',
+  'Was haben alle christlichen Kirchen gemeinsam? Welche drei großen Äste hat der Kirchenbaum?',
+  'Wie war das Römische Reich geteilt? Nenne für den Westen und den Osten jeweils das Zentrum und die Sprache.',
+  'Worüber stritten sich die Christen im Westen und im Osten? Nenne mindestens drei Streitpunkte.',
+  'Was geschah 1054? Erkläre dabei den Fachbegriff „Schisma“.',
+  'Warum verehren orthodoxe Christen Ikonen? Und warum wurde das im Westen kritisiert?',
+  'Wie verstehen sich die katholische und die orthodoxe Kirche heute?'
 ];
-/* Zeile des Heftaufschriebs: '📌' am Anfang = Fachbegriff-Kasten, sonst Aufzählungspunkt */
-function heftZeile(teile, luecke) {
-  const begriff = teile[0] === '📌';
-  const inhalt = (begriff ? teile.slice(1) : teile).map(t => typeof t === 'string' ? t : luecke(t));
-  return begriff ? el('p', { class: 'begriff' }, '📌 ', inhalt) : el('p', null, '• ', inhalt);
-}
-/* Eingaben vergleichen: Groß/klein, Satzzeichen, Bindestrich und ä/ae egal; bei langen Wörtern 1 Tippfehler erlaubt */
-const vereinfachen = x => x.normalize('NFC').toLowerCase().replace(/[„“"'.,;:!?()]/g, '').replace(/-/g, ' ')
-  .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/\s+/g, ' ').trim();
-function abstand(a, b) {
-  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
-  for (let j = 1; j <= b.length; j++) d[0][j] = j;
-  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
-    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-  return d[a.length][b.length];
-}
-function bewerten(eingabe, l) {
-  const e = vereinfachen(eingabe), ziele = [l.r, ...l.a].map(vereinfachen);
-  if (ziele.includes(e)) return 'ok';
-  if (ziele.some(z => z.length >= 7 && abstand(e, z) === 1)) return 'fast';
-  return 'nein';
-}
 function heftaufschrieb() {
-  const luecken = [];
-  let pruefungen = 0, fertig = false;
-  const saetze = HEFT.map(teile => heftZeile(teile, t => {
-    const s = el('input', { type: 'text', class: 'luecke', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': 'Lücke ' + (luecken.length + 1),
-      style: `width:${Math.max(5, t.r.length + 2)}ch` });
-    const l = { s, r: t.r, a: t.a || [], ok: false };
-    luecken.push(l);
-    s.addEventListener('input', () => s.classList.remove('falsch'));
-    s.addEventListener('keydown', e => {
-      if (e.key !== 'Enter') return;
-      e.preventDefault();
-      const naechste = luecken.slice(luecken.indexOf(l) + 1).find(x => !x.ok);
-      if (naechste) naechste.s.focus(); else pruefen();
-    });
-    return s;
-  }));
-  const rueck = el('p', { class: 'rueck', 'aria-live': 'polite' });
-  const loesungKnopf = el('button', { type: 'button', hidden: true, onclick: () => abschluss(true) }, 'Lösung zeigen');
-  const pruefKnopf = el('button', { type: 'button', class: 'primary gross', onclick: pruefen }, 'Alles prüfen');
-  const heftFeld = el('div');
-  function pruefen() {
-    let gewertet = 0, falsch = 0, fast = 0;
-    luecken.forEach(l => {
-      if (l.ok || !l.s.value.trim()) return;
-      gewertet++;
-      const urteil = bewerten(l.s.value, l);
-      if (urteil === 'nein') { falsch++; l.s.classList.add('falsch'); return; }
-      if (urteil === 'fast') { fast++; l.s.value = l.r; }
-      l.ok = true; l.s.classList.add('richtig'); l.s.readOnly = true;
-    });
-    const offen = luecken.filter(l => !l.ok).length;
-    if (!gewertet) { rueck.className = 'rueck nein'; rueck.textContent = 'Schreib zuerst Wörter in die Lücken.'; return; }
-    const hinweisFast = fast ? ` ${fast === 1 ? 'Ein Wort war' : fast + ' Wörter waren'} fast richtig geschrieben. Ich habe es verbessert, schau es dir an.` : '';
-    if (!offen) { abschluss(false, hinweisFast); return; }
-    if (falsch) pruefungen++;
-    rueck.className = 'rueck ' + (falsch ? 'nein' : 'ok');
-    rueck.textContent = (falsch ? `✗ ${falsch} Lücke${falsch > 1 ? 'n sind' : ' ist'} noch falsch (rot). Schau in den Stationen 3 bis 5 nach.` : `✓ Bisher alles richtig. Noch ${offen} Lücke${offen > 1 ? 'n' : ''} offen.`) + hinweisFast;
-    if (pruefungen >= 2) loesungKnopf.hidden = false;
-    const erste = luecken.find(l => !l.ok); if (erste) erste.s.focus();
-  }
-  function abschluss(mitLoesung, zusatz) {
-    if (fertig) return; fertig = true;
-    luecken.forEach(l => { if (!l.ok) { l.s.value = l.r; l.s.classList.remove('falsch'); l.s.classList.add('richtig'); } l.s.readOnly = true; });
-    pruefKnopf.hidden = true; loesungKnopf.hidden = true;
-    rueck.className = 'rueck ok';
-    rueck.textContent = mitLoesung ? 'Hier ist die Lösung. Lies sie dir gut durch.' : '✓ Alles richtig! Super!' + (zusatz || '');
-    erledigt(6);
-    heftFeld.replaceChildren(
-      el('div', { class: 'heft' },
-        el('h3', null, '✍️ Schreibe in dein Heft:'),
-        el('p', null, el('b', null, 'Warum gibt es verschiedene Konfessionen? – Das große Schisma 1054')),
-        el('p', null, '• Eine Konfession (lat. confessio = Bekenntnis) ist eine christliche Kirche mit eigenem Bekenntnis.'),
-        HEFT.map(teile => heftZeile(teile, t => el('b', null, t.r))),
-        el('p', null, '🌳 Zeichne dazu einen Baum: Stamm „Jesus Christus“, 1054 Teilung in einen gelben Ast (orthodox) und einen roten Ast (römisch-katholisch).')),
-      el('div', { class: 'aktionen' }, weiterKnopf('Weiter: Wahr oder falsch? →'))
-    );
-  }
   fuellen(
     el('h2', null, 'Heftaufschrieb ✍️'),
-    el('p', null, 'Schreib in jede Lücke das passende Wort. Es gibt keine Auswahl. Jetzt zeigt sich, ob du gut aufgepasst hast! Mit Enter springst du zur nächsten Lücke. Prüfe am Ende alles auf einmal.'),
+    el('p', null, 'Jetzt schreibst du deinen eigenen Heftaufschrieb. Beantworte die Fragen in ganzen Sätzen in deinem Heft. Nutze dein neues Wissen aus den Stationen 1 bis 5.'),
     bildKnopf(),
-    el('div', { class: 'heft luecken' }, el('h3', null, 'Warum gibt es verschiedene Konfessionen? – Das große Schisma 1054'), saetze),
-    el('div', { class: 'aktionen' }, pruefKnopf, loesungKnopf), rueck, heftFeld
+    el('div', { class: 'heft' },
+      el('h3', null, 'Überschrift: Warum gibt es verschiedene Konfessionen? – Das große Schisma 1054'),
+      el('ol', { class: 'leitfragen' }, LEITFRAGEN.map(f => el('li', null, f)))),
+    el('div', { class: 'merke' },
+      el('h3', null, 'Tipps'),
+      el('p', null, '📌 Rahme den Fachbegriff „Schisma“ mit seiner Bedeutung farbig ein.'),
+      el('p', null, '🌳 Zeichne einen Baum: Stamm „Jesus Christus“, 1054 Teilung in einen gelben Ast (orthodox) und einen roten Ast (römisch-katholisch).'),
+      el('p', null, '🔍 Wenn du etwas nicht mehr weißt: Geh zurück zu den Stationen 3 bis 5 und lies nach.')),
+    el('div', { class: 'aktionen' }, el('button', { type: 'button', class: 'primary gross', onclick: () => { erledigt(6); gehe(7); } }, 'Fertig: Weiter zu Wahr oder falsch? →'))
   );
 }
 
