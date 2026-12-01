@@ -41,6 +41,21 @@
   .pave .a { width: 76px; height: 76px; border-radius: 50%; font-weight: 700; font-size: 1.4rem; }
   @media (pointer: coarse), (max-width: 760px) { .pave { display: flex; } }
   .commandes { font-size: .9rem; color: var(--leise); margin: 8px 0 0; }
+  .bulle .fermer-bulle { position: absolute; top: -12px; right: -8px; width: 30px; height: 30px; padding: 0; border-radius: 50%;
+    background: #2c3645; color: #ffd600; border: 2px solid #f2b700; font-size: .95rem; line-height: 1; }
+  /* Plein écran (aussi sur portable) : jeu en grand, croix et bouton A par-dessus */
+  #spielfeld { position: relative; }
+  #spielfeld .quitter { display: none; }
+  #spielfeld.plein { position: fixed; inset: 0; z-index: 1000; background: #1b222c; display: flex; align-items: center; justify-content: center;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  #spielfeld.plein .jeu-cadre { width: min(100vw, calc(100dvh * 16 / 9)); margin: 0; border: 0; border-radius: 0; }
+  #spielfeld.plein .quitter { display: block; position: absolute; top: max(8px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); z-index: 3;
+    width: 40px; height: 40px; padding: 0; border-radius: 50%; background: rgb(44 54 69 / .85); color: #fff; border: 2px solid #f2b700; font-size: 1.1rem; }
+  #spielfeld.plein .pave { position: absolute; left: 0; right: 0; bottom: max(12px, env(safe-area-inset-bottom)); margin: 0; padding: 0 16px; z-index: 2; pointer-events: none; }
+  #spielfeld.plein .pave > * { pointer-events: auto; }
+  #spielfeld.plein .pave button { background: rgb(255 255 255 / .32); color: #fff; border: 2px solid rgb(255 255 255 / .7); backdrop-filter: blur(2px); }
+  #spielfeld.plein .pave .a { background: rgb(242 183 0 / .75); color: #2c3645; }
+  @media (pointer: coarse) { #spielfeld.plein .pave { display: flex; } }
 
   /* Quêtes */
   dialog.quete-fenetre { width: min(720px, calc(100% - 20px)); max-height: calc(100dvh - 30px); padding: 0; border: 2px solid var(--rand); border-radius: 22px;
@@ -113,9 +128,11 @@
         <button type="button" id="recommencer">↺ Recommencer</button>
       </span>
     </div>
+    <div id="spielfeld">
+    <button type="button" class="quitter" id="quitterPlein" aria-label="Quitter le plein écran">✕</button>
     <div class="jeu-cadre" id="cadre" tabindex="0" aria-label="Jeu : utilise les flèches pour marcher et Espace pour parler">
       <canvas id="cv" width="320" height="180"></canvas>
-      <div class="bulle" id="bulle" hidden><span class="qui"></span><span class="txt"></span><span class="suite">▼ Espace / toucher</span></div>
+      <div class="bulle" id="bulle" hidden><button type="button" class="fermer-bulle" id="fermerBulle" aria-label="Terminer la conversation" title="Terminer la conversation (Échap)">✕</button><span class="qui"></span><span class="txt"></span><span class="suite">▼ Espace / toucher</span></div>
       <div class="ecran" id="titre">
         <h2>Mission Feu d’artifice à Port-Mignon</h2>
         <p>Marcher : flèches ou WASD · Parler / continuer : Espace, E ou le bouton A</p>
@@ -136,7 +153,8 @@
       </div>
       <button type="button" class="a primary" id="boutonA" aria-label="Parler">A</button>
     </div>
-    <p class="commandes">Marcher : flèches ou WASD · Pour parler, va vers une personne (ou Espace / E) · Continuer : Espace · Sur la tablette : la croix et le bouton A.</p>
+    </div>
+    <p class="commandes">Marcher : flèches ou WASD · Pour parler, va vers une personne (ou Espace / E) · Continuer : Espace · Terminer la conversation : ✕ ou Échap · Sur la tablette et le portable : la croix et le bouton A (aussi en plein écran).</p>
 
     <details class="aide-memoire" lang="de">
       <summary lang="fr">Aide-mémoire (en allemand)</summary>
@@ -436,7 +454,7 @@ function victoireQuete(q) {
     $('div', { class: 'gros', 'aria-hidden': 'true' }, q.principale ? '⭐' : '🎁'),
     $('h3', null, q.principale ? 'Étape réussie !' : 'Quête secondaire réussie !'),
     $('p', null, 'Tu as maintenant ' + d.hat + ' baguettes sur ' + d.max + '.'),
-    $('button', { type: 'button', class: 'primary', onclick: () => { fen.close(); dialogue(q.pnjNom || nomPnj(q.pnj), q.apres, () => { if (q.id === 'phare') finale(); }); } }, 'Retour au jeu →')));
+    $('button', { type: 'button', class: 'primary', onclick: () => { fen.close(); dialogue(q.pnjNom || nomPnj(q.pnj), q.apres, () => { if (q.id === 'phare') finale(); }, true); } }, 'Retour au jeu →')));
 }
 
 /* ---------- Aufgabentypen: rendern + prüfen + lösen ---------- */
@@ -623,6 +641,8 @@ const PNJ = [
   { id: 'lucas', nom: 'Lucas', look: 'lucas', ou: () => queteFinie(Q('phare')) ? [24, 22] : [33, 23] },
   { id: 'nathan', nom: 'Nathan', look: 'nathan', ou: () => queteFinie(Q('phare')) ? [26, 22] : [34, 22], parle: () => queteFinie(Q('phare'))
       ? ['On a trop hâte d’allumer le feu d’artifice ce soir ! 🎆'] : ['Euh … salut ! On … on ne fait rien du tout ! 😅'] },
+  // Hund Biscotte: sitzt im Park; nach dem Streicheln läuft er mit
+  { id: 'chien', nom: 'Biscotte', chien: true, ou: () => etat.chien ? null : [6, 18] },
   { id: 'minou', nom: 'Minou', chat: true, ou: () => [17, 10], parle: () => ['Miaou ! 🐱', '(C’est Minou, le chat de la voisine de Léa. Il adore les croissants de Madame Dupain.)'] }
 ];
 const nomPnj = id => (PNJ.find(p => p.id === id) || {}).nom || '';
@@ -642,6 +662,8 @@ function pnjEn(px, py) {
 let contact = null;
 /* Begleiterin Léa (ab dem Kiosk): folgt Kims Spur mit etwas Abstand */
 const spur = [];
+const chienSuit = () => !!etat.chien;
+function posChien() { const n = suiveur() ? 28 : 14; return spur.length > n ? spur[spur.length - n - 1] : [moi.x - (moi.dir === 'gauche' ? -14 : 14), moi.y + 4, moi.dir]; }
 const suiveur = () => queteFinie(Q('kiosque'));
 function posSuiveur() { return spur.length > 14 ? spur[spur.length - 15] : [moi.x - (moi.dir === 'gauche' ? -12 : 12), moi.y + 2, moi.dir]; }
 function bloque(px, py) {
@@ -669,7 +691,7 @@ function bouger() {
   if (gegen && gegen !== contact) { contact = gegen; touches.clear(); moi.pas = 0; parler(gegen); return; }
   if (!gegen && (moi.x !== vorher[0] || moi.y !== vorher[1])) contact = null;
   moi.pas += 1;
-  if (moi.x !== vorher[0] || moi.y !== vorher[1]) { spur.push([moi.x, moi.y, moi.dir]); if (spur.length > 40) spur.shift(); }
+  if (moi.x !== vorher[0] || moi.y !== vorher[1]) { spur.push([moi.x, moi.y, moi.dir]); if (spur.length > 60) spur.shift(); }
   if (moi.pas % 30 === 0) { etat.x = Math.round(moi.x); etat.y = Math.round(moi.y); sauver(); }
 }
 
@@ -851,6 +873,18 @@ function caisses(px, py) {
     R(px + dx + 3, py + dy - 5, 2, 6, '#e1000f'); R(px + dx + 3, py + dy - 7, 2, 2, '#ffd600'); R(px + dx + 7, py + dy - 4, 2, 5, '#2350c8'); R(px + dx + 7, py + dy - 6, 2, 2, '#ffd600');
   }
 }
+function chien(px, py, dir, pas) {
+  const w = (temps >> 3) % 2, lauf = pas ? (pas >> 3) % 2 : 0, g = dir === 'gauche';
+  const X = (x, wd) => g ? px + 12 - x - wd : px + x;   // nach links gespiegelt
+  R(px, py + 11, 13, 2, 'rgb(0 0 0 / .2)');
+  R(X(1, 9), py + 4, 9, 5, '#c08a4a'); R(X(3, 5), py + 7, 5, 2, '#f3e6cf');                 // Körper, heller Bauch
+  R(X(1, 2), py + 9, 2, 3 - lauf, '#9a6a35'); R(X(7, 2), py + 9, 2, 2 + lauf, '#9a6a35');  // Beine
+  R(X(1, 2), py + 11 - lauf, 2, 1, '#f3e6cf'); R(X(7, 2), py + 10 + lauf, 2, 1, '#f3e6cf');
+  R(X(8, 5), py, 5, 5, '#c08a4a'); R(X(8, 2), py - 1, 2, 4, '#7a4c26');                   // Kopf, Ohr
+  R(X(12, 2), py + 3, 2, 2, '#f3e6cf'); R(X(13, 1), py + 3, 1, 1, '#2c3645');              // Schnauze, Nase
+  R(X(10, 1), py + 1, 1, 1, '#2c3645'); R(X(9, 3), py + 5, 3, 1, '#e1000f');               // Auge, Halsband
+  R(X(-1, 2), py + 2 + w, 2, 3, '#c08a4a'); R(X(-2, 1), py + 1 + w * 2, 1, 2, '#c08a4a');  // wedelnder Schwanz
+}
 function chat(px, py, avecMicro) {
   const b = (temps >> 4) % 2;
   R(px + 1, py + 13, 13, 2, 'rgb(0 0 0 / .2)');
@@ -884,10 +918,13 @@ function dessiner() {
   const liste = PNJ.filter(p => p.ou()).map(p => { const [x, y] = p.ou(); return { p, x: x * TS + 2, y: y * TS }; });
   liste.push({ moi: true, x: moi.x, y: moi.y });
   if (suiveur()) { const f = posSuiveur(); liste.push({ suit: true, x: f[0], y: f[1], dir: f[2] }); }
+  if (chienSuit()) { const f = posChien(); liste.push({ chienSuit: true, x: f[0], y: f[1] + 4, dir: f[2] }); }
   liste.sort((a, b) => a.y - b.y).forEach(o => {
     const px = Math.round(o.x - ox), py = Math.round(o.y - oy);
     if (o.moi) { personne(px, py, LOOK.moi, moi.dir, moi.pas); return; }
     if (o.suit) { personne(px, py, LOOK.lea, o.dir, moi.pas); return; }
+    if (o.chienSuit) { chien(px, py, o.dir, moi.pas); return; }
+    if (o.p.chien) { chien(px, py + 4, 'bas', 0); return; }
     if (o.p.chat) chat(px - 2, py, false); else personne(px, py, LOOK[o.p.look], 'bas', 0);
     const q = queteDe(o.p.id);
     if ((q && !queteFinie(q) && disponible(q)) || (o.p.id === 'lea' && !queteFinie(Q('kiosque')))) marqueur(px, py, !q || q.principale ? '!' : '?', !q || q.principale ? '#2350c8' : '#f2b700');
@@ -904,17 +941,20 @@ function feuxArtifice() {
 
 /* Sprechblase */
 const bulle = document.getElementById('bulle');
-function dialogue(qui, lignes, ensuite) {
+/* ensuite: läuft am Ende des Gesprächs. immer = true: läuft auch, wenn man das Gespräch mit ✕ beendet (Story-Schluss, Finale). */
+function dialogue(qui, lignes, ensuite, immer) {
   let i = 0;
   const zeigen = () => {
     const l = lignes[i]; const m = /^([^:]{2,20}) : (.*)$/.exec(l);
     bulle.querySelector('.qui').textContent = m ? m[1] : qui;
     bulle.querySelector('.txt').textContent = m ? m[2] : l;
   };
-  bulleOffen = { weiter: () => { i++; if (i < lignes.length) zeigen(); else { bulle.hidden = true; bulleOffen = null; if (ensuite) ensuite(); } } };
+  const fin = mitFolge => { bulle.hidden = true; bulleOffen = null; if (ensuite && mitFolge) ensuite(); cadre.focus({ preventScroll: true }); };
+  bulleOffen = { weiter: () => { i++; if (i < lignes.length) zeigen(); else fin(true); }, fermer: () => fin(!!immer) };
   bulle.hidden = false; zeigen();
 }
 bulle.addEventListener('click', () => bulleOffen && bulleOffen.weiter());
+document.getElementById('fermerBulle').addEventListener('click', e => { e.stopPropagation(); if (bulleOffen) bulleOffen.fermer(); });
 
 function interagir() {
   if (!actif || fen.open) return;
@@ -924,6 +964,7 @@ function interagir() {
   const px = cx0 + vor[0], py = cy0 + vor[1];
   let best = null, bd = 22;
   PNJ.forEach(p => { const o = p.ou(); if (!o) return; const d = Math.hypot(o[0] * TS + 8 - px, o[1] * TS + 10 - py); if (d < bd) { bd = d; best = p; } });
+  if (!best && chienSuit()) { const f = posChien(); if (Math.hypot(f[0] + 6 - cx0, f[1] + 12 - cy0) < 22) best = PNJ.find(p => p.id === 'chien'); }
   if (!best && suiveur()) { const f = posSuiveur(); if (Math.hypot(f[0] + 6 - cx0, f[1] + 10 - cy0) < 26) best = PNJ.find(p => p.id === 'lea'); }
   if (best) { parler(best); return; }
   const tx = Math.floor(px / TS), ty = Math.floor(py / TS);
@@ -932,6 +973,12 @@ function interagir() {
   if (Math.hypot(px - (PHARE.x * TS + 16), py - (PHARE.y * TS + 50)) < 26) dialogue('Le phare', ['Un vieux phare rouge et blanc. On voit toute la baie d’ici !']);
 }
 function parler(p) {
+  if (p.id === 'chien') {
+    if (!etat.chien) dialogue('Biscotte', ['Ouaf ! 🐶', 'Kim : Oh, un petit chien ! Je peux te caresser ? … 🤚', '(Biscotte remue la queue et lèche ta main. 🐾)', '(Biscotte te suit maintenant partout !)'],
+      () => { etat.chien = true; sauver(); }, true);
+    else dialogue('Biscotte', [['Ouaf ouaf ! 🐶', '(Biscotte veut encore des caresses.)', '(Biscotte renifle un croissant … 🥐)'][temps % 3]]);
+    return;
+  }
   if (p.id === 'lea') {
     if (!queteFinie(Q('kiosque'))) { parler(PNJ.find(x => x.id === 'benali')); return; }   // Wiedersehen am Kiosk
     dialogue('Léa', !queteFinie(Q('radio')) ? ['On va à la Maison des jeunes ensemble ! C’est à droite, après le kiosque. Théo nous attend. 🏃']
@@ -964,7 +1011,7 @@ function majQuete() {
 function finale() {
   finaleAn = 1; majQuete();
   dialogue('Fête de la Musique', ['Inès : Bonsoir Port-Mignon ! Bienvenue à la Fête de la Musique, en direct sur Radio Croissant ! 🎶', 'Théo : Et voici le feu d’artifice … allumé par Lucas et Nathan ! Un grand merci à Kim et Léa ! 🎆',
-    'Léa : Merci pour tout, Kim ! Tu reviens l’année prochaine, hein ? 💙'], () => setTimeout(() => Belohnung.bilanz(), 300));
+    'Léa : Merci pour tout, Kim ! Tu reviens l’année prochaine, hein ? 💙'], () => { quitterPlein(); setTimeout(() => Belohnung.bilanz(), 300); }, true);
 }
 
 /* Steuerung */
@@ -973,6 +1020,7 @@ const KEYS = { ArrowUp: 'haut', KeyW: 'haut', ArrowDown: 'bas', KeyS: 'bas', Arr
 document.addEventListener('keydown', e => {
   // nur wenn das Spielfeld aktiv ist (sonst normal scrollen und Knöpfe bedienen)
   if (!actif || fen.open || !cadre.contains(document.activeElement)) return;
+  if (e.code === 'Escape' && bulleOffen) { e.preventDefault(); bulleOffen.fermer(); return; }
   if (KEYS[e.code]) { touches.add(KEYS[e.code]); e.preventDefault(); }
   else if (e.code === 'Space' || e.code === 'KeyE' || e.code === 'Enter') { e.preventDefault(); if (!e.repeat) interagir(); }
 });
@@ -1047,10 +1095,25 @@ document.getElementById('jouer').onclick = () => {
   actif = true; document.getElementById('titre').hidden = true; cadre.focus();
   if (!queteFinie(Q('gare')) && !etat.vu) { etat.vu = 1; sauver(); dialogue('Kim', ['Ouf, enfin arrivé à Port-Mignon ! 🚆', 'Mais … où est Léa ? Elle devait m’attendre ici, devant la gare. 😟', 'Je vais demander au chef de gare, là-bas.']); }
 };
-document.getElementById('plein').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else if (cadre.requestFullscreen) cadre.requestFullscreen(); cadre.focus(); };
+/* Vollbild: echtes Vollbild, wo möglich; sonst (z. B. iPhone) füllt das Spielfeld per CSS den Bildschirm */
+const spielfeld = document.getElementById('spielfeld');
+function pleinAn() {
+  spielfeld.classList.add('plein'); document.documentElement.style.overflow = 'hidden';
+  if (spielfeld.requestFullscreen && !document.fullscreenElement) spielfeld.requestFullscreen().catch(() => {});
+  else if (spielfeld.webkitRequestFullscreen) { try { spielfeld.webkitRequestFullscreen(); } catch (e) {} }
+  try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {}
+  cadre.focus({ preventScroll: true });
+}
+function quitterPlein() {
+  spielfeld.classList.remove('plein'); document.documentElement.style.overflow = '';
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+}
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) { spielfeld.classList.remove('plein'); document.documentElement.style.overflow = ''; } });
+document.getElementById('plein').onclick = () => spielfeld.classList.contains('plein') ? quitterPlein() : pleinAn();
+document.getElementById('quitterPlein').onclick = quitterPlein;
 document.getElementById('recommencer').onclick = () => {
   if (!confirm('Recommencer le jeu ? Tes baguettes seront effacées.')) return;
-  etat = { fait: {}, x: null, y: null }; sauver(); Belohnung.loeschen(); moi.x = depart.x; moi.y = depart.y; finaleAn = 0; majQuete();
+  etat = { fait: {}, x: null, y: null }; spur.length = 0; sauver(); Belohnung.loeschen(); moi.x = depart.x; moi.y = depart.y; finaleAn = 0; majQuete();
 };
 
 function boucle() { temps++; bouger(); dessiner(); requestAnimationFrame(boucle); }
