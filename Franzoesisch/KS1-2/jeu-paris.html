@@ -121,7 +121,7 @@
     <p>Tu es <b>Robin</b> et tu passes une semaine d’échange chez la famille Martin, à Paris. Ce matin, tu promènes <b>Praline</b>, la petite chienne de ta correspondante Camille … et tu lâches la laisse ! Praline court après un pigeon et disparaît. 😱</p>
     <p><b>Ta mission :</b> retrouve Praline avant le retour de Camille ce soir. Toutes les personnes du quartier l’ont vue passer. Elles t’aident, mais chacune te pose des questions sur <b>un temps</b> :</p>
     <p>Madame Rousseau, la concierge (imparfait) · Karim, le serveur (passé composé) · Madame Lemoine, la boulangère (passé composé ou imparfait) · Chloé, la peintre (conditionnel et phrases avec si) · Malik, le musicien du métro (gérondif) · M. Lefèvre, le bouquiniste (futur simple) · Madame Diallo, la guide (subjonctif).</p>
-    <p>Pour parler, marche vers une personne. Il y a aussi deux <b>quêtes secondaires</b> : cherche les personnages avec un <b>?</b> jaune. Et quand tu auras retrouvé Praline … elle te réserve peut-être une petite surprise. 😉 Quelque part dans Paris se cache aussi un petit chat. Tu le trouveras ?</p>
+    <p>Pour parler, marche vers une personne. Il y a aussi trois <b>quêtes secondaires</b> (le cocktail de verbes, le marché et ses quantités, une story) : cherche les personnages avec un <b>?</b> jaune. Et quand tu auras retrouvé Praline … elle te réserve peut-être une petite surprise. 😉 Quelque part dans Paris se cache aussi un petit chat. Tu le trouveras ?</p>
     <div id="ansporn"></div>
     </div>
     <div class="hud" aria-live="polite">
@@ -190,6 +190,11 @@
           <li>en + Stamm von nous (Präsens) + -ant (en fais<b>ant</b>) · 3 Ausnahmen: être → en étant, avoir → en ayant, savoir → en sachant</li>
           <li>Verneinung: en ne disant pas · mit Pronomen: en le voyant, en se promenant</li>
           <li>Nur möglich, wenn beide Handlungen <b>dasselbe Subjekt</b> haben.</li>
+        </ul>
+        <h3>Mengenangaben mit de</h3>
+        <ul>
+          <li>Nach Mengenangaben steht nur <b>de / d’</b> ohne Artikel: beaucoup de, peu de, assez de, trop de, plus de, moins de, un peu de · un kilo de, 500 grammes de, une bouteille d’, un pot de, un paquet de, une douzaine d’, une tranche de</li>
+          <li>Ohne Mengenangabe: Teilungsartikel <b>du, de la, de l’, des</b> (du pain, de la confiture, des cerises) · nach Verneinung: pas de (je n’ai pas de pain)</li>
         </ul>
         <h3>Subjonctif</h3>
         <ul>
@@ -355,6 +360,29 @@ const QUETES = [
         paires: [['il faut que', 'nécessité'], ['c’est dommage que', 'sentiment, jugement'], ['vouloir que', 'volonté, souhait'], ['bien que', 'conjonction']],
         indice: 'Il faut → c’est nécessaire · dommage → un sentiment · vouloir → un souhait · bien que → un mot qui relie deux phrases.' }
     ] },
+  { id: 'marche', nom: 'Le marché · Les expressions de quantité', pnj: 'moreau', principale: false,
+    avant: ['Bonjour ! Des fraises, des tomates, du fromage … tout est frais ! 🍓🧀', 'Mais attention : chez moi, on commande correctement ! Un kilo DE tomates, pas un kilo DES tomates, hein ! 😉'],
+    apres: ['Parfait ! Tu commandes comme un vrai Parisien. Tiens, une pomme pour toi … et un croissant ! 🍎🥐', 'À samedi prochain au marché !'],
+    taches: [
+      { typ: 'mc', et: 1, qui: 'M. Moreau', dit: 'Je voudrais un kilo ___ tomates, s’il vous plaît.', consigne: 'Choisis la bonne forme.',
+        opts: ['de', 'des', 'du'], pourquoi: 'Après une expression de quantité (un kilo, beaucoup, assez …), on met seulement de / d’, sans article.', indice: 'un kilo, une bouteille, beaucoup … + ?' },
+      { typ: 'luecke', et: 2, qui: 'M. Moreau', dit: 'Écoute mes clients. Une quantité précise ou pas ?', consigne: 'Complète avec de, d’, du ou des.',
+        lignes: [['Vous avez beaucoup ', ['de'], ' fraises aujourd’hui !'],
+                 ['Il me faut 500 grammes ', ['de'], ' fromage.'],
+                 ['Je prends une bouteille ', ["d'"], ' huile d’olive.'],
+                 ['Mais il y a moins ', ['de'], ' monde qu’hier.'],
+                 ['Je voudrais aussi ', ['des'], ' cerises.'],
+                 ['Et ', ['du'], ' pain, s’il vous plaît.']],
+        indice: 'Quantité (beaucoup, grammes, bouteille, moins …) → de / d’ devant une voyelle · sans quantité → article partitif : du pain, de la confiture, des cerises.' },
+      { typ: 'paires', et: 2, qui: 'M. Moreau', dit: 'Sur ma liste, il manque les produits. Tu m’aides ?', consigne: 'Associe chaque quantité au bon produit.',
+        paires: [['une bouteille d’', 'eau minérale'], ['un pot de', 'confiture'], ['une douzaine d’', 'œufs'], ['une tranche de', 'jambon'], ['un paquet de', 'biscuits'], ['une botte de', 'radis']],
+        indice: 'Qu’est-ce qu’on achète par 12 ? Qu’est-ce qui est dans un pot ? Qu’est-ce qu’on coupe en tranches ?' },
+      { typ: 'mc', et: 2, qui: 'M. Moreau', dit: 'Le samedi, c’est la folie ici !', consigne: 'Choisis la phrase correcte.',
+        opts: ['Il y a trop de monde au marché.', 'Il y a trop du monde au marché.', 'Il y a trop des gens au marché.'], pourquoi: 'trop, beaucoup, assez, peu, plus, moins + de (sans article).', indice: 'trop = une quantité …' },
+      { typ: 'libre', et: 2, qui: 'M. Moreau', dit: 'Et toi, qu’est-ce que tu achètes pour un pique-nique au bord de la Seine ?', consigne: 'Réponds avec au moins deux expressions de quantité (un kilo de, beaucoup de, une bouteille de …).',
+        test: s => (s.match(/\b(beaucoup|peu|assez|trop|plus|moins|kilos?|grammes?|bouteilles?|pots?|paquets?|bo[iî]tes?|douzaines?|tranches?|litres?|morceaux?|sachets?|bottes?|livres?) d(e |')/g) || []).length >= 2,
+        exemple: 'J’achète une baguette, un morceau de fromage, un kilo de cerises et une bouteille d’eau.', indice: 'un kilo de …, une bouteille d’…, beaucoup de …' }
+    ] },
   { id: 'henri', nom: 'Papi Henri · Le cocktail de verbes', pnj: 'henri', principale: false,
     avant: ['Bonjour, jeune homme … ou jeune fille ? Mes yeux ne sont plus ce qu’ils étaient ! 👴', 'Assieds-toi. Je donne à manger aux pigeons et je mélange les temps, comme un cocktail. Tu les reconnais ?'],
     apres: ['Bravo ! Tu connais tes temps mieux que moi. Tiens, un petit croissant pour la route. 🥐', 'Les pigeons et moi, on te dit merci !'],
@@ -421,7 +449,7 @@ const $ = (tag, attr, ...kinder) => {
    Quête-Fenster: Aufgaben nacheinander
    ========================================================= */
 const fen = document.getElementById('fenetre'), inhalt = document.getElementById('qfInhalt');
-const VISAGE = { 'Madame Rousseau': '👵', 'Karim': '☕', 'Madame Lemoine': '👩‍🍳', 'Chloé': '👩‍🎨', 'Malik': '🎸', 'M. Lefèvre': '📚', 'Madame Diallo': '👩🏾‍💼', 'Papi Henri': '👴', 'Lina': '🤳', 'Robin': '🙂' };
+const VISAGE = { 'Madame Rousseau': '👵', 'Karim': '☕', 'Madame Lemoine': '👩‍🍳', 'Chloé': '👩‍🎨', 'Malik': '🎸', 'M. Lefèvre': '📚', 'Madame Diallo': '👩🏾‍💼', 'Papi Henri': '👴', 'Lina': '🤳', 'M. Moreau': '🧺', 'Robin': '🙂' };
 let queteOuverte = null;
 document.getElementById('qfFermer').onclick = () => fen.close();
 fen.addEventListener('close', () => { queteOuverte = null; majQuete(); document.getElementById('cadre').focus(); });
@@ -655,7 +683,8 @@ const BATIMENTS = [
 BATIMENTS.forEach(b => zone(b.x, b.y, b.x + b.w - 1, b.y + b.h - 1, 'B'));
 const TOUR = { x: 31, y: 26 };                         // Mitte unten (in Kacheln)
 zone(29, 24, 33, 25, 'B');
-const SOLIDE = new Set(['T', 'w', 'K', 'O', 'L', 'X', 'B', 'Q', 'E', 'k', 'M']);
+zone(7, 24, 9, 24, 'S');                              // Marktstand
+const SOLIDE = new Set(['T', 'w', 'K', 'O', 'L', 'X', 'B', 'Q', 'E', 'k', 'M', 'S']);
 
 /* Figuren */
 const LOOK = {
@@ -669,6 +698,7 @@ const LOOK = {
   diallo: { peau: '#6b4129', cheveux: '#1d1410', haut: '#f97316', bas: '#2c3645', detail: '#ffffff', chignon: 1 },
   henri: { peau: '#efc4a0', cheveux: '#eeeeee', haut: '#8a6a4a', bas: '#4a4f5a', detail: '#2c3645', beret: '#4a4f5a' },
   lina: { peau: '#f2c9a0', cheveux: '#2b1d14', haut: '#ff8fb3', bas: '#ffffff', detail: '#ffd600', long: 1 },
+  moreau: { peau: '#e3b48c', cheveux: '#5b4636', haut: '#c8202f', bas: '#2c3645', detail: '#ffffff', casquette: '#2f6b4f', tablier: 1 },
   touriste: { peau: '#f6d2b0', cheveux: '#e0b04a', haut: '#3fa7a0', bas: '#e8d8b0', detail: '#ffffff', casquette: '#ffffff' }
 };
 const PNJ = [
@@ -681,6 +711,7 @@ const PNJ = [
   { id: 'diallo', nom: 'Madame Diallo', look: 'diallo', ou: () => [27, 25] },
   { id: 'henri', nom: 'Papi Henri', look: 'henri', ou: () => [12, 13] },
   { id: 'lina', nom: 'Lina', look: 'lina', ou: () => [24, 24] },
+  { id: 'moreau', nom: 'M. Moreau', look: 'moreau', ou: () => [9, 25] },
   { id: 'touriste', nom: 'Un touriste', look: 'touriste', ou: () => [35, 7], parle: () => ['Excuse me … euh, pardon ! Où est la tour Eiffel ?', 'Ah, tout en bas, de l’autre côté de la Seine ? Merci beaucoup ! 🗺️', 'Oh, et là-bas, tout en bas à gauche, il y avait un petit chat roux tout seul … 🐱'] },
   // Katze Minette: versteckt am anderen Seine-Ufer; nach dem Ansprechen läuft sie mit
   { id: 'minette', nom: 'Minette', chat: true, ou: () => etat.chat ? null : [2, 28] },
@@ -795,6 +826,7 @@ function tuile(c, x, y, px, py) {
     case ',': case 'k': case 'M': case 'E': pave(px, py, x, y); break;
     case '_': case 'Q': quai(px, py, x, y); break;
     case 'w': eau(px, py, x, y); break;
+    case 'S': gras(px, py, x, y); break;
     case 'P': pont(px, py, x, y); break;
     case 'L': case 'X': if (y === 17 || y === 22) quai(px, py, x, y); else if (y >= 6 && y <= 9) pave(px, py, x, y); else gras(px, py, x, y); break;
     default: gras(px, py, x, y);
@@ -874,6 +906,19 @@ function metro(ox, oy) {
   R(px + 1, py - 12, 30, 3, '#2f6b4f'); R(px + 4, py - 11, 24, 5, '#f3e6cf');
   cx.font = 'bold 4px sans-serif'; cx.fillStyle = '#2f6b4f'; cx.textAlign = 'center'; cx.fillText('MÉTROPOLITAIN', px + 16, py - 7);
   R(px, py - 16, 4, 5, '#f97316'); R(px + 28, py - 16, 4, 5, '#f97316'); R(px + 1, py - 15, 2, 2, '#ffd27a'); R(px + 29, py - 15, 2, 2, '#ffd27a');
+}
+function marche(ox, oy) {
+  // Marktstand mit gestreiftem Dach und Obst- und Gemüsekisten
+  const px = 7 * TS - ox, py = 24 * TS - oy;
+  if (px > VW + 10 || px < -60 || py > VH + 10 || py < -40) return;
+  R(px + 1, py + 15, 46, 3, 'rgb(0 0 0 / .18)');
+  R(px + 2, py - 10, 2, 24, '#7a4c26'); R(px + 44, py - 10, 2, 24, '#7a4c26');
+  for (let i = 0; i < 48; i += 6) { R(px + i, py - 16, 6, 7, i % 12 ? '#ffffff' : '#c8202f'); R(px + i + 1, py - 9, 4, 2, i % 12 ? '#ffffff' : '#c8202f'); }
+  R(px, py - 17, 48, 1, '#8a1620');
+  R(px + 1, py + 2, 46, 12, '#b07a3a'); R(px + 1, py + 2, 46, 2, '#d7a964'); R(px + 1, py + 8, 46, 1, '#8a5a2f');
+  const kiste = (x, c1, c2) => { R(px + x, py - 2, 10, 6, '#8a5a2f'); for (let i = 0; i < 4; i++) { R(px + x + 1 + i * 2, py - 3 - (i % 2), 2, 2, c1); } R(px + x + 2, py - 4, 1, 1, c2); };
+  kiste(3, '#e1000f', '#ff8f8f'); kiste(14, '#f97316', '#ffd27a'); kiste(25, '#ffd600', '#fff3a0'); kiste(36, '#4f9a3f', '#8fd06a');
+  R(px + 16, py + 4, 16, 5, '#f6f1e6'); cx.font = 'bold 4px sans-serif'; cx.fillStyle = '#c8202f'; cx.textAlign = 'center'; cx.fillText('MARCHÉ', px + 24, py + 8);
 }
 function fontaine(ox, oy) {
   const px = 7 * TS - ox, py = 11 * TS - oy;
@@ -1024,6 +1069,7 @@ function dessiner() {
   fontaine(ox, oy);
   BATIMENTS.forEach(b => batiment(b, ox, oy));
   metro(ox, oy);
+  marche(ox, oy);
   // Figuren nach y sortiert (der Turm wird mit seiner Grundlinie einsortiert)
   const liste = PNJ.filter(p => p.ou()).map(p => { const [x, y] = p.ou(); return { p, x: x * TS + 2, y: y * TS }; });
   liste.push({ moi: true, x: moi.x, y: moi.y });

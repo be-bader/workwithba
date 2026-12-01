@@ -26,7 +26,7 @@ wrangler.jsonc      Cloudflare-Worker „workwithba“ (nur statische Dateien, k
 Franzoesisch6/      Lernpfade Französisch Klasse 6 (je eine HTML-Datei)
 Reli/7/             Religion Klasse 7: konfessionen.html (Warum gibt es verschiedene Konfessionen? – Kirchenbaum-Puzzle, Überblick, Schisma 1054), kirchenbaum.jpg (Bild dazu)
 Franzoesisch/       Lernpfade Französisch, nach Stufe:
-  KS1-2/            Kursstufe 1–2: objektpronomen.html (Les pronoms compléments, en et y), relativpronomen.html (Les pronoms relatifs), jeu-paris.html (Pixel-Spiel zur Wiederholung der Zeiten in Paris: Hauptquest + 2 Nebenquests, Croissants)
+  KS1-2/            Kursstufe 1–2: objektpronomen.html (Les pronoms compléments, en et y), relativpronomen.html (Les pronoms relatifs), jeu-paris.html (Pixel-Spiel zur Wiederholung der Zeiten in Paris: Hauptquest + 3 Nebenquests inkl. Marktstand mit Mengenangaben, Katze, Croissants)
   10/               Klasse 10: objektpronomen.html (Les pronoms compléments, en et y), relativpronomen.html (Les pronoms relatifs), subjonctif-formes.html (Subjonctif: Bildung, Wiederholung), subjonctif-indicatif.html (Subjonctif oder Indicatif, B1), jeu-port-mignon.html (Pixel-Spiel zur Wiederholung: Hauptquest + 2 Nebenquests)
 VKL/                Lernpfade für die Vorbereitungsklasse, nach Niveau:
   A1.1/             Einstieg (Niveau A1.1): buchstaben-lesen.html (Buchstaben-Kombinationen), verben-lesen.html (17 Verben, ich – du – er/sie)
