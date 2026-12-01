@@ -101,6 +101,10 @@
   .ikonenreihe svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 3px 6px rgb(0 0 0 / .3)); }
   .ikonenreihe .info { margin-top: 0; }
   .erzaehlt { font-style: italic; }
+  .stationen { flex-direction: column; gap: 10px; }
+  .stationen .phase { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .stationen .phase-titel { font-weight: 700; color: var(--auf-grund); min-width: 5.5rem; }
+  .pause { margin-top: 16px; }
   .begriff { background: light-dark(#fff7cc, #3a3520); border: 2px solid var(--gelb); border-radius: 12px; padding: 12px 16px; margin: 12px 0; }
   .begriff h3 { margin: 0 0 .4rem; color: var(--text); }
   ol.leitfragen { padding-left: 1.4rem; margin: .4rem 0; }
@@ -191,24 +195,45 @@ const STATIONEN = [
   { titel: '2 · Wie viele?', zeigen: zahlen },
   { titel: '3 · Den Baum lesen', zeigen: baumLesen },
   { titel: '4 · Ost und West', zeigen: schisma },
-  { titel: '5 · Streit um Bilder', zeigen: bilderstreit },
+  { titel: '5 · Streit unter Christ*innen', zeigen: bilderstreit },
   { titel: '6 · Heftaufschrieb ✍️', zeigen: heftaufschrieb },
   { titel: '7 · Wahr oder falsch?', zeigen: wahrFalsch }
 ];
 let station = 0;
+const PHASE2 = 4;   // ab Station 4: Phase 2, erst nach der Pause gemeinsam im Unterricht
 function navZeigen() {
-  document.getElementById('stationen').replaceChildren(...STATIONEN.map((s, i) => {
-    const fertig = i > 0 && speicher.lesen('s' + i, false);
+  const knopf = i => {
+    const s = STATIONEN[i], fertig = i > 0 && speicher.lesen('s' + i, false);
     return el('button', { type: 'button', class: i === station ? 'active' : '', 'aria-current': i === station ? 'step' : null, onclick: () => gehe(i) },
       s.titel, fertig ? el('span', { class: 'haken', 'aria-label': ' erledigt' }, ' ✓') : null);
-  }));
+  };
+  const idx = STATIONEN.map((_, i) => i);
+  document.getElementById('stationen').replaceChildren(
+    el('div', { class: 'phase' }, el('span', { class: 'phase-titel' }, 'Phase 1'), idx.slice(0, PHASE2).map(knopf)),
+    el('div', { class: 'phase' }, el('span', { class: 'phase-titel' }, 'Phase 2' + (speicher.lesen('phase2', false) ? '' : ' 🔒')), idx.slice(PHASE2).map(knopf)));
+}
+/* Pause nach Phase 1 */
+function pauseKasten() {
+  return el('div', { class: 'begriff pause' },
+    el('h3', null, '⏸️ Stopp! Ende von Phase 1'),
+    el('p', null, 'Super, du hast Phase 1 geschafft! Mach jetzt eine Pause und warte, bis es im Unterricht gemeinsam weitergeht.'),
+    el('p', null, 'In Phase 2 geht es darum, warum sich 1054 die Christ*innen im Osten und im Westen getrennt haben.'));
+}
+function phase2Sperre(i) {
+  fuellen(
+    el('h2', null, 'Phase 2 ⏸️'),
+    pauseKasten(),
+    el('p', null, 'Mach erst weiter, wenn deine Lehrkraft es sagt.'),
+    el('div', { class: 'aktionen' },
+      el('button', { type: 'button', onclick: () => gehe(PHASE2 - 1) }, '← Zurück zu Phase 1'),
+      el('button', { type: 'button', class: 'primary gross', onclick: () => { speicher.schreiben('phase2', true); gehe(i); } }, '▶ Meine Lehrkraft hat gesagt: Weiter geht’s!')));
 }
 function gehe(i) {
   if (puzzle) puzzle.weg();
   station = i;
   document.body.classList.toggle('breit', i === 1);
   navZeigen();
-  STATIONEN[i].zeigen();
+  if (i >= PHASE2 && !speicher.lesen('phase2', false)) phase2Sperre(i); else STATIONEN[i].zeigen();
   if (i === 1) requestAnimationFrame(() => document.querySelector('.pz').scrollIntoView({ behavior: 'smooth', block: 'start' }));
   else window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -228,9 +253,12 @@ function start() {
       el('p', null, 'Das Wort kommt vom lateinischen ', el('i', null, 'confessio'), ' = Bekenntnis. Eine Konfession ist eine christliche Kirche mit ihrem eigenen Bekenntnis, also mit ihrer Art zu glauben, zu beten und Gottesdienst zu feiern.')),
     el('div', { class: 'merke' },
       el('h3', null, 'So geht es'),
+      el('p', null, el('b', null, 'Phase 1 (allein):')),
       el('p', null, '🧩 Station 1: Setze den Kirchenbaum als Puzzle zusammen. Er zeigt dir, wie sich die Kirchen im Lauf der Geschichte getrennt haben.'),
       el('p', null, '🔢 Station 2: Wie viele Menschen gehören zu welcher Kirche und Religion?'),
       el('p', null, '🔍 Station 3: Lies den Kirchenbaum und verschaffe dir einen Überblick.'),
+      el('p', null, '⏸️ Danach machst du eine Pause. Es geht gemeinsam im Unterricht weiter.'),
+      el('p', null, el('b', null, 'Phase 2 (nach der Pause):')),
       el('p', null, '⛪ Stationen 4–5: Entdecke, warum sich 1054 die Kirchen im Osten und im Westen getrennt haben.'),
       el('p', null, '✍️ Station 6: Schreibe deinen eigenen Heftaufschrieb.'),
       el('p', null, '✔️ Station 7: Überprüfe dein Wissen.')),
@@ -638,7 +666,7 @@ function auswahlFrage(f, nachRichtig) {
 function fragenListe(nr, fragen) {
   let offen = fragen.length;
   const unten = el('div', { class: 'aktionen' });
-  const fertig = () => { if (--offen === 0) { erledigt(nr); unten.replaceChildren(el('p', { class: 'rueck ok' }, 'Alle Fragen beantwortet! 👍'), weiterKnopf()); } };
+  const fertig = () => { if (--offen === 0) { erledigt(nr); unten.replaceChildren(el('p', { class: 'rueck ok' }, 'Alle Fragen beantwortet! 👍'), nr === PHASE2 - 1 ? pauseKasten() : weiterKnopf()); } };
   return [fragen.map(f => auswahlFrage(f, fertig)), unten];
 }
 
@@ -718,7 +746,7 @@ const BAUM_FRAGEN = [
   { frage: 'Welche Farbe hat der Ast der orthodoxen Kirchen?', richtig: 'Gelb', falsch: ['Rot', 'Lila', 'Grün'],
     info: 'Der gelbe Ast führt zu den orthodoxen Kirchen (russisch-, griechisch-, serbisch-orthodox …).', tipp: 'Such die „Orthodoxen Kirchen 1054“ links im Baum.' },
   { frage: 'In welchem Jahr trennten sich die orthodoxen Kirchen (Osten) und die römisch-katholische Kirche (Westen)?', richtig: '1054', falsch: ['1517', '451', '1906'],
-    info: '1054 teilte sich der Baum in den gelben (orthodox) und den roten Ast (römisch-katholisch). Wie es dazu kam, entdeckst du in Station 4.', tipp: 'Die Zahl steht neben „Orthodoxe Kirchen“.' },
+    info: '1054 teilte sich der Baum in den gelben (orthodox) und den roten Ast (römisch-katholisch). Wie es dazu kam, entdeckst du in Phase 2.', tipp: 'Die Zahl steht neben „Orthodoxe Kirchen“.' },
   { frage: 'Welche Kirchen trennten sich schon vor 1054?', richtig: 'Die koptische und die armenische Kirche', falsch: ['Die anglikanische und die reformierte Kirche', 'Die Methodisten und die Baptisten', 'Die Altkatholiken und die Pfingstler'],
     info: 'Die koptische (451) und die armenische Kirche (505/552) gehören zu den ältesten eigenständigen Kirchen. Sie wachsen auf den weißen Ästen ganz links.', tipp: 'Such Jahreszahlen, die kleiner als 1054 sind.' },
   { frage: 'Wie heißt der große lila Ast in der Mitte des Baumes?', richtig: 'Reformation', falsch: ['Orthodoxie', 'Ökumene', 'Heilsarmee'],
@@ -829,7 +857,7 @@ function schisma() {
           el('p', null, 'Erst 1965, über 900 Jahre später, hoben Papst Paul VI. und Patriarch Athenagoras den Bann von 1054 auf. Die Kirchen sind bis heute zwei Kirchen. Aber sie reden miteinander, beten zusammen und arbeiten gemeinsam. Das nennt man ', el('b', null, 'Ökumene'), ' (griechisch ', el('i', null, 'oikoumene'), ' = die ganze bewohnte Erde).')),
         el('h3', null, 'Hast du es verstanden?'),
         ...SCHISMA_FRAGEN.map(f => auswahlFrage(f, () => {
-          if (--offen === 0) { erledigt(4); unten.append(el('div', { class: 'aktionen' }, weiterKnopf('Weiter: Der Streit um die Bilder →'))); }
+          if (--offen === 0) { erledigt(4); unten.append(el('div', { class: 'aktionen' }, weiterKnopf('Weiter: Streit unter Christ*innen →'))); }
         })));
     }),
     unten
@@ -876,7 +904,7 @@ function bilderstreit() {
   const teil2 = el('div'), teil3 = el('div');
   let offenM = MILENA_FRAGEN.length;
   fuellen(
-    el('h2', null, 'Der Streit um die Bilder 🖼️'),
+    el('h2', null, 'Streit unter Christ*innen 🖼️'),
     el('div', { class: 'ikonenreihe' },
       el('div', { html: IKONE_SVG }),
       el('section', { class: 'info' },
