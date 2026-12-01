@@ -45,16 +45,15 @@
     var s = document.createElement('style');
     s.id = 'belohnung-stil';
     s.textContent =
-      'body{padding-bottom:64px}' +
-      '.belohnung{position:fixed;right:14px;bottom:14px;z-index:50;display:flex;align-items:center;gap:.4rem;' +
-      'padding:.45rem .9rem;border-radius:999px;background:#fff7cc;color:#2c3645;border:1.5px solid #f2b700;' +
-      'box-shadow:0 4px 14px rgb(0 0 0 / .25);font:600 1rem/1.2 var(--schrift,system-ui);cursor:pointer}' +
-      '.belohnung .bz{font-size:1.3rem}' +
-      '.belohnung.hupf{animation:bl-hupf .5s}' +
+      '.belohnung{position:fixed;left:max(6px,env(safe-area-inset-left));top:max(6px,env(safe-area-inset-top));z-index:50;display:flex;align-items:center;gap:.25rem;' +
+      'padding:.15rem .55rem;border-radius:999px;background:#fff7cc;color:#2c3645;border:1px solid #f2b700;' +
+      'box-shadow:0 2px 6px rgb(0 0 0 / .25);font:600 .8rem/1.2 var(--schrift,system-ui);cursor:pointer}' +
+      '.belohnung .bz{font-size:1rem}' +
+      '.belohnung.hupf{animation:bl-hupf .5s;transform-origin:left center}' +
       '@keyframes bl-hupf{30%{transform:scale(1.18) rotate(-4deg)}60%{transform:scale(.96)}}' +
-      '.bl-plus{position:fixed;right:30px;bottom:56px;z-index:51;font:700 1.15rem/1 var(--schrift,system-ui);color:#f2b700;' +
+      '.bl-plus{position:fixed;left:14px;top:34px;z-index:51;font:700 1.15rem/1 var(--schrift,system-ui);color:#f2b700;' +
       'text-shadow:0 1px 2px rgb(0 0 0 / .45);pointer-events:none;animation:bl-flieg 1.1s ease-out forwards}' +
-      '@keyframes bl-flieg{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-46px)}}' +
+      '@keyframes bl-flieg{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(24px)}}' +
       '.bl-schleier{position:fixed;inset:0;z-index:60;background:rgb(10 14 24 / .6);display:flex;align-items:center;justify-content:center;padding:16px}' +
       '.bl-karte{max-width:460px;width:100%;background:#fff7cc;color:#2c3645;border:2px solid #f2b700;border-radius:28px 36px 30px 24px;' +
       'padding:22px 24px;text-align:center;box-shadow:0 10px 40px rgb(0 0 0 / .4)}' +
