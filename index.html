@@ -54,6 +54,11 @@
     --blase: light-dark(#fff3f7, #3a2533); --karte: light-dark(#ffffff, #43293a);
     --streifen: linear-gradient(90deg, #be185d, #e11d48 35%, #f97316 70%, #fbbf24);
   }
+  #reli, .rubrik-kachel[href="#reli"] {
+    --rand: light-dark(#d9661a, #ffa65c); --rand2: light-dark(#f2b700, #ffd27a);
+    --blase: light-dark(#fff5ea, #3a2b1d); --karte: light-dark(#ffffff, #46331f);
+    --streifen: linear-gradient(90deg, #c2410c, #ea7a1c 45%, #fbbf24);
+  }
   #franzoesisch, .rubrik-kachel[href="#franzoesisch"] {
     --rand: light-dark(#2f5fd0, #8fb0ff); --rand2: light-dark(#7fb2ff, #c3d6ff);
     --blase: light-dark(#eef3ff, #212c45); --karte: light-dark(#ffffff, #27324d);
@@ -76,6 +81,8 @@
   .rubrik-kachel h2, .rubrik-kachel .zahl { color: var(--rand); }
   .rubrik-kachel[href="#vkl"]:hover { transform: translateY(-3px) rotate(-.5deg); }
   .rubrik-kachel[href="#franzoesisch"]:hover { transform: translateY(-3px) rotate(.5deg); }
+  .rubrik-kachel[href="#reli"]:hover { transform: translateY(-3px) rotate(-.3deg); }
+  .klasse .leer { color: var(--leise); margin: .2rem 0 .8rem; }
 
   /* Ordner (Bereiche) */
   section.rubrik { padding: 1.5rem 1.6rem 1rem; margin: 2.6rem 0 2.4rem; }
@@ -185,7 +192,8 @@
    Seiten ohne „datei“ erscheinen als „bald verfügbar“. */
 const RUBRIKEN = [
   { id: 'vkl', titel: 'vkl', text: 'Vorbereitungsklasse – Deutsch lernen und gut in der Schule ankommen.', farbe: 'light-dark(#0b7a75, #4fd1c5)' },
-  { id: 'franzoesisch', titel: 'français', text: 'Parcours pour le cours de français – vocabulaire, grammaire et expression orale.', farbe: 'var(--mark)', lang: 'fr', wort: ['parcours', 'parcours', 'Parcours bientôt disponibles'], bald: '– bientôt disponible' }
+  { id: 'franzoesisch', titel: 'français', text: 'Parcours pour le cours de français – vocabulaire, grammaire et expression orale.', farbe: 'var(--mark)', lang: 'fr', wort: ['parcours', 'parcours', 'Parcours bientôt disponibles'], bald: '– bientôt disponible' },
+  { id: 'reli', titel: 'reli', text: 'Religion – Fragen nach Gott, dem Leben und dem guten Miteinander.', farbe: 'light-dark(#d9661a, #ffa65c)' }
 ];
 const KURSE = [
   {
@@ -234,6 +242,10 @@ const KURSE = [
     ]
   },
   {
+    rubrik: 'reli', gruppe: 'Klasse 7', ordner: 'Reli/7',
+    themen: []
+  },
+  {
     rubrik: 'franzoesisch', gruppe: 'Classe 6', ordner: 'Franzoesisch6',
     themen: [
       { titel: 'Unité 1 · Bonjour !', seiten: [
@@ -269,7 +281,7 @@ function bauen(filter) {
     sek.style.setProperty('--farbe', r.farbe);
     if (r.lang) sek.lang = r.lang;
     sek.innerHTML = `<h2>${r.titel}</h2><p class="rtext">${r.text}</p>`;
-    let inRubrik = 0;
+    let inRubrik = 0, leereGruppe = false;
     for (const k of KURSE.filter(k => k.rubrik === r.id)) {
       const block = document.createElement('div');
       block.className = 'klasse';
@@ -297,9 +309,11 @@ function bauen(filter) {
         inGruppe += seiten.length;
       }
       if (inGruppe) { sek.appendChild(block); inRubrik += inGruppe; }
+      else if (!f && !k.themen.length) { block.insertAdjacentHTML('beforeend', '<p class="leer">Lernpfade folgen bald.</p>'); sek.appendChild(block); leereGruppe = true; }
     }
     if (!inRubrik) {
       if (f) continue;
+      if (leereGruppe) { liste.appendChild(sek); continue; }
       sek.insertAdjacentHTML('beforeend', '<p class="leer">Hier entstehen bald die ersten Lernpfade.</p>');
     }
     liste.appendChild(sek);

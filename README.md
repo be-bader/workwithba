@@ -23,6 +23,7 @@ brand/fonts/       workwithba Hand (dünnere Patrick Hand) und Comic Relief (OFL
 wrangler.jsonc      Cloudflare-Worker „workwithba“ (nur statische Dateien, kein Build)
 .assetsignore       interne Dateien, die nicht ausgeliefert werden
 Franzoesisch6/      Lernpfade Französisch Klasse 6 (je eine HTML-Datei)
+Reli/7/            Lernpfade Religion Klasse 7 (noch leer)
 Franzoesisch/       Lernpfade Französisch, nach Stufe:
   KS1-2/            Kursstufe 1–2: objektpronomen.html (Les pronoms compléments, en et y), relativpronomen.html (Les pronoms relatifs)
   10/               Klasse 10: objektpronomen.html (Les pronoms compléments, en et y), relativpronomen.html (Les pronoms relatifs), subjonctif-formes.html (Subjonctif: Bildung, Wiederholung), subjonctif-indicatif.html (Subjonctif oder Indicatif, B1), jeu-port-mignon.html (Pixel-Spiel zur Wiederholung: Hauptquest + 2 Nebenquests)
