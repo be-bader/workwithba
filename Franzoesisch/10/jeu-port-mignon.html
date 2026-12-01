@@ -350,7 +350,7 @@ const disponible = q => q.principale ? PRINC.indexOf(q) === 0 || queteFinie(PRIN
 const prochaine = () => PRINC.find(q => !queteFinie(q));
 
 Belohnung.start({ art: 'baguette', name: 'fr10-jeu-port-mignon',
-  gruppen: Object.fromEntries(QUETES.map(q => [q.id, q.taches.reduce((n, t) => n + t.et, 0)])) });
+  gruppen: Object.assign(Object.fromEntries(QUETES.map(q => [q.id, q.taches.reduce((n, t) => n + t.et, 0)])), { bonus: 1 }) });   // bonus: Biscotte im Meer
 document.getElementById('ansporn').append(Belohnung.hinweis());
 
 const norm = s => s.normalize('NFC').toLowerCase().trim().replace(/ç/g, 'c').replace(/[’‘`´ʼʹ′]/g, "'")
@@ -669,7 +669,7 @@ function bloque(px, py) {
   return false;
 }
 function bouger() {
-  if (!actif || bulleOffen || fen.open) return;
+  if (!actif || bulleOffen || fen.open || baignade) return;
   let dx = 0, dy = 0;
   if (touches.has('gauche')) dx -= 1; if (touches.has('droite')) dx += 1;
   if (touches.has('haut')) dy -= 1; if (touches.has('bas')) dy += 1;
@@ -683,6 +683,8 @@ function bouger() {
   if (gegen && gegen !== contact) { contact = gegen; touches.clear(); moi.pas = 0; parler(gegen); return; }
   if (!gegen && (moi.x !== vorher[0] || moi.y !== vorher[1])) contact = null;
   moi.pas += 1;
+  // Biscotte läuft mit und Kim steht direkt am Wasser → einmal ins Meer springen
+  if (chienSuit() && !etat.baignade && Math.floor((moi.y + 15) / TS) >= 24) { baignade = { t: 0, x: posChien()[0], y: posChien()[1] + 4 }; touches.clear(); moi.pas = 0; }
   if (moi.x !== vorher[0] || moi.y !== vorher[1]) { spur.push([moi.x, moi.y, moi.dir]); if (spur.length > 60) spur.shift(); }
   if (moi.pas % 30 === 0) { etat.x = Math.round(moi.x); etat.y = Math.round(moi.y); sauver(); }
 }
@@ -865,6 +867,28 @@ function caisses(px, py) {
     R(px + dx + 3, py + dy - 5, 2, 6, '#e1000f'); R(px + dx + 3, py + dy - 7, 2, 2, '#ffd600'); R(px + dx + 7, py + dy - 4, 2, 5, '#2350c8'); R(px + dx + 7, py + dy - 6, 2, 2, '#ffd600');
   }
 }
+/* Biscotte springt ins Meer (einmalig, +1 Bonus-Baguette) */
+let baignade = null;
+function chienMer(ox, oy) {
+  const b = baignade, t = b.t, wy = 25 * TS + 2;                     // Wasserlinie
+  let x = b.x, y = b.y;
+  if (t < 30) { y = b.y + (wy - b.y) * t / 30 - Math.sin(t / 30 * Math.PI) * 14; }   // Sprung hinein
+  else if (t < 110) { y = wy + Math.sin(t / 5) * 1.5; x = b.x + Math.sin(t / 12) * 6; } // planschen
+  else { const k = (t - 110) / 30; y = wy + (b.y - wy) * k - Math.sin(k * Math.PI) * 10; }   // zurück
+  const px = Math.round(x - ox), py = Math.round(y - oy);
+  chien(px, py, (t >> 4) % 2 ? 'gauche' : 'droite', t);
+  if (t >= 28 && t < 112) {
+    R(px - 2, py + 7, 18, 7, '#58a8e6');                                // Körper im Wasser
+    for (let i = 0; i < 6; i++) { const a = t / 4 + i; R(px + 6 + Math.cos(a) * (8 + i), py + 6 - Math.abs(Math.sin(a)) * 6, 2, 2, '#ffffff'); }
+    if ((t >> 3) % 2) { R(px + 3, py - 8, 2, 2, '#ff8fb3'); R(px + 6, py - 8, 2, 2, '#ff8fb3'); R(px + 3, py - 6, 5, 2, '#ff8fb3'); R(px + 4, py - 4, 3, 1, '#ff8fb3'); R(px + 5, py - 3, 1, 1, '#ff8fb3'); }
+  }
+  if (t === 30 || t === 108) for (let i = 0; i < 10; i++) etincelles.push({ x: px + 6, y: py + 6, vx: Math.cos(i) * 1.2, vy: -1 - Math.random(), v: 25, c: '#e4f4ff' });
+  if (++b.t > 140) {
+    baignade = null; etat.baignade = true; sauver();
+    const plus = Belohnung.gutschrift('bonus', 'mer', 1);
+    dialogue('Biscotte', ['Splash ! 💦 Biscotte saute dans la mer, nage un petit tour et revient tout content !', 'Kim : Ha ha, tu es tout mouillé ! 🐶' + (plus ? ' (+1 baguette bonus 🥖)' : '')]);
+  }
+}
 function chien(px, py, dir, pas) {
   const w = (temps >> 3) % 2, lauf = pas ? (pas >> 3) % 2 : 0, g = dir === 'gauche';
   const X = (x, wd) => g ? px + 12 - x - wd : px + x;   // nach links gespiegelt
@@ -915,13 +939,13 @@ function dessiner() {
     const px = Math.round(o.x - ox), py = Math.round(o.y - oy);
     if (o.moi) { personne(px, py, LOOK.moi, moi.dir, moi.pas); return; }
     if (o.suit) { personne(px, py, LOOK.lea, o.dir, moi.pas); return; }
-    if (o.chienSuit) { chien(px, py, o.dir, moi.pas); return; }
+    if (o.chienSuit) { if (baignade) chienMer(ox, oy); else chien(px, py, o.dir, moi.pas); return; }
     if (o.p.chien) { chien(px, py + 4, 'bas', 0); return; }
     if (o.p.chat) chat(px - 2, py, false); else personne(px, py, LOOK[o.p.look], 'bas', 0);
     const q = queteDe(o.p.id);
     if ((q && !queteFinie(q) && disponible(q)) || (o.p.id === 'lea' && !queteFinie(Q('kiosque')))) marqueur(px, py, !q || q.principale ? '!' : '?', !q || q.principale ? '#2350c8' : '#f2b700');
   });
-  if (finaleAn) feuxArtifice();
+  if (finaleAn) feuxArtifice(); else if (etincelles.length) { etincelles = etincelles.filter(e => (e.x += e.vx, e.y += e.vy, e.vy += .08, --e.v > 0)); etincelles.forEach(e => R(e.x, e.y, 2, 2, e.c)); }
 }
 let etincelles = [];
 function feuxArtifice() {
