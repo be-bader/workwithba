@@ -122,6 +122,8 @@
   .indice, .solution { background: light-dark(#fff7cc, #3a3520); border-left: 4px solid #f2b700; border-radius: 10px; padding: 8px 12px; margin-top: 10px; }
   .victoire { text-align: center; padding: 10px 0; }
   .victoire .gros { font-size: 2.4rem; }
+  .infos-kurz { list-style: none; padding: 0; margin: .4rem 0; }
+  .infos-kurz li { margin: .35rem 0; }
   .aide-memoire h3 { margin: 1rem 0 .3rem; }
   .aide-memoire ul { margin: .3rem 0; padding-left: 1.2rem; }
   @media (max-width: 560px) { .paire { grid-template-columns: 1fr; } .qf-inhalt { padding: 12px; }
@@ -143,10 +145,12 @@
   <article id="jeu">
     <div id="infos" hidden>
     <h2>Un week-end à Paris 🗼🐶</h2>
-    <p>Tu es <b>Robin</b> et tu passes une semaine d’échange chez la famille Martin, à Paris. Ce matin, tu promènes <b>Praline</b>, la petite chienne de ta correspondante Camille … et tu lâches la laisse ! Praline court après un pigeon et disparaît. 😱</p>
-    <p><b>Ta mission :</b> retrouve Praline avant le retour de Camille ce soir. Toutes les personnes du quartier l’ont vue passer. Elles t’aident, mais chacune te pose des questions sur <b>un temps</b> :</p>
-    <p>Madame Rousseau, la concierge (imparfait) · Karim, le serveur (passé composé) · Madame Lemoine, la boulangère (passé composé ou imparfait) · Chloé, la peintre (conditionnel et phrases avec si) · Malik, le musicien du métro (gérondif) · M. Lefèvre, le bouquiniste (futur simple) · Madame Diallo, la guide (subjonctif).</p>
-    <p>Pour parler, marche vers une personne. Il y a aussi trois <b>quêtes secondaires</b> (le cocktail de verbes, le marché et ses quantités, une story) : cherche les personnages avec un <b>?</b> jaune. Et quand tu auras retrouvé Praline … elle te réserve peut-être une petite surprise. 😉 Quelque part dans Paris se cache aussi un petit chat. Tu le trouveras ?</p>
+    <ul class="infos-kurz">
+      <li>🐶 Tu es <b>Robin</b>, en échange à Paris. <b>Praline</b>, la chienne de ta famille d’accueil, s’est enfuie !</li>
+      <li>🎯 <b>Mission :</b> retrouve-la avant ce soir.</li>
+      <li>💬 Pour parler, marche vers une personne. Chacune révise <b>un temps</b> avec toi.</li>
+      <li><b style="color:#2350c8">!</b> = quête principale · <b style="color:#d9a200">?</b> = quête secondaire · Surprises cachées ! 🐱</li>
+    </ul>
     <div id="ansporn"></div>
     </div>
     <div class="hud" aria-live="polite">
@@ -455,7 +459,7 @@ const prochaine = () => PRINC.find(q => !queteFinie(q));
 
 Belohnung.start({ art: 'croissant', name: 'fr-ks-jeu-paris',
   gruppen: Object.assign(Object.fromEntries(QUETES.map(q => [q.id, q.taches.reduce((n, t) => n + t.et, 0)])), { bonus: 2 }) });   // bonus: Praline im Brunnen, Katze Minette gefunden
-document.getElementById('ansporn').append(Belohnung.hinweis());
+document.getElementById('ansporn').append(Belohnung.hinweis({ kurz: true }));
 
 const norm = s => s.normalize('NFC').toLowerCase().trim().replace(/ç/g, 'c').replace(/[’‘`´ʼʹ′]/g, "'")
   .replace(/[.!?…]+$/, '').replace(/\s+/g, ' ').replace(/\s*'\s*/g, "'").replace(/·/g, '').trim();

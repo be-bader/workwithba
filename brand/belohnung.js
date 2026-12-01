@@ -159,12 +159,12 @@
       zu.focus();
     },
     // Ansporn für den ersten Abschnitt: wie viele Baguettes/Brezeln möglich sind und wie gezählt wird
-    // opt.uk: zusätzliche ukrainische Zeile (VKL A1.1)
+    // opt.uk: zusätzliche ukrainische Zeile (VKL A1.1) · opt.kurz: ohne Zählregel (z. B. in Spielen)
     hinweis: function (opt) {
       if (!cfg) return null;
       var s = stand(), d = document.createElement('div');
       d.className = 'bl-ansporn'; d.lang = t.lang;
-      d.innerHTML = '<span class="bz" aria-hidden="true">' + t.zeichen + '</span><div><p>' + t.ansporn(s.max, s.hat) + '</p><p class="bl-klein">' + t.regel + '</p>' +
+      d.innerHTML = '<span class="bz" aria-hidden="true">' + t.zeichen + '</span><div><p>' + t.ansporn(s.max, s.hat) + '</p>' + (opt && opt.kurz ? '' : '<p class="bl-klein">' + t.regel + '</p>') +
         (opt && opt.uk ? '<p class="uk" lang="uk">Тут ти можеш зібрати до ' + s.max + ' брецелів (кренделів) 🥨. Правильно з першого разу – усі брецелі, після однієї помилки – половина, з підказкою – жодного.</p>' : '') +
         '</div>';
       return d;
