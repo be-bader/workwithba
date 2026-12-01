@@ -4,11 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Warum gibt es verschiedene Konfessionen? · Reli Klasse 7 · workwithba</title>
-<meta name="description" content="Religion Klasse 7: Den Kirchenbaum als Puzzle zusammensetzen und entdecken, warum es verschiedene christliche Konfessionen gibt – 1054, Reformation, anglikanische Kirche, Ökumene. Mit Heftaufschrieb und Übungen.">
+<meta name="description" content="Religion Klasse 7: Den Kirchenbaum als Puzzle zusammensetzen, Überblick über die Konfessionen und das große Schisma 1054: Ost und West, der Streit um die Ikonen, Orthodoxie heute. Mit Heftaufschrieb.">
 <script src="/brand/theme.js"></script>
 <script src="/brand/qr.js" defer></script>
 <script src="/brand/sprechblasen.js" defer></script>
-<script src="/brand/belohnung.js"></script>
 <style>
   body.breit main { max-width: 1440px; }
 
@@ -56,9 +55,7 @@
   .pz:fullscreen { position: static; }
   .pz.plein .pz-hilfe, .pz:fullscreen .pz-hilfe { color: var(--auf-grund-leise); }
   .pz.plein .pz-hilfe b, .pz:fullscreen .pz-hilfe b { color: var(--auf-grund); }
-  .pz.plein .pz-leiste, .pz:fullscreen .pz-leiste { padding-left: 90px; }
   .pz.plein .pz-fertig, .pz:fullscreen .pz-fertig { background: var(--blase); color: var(--text); border-radius: 16px; padding: 10px 16px; }
-  .pz .belohnung { position: absolute; left: 10px; top: 12px; }
 
   /* Bild ansehen */
   dialog.bild { padding: 0; border: 0; border-radius: 16px; max-width: min(96vw, 1000px); width: 100%; background: var(--blase); color: var(--text); }
@@ -96,6 +93,11 @@
   .wf { display: flex; gap: 8px; flex-wrap: wrap; }
   .wf button { min-width: 110px; }
 
+  .ikonenreihe { display: grid; grid-template-columns: minmax(160px, 230px) 1fr; gap: 18px; align-items: start; }
+  .ikonenreihe svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 3px 6px rgb(0 0 0 / .3)); }
+  .ikonenreihe .info { margin-top: 0; }
+  .erzaehlt { font-style: italic; }
+  @media (max-width: 600px) { .ikonenreihe { grid-template-columns: 1fr; } .ikonenreihe svg { max-width: 200px; margin: 0 auto; } }
   textarea.antworttext { width: 100%; min-height: 150px; font: inherit; padding: 10px; border-radius: 12px; border: 1px solid var(--linie); background: var(--flaeche); color: var(--text); }
   .check label { display: flex; gap: .5rem; align-items: flex-start; margin: .4rem 0; }
   .check input { width: 1.2rem; height: 1.2rem; margin-top: .2rem; }
@@ -116,7 +118,7 @@
   <p class="zurueck"><a href="/#reli">← Alle Lernpfade</a></p>
   <small>RELI · KLASSE 7 · CA. 45 MIN</small>
   <h1>Warum gibt es verschiedene Konfessionen?</h1>
-  <p class="unter">Kirchenbaum-Puzzle · Den Baum lesen · Gründe für Trennungen · Heftaufschrieb · Üben</p>
+  <p class="unter">Kirchenbaum-Puzzle · Überblick · Das große Schisma 1054 · Streit um die Ikonen · Heftaufschrieb</p>
 </div></header>
 
 <main>
@@ -176,14 +178,13 @@ function bildKnopf() {
 const STATIONEN = [
   { titel: 'Start', zeigen: start },
   { titel: '1 · Puzzle 🧩', zeigen: puzzleStation },
-  { titel: '2 · Wie viele? ★', zeigen: zahlen },
-  { titel: '3 · Den Baum lesen ★', zeigen: baumLesen },
-  { titel: '4 · Warum getrennt? ★★', zeigen: gruende },
-  { titel: '5 · Heftaufschrieb ✍️', zeigen: heftaufschrieb },
-  { titel: '6 · Wahr oder falsch? ★', zeigen: wahrFalsch },
-  { titel: '7 · Zeitstrahl ★★', zeigen: zeitstrahl },
-  { titel: '8 · Welcher Ast? ★★', zeigen: welcherAst },
-  { titel: '9 · Erklär es! ★★★', zeigen: erklaeren }
+  { titel: '2 · Wie viele?', zeigen: zahlen },
+  { titel: '3 · Den Baum lesen', zeigen: baumLesen },
+  { titel: '4 · Ost und West', zeigen: schisma },
+  { titel: '5 · Streit um Bilder', zeigen: bilderstreit },
+  { titel: '6 · Heftaufschrieb ✍️', zeigen: heftaufschrieb },
+  { titel: '7 · Wahr oder falsch?', zeigen: wahrFalsch },
+  { titel: '8 · Weiterdenken 💭', zeigen: weiterdenken }
 ];
 let station = 0;
 function navZeigen() {
@@ -220,11 +221,10 @@ function start() {
       el('h3', null, 'So geht es'),
       el('p', null, '🧩 Station 1: Setze den Kirchenbaum als Puzzle zusammen. Er zeigt dir, wie sich die Kirchen im Lauf der Geschichte getrennt haben.'),
       el('p', null, '🔢 Station 2: Wie viele Menschen gehören zu welcher Kirche und Religion?'),
-      el('p', null, '🔍 Stationen 3–4: Lies den Baum und entdecke, warum sich Kirchen getrennt haben.'),
-      el('p', null, '✍️ Station 5: Ergänze den Merksatz und schreibe ihn in dein Heft.'),
-      el('p', null, '💪 Stationen 6–9: Üben, von ★ leicht bis ★★★ schwer.')),
-    Belohnung.hinweis(),
-    el('p', { class: 'pz-hilfe' }, '🧩 Beim Puzzle gilt: Leicht = 1 Kerze, Mittel = 2, Schwer = 3. Mit eingeblendeter Vorlage gibt es die Hälfte.'),
+      el('p', null, '🔍 Station 3: Lies den Kirchenbaum und verschaffe dir einen Überblick.'),
+      el('p', null, '⛪ Stationen 4–5: Entdecke, warum sich 1054 die Kirchen im Osten und im Westen getrennt haben.'),
+      el('p', null, '✍️ Station 6: Ergänze den Merksatz und schreibe ihn in dein Heft.'),
+      el('p', null, '✔️ Stationen 7–8: Überprüfe dein Wissen und denk weiter.')),
     el('div', { class: 'aktionen' }, weiterKnopf('Zum Puzzle →'))
   );
 }
@@ -234,11 +234,7 @@ function start() {
    oder Maustaste halten + D (Laptop)
    ================================================================ */
 const BILD = '/Reli/7/kirchenbaum.jpg', G = 1254, RAND = 40;
-const STUFEN = {
-  leicht: { n: 4, wert: 1, name: 'Leicht · 16' },
-  mittel: { n: 5, wert: 2, name: 'Mittel · 25' },
-  schwer: { n: 6, wert: 3, name: 'Schwer · 36' }
-};
+const STUFEN = { schwer: { n: 6, name: '36 Teile' } };
 const LAYOUT = {
   breit: { W: G + 2 * RAND + 1100, H: G + 2 * RAND, sx0: G + 2 * RAND, sx1: G + 2 * RAND + 1100, sy0: 0, sy1: G + 2 * RAND },
   hoch:  { W: G + 2 * RAND, H: G + 2 * RAND + 1250, sx0: 0, sx1: G + 2 * RAND, sy0: G + 2 * RAND, sy1: G + 2 * RAND + 1250 }
@@ -305,18 +301,16 @@ function puzzleStation() {
 
 function baueDasPuzzle(wurzel) {
   const gespeichert = speicher.lesen('puzzle', null);
-  let stufe = (gespeichert && STUFEN[gespeichert.stufe]) ? gespeichert.stufe : 'mittel';
+  const stufe = 'schwer';
   let seed, vorlage = false, teile = [], k = 1, lay = LAYOUT.breit, zMax = 10, img = null, fertig = false;
   const zeiger = new Map();
   let aktiv = null, griff = null, dreh = null, weg = false;
 
   const stand = el('span', { class: 'pz-stand', 'aria-live': 'polite' });
-  const stufenKnoepfe = Object.entries(STUFEN).map(([id, s]) =>
-    el('button', { type: 'button', 'data-stufe': id, onclick: e => wechsel(id, e.currentTarget) }, s.name));
   const vorlageKnopf = el('button', { type: 'button', 'aria-pressed': 'false', onclick: vorlageUmschalten }, '👁 Vorlage');
   const mischKnopf = el('button', { type: 'button', onclick: e => nachfragen(e.currentTarget, '🔀 Wirklich neu?', () => neu(stufe)) }, '🔀 Neu mischen');
   const vollKnopf = el('button', { type: 'button', onclick: vollbild }, '⛶ Vollbild');
-  const leiste = el('div', { class: 'pz-leiste' }, el('div', { class: 'pz-stufen', role: 'group', 'aria-label': 'Schwierigkeit' }, stufenKnoepfe), vorlageKnopf, mischKnopf, vollKnopf, stand);
+  const leiste = el('div', { class: 'pz-leiste' }, vorlageKnopf, mischKnopf, vollKnopf, stand);
   const hilfe = el('p', { class: 'pz-hilfe', html:
     '💻 <b>Laptop:</b> Teil mit der Maus ziehen. Zum <b>Drehen</b> Maustaste gedrückt halten und <b>D</b> drücken.<br>' +
     '📱 <b>iPad:</b> Teil mit einem Finger ziehen. Zum <b>Drehen</b> zwei Finger auf das Teil legen und drehen.<br>' +
@@ -335,11 +329,6 @@ function baueDasPuzzle(wurzel) {
     if (knopf.dataset.frage) { delete knopf.dataset.frage; knopf.textContent = knopf.dataset.alt; aktion(); return; }
     knopf.dataset.alt = knopf.textContent; knopf.dataset.frage = '1'; knopf.textContent = frage;
     setTimeout(() => { if (knopf.dataset.frage) { delete knopf.dataset.frage; knopf.textContent = knopf.dataset.alt; } }, 3500);
-  }
-  function wechsel(id, knopf) {
-    if (id === stufe) return;
-    const angefangen = teile.some(t => t.fest);
-    if (angefangen && !fertig) nachfragen(knopf, 'Neu beginnen?', () => neu(id)); else neu(id);
   }
 
   /* ---------- Teile malen ---------- */
@@ -366,8 +355,6 @@ function baueDasPuzzle(wurzel) {
 
   /* ---------- Aufbau ---------- */
   async function neu(id, alt) {
-    stufe = id;
-    stufenKnoepfe.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.stufe === id)));
     try { img = await bildHolen(); } catch (e) { stand.textContent = 'Das Bild konnte nicht geladen werden.'; return; }
     if (weg) return;
     teile.forEach(t => t.el.remove());
@@ -454,7 +441,6 @@ function baueDasPuzzle(wurzel) {
   function vollGeaendert() {
     const an = wurzel.matches('.plein, :fullscreen');
     vollKnopf.textContent = an ? '✕ Vollbild beenden' : '⛶ Vollbild';
-    Belohnung.verankern(an ? wurzel : document.body);
     document.documentElement.style.overflow = wurzel.classList.contains('plein') ? 'hidden' : '';
     requestAnimationFrame(() => layout(true));
   }
@@ -577,18 +563,13 @@ function baueDasPuzzle(wurzel) {
     fertig = true;
     teile.forEach(t => t.el.classList.add('fest'));
     wurzel.classList.add('geloest');
-    const s = STUFEN[stufe];
-    const punkte = Belohnung.punkte(s.wert, vorlage ? 1 : 0, false);
-    if (!schonVorher) Belohnung.gutschrift('puzzle', stufe, punkte);
     speicher.schreiben('puzzleFertig', true);
     erledigt(1);
     fertigFeld.hidden = false;
     fertigFeld.replaceChildren(
       el('div', { class: 'merke' },
         el('h3', null, 'Geschafft! 🎉'),
-        el('p', null, 'Du hast den Kirchenbaum zusammengesetzt (' + s.name.replace(' · ', ', ') + ' Teile' + (vorlage ? ', mit Vorlage' : '') + '). ' +
-          'Schau ihn dir jetzt noch einmal in Ruhe an: Wo ist der Stamm? Welche großen Äste gibt es? Wann haben sich die Äste getrennt?'),
-        el('p', null, 'Du willst noch eine Stufe schwerer? Wähle oben einfach „Mittel“ oder „Schwer“.')),
+        el('p', null, 'Du hast den Kirchenbaum zusammengesetzt. Schau ihn dir jetzt noch einmal in Ruhe an: Wo ist der Stamm? Welche großen Äste gibt es? Wann haben sich die Äste getrennt?')),
       el('div', { class: 'aktionen' },
         el('button', { type: 'button', onclick: () => { dlg.classList.remove('zoom'); dlg.showModal(); } }, '🌳 Bild groß ansehen'),
         el('button', { type: 'button', class: 'primary gross', onclick: () => { if (wurzel.matches('.plein, :fullscreen')) vollbild(); gehe(2); } }, 'Weiter: Wie viele? →'))
@@ -607,7 +588,6 @@ function baueDasPuzzle(wurzel) {
       document.removeEventListener('webkitfullscreenchange', fsWechsel);
       if (document.fullscreenElement) document.exitFullscreen();
       document.documentElement.style.overflow = '';
-      Belohnung.verankern(document.body);
       puzzle = null;
     }
   };
@@ -616,7 +596,7 @@ function baueDasPuzzle(wurzel) {
 /* ================================================================
    Auswahlfragen (Stationen 2 und 3)
    ================================================================ */
-function auswahlFrage(gruppe, schluessel, wert, f, nachRichtig) {
+function auswahlFrage(f, nachRichtig) {
   let fehler = 0, fertig = false;
   const rueck = el('p', { class: 'rueck', 'aria-live': 'polite' });
   const knoepfe = mischen([f.richtig, ...f.falsch]).map(text => {
@@ -627,8 +607,6 @@ function auswahlFrage(gruppe, schluessel, wert, f, nachRichtig) {
         fertig = true;
         b.classList.add('richtig');
         knoepfe.forEach(x => { x.disabled = true; if (x !== b && !x.classList.contains('falsch')) x.classList.add('blass'); });
-        const p = Belohnung.punkte(wert, fehler, false);
-        Belohnung.gutschrift(gruppe, schluessel, p);
         rueck.className = 'rueck ok';
         rueck.textContent = '✓ ' + (f.info || 'Richtig!');
         if (nachRichtig) nachRichtig();
@@ -648,11 +626,11 @@ function auswahlFrage(gruppe, schluessel, wert, f, nachRichtig) {
   });
   return el('div', { class: 'frage' }, el('p', { class: 'text' }, f.frage), el('div', { class: 'wahl' }, knoepfe), rueck);
 }
-function fragenListe(gruppe, nr, fragen, wert) {
+function fragenListe(nr, fragen) {
   let offen = fragen.length;
   const unten = el('div', { class: 'aktionen' });
   const fertig = () => { if (--offen === 0) { erledigt(nr); unten.replaceChildren(el('p', { class: 'rueck ok' }, 'Alle Fragen beantwortet! 👍'), weiterKnopf()); } };
-  return [fragen.map((f, i) => auswahlFrage(gruppe, 'f' + i, wert, f, fertig)), unten];
+  return [fragen.map(f => auswahlFrage(f, fertig)), unten];
 }
 
 /* ---------- Station 2: Wie viele? (Zahlen zuordnen, erst weltweit, dann Deutschland) ---------- */
@@ -678,7 +656,7 @@ function zahlenTabelle(titel, einheit, zeilen, schluessel, wennFertig) {
     felder.forEach(f => {
       if (f.ok || !f.s.value) return;
       gewertet++;
-      if (f.s.value === f.wert) { f.ok = true; f.s.classList.add('richtig'); f.s.disabled = true; Belohnung.gutschrift('zahlen', schluessel + f.nr, Belohnung.punkte(1, f.fehler, false)); }
+      if (f.s.value === f.wert) { f.ok = true; f.s.classList.add('richtig'); f.s.disabled = true; }
       else { f.fehler++; falsch++; f.s.classList.add('falsch'); }
     });
     if (!gewertet) { rueck.className = 'rueck nein'; rueck.textContent = 'Wähle zuerst Zahlen aus.'; return; }
@@ -706,7 +684,7 @@ function zahlen() {
     teil2.replaceChildren(
       zahlenTabelle('Teil 2: Religionsgemeinschaften in Deutschland', 'Angaben in Millionen Menschen (Bezugsjahr 2017, teilweise geschätzt). Manche Zahlen kommen mehrmals vor.', ZAHLEN_DE, 'de', () => {
         unten.replaceChildren(
-          auswahlFrage('zahlen', 'frage', 2, { frage: 'Was fällt dir an der Tabelle für Deutschland auf? Welche Gruppe ist am größten?',
+          auswahlFrage({ frage: 'Was fällt dir an der Tabelle für Deutschland auf? Welche Gruppe ist am größten?',
             richtig: 'Die Menschen ohne Zuordnung zu einer Religion', falsch: ['Die katholische Kirche', 'Die evangelische Kirche', 'Der Islam'],
             info: 'Mit 27,1 Millionen sind die Menschen ohne Religionszugehörigkeit die größte Gruppe. Katholische (23,3) und evangelische Kirche (21,5) zusammen sind aber noch deutlich größer.',
             tipp: 'Vergleiche die größten Zahlen in der Tabelle.' },
@@ -716,7 +694,7 @@ function zahlen() {
   };
   fuellen(
     el('h2', null, 'Wie viele gehören dazu? 🔢'),
-    el('p', null, 'Ordne die Zahlen den Gemeinschaften zu: zuerst weltweit, danach für Deutschland. Prüfe jeweils alles auf einmal. Jede Zahl, die beim ersten Prüfen stimmt, bringt eine Kerze.'),
+    el('p', null, 'Ordne die Zahlen den Gemeinschaften zu: zuerst weltweit, danach für Deutschland. Prüfe jeweils alles auf einmal.'),
     bildKnopf(),
     zahlenTabelle('Teil 1: Christliche Konfessionen weltweit', 'Angaben in Menschen (Anhängerinnen und Anhänger).', ZAHLEN_WELT, 'welt', deutschland),
     teil2, unten
@@ -731,82 +709,168 @@ const BAUM_FRAGEN = [
   { frage: 'Welche Farbe hat der Ast der orthodoxen Kirchen?', richtig: 'Gelb', falsch: ['Rot', 'Lila', 'Grün'],
     info: 'Der gelbe Ast führt zu den orthodoxen Kirchen (russisch-, griechisch-, serbisch-orthodox …).', tipp: 'Such die „Orthodoxen Kirchen 1054“ links im Baum.' },
   { frage: 'In welchem Jahr trennten sich die orthodoxen Kirchen (Osten) und die römisch-katholische Kirche (Westen)?', richtig: '1054', falsch: ['1517', '451', '1906'],
-    info: '1054 teilte sich der Baum in den gelben (orthodox) und den roten Ast (römisch-katholisch).', tipp: 'Die Zahl steht neben „Orthodoxe Kirchen“.' },
+    info: '1054 teilte sich der Baum in den gelben (orthodox) und den roten Ast (römisch-katholisch). Wie es dazu kam, entdeckst du in Station 4.', tipp: 'Die Zahl steht neben „Orthodoxe Kirchen“.' },
   { frage: 'Welche Kirchen trennten sich schon vor 1054?', richtig: 'Die koptische und die armenische Kirche', falsch: ['Die anglikanische und die reformierte Kirche', 'Die Methodisten und die Baptisten', 'Die Altkatholiken und die Pfingstler'],
     info: 'Die koptische (451) und die armenische Kirche (505/552) gehören zu den ältesten eigenständigen Kirchen. Sie wachsen auf den weißen Ästen ganz links.', tipp: 'Such Jahreszahlen, die kleiner als 1054 sind.' },
   { frage: 'Wie heißt der große lila Ast in der Mitte des Baumes?', richtig: 'Reformation', falsch: ['Orthodoxie', 'Ökumene', 'Heilsarmee'],
-    info: 'Aus dem lila Ast der Reformation wachsen viele evangelische Kirchen.', tipp: 'Das Wort steht in großen Buchstaben auf dem Ast.' },
-  { frage: 'Welche Kirche entstand 1517 am Beginn der Reformation?', richtig: 'Die evangelisch-lutherische Kirche', falsch: ['Die anglikanische Kirche', 'Die russisch-orthodoxe Kirche', 'Die Altkatholiken'],
-    info: 'Die Reformation begann 1517 mit Martin Luther. Nach ihm ist die lutherische Kirche benannt.' },
-  { frage: 'Neben der anglikanischen Kirche (1534) ist eine Krone gemalt. Was könnte sie bedeuten?', richtig: 'Ein König war an der Entstehung dieser Kirche beteiligt.', falsch: ['Diese Kirche ist die reichste Kirche der Welt.', 'Diese Kirche wählt jedes Jahr eine Königin.', 'Diese Kirche ist die größte Kirche der Welt.'],
-    info: 'Genau! Wer dieser König war, erfährst du in Station 4.', tipp: 'Wer trägt eine Krone?' },
-  { frage: 'Welche dieser Kirchen ist am jüngsten?', richtig: 'Die Pfingstler', falsch: ['Die Methodisten', 'Die Baptisten', 'Die Heilsarmee'],
-    info: 'Die Pfingstbewegung entstand 1906, also erst vor gut 100 Jahren.', tipp: 'Vergleiche die Jahreszahlen: Je größer die Zahl, desto jünger die Kirche.' },
+    info: 'Aus dem lila Ast der Reformation (ab 1517) wachsen die evangelischen Kirchen. Darum geht es in den nächsten Stunden.', tipp: 'Das Wort steht in großen Buchstaben auf dem Ast.' },
   { frage: 'Schau auf die Zeitleiste rechts: Wann entstanden besonders viele neue Kirchen?', richtig: 'Nach der Reformation (ab 1517)', falsch: ['Vor dem Jahr 500', 'Zwischen 600 und 1000', 'Erst nach dem Jahr 2000'],
-    info: 'Ab 1517 verzweigt sich der Baum besonders stark. Warum, erfährst du in Station 4.' }
+    info: 'Ab 1517 verzweigt sich der Baum besonders stark. Warum, erfährst du in den nächsten Stunden.' }
 ];
 function baumLesen() {
   fuellen(
     el('h2', null, 'Den Kirchenbaum lesen 🔍'),
-    el('p', null, 'Beantworte die Fragen mit Hilfe des Kirchenbaums. Jede richtige Antwort beim ersten Versuch bringt eine Kerze 🕯️.'),
+    el('p', null, 'Verschaffe dir einen Überblick: Beantworte die Fragen mit Hilfe des Kirchenbaums.'),
     bildKnopf(),
-    fragenListe('s2', 3, BAUM_FRAGEN, 1)
+    fragenListe(3, BAUM_FRAGEN)
   );
 }
 
-/* ---------- Station 3: Gründe für die Trennungen ---------- */
-const GRUENDE = [
-  { titel: '1054 – Ost und West gehen getrennte Wege', farbe: '#f2a516',
-    text: ['Lange gab es zwei Zentren der Christenheit: Rom im Westen (Sprache Latein) und Konstantinopel, das heutige Istanbul, im Osten (Sprache Griechisch).',
-      'Der Bischof von Rom, der Papst, wollte über alle Christen bestimmen. Die Kirchen im Osten wollten das nicht. Bei ihnen sollten die wichtigsten Bischöfe gemeinsam entscheiden. Dazu kam ein Streit um ein Wort im Glaubensbekenntnis.',
-      '1054 schlossen sich die Gesandten des Papstes und der Patriarch von Konstantinopel gegenseitig aus der Kirche aus. Seitdem gibt es die römisch-katholische Kirche und die orthodoxen Kirchen. (1965 haben Papst und Patriarch diesen Bann wieder aufgehoben.)'],
-    f: { frage: 'Worum ging es 1054 vor allem?', richtig: 'Um Macht: Wer hat in der Kirche das letzte Wort?', falsch: ['Um einen König, der neu heiraten wollte', 'Um den Verkauf von Ablassbriefen', 'Um die Frage, ob man Babys taufen darf'],
-      info: 'Es ging vor allem um die Leitung der Kirche, also um Macht.', tipp: 'Lies noch einmal, was der Papst wollte.' } },
-  { titel: '1517 – Die Reformation', farbe: '#8e3fb8',
-    text: ['Martin Luther war Mönch und Professor in Wittenberg. Er ärgerte sich über den Ablasshandel: Die Kirche verkaufte Ablassbriefe, die Strafen für Sünden erlassen sollten.',
-      'Luther las in der Bibel: Gott schenkt den Menschen seine Gnade. Man kann sie nicht kaufen und nicht verdienen. 1517 veröffentlichte er 95 Thesen gegen den Ablass. Er wollte die Kirche erneuern (reformieren), nicht spalten.',
-      'Doch der Papst schloss ihn 1521 aus der Kirche aus. So entstanden die evangelischen Kirchen. Luther übersetzte die Bibel ins Deutsche, damit alle sie selbst lesen können.'],
-    f: { frage: 'Worum ging es Luther vor allem?', richtig: 'Um Glaubensfragen: Gottes Gnade kann man nicht kaufen.', falsch: ['Um Macht: Er wollte selbst Papst werden.', 'Um Politik: Er wollte König werden.', 'Um die Sprache: Latein oder Griechisch?'],
-      info: 'Luther ging es um den Glauben, also um die Frage, wie der Mensch zu Gott findet.', tipp: 'Was las Luther in der Bibel?' } },
-  { titel: '1534 – Ein König und seine Kirche', farbe: '#e8a400',
-    text: ['Der englische König Heinrich VIII. hatte mit seiner Frau keinen Sohn. Er wollte die Ehe auflösen lassen und neu heiraten. Der Papst erlaubte das nicht.',
-      'Deshalb trennte Heinrich 1534 die Kirche in England von Rom und machte sich selbst zu ihrem Oberhaupt. So entstand die anglikanische Kirche. Darum ist im Bild eine Krone gemalt.'],
-    f: { frage: 'Was war hier der wichtigste Grund?', richtig: 'Politik: Ein König wollte seinen Willen durchsetzen.', falsch: ['Glaubensfragen: Der König las die Bibel anders.', 'Sprache: In England sprach man kein Latein.', 'Geld: Die Kirche verkaufte Ablassbriefe.'],
-      info: 'Hier ging es vor allem um Politik und die Macht des Königs.' } },
-  { titel: 'Nach der Reformation – viele neue Kirchen', farbe: '#b57fd6',
-    text: ['Die Reformatoren sagten: Der Maßstab für den Glauben ist die Bibel. Viele Christen lasen nun selbst in der Bibel und kamen manchmal zu unterschiedlichen Antworten.',
-      'Die Baptisten zum Beispiel taufen nur Menschen, die selbst sagen können, dass sie glauben, also keine Babys. Andere wollten einfacher leben, mehr beten oder sich besonders um Arme kümmern, wie die Heilsarmee. So entstanden viele neue Kirchen und Freikirchen.'],
-    f: { frage: 'Warum entstanden nach der Reformation so viele neue Kirchen?', richtig: 'Viele lasen selbst die Bibel und verstanden manche Stellen unterschiedlich.', falsch: ['Der Papst gründete viele neue Kirchen.', 'Es gab zu wenige Kirchengebäude.', 'Alle Christen hatten die gleiche Meinung.'],
-      info: 'Unterschiedliche Antworten auf Glaubensfragen führten zu neuen Kirchen.' } },
-  { titel: 'Heute – Ökumene', farbe: '#2e9d5b',
-    text: ['Heute arbeiten die meisten Kirchen zusammen. Sie feiern gemeinsame Gottesdienste und helfen gemeinsam Menschen in Not. Das nennt man Ökumene (griechisch oikoumene = die ganze bewohnte Erde).',
-      'Alle verbindet der Glaube an Jesus Christus und die Bibel. Fast alle Kirchen kennen außerdem die Taufe und beten das Vaterunser.'],
-    f: { frage: 'Was verbindet die christlichen Kirchen bis heute?', richtig: 'Der Glaube an Jesus Christus und die Bibel', falsch: ['Der Papst als gemeinsames Oberhaupt', 'Gottesdienste auf Latein', 'Ein gemeinsames Gründungsjahr'],
-      info: 'Trotz aller Unterschiede haben die Kirchen dieselbe Wurzel. Darum steht Jesus Christus am Stamm des Baumes.' } }
+/* ---------- Ost oder West? Karten zuordnen (ein Versuch je Karte) ---------- */
+function ostWest(karten, links, rechts, wennFertig) {
+  let offen = karten.length;
+  return el('div', { class: 'ow' }, mischen(karten).map(k => {
+    const rueck = el('p', { class: 'rueck', 'aria-live': 'polite' });
+    const knopf = (seite, text) => el('button', { type: 'button', class: 'antwort', onclick: e => {
+      const b = e.currentTarget, alle = [...b.parentNode.querySelectorAll('button')];
+      alle.forEach(x => x.disabled = true);
+      const ok = seite === k.seite;
+      b.classList.add(ok ? 'richtig' : 'falsch');
+      if (!ok) alle.forEach(x => { if (x !== b) x.classList.add('richtig'); });
+      rueck.className = 'rueck ' + (ok ? 'ok' : 'nein');
+      rueck.textContent = (ok ? '✓ ' : '✗ ') + (k.info || (ok ? 'Richtig!' : 'Das gehört auf die andere Seite.'));
+      if (--offen === 0) wennFertig();
+    } }, text);
+    return el('div', { class: 'frage' }, el('p', { class: 'text' }, k.text),
+      el('div', { class: 'wf' }, knopf('w', links), knopf('o', rechts)), rueck);
+  }));
+}
+
+/* ---------- Station 4: Ost und West – das große Schisma 1054 ---------- */
+const OW_KARTEN = [
+  { text: 'Das Zentrum ist Rom.', seite: 'w' },
+  { text: 'Das Zentrum ist Konstantinopel (auch Byzanz genannt, heute Istanbul).', seite: 'o' },
+  { text: 'Im Gottesdienst spricht man Latein.', seite: 'w' },
+  { text: 'Im Gottesdienst spricht man Griechisch.', seite: 'o' },
+  { text: 'Der Bischof von Rom, der Papst, soll über alle Christen bestimmen.', seite: 'w' },
+  { text: 'Die wichtigsten Bischöfe (Patriarchen) sollen gemeinsam entscheiden.', seite: 'o' },
+  { text: 'Daraus wird die römisch-katholische Kirche.', seite: 'w' },
+  { text: 'Daraus werden die orthodoxen Kirchen.', seite: 'o' }
 ];
-function gruende() {
-  let offen = GRUENDE.length;
-  const unten = el('div', { class: 'aktionen' });
-  const fertig = () => { if (--offen === 0) { erledigt(4); unten.replaceChildren(el('p', { class: 'rueck ok' }, 'Super! Jetzt weißt du, warum es verschiedene Konfessionen gibt. 👍'), weiterKnopf('Weiter zum Heftaufschrieb →')); } };
+function schisma() {
+  const unten = el('div');
   fuellen(
-    el('h2', null, 'Warum haben sich Kirchen getrennt? 💡'),
-    el('p', null, 'Lies die Texte zu den wichtigsten Trennungen und beantworte jeweils die Frage. Jede richtige Antwort beim ersten Versuch bringt 2 Kerzen.'),
+    el('h2', null, 'Ost und West: das große Schisma 1054 ⛪'),
+    el('p', null, 'Im Kirchenbaum teilt sich der Stamm 1054 in den gelben und den roten Ast. Wie kam es dazu?'),
     bildKnopf(),
-    GRUENDE.map((g, i) => el('section', { class: 'info', style: `border-left-color:${g.farbe}` },
-      el('h3', null, g.titel), g.text.map(t => el('p', null, t)), auswahlFrage('s3', 'g' + i, 2, g.f, fertig))),
+    el('section', { class: 'info' },
+      el('h3', null, 'Ein Reich, zwei Hälften'),
+      el('p', null, 'Rund 1000 Jahre nach Jesus war das Christentum in weiten Teilen des früheren Römischen Reiches verbreitet. Das Reich war aber schon lange in zwei Hälften geteilt: das Weströmische Reich mit Rom und das Oströmische Reich mit der Hauptstadt Konstantinopel. Das Oströmische Reich nennt man auch Byzanz.'),
+      el('p', null, 'Im Westen sprach man Latein, im Osten Griechisch. Die Christen in beiden Hälften lebten, beteten und feierten Gottesdienst immer unterschiedlicher. Sie verstanden sich im wahrsten Sinn des Wortes immer schlechter. Immer wieder gab es Streit, zum Beispiel darüber, wer in der Kirche das letzte Wort hat, und über Bilder, die sogenannten Ikonen.')),
+    el('h3', null, 'Westen oder Osten?'),
+    el('p', null, 'Ordne zu: Passt die Aussage zur Kirche im Westen oder zur Kirche im Osten? Du hast einen Versuch pro Karte.'),
+    ostWest(OW_KARTEN, '⬅ Westen (Rom)', 'Osten (Konstantinopel) ➡', () => {
+      unten.replaceChildren(
+        el('section', { class: 'info' },
+          el('h3', null, '1054: Der Bruch'),
+          el('p', null, '1054 eskalierte der Streit: Gesandte des Papstes und der Patriarch von Konstantinopel schlossen sich gegenseitig aus der Kirche aus. Das nennt man Bann. Seitdem gibt es zwei getrennte Kirchen: die römisch-katholische Kirche im Westen und die orthodoxen Kirchen im Osten.'),
+          el('p', null, 'Diese Spaltung heißt das große Schisma oder Morgenländisches Schisma (griechisch ', el('i', null, 'schisma'), ' = Spaltung; Morgenland = Osten).'),
+          el('p', null, 'Erst 1965 haben Papst Paul VI. und Patriarch Athenagoras den Bann von 1054 wieder aufgehoben. Heute reden die Kirchen miteinander, beten zusammen und arbeiten gemeinsam. Das nennt man Ökumene (griechisch ', el('i', null, 'oikoumene'), ' = die ganze bewohnte Erde).')),
+        auswahlFrage({ frage: 'Was bedeutet „Schisma“?', richtig: 'Spaltung', falsch: ['Versöhnung', 'Gottesdienst', 'Bischof'],
+          info: 'Schisma ist griechisch und bedeutet Spaltung.' }, () => {
+          erledigt(4); unten.append(el('div', { class: 'aktionen' }, weiterKnopf('Weiter: Der Streit um die Bilder →')));
+        }));
+    }),
     unten
   );
 }
 
-/* ---------- Station 4: Heftaufschrieb ---------- */
+/* ---------- Station 5: Der Streit um die Bilder ---------- */
+const IKONE_SVG = `<svg class="ikone" viewBox="0 0 200 260" role="img" aria-label="Gezeichnete Ikone: ein Heiliger mit Heiligenschein vor goldenem Hintergrund, in der Hand ein Buch">
+  <defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9c46a"/><stop offset=".5" stop-color="#d4a237"/><stop offset="1" stop-color="#b9832a"/></linearGradient></defs>
+  <rect x="4" y="4" width="192" height="252" rx="10" fill="#7a4a1c"/>
+  <rect x="14" y="14" width="172" height="232" rx="4" fill="url(#gold)"/>
+  <circle cx="100" cy="82" r="48" fill="#f3d98b" stroke="#a8741f" stroke-width="2"/>
+  <path d="M42 246 C44 176 66 150 100 146 C134 150 156 176 158 246 Z" fill="#3b2a3f"/>
+  <path d="M70 152 L100 196 L130 152 L118 150 L100 176 L82 150 Z" fill="#f4efe4"/>
+  <path d="M96 196 h8 v50 h-8 Z" fill="#f4efe4"/>
+  <path d="M93 214 h14 M100 207 v14 M93 236 h14 M100 229 v14" stroke="#2b1d25" stroke-width="3"/>
+  <ellipse cx="100" cy="88" rx="24" ry="30" fill="#c99566"/>
+  <path d="M78 96 C80 128 92 138 100 140 C108 138 120 128 122 96 C114 108 86 108 78 96 Z" fill="#d9d2c7"/>
+  <path d="M77 82 C78 62 90 56 100 56 C110 56 122 62 123 82 C118 70 82 70 77 82 Z" fill="#d9d2c7"/>
+  <path d="M89 85 q4 -3 8 0 M103 85 q4 -3 8 0" stroke="#3a2516" stroke-width="2" fill="none"/>
+  <path d="M100 88 v12" stroke="#8a5a3a" stroke-width="2"/>
+  <rect x="112" y="176" width="34" height="44" rx="3" fill="#a3262a" transform="rotate(-8 129 198)"/>
+  <rect x="118" y="182" width="22" height="32" rx="2" fill="none" stroke="#e9c46a" stroke-width="2" transform="rotate(-8 129 198)"/>
+</svg>`;
+const BILD_KARTEN = [
+  { text: '„In der Ikone begegne ich dem Heiligen. Darum küsse ich sie und zünde eine Kerze davor an.“', seite: 'pro' },
+  { text: '„Wir beten nicht Holz und Farbe an. Wir ehren die Person, die darauf gemalt ist.“', seite: 'pro' },
+  { text: '„Gott ist in Jesus Mensch geworden. Also darf man Jesus auch malen.“', seite: 'pro' },
+  { text: '„In den Zehn Geboten steht: Du sollst dir kein Gottesbild machen.“', seite: 'contra' },
+  { text: '„Wer ein Bild küsst, sich davor verneigt und es mit Weihrauch ehrt, betet es an. Das ist Götzendienst!“', seite: 'contra' },
+  { text: '„Bilder sind gut, um die Geschichten der Bibel zu erklären. Aber verehren soll man sie nicht.“', seite: 'contra' }
+];
+const MILENA_FRAGEN = [
+  { frage: 'Wo hat Milenas Familie ihre Ikonen?', richtig: 'In einer kleinen Ecke in der Wohnung, einer Art Hausaltar', falsch: ['Nur in der Kirche', 'Im Keller, damit niemand sie sieht', 'Sie hat keine Ikonen'],
+    info: 'In vielen orthodoxen Familien gibt es zu Hause eine Ikonenecke.' },
+  { frage: 'Was ist die Slava?', richtig: 'Das Fest des Familienheiligen', falsch: ['Ein Fastentag vor Ostern', 'Ein Name für den Papst', 'Ein anderes Wort für Ikone'],
+    info: 'Die Slava ist ein wichtiges Fest in serbisch-orthodoxen Familien.' },
+  { frage: 'Warum feiert Milenas Familie Nikolaus erst am 19. Dezember?', richtig: 'Ihre Kirche richtet sich nach dem alten julianischen Kalender.', falsch: ['Weil am 6. Dezember Schule ist', 'Weil Nikolaus am 19. Dezember geboren wurde', 'Weil in Serbien der Winter später beginnt'],
+    info: 'Viele orthodoxe Kirchen feiern ihre Feste nach dem julianischen Kalender, der 13 Tage später liegt. Darum ist auch Weihnachten bei ihnen am 7. Januar.' },
+  { frage: 'Wen lädt Milenas Familie zur Slava ein?', richtig: 'Orthodoxe, andere christliche und auch nicht religiöse Freunde', falsch: ['Nur orthodoxe Christen', 'Nur den Priester', 'Niemanden, es ist ein stilles Fest'],
+    info: 'Ein Fest kann man auch mit Menschen feiern, die einer anderen oder gar keiner Kirche angehören.' }
+];
+function bilderstreit() {
+  const teil2 = el('div'), teil3 = el('div');
+  let offenM = MILENA_FRAGEN.length;
+  fuellen(
+    el('h2', null, 'Der Streit um die Bilder 🖼️'),
+    el('div', { class: 'ikonenreihe' },
+      el('div', { html: IKONE_SVG }),
+      el('section', { class: 'info' },
+        el('h3', null, 'Was ist eine Ikone?'),
+        el('p', null, 'Ikone kommt vom griechischen ', el('i', null, 'eikon'), ' = Bild. Ikonen zeigen Jesus Christus, Maria oder Heilige, meist vor goldenem Hintergrund. Für orthodoxe Christen sind sie nicht einfach schöne Bilder. Sie sind wie ein Fenster zum Himmel: Die dargestellte Person ist darin wirklich gegenwärtig.'),
+        el('p', null, 'Deshalb ehren orthodoxe Christen die Ikonen: Sie küssen sie, verneigen sich davor, zünden Kerzen an, beten vor ihnen und ehren sie mit Weihrauch.'),
+        el('p', null, 'Darüber gab es über Jahrhunderte heftigen Streit, sogar in Byzanz selbst. Im Osten setzte sich durch: Ikonen dürfen verehrt werden. Im Westen sah man das kritischer. Manche warfen den Christen im Osten vor, sie würden Bilder anbeten, also Götzendienst treiben. Dieser Streit war einer der Gründe für die Spaltung 1054.'))),
+    el('h3', null, 'Wer sagt das?'),
+    el('p', null, 'Ordne die Aussagen zu: Wer verteidigt die Ikonen, wer kritisiert sie? Du hast einen Versuch pro Karte.'),
+    ostWest(BILD_KARTEN.map(k => ({ ...k, seite: k.seite === 'pro' ? 'w' : 'o' })), '👍 Für die Ikonen (Osten)', '👎 Gegen die Verehrung (Westen)', () => {
+      teil2.replaceChildren(
+        el('div', { class: 'merke' }, el('h3', null, 'Und du?'),
+          el('p', null, 'Kannst du beide Seiten verstehen? Schreib auf, welche Seite dich mehr überzeugt und warum. Das ist nur für dich, es gibt kein Richtig oder Falsch.'),
+          notiz('notiz-bilder', 'Mich überzeugt mehr …, weil …')),
+        el('section', { class: 'info' },
+          el('h3', null, 'Ikonen heute: Milena erzählt'),
+          el('p', { class: 'erzaehlt' }, '„Ich heiße Milena und bin 13. Meine Eltern kommen aus Serbien, ich bin in Deutschland geboren. Wir sind serbisch-orthodox. Bei uns zu Hause gibt es eine kleine Ecke mit Ikonen, so etwas wie einen Hausaltar. Dort steht auch die Ikone unseres Familienheiligen, des heiligen Nikolaus. Manchmal zünde ich dort eine Kerze an und bete kurz.'),
+          el('p', { class: 'erzaehlt' }, 'Am wichtigsten ist für mich die Gemeinschaft. Unser Familienfest, die Slava, feiern wir am 19. Dezember. Das ist nach dem alten julianischen Kalender der Nikolaustag. Dann kommen ganz viele Gäste: orthodoxe Freunde, katholische und evangelische, und auch Freunde, die gar nicht religiös sind.“'),
+          el('p', { class: 'pz-hilfe' }, 'Milena ist eine ausgedachte Person.')),
+        ...MILENA_FRAGEN.map(f => auswahlFrage(f, () => {
+          if (--offenM === 0) { erledigt(5); teil3.replaceChildren(el('div', { class: 'aktionen' }, weiterKnopf('Weiter zum Heftaufschrieb →'))); }
+        })));
+      teil2.querySelector('.merke').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }),
+    teil2, teil3
+  );
+}
+function notiz(schluessel, platzhalter) {
+  const t = el('textarea', { class: 'antworttext', placeholder: platzhalter, 'aria-label': 'Deine Gedanken' });
+  t.value = speicher.lesen(schluessel, '');
+  t.addEventListener('input', () => speicher.schreiben(schluessel, t.value));
+  return t;
+}
+
+/* ---------- Station 6: Heftaufschrieb ---------- */
 const HEFT = [
   ['Alle christlichen Kirchen haben eine gemeinsame Wurzel: ', { r: 'Jesus Christus', f: ['Martin Luther', 'der Papst', 'Mose'] }, '.'],
-  [{ r: '1054', f: ['1517', '451', '1906'] }, ' trennten sich die orthodoxen Kirchen im Osten und die ', { r: 'römisch-katholische', f: ['evangelische', 'anglikanische'] },
-    ' Kirche im Westen. Grund: Streit um ', { r: 'Macht', f: ['Geld', 'Musik'] }, '. Wer hat in der Kirche das letzte Wort?'],
-  ['1517 begann mit Martin Luther die ', { r: 'Reformation', f: ['Ökumene', 'Revolution'] }, '. Grund: Streit um ', { r: 'Glaubensfragen', f: ['Macht', 'Politik'] },
-    '. Gottes Gnade kann man nicht kaufen. Daraus entstanden die ', { r: 'evangelischen', f: ['orthodoxen', 'katholischen'] }, ' Kirchen.'],
-  ['1534 trennte sich die anglikanische Kirche von Rom. Grund: ', { r: 'Politik', f: ['Glaubensfragen', 'Sprache'] }, '. Der König wollte seinen Willen durchsetzen.'],
-  ['Heute arbeiten viele Kirchen zusammen. Das nennt man ', { r: 'Ökumene', f: ['Reformation', 'Konfession'] }, '.']
+  ['Die drei großen Äste des Kirchenbaums: die orthodoxen Kirchen, die ', { r: 'römisch-katholische', f: ['anglikanische', 'koptische'] }, ' Kirche und die evangelischen Kirchen.'],
+  ['Im Römischen Reich lebten die Christen im Westen (Zentrum: ', { r: 'Rom', f: ['Konstantinopel', 'Jerusalem'] }, ', Sprache: Latein) und im Osten (Zentrum: ',
+    { r: 'Konstantinopel', f: ['Rom', 'Wittenberg'] }, ', Sprache: ', { r: 'Griechisch', f: ['Latein', 'Deutsch'] }, ') immer unterschiedlicher.'],
+  ['Es gab Streit um die ', { r: 'Ikonen', f: ['Kerzen', 'Kirchenlieder'] }, ': Im Osten wurden sie verehrt, im Westen sahen manche darin Götzendienst. Außerdem stritt man um die ',
+    { r: 'Macht', f: ['Sprache', 'Kleidung'] }, ' des Papstes.'],
+  [{ r: '1054', f: ['1517', '451', '1965'] }, ' kam es zum großen Schisma (= ', { r: 'Spaltung', f: ['Versöhnung', 'Reform'] },
+    '). Seitdem gibt es die römisch-katholische Kirche im Westen und die orthodoxen Kirchen im Osten.'],
+  ['1965 wurde der Bann aufgehoben. Heute arbeiten die Kirchen in der ', { r: 'Ökumene', f: ['Reformation', 'Konfession'] }, ' zusammen.']
 ];
 function heftaufschrieb() {
   const luecken = [];
@@ -814,7 +878,7 @@ function heftaufschrieb() {
   const saetze = HEFT.map(teile => el('p', null, '• ', teile.map(t => {
     if (typeof t === 'string') return t;
     const s = el('select', { 'aria-label': 'Lücke ' + (luecken.length + 1) }, el('option', { value: '' }, '… ▾'), mischen([t.r, ...t.f]).map(o => el('option', { value: o }, o)));
-    luecken.push({ s, r: t.r, fehler: 0, ok: false });
+    luecken.push({ s, r: t.r, ok: false });
     s.addEventListener('change', () => s.classList.remove('falsch'));
     return s;
   })));
@@ -824,20 +888,18 @@ function heftaufschrieb() {
   const heftFeld = el('div');
   function pruefen() {
     let gewertet = 0, falsch = 0;
-    luecken.forEach((l, n) => {
+    luecken.forEach(l => {
       if (l.ok || !l.s.value) return;
       gewertet++;
-      if (l.s.value === l.r) {
-        l.ok = true; l.s.classList.add('richtig'); l.s.disabled = true;
-        Belohnung.gutschrift('s4', 'l' + n, Belohnung.punkte(1, l.fehler, false));
-      } else { l.fehler++; falsch++; l.s.classList.add('falsch'); }
+      if (l.s.value === l.r) { l.ok = true; l.s.classList.add('richtig'); l.s.disabled = true; }
+      else { falsch++; l.s.classList.add('falsch'); }
     });
     const offen = luecken.filter(l => !l.ok).length;
     if (!gewertet) { rueck.className = 'rueck nein'; rueck.textContent = 'Wähle zuerst Wörter für die Lücken aus.'; return; }
     if (!offen) { abschluss(false); return; }
     if (falsch) pruefungen++;
     rueck.className = 'rueck ' + (falsch ? 'nein' : 'ok');
-    rueck.textContent = falsch ? `✗ ${falsch} Lücke${falsch > 1 ? 'n sind' : ' ist'} noch falsch (rot). Schau im Kirchenbaum und in Station 4 nach.` : `✓ Bisher alles richtig. Noch ${offen} Lücke${offen > 1 ? 'n' : ''} offen.`;
+    rueck.textContent = falsch ? `✗ ${falsch} Lücke${falsch > 1 ? 'n sind' : ' ist'} noch falsch (rot). Schau im Kirchenbaum und in den Stationen 4 und 5 nach.` : `✓ Bisher alles richtig. Noch ${offen} Lücke${offen > 1 ? 'n' : ''} offen.`;
     if (pruefungen >= 2) loesungKnopf.hidden = false;
   }
   function abschluss(mitLoesung) {
@@ -846,35 +908,35 @@ function heftaufschrieb() {
     pruefKnopf.hidden = true; loesungKnopf.hidden = true;
     rueck.className = 'rueck ok';
     rueck.textContent = mitLoesung ? 'Hier ist die Lösung. Lies sie dir gut durch.' : '✓ Alles richtig! Super!';
-    erledigt(5);
+    erledigt(6);
     heftFeld.replaceChildren(
       el('div', { class: 'heft' },
         el('h3', null, '✍️ Schreibe in dein Heft:'),
-        el('p', null, el('b', null, 'Warum gibt es verschiedene Konfessionen?')),
+        el('p', null, el('b', null, 'Warum gibt es verschiedene Konfessionen? – Das große Schisma 1054')),
         el('p', null, 'Eine Konfession (lat. confessio = Bekenntnis) ist eine christliche Kirche mit eigenem Bekenntnis.'),
         HEFT.map(teile => el('p', null, '• ', teile.map(t => typeof t === 'string' ? t : el('b', null, t.r)))),
-        el('p', null, '🌳 Zeichne dazu einen Baum: Stamm „Jesus Christus“, drei große Äste: orthodox (gelb) – römisch-katholisch (rot) – evangelisch (lila).')),
-      el('div', { class: 'aktionen' }, weiterKnopf('Weiter zum Üben →'))
+        el('p', null, '🌳 Zeichne dazu einen Baum: Stamm „Jesus Christus“, 1054 Teilung in einen gelben Ast (orthodox) und einen roten Ast (römisch-katholisch).')),
+      el('div', { class: 'aktionen' }, weiterKnopf('Weiter: Wahr oder falsch? →'))
     );
   }
   fuellen(
     el('h2', null, 'Heftaufschrieb ✍️'),
-    el('p', null, 'Wähle für jede Lücke das passende Wort. Prüfe am Ende alles auf einmal. Jede Lücke, die beim ersten Mal stimmt, bringt eine Kerze.'),
+    el('p', null, 'Wähle für jede Lücke das passende Wort. Prüfe am Ende alles auf einmal.'),
     bildKnopf(),
-    el('div', { class: 'heft luecken' }, el('h3', null, 'Warum gibt es verschiedene Konfessionen?'), saetze),
+    el('div', { class: 'heft luecken' }, el('h3', null, 'Warum gibt es verschiedene Konfessionen? – Das große Schisma 1054'), saetze),
     el('div', { class: 'aktionen' }, pruefKnopf, loesungKnopf), rueck, heftFeld
   );
 }
 
-/* ---------- Station 5: Wahr oder falsch ---------- */
+/* ---------- Station 7: Wahr oder falsch ---------- */
 const WF = [
   { s: 'Die orthodoxen Kirchen sind durch die Reformation entstanden.', w: false, e: 'Falsch: Die orthodoxen Kirchen trennten sich schon 1054 von Rom, fast 500 Jahre vor der Reformation.' },
-  { s: 'Die Waldenser gab es schon vor der Reformation.', w: true, e: 'Richtig: Die Waldenser entstanden um 1180, also lange vor 1517.' },
-  { s: 'Die anglikanische Kirche entstand, weil sich ein König von Rom trennte.', w: true, e: 'Richtig: König Heinrich VIII. trennte 1534 die Kirche in England von Rom.' },
-  { s: 'Die Pfingstler sind älter als die Methodisten.', w: false, e: 'Falsch: Die Methodisten entstanden um 1730, die Pfingstler erst 1906.' },
-  { s: 'Die Altkatholiken haben sich von der römisch-katholischen Kirche getrennt.', w: true, e: 'Richtig: Sie wachsen auf dem roten Ast und trennten sich 1870 von Rom.' },
-  { s: 'Martin Luther wollte von Anfang an eine neue Kirche gründen.', w: false, e: 'Falsch: Luther wollte die Kirche erneuern (reformieren). Erst als er ausgeschlossen wurde, entstand eine eigene Kirche.' },
-  { s: 'Alle Kirchen im Kirchenbaum berufen sich auf Jesus Christus.', w: true, e: 'Richtig: Er ist der gemeinsame Stamm des Baumes.' }
+  { s: 'Im Osten des Römischen Reiches feierte man Gottesdienst auf Griechisch.', w: true, e: 'Richtig: Im Westen sprach man Latein, im Osten Griechisch.' },
+  { s: 'Für orthodoxe Christen ist eine Ikone nur ein schönes Bild zum Aufhängen.', w: false, e: 'Falsch: In der Ikone ist für sie die dargestellte Person gegenwärtig. Darum verehren sie Ikonen.' },
+  { s: '1054 schlossen sich Gesandte des Papstes und der Patriarch von Konstantinopel gegenseitig aus der Kirche aus.', w: true, e: 'Richtig: Dieser gegenseitige Bann war der Bruch zwischen West- und Ostkirche.' },
+  { s: 'Katholische und orthodoxe Christen glauben an verschiedene Götter.', w: false, e: 'Falsch: Beide glauben an denselben Gott und an Jesus Christus. Sie haben dieselbe Wurzel.' },
+  { s: 'In Deutschland gehören weniger Menschen zu einer orthodoxen Kirche als zur katholischen Kirche.', w: true, e: 'Richtig: etwa 2 Millionen orthodoxe Christen, aber über 23 Millionen Katholiken (2017).' },
+  { s: 'Katholische und orthodoxe Kirche reden bis heute nicht miteinander.', w: false, e: 'Falsch: 1965 wurde der Bann aufgehoben. Heute arbeiten die Kirchen in der Ökumene zusammen.' }
 ];
 function wahrFalsch() {
   let offen = WF.length;
@@ -882,9 +944,7 @@ function wahrFalsch() {
   fuellen(
     el('h2', null, 'Wahr oder falsch? ✔️'),
     el('p', null, 'Entscheide bei jeder Aussage. Du hast nur einen Versuch, also erst überlegen, dann klicken!'),
-    bildKnopf(),
-    mischen(WF).map((a) => {
-      const nr = WF.indexOf(a);
+    mischen(WF).map(a => {
       const rueck = el('p', { class: 'rueck', 'aria-live': 'polite' });
       const knopf = (wert, text) => el('button', { type: 'button', class: 'antwort', onclick: e => {
         const b = e.currentTarget, alle = b.parentNode.querySelectorAll('button');
@@ -892,10 +952,9 @@ function wahrFalsch() {
         const ok = wert === a.w;
         b.classList.add(ok ? 'richtig' : 'falsch');
         if (!ok) alle.forEach(x => { if (x !== b) x.classList.add('richtig'); });
-        Belohnung.gutschrift('s5', 'a' + nr, Belohnung.punkte(1, ok ? 0 : 1, false));
         rueck.className = 'rueck ' + (ok ? 'ok' : 'nein');
         rueck.textContent = (ok ? '✓ ' : '✗ ') + a.e;
-        if (--offen === 0) { erledigt(6); unten.replaceChildren(weiterKnopf()); }
+        if (--offen === 0) { erledigt(7); unten.replaceChildren(weiterKnopf('Weiter: Zum Weiterdenken →')); }
       } }, text);
       return el('div', { class: 'frage' }, el('p', { class: 'text' }, a.s), el('div', { class: 'wf' }, knopf(true, '✔ wahr'), knopf(false, '✘ falsch')), rueck);
     }),
@@ -903,164 +962,29 @@ function wahrFalsch() {
   );
 }
 
-/* ---------- Station 6: Zeitstrahl ---------- */
-const ZEIT = [
-  [['Koptische Kirche', 451, '451'], ['Orthodoxe Kirchen', 1054, '1054'], ['Waldenser', 1180, 'um 1180'], ['Evangelisch-lutherische Kirche', 1517, '1517'], ['Methodisten', 1730, 'um 1730'], ['Pfingstler', 1906, '1906']],
-  [['Armenische Kirche', 505, '505/552'], ['Anglikanische Kirche', 1534, '1534'], ['Baptisten', 1600, 'um 1600'], ['Herrnhuter Brüdergemeinde', 1727, '1727'], ['Adventisten', 1831, '1831'], ['Altkatholiken', 1870, '1870']]
-];
-function zeitstrahl() {
-  let offen = ZEIT.length;
-  const unten = el('div', { class: 'aktionen' });
-  const runde = (liste, r) => {
-    const sortiert = liste.slice().sort((a, b) => a[1] - b[1]);
-    let pos = 0, fehler = 0, loesung = false;
-    const reihe = el('ol', { class: 'zs-reihe' }, el('li', { class: 'leer' }, 'Tippe die älteste Kirche zuerst an …'));
-    const rueck = el('p', { class: 'rueck', 'aria-live': 'polite' });
-    const loesungKnopf = el('button', { type: 'button', hidden: true, onclick: () => { loesung = true; while (pos < sortiert.length) setzen(sortiert[pos]); } }, 'Lösung zeigen');
-    const knoepfe = new Map();
-    function setzen(eintrag) {
-      if (pos === 0) reihe.replaceChildren();
-      reihe.append(el('li', null, el('span', { class: 'jahr' }, eintrag[2]), eintrag[0]));
-      knoepfe.get(eintrag).remove();
-      pos++;
-      if (pos === sortiert.length) {
-        loesungKnopf.hidden = true;
-        Belohnung.gutschrift('s6', 'r' + r, Belohnung.punkte(2, Math.min(fehler, 2), loesung));
-        rueck.className = 'rueck ok';
-        rueck.textContent = loesung ? 'So ist die richtige Reihenfolge.' : fehler ? `✓ Geschafft, mit ${fehler} Fehler${fehler > 1 ? 'n' : ''}.` : '✓ Perfekt, alles richtig!';
-        if (--offen === 0) { erledigt(7); unten.replaceChildren(weiterKnopf()); }
-      }
-    }
-    const vorrat = el('div', { class: 'zs-vorrat' }, mischen(liste).map(e => {
-      const b = el('button', { type: 'button', class: 'antwort' }, e[0]);
-      knoepfe.set(e, b);
-      b.addEventListener('click', () => {
-        if (e === sortiert[pos]) { rueck.textContent = ''; setzen(e); }
-        else {
-          fehler++;
-          b.classList.remove('wackelt'); void b.offsetWidth; b.classList.add('wackelt');
-          rueck.className = 'rueck nein'; rueck.textContent = '✗ Noch nicht. Welche der übrigen Kirchen ist am ältesten? Schau im Kirchenbaum nach.';
-          if (fehler >= 3) loesungKnopf.hidden = false;
-        }
-      });
-      return b;
-    }));
-    return el('div', { class: 'frage' }, el('p', { class: 'text' }, `Runde ${r + 1}: Tippe die Kirchen in der richtigen Reihenfolge an, von der ältesten zur jüngsten.`), vorrat, reihe, el('div', { class: 'aktionen' }, loesungKnopf), rueck);
-  };
+/* ---------- Station 8: Zum Weiterdenken ---------- */
+function weiterdenken() {
   fuellen(
-    el('h2', null, 'Zeitstrahl 📅'),
-    el('p', null, 'Wann ist welche Kirche entstanden? Ohne Fehler gibt es 2 Kerzen pro Runde, mit einem Fehler eine.'),
-    bildKnopf(),
-    ZEIT.map(runde),
-    unten
+    el('h2', null, 'Zum Weiterdenken 💭'),
+    el('p', null, 'Hier gibt es kein Richtig oder Falsch. Schreib deine Gedanken auf. Sie bleiben nur auf diesem Gerät. Vielleicht sprecht ihr in der Klasse darüber.'),
+    el('section', { class: 'info' },
+      el('h3', null, 'Gibt es heute auch noch Götzendienst?'),
+      el('p', null, 'Manche Menschen hängen ihr Herz sehr an Dinge, Stars, Geld oder ihr Handy. Ist das auch eine Art „Anbetung“? Was ist für dich der Unterschied zwischen etwas wertschätzen und etwas anbeten?'),
+      notiz('notiz-goetzen', 'Ich finde …')),
+    el('section', { class: 'info' },
+      el('h3', null, 'Ein Fest mit Menschen anderer Konfessionen'),
+      el('p', null, 'Milena feiert die Slava mit Freunden aus anderen Kirchen und mit Freunden, die keiner Kirche angehören. Wie kann das gehen? Was braucht man dafür?'),
+      notiz('notiz-fest', 'Das geht, wenn …')),
+    el('div', { class: 'merke' },
+      el('h3', null, '🎉 Geschafft!'),
+      el('p', null, 'Du hast den Kirchenbaum zusammengesetzt und weißt jetzt, warum sich 1054 die orthodoxen Kirchen und die römisch-katholische Kirche getrennt haben.'),
+      el('p', null, '🔜 In den nächsten Stunden geht es um den lila Ast: die Reformation.')),
+    el('div', { class: 'aktionen' }, el('button', { type: 'button', onclick: () => gehe(0) }, '↩ Zurück zum Start'))
   );
-}
-
-/* ---------- Station 7: Welcher Ast? ---------- */
-const AESTE = {
-  gelb: ['#f2a516', 'gelber Ast: orthodoxe Kirchen'],
-  rot: ['#e2403b', 'roter Ast: römisch-katholische Kirche'],
-  lila: ['#8e3fb8', 'lila Ast: Kirchen der Reformation (evangelisch)'],
-  weiss: ['#f3ede4', 'weißer Ast: schon früh getrennte Kirchen']
-};
-const AST_KIRCHEN = [['Russisch-orthodoxe Kirche', 'gelb'], ['Griechisch-orthodoxe Kirche', 'gelb'], ['Altkatholiken', 'rot'], ['Reformierte Kirche', 'lila'],
-  ['Baptisten', 'lila'], ['Herrnhuter Brüdergemeinde', 'lila'], ['Koptische Kirche', 'weiss'], ['Armenische Kirche', 'weiss']];
-function welcherAst() {
-  const felder = [];
-  let pruefungen = 0, fertig = false;
-  const zeilen = mischen(AST_KIRCHEN).map(([name, ast]) => {
-    const s = el('select', { 'aria-label': 'Ast für ' + name }, el('option', { value: '' }, 'Ast wählen …'), Object.entries(AESTE).map(([id, [, t]]) => el('option', { value: id }, t)));
-    const nr = AST_KIRCHEN.findIndex(x => x[0] === name);
-    felder.push({ s, ast, nr, fehler: 0, ok: false });
-    s.addEventListener('change', () => s.classList.remove('falsch'));
-    return el('div', { class: 'zeile' }, el('b', null, name), s);
-  });
-  const rueck = el('p', { class: 'rueck', 'aria-live': 'polite' });
-  const unten = el('div', { class: 'aktionen' });
-  const loesungKnopf = el('button', { type: 'button', hidden: true, onclick: () => ende(true) }, 'Lösung zeigen');
-  const pruefKnopf = el('button', { type: 'button', class: 'primary gross', onclick: () => {
-    let gewertet = 0, falsch = 0;
-    felder.forEach(f => {
-      if (f.ok || !f.s.value) return;
-      gewertet++;
-      if (f.s.value === f.ast) { f.ok = true; f.s.classList.add('richtig'); f.s.disabled = true; Belohnung.gutschrift('s7', 'k' + f.nr, Belohnung.punkte(2, f.fehler, false)); }
-      else { f.fehler++; falsch++; f.s.classList.add('falsch'); }
-    });
-    if (!gewertet) { rueck.className = 'rueck nein'; rueck.textContent = 'Wähle zuerst für einige Kirchen einen Ast aus.'; return; }
-    const offen = felder.filter(f => !f.ok).length;
-    if (!offen) { ende(false); return; }
-    if (falsch) pruefungen++;
-    if (pruefungen >= 2) loesungKnopf.hidden = false;
-    rueck.className = 'rueck ' + (falsch ? 'nein' : 'ok');
-    rueck.textContent = falsch ? `✗ ${falsch} Zuordnung${falsch > 1 ? 'en sind' : ' ist'} noch falsch. Such die Kirche im Kirchenbaum: Auf welchem Ast steht sie?` : `✓ Bisher richtig. Noch ${offen} offen.`;
-  } }, 'Alles prüfen');
-  function ende(mitLoesung) {
-    if (fertig) return; fertig = true;
-    felder.forEach(f => { if (!f.ok) { f.s.value = f.ast; f.s.classList.remove('falsch'); f.s.classList.add('richtig'); } f.s.disabled = true; });
-    pruefKnopf.hidden = true; loesungKnopf.hidden = true;
-    rueck.className = 'rueck ok';
-    rueck.textContent = mitLoesung ? 'Hier ist die Lösung.' : '✓ Alles richtig zugeordnet!';
-    erledigt(8);
-    unten.replaceChildren(weiterKnopf());
-  }
-  fuellen(
-    el('h2', null, 'Welcher Ast? 🌳'),
-    el('p', null, 'Ordne jede Kirche dem richtigen Ast im Kirchenbaum zu. Jede richtige Zuordnung beim ersten Prüfen bringt 2 Kerzen.'),
-    bildKnopf(),
-    el('p', null, Object.values(AESTE).map(([farbe, t]) => el('span', { style: 'margin-right:1rem;white-space:nowrap' }, el('span', { class: 'punkt', style: `background:${farbe}` }), t.split(':')[0]))),
-    el('div', { class: 'zuordnen' }, zeilen),
-    el('div', { class: 'aktionen' }, pruefKnopf, loesungKnopf), rueck, unten
-  );
-}
-
-/* ---------- Station 8: Erklär es! ---------- */
-const CHECK = ['Ich habe die gemeinsame Wurzel Jesus Christus genannt.',
-  'Ich habe mindestens zwei Gründe für Trennungen genannt (Macht, Glaubensfragen, Politik).',
-  'Ich habe mindestens ein Beispiel mit Jahreszahl genannt (z. B. 1054 oder 1517).'];
-function erklaeren() {
-  const text = el('textarea', { class: 'antworttext', 'aria-label': 'Deine Erklärung', placeholder: 'Es gibt verschiedene Konfessionen, weil …' });
-  text.value = speicher.lesen('erklaerung', '');
-  text.addEventListener('input', () => speicher.schreiben('erklaerung', text.value));
-  const rueck = el('p', { class: 'rueck', 'aria-live': 'polite' });
-  const vergleich = el('div');
-  const knopf = el('button', { type: 'button', class: 'primary gross', onclick: () => {
-    if (text.value.trim().split(/\s+/).length < 20) { rueck.className = 'rueck nein'; rueck.textContent = 'Schreibe zuerst mindestens 3 Sätze (etwa 20 Wörter).'; return; }
-    rueck.textContent = ''; knopf.hidden = true;
-    const kaesten = CHECK.map(c => el('input', { type: 'checkbox' }));
-    const abholen = el('button', { type: 'button', class: 'primary gross', onclick: () => {
-      const n = kaesten.filter(c => c.checked).length;
-      Belohnung.gutschrift('s8', 'text', n);
-      kaesten.forEach(c => c.disabled = true); abholen.hidden = true;
-      erledigt(9);
-      fertigFeld.replaceChildren(
-        el('p', { class: 'rueck ok' }, n === 3 ? '✓ Sehr gut erklärt! Schreib deine Erklärung auch ins Heft.' : '✓ Danke für deine ehrliche Einschätzung! Ergänze deine Erklärung im Heft mit dem, was noch fehlt.'),
-        el('div', { class: 'merke' }, el('h3', null, '🎉 Du hast den Lernpfad geschafft!'),
-          el('p', null, 'Du weißt jetzt, warum es verschiedene Konfessionen gibt, und du kennst die wichtigsten Äste des Kirchenbaums.')),
-        el('div', { class: 'aktionen' }, el('button', { type: 'button', class: 'primary gross', onclick: () => Belohnung.bilanz() }, '🕯️ Meine Kerzen ansehen')));
-      setTimeout(() => Belohnung.bilanz(), 600);
-    } }, 'Kerzen abholen');
-    const fertigFeld = el('div');
-    vergleich.replaceChildren(
-      el('div', { class: 'heft' }, el('h3', null, 'Musterlösung'),
-        el('p', null, 'Alle christlichen Kirchen gehen auf Jesus Christus zurück, wie die Äste eines Baumes auf einen Stamm. Im Lauf der Geschichte haben sich Christen aber gestritten und getrennt. 1054 trennten sich die orthodoxe Kirche im Osten und die römisch-katholische Kirche im Westen, weil sie sich nicht einigen konnten, wer in der Kirche das letzte Wort hat (Streit um Macht). 1517 begann mit Martin Luther die Reformation, weil er den Ablasshandel kritisierte (Streit um Glaubensfragen). So entstanden die evangelischen Kirchen. 1534 trennte sich die Kirche in England aus politischen Gründen von Rom. Später entstanden viele weitere Kirchen, weil Christen die Bibel unterschiedlich verstanden. Heute arbeiten viele Kirchen in der Ökumene zusammen.')),
-      el('div', { class: 'merke check' }, el('h3', null, 'Vergleiche ehrlich: Was hast du auch geschrieben?'),
-        CHECK.map((c, i) => el('label', null, kaesten[i], c)),
-        el('p', { class: 'pz-hilfe' }, 'Für jeden Haken gibt es eine Kerze.')),
-      el('div', { class: 'aktionen' }, abholen), fertigFeld);
-  } }, 'Mit der Musterlösung vergleichen');
-  fuellen(
-    el('h2', null, 'Erklär es! 💬'),
-    el('p', null, el('b', null, 'Warum gibt es verschiedene Konfessionen? '), 'Erkläre es in 3 bis 5 Sätzen so, dass es auch jemand versteht, der den Kirchenbaum nicht kennt. Nenne mindestens ein Beispiel mit Jahreszahl.'),
-    bildKnopf(),
-    text,
-    el('div', { class: 'aktionen' }, knopf), rueck, vergleich
-  );
+  erledigt(8);
 }
 
 /* ---------- Los ---------- */
-Belohnung.start({ art: 'kerze', name: 'reli7-konfessionen', gruppen: {
-  puzzle: 3, zahlen: ZAHLEN_WELT.length + ZAHLEN_DE.length + 2, s2: BAUM_FRAGEN.length, s3: GRUENDE.length * 2, s4: 9, s5: WF.length, s6: ZEIT.length * 2, s7: AST_KIRCHEN.length * 2, s8: 3
-} });
 gehe(0);
 </script>
 </body>
