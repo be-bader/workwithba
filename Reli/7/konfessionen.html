@@ -191,8 +191,7 @@ const STATIONEN = [
   { titel: '4 · Ost und West', zeigen: schisma },
   { titel: '5 · Streit um Bilder', zeigen: bilderstreit },
   { titel: '6 · Heftaufschrieb ✍️', zeigen: heftaufschrieb },
-  { titel: '7 · Wahr oder falsch?', zeigen: wahrFalsch },
-  { titel: '8 · Weiterdenken 💭', zeigen: weiterdenken }
+  { titel: '7 · Wahr oder falsch?', zeigen: wahrFalsch }
 ];
 let station = 0;
 function navZeigen() {
@@ -232,7 +231,7 @@ function start() {
       el('p', null, '🔍 Station 3: Lies den Kirchenbaum und verschaffe dir einen Überblick.'),
       el('p', null, '⛪ Stationen 4–5: Entdecke, warum sich 1054 die Kirchen im Osten und im Westen getrennt haben.'),
       el('p', null, '✍️ Station 6: Ergänze den Merksatz und schreibe ihn in dein Heft.'),
-      el('p', null, '✔️ Stationen 7–8: Überprüfe dein Wissen und denk weiter.')),
+      el('p', null, '✔️ Station 7: Überprüfe dein Wissen.')),
     el('div', { class: 'aktionen' }, weiterKnopf('Zum Puzzle →'))
   );
 }
@@ -1038,34 +1037,18 @@ function wahrFalsch() {
         if (!ok) alle.forEach(x => { if (x !== b) x.classList.add('richtig'); });
         rueck.className = 'rueck ' + (ok ? 'ok' : 'nein');
         rueck.textContent = (ok ? '✓ ' : '✗ ') + a.e;
-        if (--offen === 0) { erledigt(7); unten.replaceChildren(weiterKnopf('Weiter: Zum Weiterdenken →')); }
+        if (--offen === 0) {
+          erledigt(7);
+          unten.replaceChildren(el('div', { class: 'merke' },
+            el('h3', null, '🎉 Geschafft!'),
+            el('p', null, 'Du hast den Kirchenbaum zusammengesetzt und weißt jetzt, warum sich 1054 die orthodoxen Kirchen und die römisch-katholische Kirche getrennt haben.'),
+            el('p', null, '🔜 In den nächsten Stunden geht es um den lila Ast: die Reformation.')));
+        }
       } }, text);
       return el('div', { class: 'frage' }, el('p', { class: 'text' }, a.s), el('div', { class: 'wf' }, knopf(true, '✔ wahr'), knopf(false, '✘ falsch')), rueck);
     }),
     unten
   );
-}
-
-/* ---------- Station 8: Zum Weiterdenken ---------- */
-function weiterdenken() {
-  fuellen(
-    el('h2', null, 'Zum Weiterdenken 💭'),
-    el('p', null, 'Hier gibt es kein Richtig oder Falsch. Schreib deine Gedanken auf. Sie bleiben nur auf diesem Gerät. Vielleicht sprecht ihr in der Klasse darüber.'),
-    el('section', { class: 'info' },
-      el('h3', null, 'Gibt es heute auch noch Götzendienst?'),
-      el('p', null, 'Manche Menschen hängen ihr Herz sehr an Dinge, Stars, Geld oder ihr Handy. Ist das auch eine Art „Anbetung“? Was ist für dich der Unterschied zwischen etwas wertschätzen und etwas anbeten?'),
-      notiz('notiz-goetzen', 'Ich finde …')),
-    el('section', { class: 'info' },
-      el('h3', null, 'Ein Fest mit Menschen anderer Konfessionen'),
-      el('p', null, 'Milena feiert die Slava mit Freunden aus anderen Kirchen und mit Freunden, die keiner Kirche angehören. Wie kann das gehen? Was braucht man dafür?'),
-      notiz('notiz-fest', 'Das geht, wenn …')),
-    el('div', { class: 'merke' },
-      el('h3', null, '🎉 Geschafft!'),
-      el('p', null, 'Du hast den Kirchenbaum zusammengesetzt und weißt jetzt, warum sich 1054 die orthodoxen Kirchen und die römisch-katholische Kirche getrennt haben.'),
-      el('p', null, '🔜 In den nächsten Stunden geht es um den lila Ast: die Reformation.')),
-    el('div', { class: 'aktionen' }, el('button', { type: 'button', onclick: () => gehe(0) }, '↩ Zurück zum Start'))
-  );
-  erledigt(8);
 }
 
 /* ---------- Los ---------- */
