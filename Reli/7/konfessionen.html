@@ -232,7 +232,7 @@ function start() {
       el('p', null, '🔢 Station 2: Wie viele Menschen gehören zu welcher Kirche und Religion?'),
       el('p', null, '🔍 Station 3: Lies den Kirchenbaum und verschaffe dir einen Überblick.'),
       el('p', null, '⛪ Stationen 4–5: Entdecke, warum sich 1054 die Kirchen im Osten und im Westen getrennt haben.'),
-      el('p', null, '✍️ Station 6: Schreibe mit Hilfe von Leitfragen deinen eigenen Heftaufschrieb.'),
+      el('p', null, '✍️ Station 6: Schreibe deinen eigenen Heftaufschrieb.'),
       el('p', null, '✔️ Station 7: Überprüfe dein Wissen.')),
     el('div', { class: 'aktionen' }, weiterKnopf('Zum Puzzle →'))
   );
@@ -913,26 +913,25 @@ function notiz(schluessel, platzhalter) {
 
 /* ---------- Station 6: Heftaufschrieb (eigener Aufschrieb nach Leitfragen) ---------- */
 const LEITFRAGEN = [
-  'Was ist eine Konfession? Erkläre auch, woher das Wort kommt.',
-  'Was haben alle christlichen Kirchen gemeinsam? Welche drei großen Äste hat der Kirchenbaum?',
-  'Wie war das Römische Reich geteilt? Nenne für den Westen und den Osten jeweils das Zentrum und die Sprache.',
-  'Worüber stritten sich die Christen im Westen und im Osten? Nenne mindestens drei Streitpunkte.',
-  'Was geschah 1054? Erkläre dabei den Fachbegriff „Schisma“.',
-  'Warum verehren orthodoxe Christen Ikonen? Und warum wurde das im Westen kritisiert?',
-  'Wie verstehen sich die katholische und die orthodoxe Kirche heute?'
+  'Erkläre den Stamm und die drei großen Äste des Kirchenbaums.',
+  'Erkläre die Teilung des Römischen Reiches.',
+  'Gib Gründe für die Trennung der Christ*innen im Osten und im Westen an.',
+  'Erkläre in deinem Aufschrieb auch die Begriffe „Konfession“ und „Schisma“.',
+  'Erkläre das Verhältnis von Ost- und Westkirche heute.'
 ];
 function heftaufschrieb() {
   fuellen(
     el('h2', null, 'Heftaufschrieb ✍️'),
-    el('p', null, 'Jetzt schreibst du deinen eigenen Heftaufschrieb. Beantworte die Fragen in ganzen Sätzen in deinem Heft. Nutze dein neues Wissen aus den Stationen 1 bis 5.'),
+    el('p', null, 'Jetzt schreibst du deinen eigenen Heftaufschrieb. Schreibe einen zusammenhängenden Text in ganzen Sätzen in dein Heft. Die Hinweise sagen dir, was darin vorkommen muss. Nutze dein neues Wissen aus den Stationen 1 bis 5.'),
     bildKnopf(),
     el('div', { class: 'heft' },
       el('h3', null, 'Überschrift: Warum gibt es verschiedene Konfessionen? – Das große Schisma 1054'),
+      el('p', null, 'Dein Aufschrieb soll Folgendes enthalten:'),
       el('ol', { class: 'leitfragen' }, LEITFRAGEN.map(f => el('li', null, f)))),
     el('div', { class: 'merke' },
       el('h3', null, 'Tipps'),
-      el('p', null, '📌 Rahme den Fachbegriff „Schisma“ mit seiner Bedeutung farbig ein.'),
-      el('p', null, '🌳 Zeichne einen Baum: Stamm „Jesus Christus“, 1054 Teilung in einen gelben Ast (orthodox) und einen roten Ast (römisch-katholisch).'),
+      el('p', null, '📌 Rahme die Fachbegriffe „Konfession“ und „Schisma“ mit ihrer Bedeutung farbig ein.'),
+      el('p', null, '🌳 Du bekommst den Kirchenbaum ausgedruckt. Klebe ihn in dein Heft und beziehe dich in deinem Text darauf.'),
       el('p', null, '🔍 Wenn du etwas nicht mehr weißt: Geh zurück zu den Stationen 3 bis 5 und lies nach.')),
     el('div', { class: 'aktionen' }, el('button', { type: 'button', class: 'primary gross', onclick: () => { erledigt(6); gehe(7); } }, 'Fertig: Weiter zu Wahr oder falsch? →'))
   );
