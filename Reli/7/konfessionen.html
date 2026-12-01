@@ -31,8 +31,6 @@
     background: light-dark(#fffaf3, #33261a);
   }
   .pz-brett img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  .pz-vorlage { opacity: 0; transition: opacity .3s; filter: grayscale(.4); }
-  .pz.mitvorlage .pz-vorlage { opacity: .25; }
   .pz-ganz { opacity: 0; transition: opacity .8s; }
   .pz.geloest .pz-ganz { opacity: 1; z-index: 5000; }
   .pz-brett .leer-text {
@@ -190,7 +188,7 @@ function bildKnopf() {
 
 /* ---------- Stationen ---------- */
 const STATIONEN = [
-  { titel: 'Start', zeigen: start },
+  { titel: '', zeigen: () => gehe(1) },   // Platzhalter: Einstieg macht die Lehrkraft mündlich
   { titel: '1 · Puzzle 🧩', zeigen: puzzleStation },
   { titel: '2 · Wie viele?', zeigen: zahlen },
   { titel: '3 · Den Baum lesen', zeigen: baumLesen },
@@ -209,7 +207,7 @@ function navZeigen() {
   };
   const idx = STATIONEN.map((_, i) => i);
   document.getElementById('stationen').replaceChildren(
-    el('div', { class: 'phase' }, el('span', { class: 'phase-titel' }, 'Phase 1'), idx.slice(0, PHASE2).map(knopf)),
+    el('div', { class: 'phase' }, el('span', { class: 'phase-titel' }, 'Phase 1'), idx.slice(1, PHASE2).map(knopf)),
     el('div', { class: 'phase' }, el('span', { class: 'phase-titel' }, 'Phase 2' + (speicher.lesen('phase2', false) ? '' : ' 🔒')), idx.slice(PHASE2).map(knopf)));
 }
 /* Pause nach Phase 1 */
@@ -242,29 +240,6 @@ function weiterKnopf(text) {
   return el('button', { type: 'button', class: 'primary gross', onclick: () => gehe(Math.min(station + 1, STATIONEN.length - 1)) }, text || 'Weiter →');
 }
 
-/* ---------- Start ---------- */
-function start() {
-  fuellen(
-    el('h2', null, 'Katholisch, evangelisch, orthodox …'),
-    el('p', null, 'In vielen Städten, auch in Nagold, gibt es katholische und evangelische Kirchen und oft noch weitere christliche Gemeinden. Weltweit gibt es Hunderte christliche Kirchen. Dabei berufen sich alle auf denselben Jesus Christus. ',
-      el('b', null, 'Wie kann das sein?')),
-    el('div', { class: 'merke' },
-      el('h3', null, 'Was ist eine Konfession?'),
-      el('p', null, 'Das Wort kommt vom lateinischen ', el('i', null, 'confessio'), ' = Bekenntnis. Eine Konfession ist eine christliche Kirche mit ihrem eigenen Bekenntnis, also mit ihrer Art zu glauben, zu beten und Gottesdienst zu feiern.')),
-    el('div', { class: 'merke' },
-      el('h3', null, 'So geht es'),
-      el('p', null, el('b', null, 'Phase 1 (allein):')),
-      el('p', null, '🧩 Station 1: Setze den Kirchenbaum als Puzzle zusammen. Er zeigt dir, wie sich die Kirchen im Lauf der Geschichte getrennt haben.'),
-      el('p', null, '🔢 Station 2: Wie viele Menschen gehören zu welcher Kirche und Religion?'),
-      el('p', null, '🔍 Station 3: Lies den Kirchenbaum und verschaffe dir einen Überblick.'),
-      el('p', null, '⏸️ Danach machst du eine Pause. Es geht gemeinsam im Unterricht weiter.'),
-      el('p', null, el('b', null, 'Phase 2 (nach der Pause):')),
-      el('p', null, '⛪ Stationen 4–5: Entdecke, warum sich 1054 die Kirchen im Osten und im Westen getrennt haben.'),
-      el('p', null, '✍️ Station 6: Schreibe deinen eigenen Heftaufschrieb.'),
-      el('p', null, '✔️ Station 7: Überprüfe dein Wissen.')),
-    el('div', { class: 'aktionen' }, weiterKnopf('Zum Puzzle →'))
-  );
-}
 
 /* ================================================================
    Puzzle: wild geschnittene Teile, drehen mit zwei Fingern (Tablet)
@@ -339,21 +314,19 @@ function puzzleStation() {
 function baueDasPuzzle(wurzel) {
   const gespeichert = speicher.lesen('puzzle', null);
   const stufe = 'schwer';
-  let seed, vorlage = false, teile = [], k = 1, lay = LAYOUT.breit, zMax = 10, img = null, fertig = false;
+  let seed, teile = [], k = 1, lay = LAYOUT.breit, zMax = 10, img = null, fertig = false;
   const zeiger = new Map();
   let aktiv = null, griff = null, dreh = null, weg = false;
 
   const stand = el('span', { class: 'pz-stand', 'aria-live': 'polite' });
-  const vorlageKnopf = el('button', { type: 'button', 'aria-pressed': 'false', onclick: vorlageUmschalten }, '👁 Vorlage');
   const mischKnopf = el('button', { type: 'button', onclick: e => nachfragen(e.currentTarget, '🔀 Wirklich neu?', () => neu(stufe)) }, '🔀 Neu mischen');
   const vollKnopf = el('button', { type: 'button', onclick: vollbild }, '⛶ Vollbild');
-  const leiste = el('div', { class: 'pz-leiste' }, vorlageKnopf, mischKnopf, vollKnopf, stand);
+  const leiste = el('div', { class: 'pz-leiste' }, mischKnopf, vollKnopf, stand);
   const hilfe = el('p', { class: 'pz-hilfe', html:
     '💻 <b>Laptop:</b> Teil mit der Maus ziehen. Zum <b>Drehen</b> Maustaste gedrückt halten und <b>D</b> drücken.<br>' +
     '📱 <b>iPad:</b> Teil mit einem Finger ziehen. Zum <b>Drehen</b> zwei Finger auf das Teil legen und drehen.<br>' +
     'Ein Teil rastet ein, wenn es richtig herum an der richtigen Stelle liegt.' });
   const brett = el('div', { class: 'pz-brett' },
-    el('img', { class: 'pz-vorlage', src: BILD, alt: '', draggable: 'false' }),
     el('div', { class: 'leer-text', 'aria-hidden': 'true' }, 'Hier entsteht der Kirchenbaum'),
     el('img', { class: 'pz-ganz', src: BILD, alt: '', draggable: 'false' }));
   const tisch = el('div', { class: 'pz-tisch', role: 'application', 'aria-label': 'Puzzle-Tisch' }, brett);
@@ -396,7 +369,6 @@ function baueDasPuzzle(wurzel) {
     if (weg) return;
     teile.forEach(t => t.el.remove());
     seed = alt ? alt.seed : Math.floor(Math.random() * 2 ** 31);
-    vorlage = alt ? !!alt.vorlage : false;
     fertig = false; aktiv = null; zeiger.clear();
     wurzel.classList.remove('geloest');
     fertigFeld.hidden = true;
@@ -411,26 +383,16 @@ function baueDasPuzzle(wurzel) {
       malen(t); groesse(t); setze(t);
       tisch.appendChild(t.el);
     });
-    vorlageZeigen();
     zaehlen();
     if (!alt) sichern();
     if (teile.every(t => t.fest)) geloest(true);
   }
   function sichern() {
-    speicher.schreiben('puzzle', { stufe, seed, vorlage, teile: teile.map(t => [Math.round(t.x), Math.round(t.y), t.r, t.fest ? 1 : 0, t.z]) });
+    speicher.schreiben('puzzle', { stufe, seed, teile: teile.map(t => [Math.round(t.x), Math.round(t.y), t.r, t.fest ? 1 : 0, t.z]) });
   }
   function zaehlen() {
     const n = teile.filter(t => t.fest).length;
     stand.textContent = `${n} / ${teile.length} Teile`;
-  }
-  function vorlageZeigen() {
-    wurzel.classList.toggle('mitvorlage', vorlage);
-    vorlageKnopf.setAttribute('aria-pressed', String(vorlage));
-    vorlageKnopf.textContent = vorlage ? '👁 Vorlage aus' : '👁 Vorlage';
-  }
-  function vorlageUmschalten() {
-    if (fertig) return;
-    vorlage = !vorlage; vorlageZeigen(); sichern();
   }
 
   /* ---------- Größe: Brett links und Teile rechts (breit) oder Teile darunter (hoch) ---------- */
@@ -731,6 +693,9 @@ function zahlen() {
   };
   fuellen(
     el('h2', null, 'Wie viele gehören dazu? 🔢'),
+    el('div', { class: 'merke' },
+      el('h3', null, 'Info: Was ist eine Konfession?'),
+      el('p', null, 'Das Wort kommt vom lateinischen ', el('i', null, 'confessio'), ' = Bekenntnis. Eine Konfession ist eine christliche Kirche mit ihrem eigenen Bekenntnis, also mit ihrer Art zu glauben, zu beten und Gottesdienst zu feiern. Katholiken, Protestanten, Orthodoxe und Pfingstler gehören zu verschiedenen Konfessionen.')),
     el('p', null, 'Ordne die Zahlen den Gemeinschaften zu: zuerst weltweit, danach für Deutschland. Prüfe jeweils alles auf einmal.'),
     bildKnopf(),
     zahlenTabelle('Teil 1: Christliche Konfessionen weltweit', 'Angaben in Menschen (Anhängerinnen und Anhänger).', ZAHLEN_WELT, 'welt', deutschland),
@@ -960,7 +925,7 @@ function heftaufschrieb() {
       el('h3', null, 'Tipps'),
       el('p', null, '📌 Rahme die Fachbegriffe „Konfession“ und „Schisma“ mit ihrer Bedeutung farbig ein.'),
       el('p', null, '🌳 Du bekommst den Kirchenbaum ausgedruckt. Klebe ihn in dein Heft und beziehe dich in deinem Text darauf.'),
-      el('p', null, '🔍 Wenn du etwas nicht mehr weißt: Geh zurück zu den Stationen 3 bis 5 und lies nach.')),
+      el('p', null, '🔍 Wenn du etwas nicht mehr weißt: Geh zurück zu den Stationen 2 bis 5 und lies nach.')),
     el('div', { class: 'aktionen' }, el('button', { type: 'button', class: 'primary gross', onclick: () => { erledigt(6); gehe(7); } }, 'Fertig: Weiter zu Wahr oder falsch? →'))
   );
 }
@@ -1006,6 +971,6 @@ function wahrFalsch() {
 }
 
 /* ---------- Los ---------- */
-gehe(0);
+gehe(1);
 </script>
 </body>
