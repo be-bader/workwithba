@@ -45,13 +45,13 @@
     var s = document.createElement('style');
     s.id = 'belohnung-stil';
     s.textContent =
-      '.belohnung{position:fixed;left:max(6px,env(safe-area-inset-left));top:max(6px,env(safe-area-inset-top));z-index:50;display:flex;align-items:center;gap:.25rem;' +
+      '.belohnung{position:fixed;left:max(6px,env(safe-area-inset-left));top:max(6px,env(safe-area-inset-top));z-index:1100;display:flex;align-items:center;gap:.25rem;' +
       'padding:.15rem .55rem;border-radius:999px;background:#fff7cc;color:#2c3645;border:1px solid #f2b700;' +
       'box-shadow:0 2px 6px rgb(0 0 0 / .25);font:600 .8rem/1.2 var(--schrift,system-ui);cursor:pointer}' +
       '.belohnung .bz{font-size:1rem}' +
       '.belohnung.hupf{animation:bl-hupf .5s;transform-origin:left center}' +
       '@keyframes bl-hupf{30%{transform:scale(1.18) rotate(-4deg)}60%{transform:scale(.96)}}' +
-      '.bl-plus{position:fixed;left:14px;top:34px;z-index:51;font:700 1.15rem/1 var(--schrift,system-ui);color:#f2b700;' +
+      '.bl-plus{position:fixed;left:14px;top:34px;z-index:1101;font:700 1.15rem/1 var(--schrift,system-ui);color:#f2b700;' +
       'text-shadow:0 1px 2px rgb(0 0 0 / .45);pointer-events:none;animation:bl-flieg 1.1s ease-out forwards}' +
       '@keyframes bl-flieg{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(24px)}}' +
       '.bl-schleier{position:fixed;inset:0;z-index:60;background:rgb(10 14 24 / .6);display:flex;align-items:center;justify-content:center;padding:16px}' +
@@ -113,7 +113,7 @@
         var p = document.createElement('span');
         p.className = 'bl-plus'; p.setAttribute('aria-hidden', 'true');
         p.textContent = '+' + neu + ' ' + t.zeichen;
-        document.body.appendChild(p);
+        (badge.parentNode || document.body).appendChild(p);
         setTimeout(function () { p.remove(); }, 1200);
       }
       return neu;
@@ -157,6 +157,8 @@
         '</div>';
       return d;
     },
+    // Zähler in ein anderes Element hängen (z. B. ins Spielfeld im Vollbild, damit er sichtbar bleibt)
+    verankern: function (el) { if (badge && el && badge.parentNode !== el) el.appendChild(badge); },
     loeschen: function () { daten = {}; speichern(); malen(); }
   };
   window.Belohnung = B;

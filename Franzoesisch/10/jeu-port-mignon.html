@@ -385,7 +385,7 @@ function ouvrirQuete(q) {
 }
 function punkteZeile(q) {
   const max = q.taches.reduce((n, t) => n + t.et, 0), faites = q.taches.filter((_, k) => etat.fait[tid(q, k)]).length;
-  document.getElementById('qfPunkte').textContent = 'Thème : ' + q.theme + ' · tâche ' + Math.min(faites + 1, q.taches.length) + ' / ' + q.taches.length + ' · jusqu’à ' + max + ' 🥖';
+  document.getElementById('qfPunkte').textContent = 'Tâche ' + Math.min(faites + 1, q.taches.length) + ' / ' + q.taches.length + ' · jusqu’à ' + max + ' 🥖 · tu as ' + Belohnung.stand().hat + ' / ' + Belohnung.stand().max + ' 🥖';
 }
 function montrerTache(q, k) {
   punkteZeile(q);
@@ -405,6 +405,7 @@ function montrerTache(q, k) {
     fini = true; etat.fait[tid(q, k)] = true; sauver();
     const p = Belohnung.punkte(t.et, fehler, solution);
     Belohnung.gutschrift(q.id, tid(q, k), p);
+    punkteZeile(q);
     verifier.hidden = true; solK.hidden = true; indiceK.disabled = true; suite.hidden = false; suite.focus();
     return p;
   };
@@ -1114,17 +1115,17 @@ document.getElementById('jouer').onclick = () => {
 /* Vollbild: echtes Vollbild, wo möglich; sonst (z. B. iPhone) füllt das Spielfeld per CSS den Bildschirm */
 const spielfeld = document.getElementById('spielfeld');
 function pleinAn() {
-  spielfeld.classList.add('plein'); document.documentElement.style.overflow = 'hidden';
+  spielfeld.classList.add('plein'); document.documentElement.style.overflow = 'hidden'; Belohnung.verankern(spielfeld);
   if (spielfeld.requestFullscreen && !document.fullscreenElement) spielfeld.requestFullscreen().catch(() => {});
   else if (spielfeld.webkitRequestFullscreen) { try { spielfeld.webkitRequestFullscreen(); } catch (e) {} }
   try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {}
   cadre.focus({ preventScroll: true });
 }
 function quitterPlein() {
-  spielfeld.classList.remove('plein'); document.documentElement.style.overflow = '';
+  spielfeld.classList.remove('plein'); document.documentElement.style.overflow = ''; Belohnung.verankern(document.body);
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
 }
-document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) { spielfeld.classList.remove('plein'); document.documentElement.style.overflow = ''; } });
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) { spielfeld.classList.remove('plein'); document.documentElement.style.overflow = ''; Belohnung.verankern(document.body); } });
 document.getElementById('plein').onclick = () => spielfeld.classList.contains('plein') ? quitterPlein() : pleinAn();
 document.getElementById('quitterPlein').onclick = quitterPlein;
 document.getElementById('recommencer').onclick = () => {
