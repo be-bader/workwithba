@@ -1,7 +1,7 @@
-// Belohnungen sammeln: Baguettes (Français) bzw. Brezeln (VKL).
+// Belohnungen sammeln: Baguettes (Français), Brezeln (VKL) bzw. Kerzen (Reli).
 // Einbinden im <head>: <script src="/brand/belohnung.js"></script> (ohne defer, vor dem Seitenskript).
 //
-// Belohnung.start({ art: 'baguette' | 'brezel', name: 'eindeutiger-name', gruppen: { stationId: maxPunkte, … } })
+// Belohnung.start({ art: 'baguette' | 'brezel' | 'kerze', name: 'eindeutiger-name', gruppen: { stationId: maxPunkte, … } })
 // Belohnung.punkte(wert, fehler, loesungGesehen)  → Punkte für eine Aufgabe:
 //     erster Versuch richtig = wert · nach einem Fehler = halber Wert (abgerundet) · sonst bzw. mit Lösung = 0
 // Belohnung.gutschrift(gruppe, schluessel, punkte) → bestes Ergebnis je Aufgabe wird gespeichert;
@@ -23,7 +23,13 @@
       ansporn: function (m, h) { return 'In diesem Lernpfad kannst du bis zu <b>' + m + ' Brezeln</b> sammeln! ' + (h ? 'Du hast schon ' + h + '. ' : '') + 'Je schwerer die Aufgabe (★, ★★, ★★★), desto mehr Brezeln gibt es.'; },
       lob: ['Weiter so – jede Brezel zählt! 💪', 'Gut gemacht! 👍', 'Super, eine ganze Bäckerei! 🎉', 'Perfekt! Alle Brezeln gesammelt! 👑'],
       regel: 'Beim ersten Versuch richtig: alle Brezeln. Nach einem Fehler: die Hälfte. Mit Lösung: keine.',
-      zu: 'Schließen', etikett: 'Gesammelte Brezeln' }
+      zu: 'Schließen', etikett: 'Gesammelte Brezeln' },
+    kerze: { zeichen: '🕯️', eins: 'Kerze', viele: 'Kerzen', lang: 'de',
+      titel: function (h, m) { return 'Du hast ' + h + ' von ' + m + ' Kerzen angezündet!'; },
+      ansporn: function (m, h) { return 'In diesem Lernpfad kannst du bis zu <b>' + m + ' Kerzen</b> anzünden! ' + (h ? 'Du hast schon ' + h + '. ' : '') + 'Je schwerer die Aufgabe (★, ★★, ★★★), desto mehr Kerzen gibt es.'; },
+      lob: ['Weiter so – jede Kerze zählt! 💪', 'Gut gemacht! 👍', 'Super, das leuchtet! ✨', 'Perfekt! Alle Kerzen brennen! 🌟'],
+      regel: 'Beim ersten Versuch richtig: alle Kerzen. Nach einem Fehler: die Hälfte. Mit Lösung: keine.',
+      zu: 'Schließen', etikett: 'Angezündete Kerzen' }
   };
   var cfg = null, daten = {}, t = TEXT.baguette, badge = null, zahl = null;
 

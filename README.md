@@ -7,23 +7,24 @@ Regeln für neue Lernpfade: `CLAUDE.md`.
 ## Struktur
 
 ```
-index.html          Startseite: zwei große Kategorien (RUBRIKEN: VKL, Französisch), darunter aus KURSE Klassen, Themen, Kacheln und Suche
+index.html          Startseite: drei große Kategorien (RUBRIKEN: VKL, Französisch, Reli), darunter aus KURSE Klassen, Themen, Kacheln und Suche
 impressum.html      Impressum und Datenschutz (Link im Fuß jeder Seite)
 404.html            Fehlerseite
 brand/brand.css     gemeinsames Design (Trikolore: Bleu #000091, Weiß, Rouge #E1000F; hell/dunkel)
 brand/theme.js      Hell/Dunkel-Umschaltung (nur im Browser gespeichert)
 brand/vkl.js        VKL-Bausteine: Vorlesen (Sprachausgabe des Geräts), Mischen, Quiz-Ablauf, Speicher
 brand/vkl.css       VKL-Design: Farbwelt Magenta–Rot–Orange, große Knöpfe, Bildkarten, Lesehilfen
+brand/reli.css      Reli-Design: Farbwelt Orange–Gold, Stationen, Auswahlfragen, Merke- und Heftkästen
 brand/lernpfad.css  Design für Lernpfade im Sprechblasen-Look der Startseite (français in Blau; Navigation, Merksatz, Übungen)
 brand/sprechblasen.js  Hintergrund-Sprechblasen und handgezeichnete Umrisse („kritzeln“) für Startseite und Lernpfade
 tools/lernpfad_anpassen.py  passt neue Atelier-Lernpfade an (Design, QR-Code, Impressum im Fuß)
 brand/qr.js         QR-Code oben rechts auf jeder Seite (führt auf die Seite unter workwithba.party)
-brand/belohnung.js  Baguettes (Français) bzw. Brezeln (VKL) sammeln: Zähler, Wertung, Abschlusskarte
+brand/belohnung.js  Baguettes (Français), Brezeln (VKL) bzw. Kerzen (Reli) sammeln: Zähler, Wertung, Abschlusskarte
 brand/fonts/       workwithba Hand (dünnere Patrick Hand) und Comic Relief (OFL, selbst gehostet) – Handschrift für Überschriften (auf Apple-Geräten Noteworthy)
 wrangler.jsonc      Cloudflare-Worker „workwithba“ (nur statische Dateien, kein Build)
 .assetsignore       interne Dateien, die nicht ausgeliefert werden
 Franzoesisch6/      Lernpfade Französisch Klasse 6 (je eine HTML-Datei)
-Reli/7/            Lernpfade Religion Klasse 7 (noch leer)
+Reli/7/             Religion Klasse 7: konfessionen.html (Warum gibt es verschiedene Konfessionen? – Kirchenbaum-Puzzle), kirchenbaum.jpg (Bild dazu)
 Franzoesisch/       Lernpfade Französisch, nach Stufe:
   KS1-2/            Kursstufe 1–2: objektpronomen.html (Les pronoms compléments, en et y), relativpronomen.html (Les pronoms relatifs)
   10/               Klasse 10: objektpronomen.html (Les pronoms compléments, en et y), relativpronomen.html (Les pronoms relatifs), subjonctif-formes.html (Subjonctif: Bildung, Wiederholung), subjonctif-indicatif.html (Subjonctif oder Indicatif, B1), jeu-port-mignon.html (Pixel-Spiel zur Wiederholung: Hauptquest + 2 Nebenquests)
