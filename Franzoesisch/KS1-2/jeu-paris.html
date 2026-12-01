@@ -40,6 +40,11 @@
   .pave button { width: 52px; height: 52px; padding: 0; font-size: 1.3rem; border-radius: 12px; touch-action: none; }
   .pave .a { width: 76px; height: 76px; border-radius: 50%; font-weight: 700; font-size: 1.4rem; }
   @media (pointer: coarse), (max-width: 760px) { .pave { display: flex; } }
+  body.tactile .pave { display: flex; }
+  .pave button { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  .tactile-seul, .quete-plein { display: none; }
+  body.tactile .tactile-seul { display: inline; }
+  body.tactile .clavier-seul { display: none; }
   .commandes { font-size: .9rem; color: var(--leise); margin: 8px 0 0; }
   .bulle .fermer-bulle { position: absolute; top: -12px; right: -8px; width: 30px; height: 30px; padding: 0; border-radius: 50%;
     background: #2c3645; color: #ffd600; border: 2px solid #f2b700; font-size: .95rem; line-height: 1; }
@@ -58,6 +63,26 @@
   #spielfeld.plein .pave button { background: rgb(255 255 255 / .32); color: #fff; border: 2px solid rgb(255 255 255 / .7); backdrop-filter: blur(2px); }
   #spielfeld.plein .pave .a { background: rgb(242 183 0 / .75); color: #2c3645; }
   @media (pointer: coarse) { #spielfeld.plein .pave { display: flex; } }
+  body.tactile #spielfeld.plein .pave { display: flex; }
+  /* Handy quer: Sprechblase oben, damit Steuerkreuz und A-Knopf unten nichts verdecken */
+  @media (orientation: landscape) {
+    body.tactile #spielfeld.plein .bulle { top: 44px; bottom: auto; left: 14%; right: 14%; }
+    body.tactile #spielfeld.plein .pave button { width: 48px; height: 48px; }
+    body.tactile #spielfeld.plein .pave .croix { grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(3, 48px); }
+    body.tactile #spielfeld.plein .pave .a { width: 72px; height: 72px; }
+  }
+  /* Handy hoch: oben die Quête, dann das Spiel, darunter Platz für die Sprechblase, unten die Steuerung */
+  @media (orientation: portrait) {
+    body.tactile #spielfeld.plein { flex-direction: column; justify-content: flex-start; padding-top: max(56px, env(safe-area-inset-top)); }
+    body.tactile #spielfeld.plein .quete-plein { display: block; margin: 0 0 10px; padding: 0 14px; color: #e3e8f2; font-size: .95rem; line-height: 1.35; width: 100%; }
+    body.tactile #spielfeld.plein .quete-plein b { color: #ffd600; }
+    body.tactile #spielfeld.plein .jeu-cadre { overflow: visible; margin-bottom: 150px; }
+    body.tactile #spielfeld.plein .bulle { top: calc(100% + 12px); bottom: auto; left: 10px; right: 10px; font-size: 1rem; }
+    body.tactile #spielfeld.plein .pave { position: static; margin: auto 0 max(18px, env(safe-area-inset-bottom)); padding: 0 22px; width: 100%; }
+    body.tactile #spielfeld.plein .pave button { width: 64px; height: 64px; font-size: 1.5rem; }
+    body.tactile #spielfeld.plein .pave .croix { grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(3, 64px); }
+    body.tactile #spielfeld.plein .pave .a { width: 96px; height: 96px; font-size: 1.8rem; }
+  }
 
   /* Quêtes */
   dialog.quete-fenetre { width: min(720px, calc(100% - 20px)); max-height: calc(100dvh - 30px); padding: 0; border: 2px solid var(--rand); border-radius: 22px;
@@ -133,12 +158,13 @@
     </div>
     <div id="spielfeld">
     <button type="button" class="quitter" id="quitterPlein" aria-label="Quitter le plein écran">✕</button>
+    <p class="quete-plein" id="quetePlein" aria-hidden="true"></p>
     <div class="jeu-cadre" id="cadre" tabindex="0" aria-label="Jeu : utilise les flèches pour marcher et Espace pour parler">
       <canvas id="cv" width="320" height="180"></canvas>
-      <div class="bulle" id="bulle" hidden><button type="button" class="fermer-bulle" id="fermerBulle" aria-label="Terminer la conversation" title="Terminer la conversation (Échap)">✕</button><span class="qui"></span><span class="txt"></span><span class="suite">▼ Espace / toucher</span></div>
+      <div class="bulle" id="bulle" hidden><button type="button" class="fermer-bulle" id="fermerBulle" aria-label="Terminer la conversation" title="Terminer la conversation (Échap)">✕</button><span class="qui"></span><span class="txt"></span><span class="suite"><span class="clavier-seul">▼ Espace / toucher</span><span class="tactile-seul">▼ A / toucher</span></span></div>
       <div class="ecran" id="titre">
         <h2>Où est Praline ? Enquête à Paris</h2>
-        <p>Marcher : flèches ou WASD · Parler / continuer : Espace, E ou le bouton A</p>
+        <p><span class="clavier-seul">Marcher : flèches ou WASD · Parler / continuer : Espace, E ou le bouton A</span><span class="tactile-seul">Marcher : la croix · Parler / continuer : le bouton A · Le jeu s’ouvre en plein écran.</span></p>
         <form id="verrou" hidden>
           <p>🔒 Ce jeu est protégé par un mot de passe. Ton prof te le donne.</p>
           <p><label for="mdp">Mot de passe :</label> <input id="mdp" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" style="font:inherit;padding:6px 10px;border-radius:10px;border:1px solid #f2b700;max-width:12rem">
@@ -157,7 +183,7 @@
       <button type="button" class="a primary" id="boutonA" aria-label="Parler">A</button>
     </div>
     </div>
-    <p class="commandes">Marcher : flèches ou WASD · Pour parler, va vers une personne (ou Espace / E) · Continuer : Espace · Terminer la conversation : ✕ ou Échap · Sur la tablette et le portable : la croix et le bouton A (aussi en plein écran).</p>
+    <p class="commandes"><span class="clavier-seul">Marcher : flèches ou WASD · Pour parler, va vers une personne (ou Espace / E) · Continuer : Espace · Terminer la conversation : ✕ ou Échap · Sur la tablette et le portable : la croix et le bouton A (aussi en plein écran).</span><span class="tactile-seul">📱 Marcher : la croix · Pour parler, marche vers une personne ou appuie sur <b>A</b> · Continuer : <b>A</b> ou touche la bulle · Terminer la conversation : ✕ · Pour jouer en grand : <b>⛶ Plein écran</b> (en hauteur ou tourne ton portable).</span></p>
 
     <details class="aide-memoire" lang="de">
       <summary lang="fr">Aide-mémoire (en allemand)</summary>
@@ -1165,6 +1191,7 @@ function texteQuete(n) {
 function majQuete() {
   const n = prochaine(), sec = QUETES.filter(q => !q.principale && disponible(q) && !queteFinie(q)).length;
   document.getElementById('quete').innerHTML = 'Quête : <b>' + texteQuete(n) + '</b>' + (sec ? ' · ' + sec + ' quête(s) secondaire(s) <span aria-hidden="true">?</span>' : '');
+  document.getElementById('quetePlein').innerHTML = '🧭 <b>' + texteQuete(n) + '</b>';
 }
 function finale() {
   finaleAn = 1; majQuete();
@@ -1173,6 +1200,10 @@ function finale() {
 }
 
 /* Steuerung */
+/* Touch-Geräte erkennen: dann Steuerkreuz und A-Knopf immer zeigen und Hilfetexte für Touch */
+const tactile = () => document.body.classList.contains('tactile');
+if (matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0 || 'ontouchstart' in window) document.body.classList.add('tactile');
+window.addEventListener('touchstart', () => document.body.classList.add('tactile'), { once: true, passive: true });
 const cadre = document.getElementById('cadre');
 const KEYS = { ArrowUp: 'haut', KeyW: 'haut', ArrowDown: 'bas', KeyS: 'bas', ArrowLeft: 'gauche', KeyA: 'gauche', ArrowRight: 'droite', KeyD: 'droite' };
 document.addEventListener('keydown', e => {
@@ -1250,6 +1281,7 @@ verrouiller();
 document.getElementById('jouer').onclick = () => {
   if (!ouvert || !compris) return;
   actif = true; document.getElementById('titre').hidden = true; cadre.focus();
+  if (tactile() && Math.min(innerWidth, innerHeight) < 600) pleinAn();   // Handy: gleich groß spielen
   if (!queteFinie(Q('concierge')) && !etat.vu) { etat.vu = 1; sauver(); dialogue('Robin', ['Oh non ! J’ai lâché la laisse et Praline a couru après un pigeon … 😱', 'Camille et ses parents rentrent ce soir. Il faut absolument que je retrouve leur chienne !', 'Madame Rousseau, la concierge, est devant l’immeuble. Je vais lui demander.']); }
 };
 /* Vollbild: echtes Vollbild, wo möglich; sonst (z. B. iPhone) füllt das Spielfeld per CSS den Bildschirm */
