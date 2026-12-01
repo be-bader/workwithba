@@ -121,7 +121,7 @@
     <p>Tu es <b>Robin</b> et tu passes une semaine d’échange chez la famille Martin, à Paris. Ce matin, tu promènes <b>Praline</b>, la petite chienne de ta correspondante Camille … et tu lâches la laisse ! Praline court après un pigeon et disparaît. 😱</p>
     <p><b>Ta mission :</b> retrouve Praline avant le retour de Camille ce soir. Toutes les personnes du quartier l’ont vue passer. Elles t’aident, mais chacune te pose des questions sur <b>un temps</b> :</p>
     <p>Madame Rousseau, la concierge (imparfait) · Karim, le serveur (passé composé) · Madame Lemoine, la boulangère (passé composé ou imparfait) · Chloé, la peintre (conditionnel et phrases avec si) · Malik, le musicien du métro (gérondif) · M. Lefèvre, le bouquiniste (futur simple) · Madame Diallo, la guide (subjonctif).</p>
-    <p>Pour parler, marche vers une personne. Il y a aussi deux <b>quêtes secondaires</b> : cherche les personnages avec un <b>?</b> jaune. Et quand tu auras retrouvé Praline … elle te réserve peut-être une petite surprise. 😉</p>
+    <p>Pour parler, marche vers une personne. Il y a aussi deux <b>quêtes secondaires</b> : cherche les personnages avec un <b>?</b> jaune. Et quand tu auras retrouvé Praline … elle te réserve peut-être une petite surprise. 😉 Quelque part dans Paris se cache aussi un petit chat. Tu le trouveras ?</p>
     <div id="ansporn"></div>
     </div>
     <div class="hud" aria-live="polite">
@@ -400,7 +400,7 @@ const disponible = q => q.principale ? PRINC.indexOf(q) === 0 || queteFinie(PRIN
 const prochaine = () => PRINC.find(q => !queteFinie(q));
 
 Belohnung.start({ art: 'croissant', name: 'fr-ks-jeu-paris',
-  gruppen: Object.assign(Object.fromEntries(QUETES.map(q => [q.id, q.taches.reduce((n, t) => n + t.et, 0)])), { bonus: 1 }) });   // bonus: Praline im Brunnen
+  gruppen: Object.assign(Object.fromEntries(QUETES.map(q => [q.id, q.taches.reduce((n, t) => n + t.et, 0)])), { bonus: 2 }) });   // bonus: Praline im Brunnen, Katze Minette gefunden
 document.getElementById('ansporn').append(Belohnung.hinweis());
 
 const norm = s => s.normalize('NFC').toLowerCase().trim().replace(/ç/g, 'c').replace(/[’‘`´ʼʹ′]/g, "'")
@@ -681,7 +681,9 @@ const PNJ = [
   { id: 'diallo', nom: 'Madame Diallo', look: 'diallo', ou: () => [27, 25] },
   { id: 'henri', nom: 'Papi Henri', look: 'henri', ou: () => [12, 13] },
   { id: 'lina', nom: 'Lina', look: 'lina', ou: () => [24, 24] },
-  { id: 'touriste', nom: 'Un touriste', look: 'touriste', ou: () => [35, 7], parle: () => ['Excuse me … euh, pardon ! Où est la tour Eiffel ?', 'Ah, tout en bas, de l’autre côté de la Seine ? Merci beaucoup ! 🗺️'] },
+  { id: 'touriste', nom: 'Un touriste', look: 'touriste', ou: () => [35, 7], parle: () => ['Excuse me … euh, pardon ! Où est la tour Eiffel ?', 'Ah, tout en bas, de l’autre côté de la Seine ? Merci beaucoup ! 🗺️', 'Oh, et là-bas, tout en bas à gauche, il y avait un petit chat roux tout seul … 🐱'] },
+  // Katze Minette: versteckt am anderen Seine-Ufer; nach dem Ansprechen läuft sie mit
+  { id: 'minette', nom: 'Minette', chat: true, ou: () => etat.chat ? null : [2, 28] },
   { id: 'pigeon', nom: 'Un pigeon', pigeon: true, ou: () => [4, 11], parle: () => ['Rrrou, rrrou ! 🐦', '(C’est sûrement le pigeon que Praline a poursuivi ce matin. Il a l’air très fier de lui.)'] },
   // Praline: erscheint nach der letzten Hauptquest unter dem Turm; nach dem Streicheln läuft sie mit
   { id: 'praline', nom: 'Praline', chien: true, ou: () => queteFinie(Q('tour')) && !etat.chien ? [31, 27] : null }
@@ -705,6 +707,8 @@ let contact = null;
 const spur = [];
 const chienSuit = () => !!etat.chien;
 function posChien() { return spur.length > 14 ? spur[spur.length - 15] : [moi.x - (moi.dir === 'gauche' ? -14 : 14), moi.y + 4, moi.dir]; }
+const chatSuit = () => !!etat.chat;
+function posChat() { const n = chienSuit() ? 29 : 15; return spur.length > n ? spur[spur.length - n - 1] : [moi.x - (moi.dir === 'gauche' ? -(chienSuit() ? 26 : 14) : (chienSuit() ? 26 : 14)), moi.y + 5, moi.dir]; }
 function bloque(px, py) {
   // Fußbereich 10 × 6 px
   const pts = [[px + 1, py + 10], [px + 10, py + 10], [px + 1, py + 15], [px + 10, py + 15]];
@@ -983,6 +987,18 @@ function chien(px, py, dir, pas) {
   R(X(10, 1), py + 1, 1, 1, '#2c3645'); R(X(9, 3), py + 5, 3, 1, '#e1000f');
   R(X(-1, 2), py + 2 + w, 2, 2, '#e3cba3'); R(X(-2, 2), py + w * 2, 2, 2, '#f0dcb8');
 }
+function chat(px, py, dir, pas) {
+  // Minette: kleine rote Tigerkatze
+  const b = (temps >> 4) % 2, lauf = pas ? Math.floor(pas / 11) % 2 : 0, g = dir === 'gauche';
+  const X = (x, wd) => g ? px + 13 - x - wd : px + x;
+  R(px + 1, py + 13, 13, 2, 'rgb(0 0 0 / .2)');
+  R(X(2, 9), py + 7, 9, 5, '#e8913a'); R(X(3, 1), py + 7, 1, 5, '#c46f22'); R(X(6, 1), py + 7, 1, 5, '#c46f22'); R(X(3, 6), py + 10, 6, 2, '#f6d7b0');
+  R(X(3, 2), py + 12, 2, 2 - lauf, '#e8913a'); R(X(8, 2), py + 12, 2, 1 + lauf, '#e8913a');
+  R(X(8, 6), py + 3, 6, 6, '#e8913a'); R(X(8, 2), py + 1, 2, 2, '#e8913a'); R(X(12, 2), py + 1, 2, 2, '#e8913a'); R(X(9, 1), py + 2, 1, 1, '#ff8fb3'); R(X(12, 1), py + 2, 1, 1, '#ff8fb3');
+  R(X(9, 1), py + 5, 1, 1, '#2c3645'); R(X(12, 1), py + 5, 1, 1, '#2c3645'); R(X(10, 2), py + 6, 2, 1, '#ff8fb3'); R(X(10, 2), py + 7, 2, 1, '#f6d7b0');
+  R(X(14, 2), py + 6, 2, 1, '#ffffff'); R(X(6, 2), py + 6, 2, 1, '#ffffff');
+  R(X(0, 2), py + 4 - b, 2, 6, '#e8913a'); R(X(-1, 2), py + 3 - b, 2, 2, '#c46f22');
+}
 function pigeon(px, py) {
   const b = (temps >> 4) % 2;
   R(px + 3, py + 13, 9, 2, 'rgb(0 0 0 / .18)');
@@ -1013,12 +1029,15 @@ function dessiner() {
   liste.push({ moi: true, x: moi.x, y: moi.y });
   liste.push({ tour: true, x: 0, y: TOUR.y * TS - 18 });
   if (chienSuit()) { const f = posChien(); liste.push({ chienSuit: true, x: f[0], y: f[1] + 4, dir: f[2] }); }
+  if (chatSuit()) { const f = posChat(); liste.push({ chatSuit: true, x: f[0], y: f[1] + 3, dir: f[2] }); }
   liste.sort((a, b) => a.y - b.y).forEach(o => {
     if (o.tour) { tourEiffel(ox, oy); return; }
     const px = Math.round(o.x - ox), py = Math.round(o.y - oy);
     if (o.moi) { personne(px, py, LOOK.moi, moi.dir, moi.pas); return; }
     if (o.chienSuit) { if (baignade) chienBassin(ox, oy); else chien(px, py, o.dir, moi.pas); return; }
+    if (o.chatSuit) { chat(px - 1, py, o.dir, moi.pas); return; }
     if (o.p.chien) { chien(px, py + 4, 'bas', 0); marqueur(px, py, '!', '#2350c8'); return; }
+    if (o.p.chat) { chat(px - 2, py + 2, 'gauche', 0); return; }
     if (o.p.pigeon) { pigeon(px - 2, py); return; }
     personne(px, py, LOOK[o.p.look], 'bas', 0);
     const q = queteDe(o.p.id);
@@ -1055,6 +1074,7 @@ function interagir() {
   let best = null, bd = 22;
   PNJ.forEach(p => { const o = p.ou(); if (!o) return; const d = Math.hypot(o[0] * TS + 8 - px, o[1] * TS + 10 - py); if (d < bd) { bd = d; best = p; } });
   if (!best && chienSuit()) { const f = posChien(); if (Math.hypot(f[0] + 6 - cx0, f[1] + 12 - cy0) < 22) best = PNJ.find(p => p.id === 'praline'); }
+  if (!best && chatSuit()) { const f = posChat(); if (Math.hypot(f[0] + 6 - cx0, f[1] + 12 - cy0) < 22) best = PNJ.find(p => p.id === 'minette'); }
   if (best) { parler(best); return; }
   const tx = Math.floor(px / TS), ty = Math.floor(py / TS);
   const s = SCHILDER.find(s => s.x === tx && s.y === ty);
@@ -1064,6 +1084,12 @@ function interagir() {
   if (Math.hypot(px - (TOUR.x * TS + 8), py - (TOUR.y * TS - 20)) < 40) dialogue('La tour Eiffel', ['Elle est immense ! On dit que la nuit, elle scintille pendant cinq minutes toutes les heures. ✨']);
 }
 function parler(p) {
+  if (p.id === 'minette') {
+    if (!etat.chat) dialogue('Minette', ['Miaou ? 🐱', 'Robin : Oh, un petit chat roux ! Tu es toute seule ? Viens, Minette …', '(Minette se frotte contre ta jambe et ronronne.)', '(Minette te suit maintenant partout ! 🐾)'],
+      () => { etat.chat = true; sauver(); const plus = Belohnung.gutschrift('bonus', 'chat', 1); if (plus) dialogue('Minette', ['Miaou ! (+1 croissant bonus 🥐)']); }, true);
+    else dialogue('Minette', [['Miaou ! 🐱', '(Minette ronronne.)', '(Minette regarde les pigeons avec de grands yeux …)', chienSuit() ? '(Minette et Praline sont déjà les meilleures amies du monde.)' : '(Minette veut un câlin.)'][bild % 4]]);
+    return;
+  }
   if (p.id === 'praline') {
     if (!etat.chien) dialogue('Praline', ['Ouaf ! 🐶', 'Robin : PRALINE ! Te voilà enfin ! Viens là, ma belle … 🤗', '(Praline remue la queue et te lèche la main. 🐾)', '(Praline te suit maintenant partout !)'],
       () => { etat.chien = true; sauver(); majQuete(); finale(); }, true);
