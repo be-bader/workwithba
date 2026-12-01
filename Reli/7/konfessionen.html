@@ -97,6 +97,10 @@
   .ikonenreihe svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 3px 6px rgb(0 0 0 / .3)); }
   .ikonenreihe .info { margin-top: 0; }
   .erzaehlt { font-style: italic; }
+  .begriff { background: light-dark(#fff7cc, #3a3520); border: 2px solid var(--gelb); border-radius: 12px; padding: 12px 16px; margin: 12px 0; }
+  .begriff h3 { margin: 0 0 .4rem; color: var(--text); }
+  ul.punkte { padding-left: 1.2rem; margin: .4rem 0; }
+  ul.punkte li { margin: .45rem 0; line-height: 1.55; }
   @media (max-width: 600px) { .ikonenreihe { grid-template-columns: 1fr; } .ikonenreihe svg { max-width: 200px; margin: 0 auto; } }
   textarea.antworttext { width: 100%; min-height: 150px; font: inherit; padding: 10px; border-radius: 12px; border: 1px solid var(--linie); background: var(--flaeche); color: var(--text); }
   .check label { display: flex; gap: .5rem; align-items: flex-start; margin: .4rem 0; }
@@ -754,32 +758,74 @@ const OW_KARTEN = [
   { text: 'Im Gottesdienst spricht man Griechisch.', seite: 'o' },
   { text: 'Der Bischof von Rom, der Papst, soll über alle Christen bestimmen.', seite: 'w' },
   { text: 'Die wichtigsten Bischöfe (Patriarchen) sollen gemeinsam entscheiden.', seite: 'o' },
-  { text: 'Daraus wird die römisch-katholische Kirche.', seite: 'w' },
-  { text: 'Daraus werden die orthodoxen Kirchen.', seite: 'o' }
+  { text: 'Beim Abendmahl nimmt man Brot ohne Sauerteig (Hostie).', seite: 'w' },
+  { text: 'Beim Abendmahl nimmt man Brot mit Sauerteig.', seite: 'o' },
+  { text: 'Priester dürfen verheiratet sein.', seite: 'o' },
+  { text: 'Man fügt ins Glaubensbekenntnis „und dem Sohn“ ein.', seite: 'w' }
+];
+const ZEITLEISTE = [
+  ['330', 'Kaiser Konstantin macht Konstantinopel zur neuen Hauptstadt des Römischen Reiches.'],
+  ['395', 'Das Römische Reich wird geteilt: Westrom mit Rom und Ostrom (Byzanz) mit Konstantinopel.'],
+  ['476', 'Das Weströmische Reich geht unter. Im Westen wird der Papst immer wichtiger. Ostrom besteht noch fast 1000 Jahre weiter.'],
+  ['800', 'Der Papst krönt Karl den Großen in Rom zum Kaiser. Der Osten ist empört, denn es gibt ja schon einen Kaiser in Konstantinopel.'],
+  ['726–843', 'Der Bilderstreit um die Ikonen (mehr dazu in Station 5).'],
+  ['1054', 'Das große Schisma: Rom und Konstantinopel belegen sich gegenseitig mit dem Bann.'],
+  ['1204', 'Kreuzfahrer aus dem Westen plündern Konstantinopel. Die Wunde wird noch tiefer.'],
+  ['1965', 'Papst Paul VI. und Patriarch Athenagoras heben den Bann von 1054 auf.']
+];
+const SCHISMA_FRAGEN = [
+  { frage: 'Was bedeutet der Fachbegriff „Schisma“?', richtig: 'Spaltung: Eine Kirche trennt sich in zwei Kirchen.', falsch: ['Versöhnung zweier Kirchen', 'Ein feierlicher Gottesdienst', 'Ein anderes Wort für Bischof'],
+    info: 'Schisma ist griechisch und bedeutet Spaltung.' },
+  { frage: 'Wo legte Kardinal Humbert 1054 die Bannbulle nieder?', richtig: 'Auf den Altar der Hagia Sophia in Konstantinopel', falsch: ['Auf den Altar des Petersdoms in Rom', 'Vor die Tür der Schlosskirche in Wittenberg', 'In die Hände des Kaisers'],
+    info: 'Die Hagia Sophia war die wichtigste Kirche des Ostens.' },
+  { frage: 'Warum ärgerte sich der Osten über die Kaiserkrönung Karls des Großen im Jahr 800?', richtig: 'Es gab schon einen Kaiser in Konstantinopel.', falsch: ['Karl sprach nur Griechisch.', 'Karl war kein Christ.', 'Die Krönung fand in Konstantinopel statt.'],
+    info: 'Der Papst machte damit einen eigenen Kaiser im Westen. Für Konstantinopel war das eine Kränkung.' },
+  { frage: 'Was geschah 1965?', richtig: 'Papst und Patriarch hoben den Bann von 1054 auf.', falsch: ['Die beiden Kirchen wurden wieder eine einzige Kirche.', 'Der Bann wurde noch einmal verschärft.', 'Konstantinopel wurde geplündert.'],
+    info: 'Die Kirchen sind zwar bis heute getrennt, aber sie sprechen miteinander und arbeiten zusammen (Ökumene).' }
 ];
 function schisma() {
   const unten = el('div');
+  let offen = SCHISMA_FRAGEN.length;
   fuellen(
     el('h2', null, 'Ost und West: das große Schisma 1054 ⛪'),
-    el('p', null, 'Im Kirchenbaum teilt sich der Stamm 1054 in den gelben und den roten Ast. Wie kam es dazu?'),
+    el('p', null, 'Im Kirchenbaum teilt sich der Stamm 1054 in den gelben und den roten Ast. Wie kam es dazu? Lies die Texte genau, danach kannst du sie zuordnen.'),
     bildKnopf(),
     el('section', { class: 'info' },
-      el('h3', null, 'Ein Reich, zwei Hälften'),
-      el('p', null, 'Rund 1000 Jahre nach Jesus war das Christentum in weiten Teilen des früheren Römischen Reiches verbreitet. Das Reich war aber schon lange in zwei Hälften geteilt: das Weströmische Reich mit Rom und das Oströmische Reich mit der Hauptstadt Konstantinopel. Das Oströmische Reich nennt man auch Byzanz.'),
-      el('p', null, 'Im Westen sprach man Latein, im Osten Griechisch. Die Christen in beiden Hälften lebten, beteten und feierten Gottesdienst immer unterschiedlicher. Sie verstanden sich im wahrsten Sinn des Wortes immer schlechter. Immer wieder gab es Streit, zum Beispiel darüber, wer in der Kirche das letzte Wort hat, und über Bilder, die sogenannten Ikonen.')),
+      el('h3', null, '1. Ein Reich, zwei Hälften'),
+      el('p', null, 'Das Christentum breitete sich im Römischen Reich aus. Das Reich war riesig: von Spanien bis in die heutige Türkei, von Britannien bis Nordafrika. Kaiser Konstantin machte deshalb eine Stadt im Osten zur neuen Hauptstadt: Konstantinopel, das heutige Istanbul. Die Stadt hieß früher Byzanz, darum nennt man das Oströmische Reich auch Byzantinisches Reich.'),
+      el('p', null, '395 wurde das Reich endgültig geteilt. Im Westen ging das Römische Reich 476 unter. Dort wurde der Bischof von Rom, der Papst, zur wichtigsten Person. Im Osten regierte weiter ein Kaiser in Konstantinopel, und an der Spitze der Kirche stand der Patriarch von Konstantinopel.')),
+    el('section', { class: 'info' },
+      el('h3', null, 'Zeitleiste'),
+      el('ol', { class: 'zs-reihe' }, ZEITLEISTE.map(([j, t]) => el('li', null, el('span', { class: 'jahr' }, j), t)))),
+    el('section', { class: 'info' },
+      el('h3', null, '2. Ost und West werden sich fremd'),
+      el('p', null, 'Über Jahrhunderte entwickelten sich die Christen in beiden Hälften auseinander:'),
+      el('ul', { class: 'punkte' },
+        el('li', null, el('b', null, 'Sprache: '), 'Im Westen betete man auf Latein, im Osten auf Griechisch. Bald konnten viele Bischöfe die Sprache der anderen nicht mehr lesen.'),
+        el('li', null, el('b', null, 'Macht: '), 'Der Papst sagte: „Ich bin der Nachfolger des Apostels Petrus. Darum habe ich das letzte Wort über alle Christen.“ Die Patriarchen im Osten sagten: „Der Papst ist der Erste unter uns, aber nicht unser Chef. Wichtige Fragen entscheiden alle Bischöfe gemeinsam.“'),
+        el('li', null, el('b', null, 'Glaubensbekenntnis: '), 'Im Westen fügte man in das gemeinsame Glaubensbekenntnis die Worte „und dem Sohn“ ein (lateinisch ', el('i', null, 'filioque'), '). Der Osten war empört: Das Bekenntnis hatten alle Kirchen zusammen beschlossen. Niemand durfte es allein ändern.'),
+        el('li', null, el('b', null, 'Gottesdienst und Alltag: '), 'Im Westen nahm man beim Abendmahl Brot ohne Sauerteig (Hostien), im Osten Brot mit Sauerteig. Im Osten durften Priester verheiratet sein, im Westen sollten sie nicht heiraten.'),
+        el('li', null, el('b', null, 'Bilder: '), 'Im Osten wurden Ikonen sehr verehrt. Im Westen sah man das kritisch (mehr dazu in Station 5).'))),
     el('h3', null, 'Westen oder Osten?'),
     el('p', null, 'Ordne zu: Passt die Aussage zur Kirche im Westen oder zur Kirche im Osten? Du hast einen Versuch pro Karte.'),
     ostWest(OW_KARTEN, '⬅ Westen (Rom)', 'Osten (Konstantinopel) ➡', () => {
       unten.replaceChildren(
         el('section', { class: 'info' },
-          el('h3', null, '1054: Der Bruch'),
-          el('p', null, '1054 eskalierte der Streit: Gesandte des Papstes und der Patriarch von Konstantinopel schlossen sich gegenseitig aus der Kirche aus. Das nennt man Bann. Seitdem gibt es zwei getrennte Kirchen: die römisch-katholische Kirche im Westen und die orthodoxen Kirchen im Osten.'),
-          el('p', null, 'Diese Spaltung heißt das große Schisma oder Morgenländisches Schisma (griechisch ', el('i', null, 'schisma'), ' = Spaltung; Morgenland = Osten).'),
-          el('p', null, 'Erst 1965 haben Papst Paul VI. und Patriarch Athenagoras den Bann von 1054 wieder aufgehoben. Heute reden die Kirchen miteinander, beten zusammen und arbeiten gemeinsam. Das nennt man Ökumene (griechisch ', el('i', null, 'oikoumene'), ' = die ganze bewohnte Erde).')),
-        auswahlFrage({ frage: 'Was bedeutet „Schisma“?', richtig: 'Spaltung', falsch: ['Versöhnung', 'Gottesdienst', 'Bischof'],
-          info: 'Schisma ist griechisch und bedeutet Spaltung.' }, () => {
-          erledigt(4); unten.append(el('div', { class: 'aktionen' }, weiterKnopf('Weiter: Der Streit um die Bilder →')));
-        }));
+          el('h3', null, '3. 1054: Der Bruch'),
+          el('p', null, 'Im Jahr 1054 schickte Papst Leo IX. eine Gesandtschaft nach Konstantinopel. Ihr Anführer war Kardinal Humbert. Sie sollten mit Patriarch Michael Kerullarios die Streitfragen klären. Doch beide Seiten waren stur, und die Gespräche scheiterten.'),
+          el('p', null, 'Am 16. Juli 1054 betrat Kardinal Humbert während eines Gottesdienstes die Hagia Sophia, die wichtigste Kirche des Ostens. Er legte eine Urkunde auf den Altar: die Bannbulle. Darin wurde der Patriarch aus der Kirche ausgeschlossen. Der Patriarch antwortete kurz darauf und schloss die Gesandten des Papstes ebenfalls aus. Kurios: Papst Leo IX. war zu diesem Zeitpunkt schon gestorben.'),
+          el('p', null, 'Dieser gegenseitige Bann gilt als Beginn der Spaltung. Seitdem gibt es die römisch-katholische Kirche im Westen und die orthodoxen Kirchen im Osten.')),
+        el('div', { class: 'begriff' },
+          el('h3', null, '📌 Fachbegriff: Schisma'),
+          el('p', null, el('b', null, 'Schisma'), ' (griechisch: Spaltung, Riss) nennt man die Trennung einer Kirche in zwei Kirchen. Die Trennung von 1054 heißt ', el('b', null, 'das große Schisma'), ' oder ', el('b', null, 'Morgenländisches Schisma'), ' (Morgenland = Osten).')),
+        el('section', { class: 'info' },
+          el('h3', null, '4. Wie ging es weiter?'),
+          el('p', null, 'Viele Christen merkten zunächst wenig von der Trennung. Richtig tief wurde der Graben 1204: Kreuzfahrer aus dem Westen eroberten und plünderten Konstantinopel, die größte christliche Stadt des Ostens. Das haben die orthodoxen Christen lange nicht vergessen.'),
+          el('p', null, 'Erst 1965, über 900 Jahre später, hoben Papst Paul VI. und Patriarch Athenagoras den Bann von 1054 auf. Die Kirchen sind bis heute zwei Kirchen. Aber sie reden miteinander, beten zusammen und arbeiten gemeinsam. Das nennt man ', el('b', null, 'Ökumene'), ' (griechisch ', el('i', null, 'oikoumene'), ' = die ganze bewohnte Erde).')),
+        el('h3', null, 'Hast du es verstanden?'),
+        ...SCHISMA_FRAGEN.map(f => auswahlFrage(f, () => {
+          if (--offen === 0) { erledigt(4); unten.append(el('div', { class: 'aktionen' }, weiterKnopf('Weiter: Der Streit um die Bilder →'))); }
+        })));
     }),
     unten
   );
@@ -862,26 +908,32 @@ function notiz(schluessel, platzhalter) {
 
 /* ---------- Station 6: Heftaufschrieb ---------- */
 const HEFT = [
+  ['📌', 'Fachbegriff: ', { r: 'Schisma', f: ['Konfession', 'Ikone', 'Ökumene'] }, ' (griechisch: ', { r: 'Spaltung', f: ['Versöhnung', 'Gebet'] }, ') nennt man die Trennung einer Kirche in zwei Kirchen.'],
   ['Alle christlichen Kirchen haben eine gemeinsame Wurzel: ', { r: 'Jesus Christus', f: ['Martin Luther', 'der Papst', 'Mose'] }, '.'],
   ['Die drei großen Äste des Kirchenbaums: die orthodoxen Kirchen, die ', { r: 'römisch-katholische', f: ['anglikanische', 'koptische'] }, ' Kirche und die evangelischen Kirchen.'],
-  ['Im Römischen Reich lebten die Christen im Westen (Zentrum: ', { r: 'Rom', f: ['Konstantinopel', 'Jerusalem'] }, ', Sprache: Latein) und im Osten (Zentrum: ',
-    { r: 'Konstantinopel', f: ['Rom', 'Wittenberg'] }, ', Sprache: ', { r: 'Griechisch', f: ['Latein', 'Deutsch'] }, ') immer unterschiedlicher.'],
-  ['Es gab Streit um die ', { r: 'Ikonen', f: ['Kerzen', 'Kirchenlieder'] }, ': Im Osten wurden sie verehrt, im Westen sahen manche darin Götzendienst. Außerdem stritt man um die ',
-    { r: 'Macht', f: ['Sprache', 'Kleidung'] }, ' des Papstes.'],
-  [{ r: '1054', f: ['1517', '451', '1965'] }, ' kam es zum großen Schisma (= ', { r: 'Spaltung', f: ['Versöhnung', 'Reform'] },
-    '). Seitdem gibt es die römisch-katholische Kirche im Westen und die orthodoxen Kirchen im Osten.'],
+  ['395 wurde das Römische Reich geteilt. Die Christen im Westen (Zentrum: ', { r: 'Rom', f: ['Konstantinopel', 'Jerusalem'] }, ', Sprache: Latein) und im Osten (Zentrum: ',
+    { r: 'Konstantinopel', f: ['Rom', 'Wittenberg'] }, ', Sprache: ', { r: 'Griechisch', f: ['Latein', 'Deutsch'] }, ') wurden sich immer fremder.'],
+  ['Streitpunkte waren vor allem die ', { r: 'Macht', f: ['Sprache', 'Kleidung'] }, ' des Papstes, das Glaubensbekenntnis, das Brot beim Abendmahl und die ',
+    { r: 'Ikonen', f: ['Kerzen', 'Kirchenlieder'] }, '.'],
+  [{ r: '1054', f: ['1517', '451', '1965'] }, ' belegten sich die Gesandten des Papstes und der Patriarch von Konstantinopel gegenseitig mit dem Bann. Dieses große ',
+    { r: 'Schisma', f: ['Konzil', 'Kreuzzug'] }, ' (Morgenländisches Schisma) trennte die römisch-katholische Kirche im Westen und die orthodoxen Kirchen im Osten.'],
   ['1965 wurde der Bann aufgehoben. Heute arbeiten die Kirchen in der ', { r: 'Ökumene', f: ['Reformation', 'Konfession'] }, ' zusammen.']
 ];
+/* Zeile des Heftaufschriebs: '📌' am Anfang = Fachbegriff-Kasten, sonst Aufzählungspunkt */
+function heftZeile(teile, luecke) {
+  const begriff = teile[0] === '📌';
+  const inhalt = (begriff ? teile.slice(1) : teile).map(t => typeof t === 'string' ? t : luecke(t));
+  return begriff ? el('p', { class: 'begriff' }, '📌 ', inhalt) : el('p', null, '• ', inhalt);
+}
 function heftaufschrieb() {
   const luecken = [];
   let pruefungen = 0, fertig = false;
-  const saetze = HEFT.map(teile => el('p', null, '• ', teile.map(t => {
-    if (typeof t === 'string') return t;
+  const saetze = HEFT.map(teile => heftZeile(teile, t => {
     const s = el('select', { 'aria-label': 'Lücke ' + (luecken.length + 1) }, el('option', { value: '' }, '… ▾'), mischen([t.r, ...t.f]).map(o => el('option', { value: o }, o)));
     luecken.push({ s, r: t.r, ok: false });
     s.addEventListener('change', () => s.classList.remove('falsch'));
     return s;
-  })));
+  }));
   const rueck = el('p', { class: 'rueck', 'aria-live': 'polite' });
   const loesungKnopf = el('button', { type: 'button', hidden: true, onclick: () => abschluss(true) }, 'Lösung zeigen');
   const pruefKnopf = el('button', { type: 'button', class: 'primary gross', onclick: pruefen }, 'Alles prüfen');
@@ -913,8 +965,8 @@ function heftaufschrieb() {
       el('div', { class: 'heft' },
         el('h3', null, '✍️ Schreibe in dein Heft:'),
         el('p', null, el('b', null, 'Warum gibt es verschiedene Konfessionen? – Das große Schisma 1054')),
-        el('p', null, 'Eine Konfession (lat. confessio = Bekenntnis) ist eine christliche Kirche mit eigenem Bekenntnis.'),
-        HEFT.map(teile => el('p', null, '• ', teile.map(t => typeof t === 'string' ? t : el('b', null, t.r)))),
+        el('p', null, '• Eine Konfession (lat. confessio = Bekenntnis) ist eine christliche Kirche mit eigenem Bekenntnis.'),
+        HEFT.map(teile => heftZeile(teile, t => el('b', null, t.r))),
         el('p', null, '🌳 Zeichne dazu einen Baum: Stamm „Jesus Christus“, 1054 Teilung in einen gelben Ast (orthodox) und einen roten Ast (römisch-katholisch).')),
       el('div', { class: 'aktionen' }, weiterKnopf('Weiter: Wahr oder falsch? →'))
     );
