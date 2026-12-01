@@ -1,7 +1,7 @@
-// Belohnungen sammeln: Baguettes (Français), Brezeln (VKL) bzw. Kerzen (Reli).
+// Belohnungen sammeln: Baguettes bzw. Croissants (Français), Brezeln (VKL) oder Kerzen (Reli).
 // Einbinden im <head>: <script src="/brand/belohnung.js"></script> (ohne defer, vor dem Seitenskript).
 //
-// Belohnung.start({ art: 'baguette' | 'brezel' | 'kerze', name: 'eindeutiger-name', gruppen: { stationId: maxPunkte, … } })
+// Belohnung.start({ art: 'baguette' | 'croissant' | 'brezel' | 'kerze', name: 'eindeutiger-name', gruppen: { stationId: maxPunkte, … } })
 // Belohnung.punkte(wert, fehler, loesungGesehen)  → Punkte für eine Aufgabe:
 //     erster Versuch richtig = wert · nach einem Fehler = halber Wert (abgerundet) · sonst bzw. mit Lösung = 0
 // Belohnung.gutschrift(gruppe, schluessel, punkte) → bestes Ergebnis je Aufgabe wird gespeichert;
@@ -24,6 +24,12 @@
       lob: ['Weiter so – jede Brezel zählt! 💪', 'Gut gemacht! 👍', 'Super, eine ganze Bäckerei! 🎉', 'Perfekt! Alle Brezeln gesammelt! 👑'],
       regel: 'Beim ersten Versuch richtig: alle Brezeln. Nach einem Fehler: die Hälfte. Mit Lösung: keine.',
       zu: 'Schließen', etikett: 'Gesammelte Brezeln' },
+    croissant: { zeichen: '🥐', eins: 'croissant', viele: 'croissants', lang: 'fr',
+      titel: function (h, m) { return 'Tu as collecté ' + h + ' ' + (h === 1 ? 'croissant' : 'croissants') + ' sur ' + m + ' possibles !'; },
+      ansporn: function (m, h) { return 'Dans ce jeu, tu peux collecter jusqu’à <b>' + m + ' croissants</b> ! ' + (h ? 'Tu en as déjà ' + h + '. ' : '') + 'Plus la tâche est difficile (★, ★★, ★★★), plus il y a de croissants.'; },
+      lob: ['Continue, chaque croissant compte ! 💪', 'Bien joué ! 👍', 'Bravo, quel petit-déjeuner ! 🎉', 'Parfait ! Tu es le roi / la reine du croissant ! 👑'],
+      regel: 'Bonne réponse du premier coup : tous les croissants. Après une erreur : la moitié. Avec la solution : aucun.',
+      zu: 'Fermer', etikett: 'Croissants collectés' },
     kerze: { zeichen: '🕯️', eins: 'Kerze', viele: 'Kerzen', lang: 'de',
       titel: function (h, m) { return 'Du hast ' + h + ' von ' + m + ' Kerzen angezündet!'; },
       ansporn: function (m, h) { return 'In diesem Lernpfad kannst du bis zu <b>' + m + ' Kerzen</b> anzünden! ' + (h ? 'Du hast schon ' + h + '. ' : '') + 'Je schwerer die Aufgabe (★, ★★, ★★★), desto mehr Kerzen gibt es.'; },
