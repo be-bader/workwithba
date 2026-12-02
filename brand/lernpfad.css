@@ -16,7 +16,9 @@
   --auf-acc: light-dark(#ffffff, #0f1830);   /* Schrift auf --acc */
   --mark:    light-dark(#1e3a8a, #c3d6ff);   /* Hervorhebung */
   --zart:    light-dark(#e1eaff, #2c3a5c);   /* zarte Flächen (Beispiele, Tags) */
-  --falsch:  light-dark(#c81e2a, #ff9b94);   /* falsche Antworten bleiben rot */
+  --falsch:  light-dark(#c81e2a, #ff7b72);   /* falsche Antworten bleiben rot */
+  --falsch-flaeche: light-dark(#fdecea, #7a1f2b); /* Fläche falscher Antworten, im Dark Mode kräftig */
+  --falsch-text:    light-dark(#87261e, #fff0ee);
   --streifen: linear-gradient(90deg, #1e3a8a, #2f5fd0 45%, #7fb2ff);
   --auf-grund: #e3e8f2;                       /* Text direkt auf dem dunklen Grund */
   --auf-grund-leise: #b9c2d3;
@@ -126,7 +128,19 @@ main > p a { color: #c3d6ff; }
 
 .feedback { font-size: .95rem; margin-top: 6px; }
 .ok { color: light-dark(#08764c, #5fd49b); }
-.bad { color: var(--falsch); }
+.bad { color: var(--falsch); font-weight: 600; }
+
+/* Falsche Antworten: in allen Lernpfaden und Spielen deutlich rot – auch im Dark Mode */
+input.faux, input.falsch, select.faux, select.falsch, textarea.faux, textarea.falsch,
+button.faux, button.falsch, button.wrong, .falsch-feld {
+  background: var(--falsch-flaeche) !important;
+  border: 2px solid var(--falsch) !important;
+  color: var(--falsch-text) !important;
+  box-shadow: 0 0 0 3px light-dark(rgb(200 30 42 / .12), rgb(255 123 114 / .35)) !important;
+  opacity: 1 !important;
+}
+input.juste, select.juste { border: 2px solid light-dark(#22854c, #5fd49b); background: light-dark(#e0f5e8, #163a28); }
+.feedback.bad, .retour.bad, .rueck.nein { color: var(--falsch); font-weight: 600; }
 
 .tag {
   display: inline-block;

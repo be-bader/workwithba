@@ -14,7 +14,7 @@
   --auf-acc: light-dark(#ffffff, #2a1606);   /* Schrift auf --acc */
   --mark:    light-dark(#9a3412, #ffd27a);
   --zart:    light-dark(#fde8d4, #4c3622);   /* zarte Flächen (Merke, Tags) */
-  --falsch:  light-dark(#b8403b, #ff9b94);   /* falsche Antworten bleiben rot */
+  --falsch:  light-dark(#b8403b, #ff7b72);   /* falsche Antworten bleiben rot */
   --richtig: light-dark(#08764c, #5fd49b);
   --streifen: linear-gradient(90deg, #c2410c, #ea7a1c 45%, #fbbf24);
 }

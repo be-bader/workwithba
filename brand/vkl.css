@@ -20,7 +20,7 @@
   --auf-acc: light-dark(#ffffff, #2a0f1e);          /* Schrift auf --acc */
   --mark:    light-dark(#c2410c, #ffb37a);          /* Hervorhebung (Buchstaben, Endungen) */
   --zart:    light-dark(#fde4ef, #4c2c3f);          /* zarte Flächen (Merke, Tags) */
-  --falsch:  light-dark(#b8403b, #ff9b94);          /* falsche Antworten bleiben rot */
+  --falsch:  light-dark(#b8403b, #ff7b72);          /* falsche Antworten bleiben rot */
   --streifen: linear-gradient(90deg, var(--magenta), var(--himbeer) 35%, var(--orange) 70%, var(--sonne));
 }
 
