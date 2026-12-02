@@ -137,17 +137,17 @@
 <header class="kopf lp"><div class="wrap">
   <p class="zurueck"><a href="/#franzoesisch">← Tous les parcours</a></p>
   <small>FRANÇAIS · KURSSTUFE · JEU DE RÉVISION · ENV. 60–75 MIN</small>
-  <h1>Où est Praline ? Enquête à Paris</h1>
+  <h1>Où est Praline ? Noël à Paris</h1>
   <p class="unter">Imparfait · passé composé · conditionnel et si · gérondif · futur simple · subjonctif</p>
 </div></header>
 
 <main>
   <article id="jeu">
     <div id="infos" hidden>
-    <h2>Un week-end à Paris 🗼🐶</h2>
+    <h2>Noël à Paris ❄️🐶</h2>
     <ul class="infos-kurz">
       <li>🐶 Tu es <b>Robin</b>, en échange à Paris. <b>Praline</b>, la chienne de ta famille d’accueil, s’est enfuie !</li>
-      <li>🎯 <b>Mission :</b> retrouve-la avant ce soir.</li>
+      <li>🎯 <b>Mission :</b> retrouve-la avant le réveillon de ce soir. 🎄</li>
       <li>💬 Pour parler, marche vers une personne. Chacune révise <b>un temps</b> avec toi.</li>
       <li><b style="color:#2350c8">!</b> = quête principale · <b style="color:#d9a200">?</b> = quête secondaire · Surprises cachées ! 🐱</li>
     </ul>
@@ -167,7 +167,7 @@
       <canvas id="cv" width="320" height="180"></canvas>
       <div class="bulle" id="bulle" hidden><button type="button" class="fermer-bulle" id="fermerBulle" aria-label="Terminer la conversation" title="Terminer la conversation (Échap)">✕</button><span class="qui"></span><span class="txt"></span><span class="suite"><span class="clavier-seul">▼ Espace / toucher</span><span class="tactile-seul">▼ A / toucher</span></span></div>
       <div class="ecran" id="titre">
-        <h2>Où est Praline ? Enquête à Paris</h2>
+        <h2>Où est Praline ? Noël à Paris ❄️</h2>
         <p><span class="clavier-seul">Marcher : flèches ou WASD · Parler / continuer : Espace, E ou le bouton A</span><span class="tactile-seul">Marcher : la croix · Parler / continuer : le bouton A · Le jeu s’ouvre en plein écran.</span></p>
         <form id="verrou" hidden>
           <p>🔒 Ce jeu est protégé par un mot de passe. Ton prof te le donne.</p>
@@ -269,9 +269,9 @@ const QUETES = [
         lignes: [['Praline ', ['dormait'], ' devant la porte. <span class="verbe">(dormir)</span>'],
                  ['Les voisins ', ['prenaient'], ' leur café. <span class="verbe">(prendre)</span>'],
                  ['Moi, je ', ['nettoyais'], ' l’escalier. <span class="verbe">(nettoyer)</span>'],
-                 ['Il ', ['faisait'], ' beau. <span class="verbe">(faire)</span>'],
+                 ['Dehors, il ', ['neigeait'], '. <span class="verbe">(neiger)</span>'],
                  ['Nous ', ['étions'], ' tous de bonne humeur. <span class="verbe">(être)</span>']],
-        indice: 'Radical de « nous » au présent (nous dormons → dorm-, nous prenons → pren-, nous faisons → fais-) + -ais, -ait, -ions, -aient … · être → ét-.' },
+        indice: 'Radical de « nous » au présent (nous dormons → dorm-, nous prenons → pren- · neiger → neige-) + -ais, -ait, -ions, -aient … · être → ét-.' },
       { typ: 'mc', et: 1, qui: 'Madame Rousseau', dit: 'Quand j’étais petite, je ___ toujours avec le chien de mes parents.', consigne: 'Choisis la bonne forme.',
         opts: ['jouais', 'ai joué', 'jouerais'], pourquoi: 'Une habitude dans le passé (toujours, quand j’étais petite) → imparfait.', indice: 'C’est une habitude …' },
       { typ: 'mc', et: 2, qui: 'Madame Rousseau', dit: 'Tu te souviens comment on forme l’imparfait ?', consigne: 'Choisis la bonne règle.',
@@ -360,7 +360,7 @@ const QUETES = [
       { typ: 'luecke', et: 2, qui: 'M. Lefèvre', dit: 'Mes projets pour demain …', consigne: 'Mets les verbes au futur simple.',
         lignes: [['Demain, je ', ['vendrai'], ' ce vieux livre. <span class="verbe">(vendre)</span>'],
                  ['Tu ', ['verras'], ' : Paris est plein de surprises. <span class="verbe">(voir)</span>'],
-                 ['Nous ', ['aurons'], ' du soleil ce week-end. <span class="verbe">(avoir)</span>'],
+                 ['Nous ', ['aurons'], ' de la neige à Noël. <span class="verbe">(avoir)</span>'],
                  ['Les touristes ', ['viendront'], ' nombreux. <span class="verbe">(venir)</span>'],
                  ['Il ', ['faudra'], ' être patient. <span class="verbe">(falloir)</span>']],
         indice: 'vendre → vendr- · voir → verr- · avoir → aur- · venir → viendr- · falloir → faudr-.' },
@@ -694,7 +694,8 @@ zone(7, 11, 8, 12, 'O');                              // Brunnen im Jardin
 [[3, 17], [4, 17], [7, 17], [8, 17], [12, 17], [13, 17], [15, 17], [24, 17], [25, 17], [30, 17], [31, 17]].forEach(([x, y]) => pose(x, y, 'Q'));
 [[30, 2], [33, 2], [36, 3], [29, 4]].forEach(([x, y]) => pose(x, y, 'E'));        // Staffeleien
 [[9, 6], [14, 6]].forEach(([x, y]) => pose(x, y, 'k'));                             // Terrasse
-zone(17, 10, 18, 10, 'M');                                                           // Métro
+zone(17, 10, 18, 10, 'M');
+pose(19, 13, 'N');                                     // Weihnachtsbaum                                                           // Métro
 const SCHILDER = [
   { x: 27, y: 5, t: ['Place du Tertre →', 'Les peintres de Montmartre vous attendent !'] },
   { x: 11, y: 9, t: ['↓ Jardin des Rêveurs · Métro', '↓↓ Quais de Seine · Tour Eiffel'] },
@@ -714,22 +715,22 @@ BATIMENTS.forEach(b => zone(b.x, b.y, b.x + b.w - 1, b.y + b.h - 1, 'B'));
 const TOUR = { x: 31, y: 26 };                         // Mitte unten (in Kacheln)
 zone(29, 24, 33, 25, 'B');
 zone(7, 24, 9, 24, 'S');                              // Marktstand
-const SOLIDE = new Set(['T', 'w', 'K', 'O', 'L', 'X', 'B', 'Q', 'E', 'k', 'M', 'S']);
+const SOLIDE = new Set(['T', 'w', 'K', 'O', 'L', 'X', 'B', 'Q', 'E', 'k', 'M', 'S', 'N']);
 
 /* Figuren */
 const LOOK = {
-  moi: { peau: '#f2c9a0', cheveux: '#7a4a2a', haut: '#2f5fd0', bas: '#2c3645', detail: '#ffd600' },   // Robin
-  rousseau: { peau: '#f2c9a0', cheveux: '#d8dee0', haut: '#7d5ba6', bas: '#4a4f5a', detail: '#ffffff', chignon: 1 },
+  moi: { peau: '#f2c9a0', cheveux: '#7a4a2a', haut: '#2f5fd0', bas: '#2c3645', detail: '#ffd600', bonnet: '#c8202f', echarpe: '#c8202f' },   // Robin
+  rousseau: { peau: '#f2c9a0', cheveux: '#d8dee0', haut: '#7d5ba6', bas: '#4a4f5a', detail: '#ffffff', chignon: 1, echarpe: '#2f6b4f' },
   karim: { peau: '#b97f55', cheveux: '#1d1410', haut: '#ffffff', bas: '#1d1d1d', detail: '#1d1d1d', tablier: 1 },
   lemoine: { peau: '#f6d2b0', cheveux: '#8a3b20', haut: '#ffffff', bas: '#6d7787', detail: '#2350c8', chignon: 1 },
   chloe: { peau: '#f6d2b0', cheveux: '#e0b04a', haut: '#ffffff', bas: '#2c3645', detail: '#2350c8', long: 1, beret: '#c8202f', rayures: 1 },
   malik: { peau: '#8d5a3b', cheveux: '#1d1410', haut: '#f2b700', bas: '#2c3645', detail: '#2c3645', casquette: '#2c3645', guitare: 1 },
-  lefevre: { peau: '#efc4a0', cheveux: '#eeeeee', haut: '#2f6b4f', bas: '#4a4f5a', detail: '#e8d8b0', beret: '#2c3645' },
-  diallo: { peau: '#6b4129', cheveux: '#1d1410', haut: '#f97316', bas: '#2c3645', detail: '#ffffff', chignon: 1 },
-  henri: { peau: '#efc4a0', cheveux: '#eeeeee', haut: '#8a6a4a', bas: '#4a4f5a', detail: '#2c3645', beret: '#4a4f5a' },
-  lina: { peau: '#f2c9a0', cheveux: '#2b1d14', haut: '#ff8fb3', bas: '#ffffff', detail: '#ffd600', long: 1 },
+  lefevre: { peau: '#efc4a0', cheveux: '#eeeeee', haut: '#2f6b4f', bas: '#4a4f5a', detail: '#e8d8b0', beret: '#2c3645', echarpe: '#c8202f' },
+  diallo: { peau: '#6b4129', cheveux: '#1d1410', haut: '#f97316', bas: '#2c3645', detail: '#ffffff', chignon: 1, echarpe: '#2350c8' },
+  henri: { peau: '#efc4a0', cheveux: '#eeeeee', haut: '#8a6a4a', bas: '#4a4f5a', detail: '#2c3645', beret: '#4a4f5a', echarpe: '#2350c8' },
+  lina: { peau: '#f2c9a0', cheveux: '#2b1d14', haut: '#ff8fb3', bas: '#ffffff', detail: '#ffd600', long: 1, bonnet: '#ffffff', echarpe: '#ffd600' },
   moreau: { peau: '#e3b48c', cheveux: '#5b4636', haut: '#c8202f', bas: '#2c3645', detail: '#ffffff', casquette: '#2f6b4f', tablier: 1 },
-  touriste: { peau: '#f6d2b0', cheveux: '#e0b04a', haut: '#3fa7a0', bas: '#e8d8b0', detail: '#ffffff', casquette: '#ffffff' }
+  touriste: { peau: '#f6d2b0', cheveux: '#e0b04a', haut: '#3fa7a0', bas: '#e8d8b0', detail: '#ffffff', bonnet: '#2350c8', echarpe: '#ffd600' }
 };
 const PNJ = [
   { id: 'rousseau', nom: 'Madame Rousseau', look: 'rousseau', ou: () => [5, 6] },
@@ -805,55 +806,60 @@ function bouger() {
 /* Zeichnen – Pixelgrafik (alles im Code, keine Bilddateien) */
 const GRAS = ['#8fcf6a', '#88c863', '#94d36f'];
 function gras(px, py, x, y) {
+  // Schnee mit leichten Schatten und glitzernden Kristallen
   const h = hash(x, y);
-  R(px, py, TS, TS, GRAS[(h * 3) | 0]);
+  R(px, py, TS, TS, ['#eef3fa', '#e8eff8', '#f3f6fb'][(h * 3) | 0]);
   for (let i = 0; i < 3; i++) {
-    const a = hash(x * 7 + i, y * 13 + i); if (a < .45) continue;
-    const gx = px + 1 + (a * 13 | 0), gy = py + 2 + (hash(x + i, y - i) * 11 | 0);
-    R(gx, gy, 1, 2, '#6aae4b'); R(gx + 2, gy, 1, 2, '#6aae4b'); R(gx + 1, gy + 1, 1, 2, '#5a9c40');
+    const a = hash(x * 7 + i, y * 13 + i); if (a < .5) continue;
+    R(px + 1 + (a * 12 | 0), py + 2 + (hash(x + i, y - i) * 11 | 0), 3, 1, '#d5e0ee');
   }
-  if (h > .94) { R(px + 6, py + 9, 1, 1, '#ffffff'); R(px + 5, py + 8, 1, 1, '#ffffff'); R(px + 7, py + 8, 1, 1, '#ffffff'); R(px + 6, py + 8, 1, 1, '#ffd600'); }
+  if (h > .8) { const g = ((temps / 20 + h * 40) | 0) % 6; if (g < 2) R(px + (h * 37 % 14 | 0), py + (h * 53 % 14 | 0), 1, 1, '#ffffff'); else R(px + (h * 37 % 14 | 0), py + (h * 53 % 14 | 0), 1, 1, '#c6d6ea'); }
 }
 function pave(px, py, x, y) {
-  // Pariser Kopfsteinpflaster in Bögen
-  R(px, py, TS, TS, '#a9a49b');
+  // Pariser Kopfsteinpflaster mit Schneeresten
+  R(px, py, TS, TS, '#9c98a2');
   for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
     const t = hash(x * 4 + c, y * 4 + r), sx = px + c * 4 + ((r % 2) ? 2 : 0), sy = py + r * 4;
     const x0 = Math.max(sx, px), x1 = Math.min(sx + 3, px + TS);
-    if (x1 > x0) { R(x0, sy, x1 - x0, 3, t < .3 ? '#bcb7ad' : t < .7 ? '#b4afa5' : '#c6c1b7'); R(x0, sy, x1 - x0, 1, '#cfcac1'); }
+    if (x1 > x0) { R(x0, sy, x1 - x0, 3, t < .3 ? '#b0adb5' : t < .7 ? '#a8a5ae' : '#bab7bf'); R(x0, sy, x1 - x0, 1, t > .55 ? '#eef3fa' : '#c4c1c9'); }
   }
+  if (hash(x + 3, y) > .7) { R(px + 2, py + 9, 6, 3, '#e8eff8'); R(px + 3, py + 8, 4, 1, '#f3f6fb'); }
 }
 function quai(px, py, x, y) {
-  R(px, py, TS, TS, '#d6cfbf');
-  R(px, py + 7, TS, 1, '#c2bba9'); R(px + ((y % 2) ? 4 : 11), py, 1, 7, '#c2bba9'); R(px + ((y % 2) ? 11 : 4), py + 8, 1, 8, '#c2bba9');
-  if (hash(x, y) > .85) R(px + 9, py + 11, 2, 1, '#b8b0a0');
+  R(px, py, TS, TS, '#d9d6d2');
+  R(px, py + 7, TS, 1, '#c3bfbb'); R(px + ((y % 2) ? 4 : 11), py, 1, 7, '#c3bfbb'); R(px + ((y % 2) ? 11 : 4), py + 8, 1, 8, '#c3bfbb');
+  if (hash(x, y) > .5) R(px + 1 + (hash(y, x) * 8 | 0), py + 10, 7, 3, '#eef3fa');
 }
 function eau(px, py, x, y) {
-  R(px, py, TS, TS, '#4f86a8');
-  if (y === 18) { R(px, py, TS, 4, '#9a917f'); R(px, py, TS, 1, '#b9b09c'); R(px, py + 4, TS, 2, '#3f6f8f'); }   // Kaimauer oben
-  if (y === 21) { R(px, py + 12, TS, 4, '#9a917f'); R(px, py + 12, TS, 1, '#7d7564'); }                    // Kaimauer unten
+  // Seine am Abend mit goldenen Lichtreflexen
+  R(px, py, TS, TS, '#2d5675');
+  if (y === 18) { R(px, py, TS, 4, '#9a917f'); R(px, py, TS, 2, '#eef3fa'); R(px, py + 4, TS, 2, '#24465f'); }
+  if (y === 21) { R(px, py + 12, TS, 4, '#9a917f'); R(px, py + 12, TS, 1, '#7d7564'); }
   for (let i = 0; i < 2; i++) {
     const o = Math.floor((temps / 18 + x * 5 + y * 7 + i * 8) % 18) - 2;
-    R(px + o, py + 6 + i * 4, 5, 1, '#7fb0cf'); R(px + o + 1, py + 5 + i * 4, 3, 1, '#a6cde3');
+    R(px + o, py + 6 + i * 4, 5, 1, '#4f7d9c'); R(px + o + 1, py + 5 + i * 4, 3, 1, (x + i) % 3 ? '#6f9ab8' : '#e8c070');
   }
 }
 function pont(px, py, x, y) {
-  R(px, py, TS, TS, '#d8cdb0');
-  for (let i = 0; i < TS; i += 4) R(px, py + i, TS, 1, '#c9bd9e');
-  if (x === 18) { R(px, py, 3, TS, '#b8ab8a'); R(px, py, 1, TS, '#9a8e70'); if (y % 2) R(px + 1, py + 6, 2, 4, '#e8dfc8'); }
-  if (x === 20) { R(px + 13, py, 3, TS, '#b8ab8a'); R(px + 15, py, 1, TS, '#9a8e70'); if (y % 2) R(px + 13, py + 6, 2, 4, '#e8dfc8'); }
+  R(px, py, TS, TS, '#d3cbbb');
+  for (let i = 0; i < TS; i += 4) R(px, py + i, TS, 1, '#c4bba8');
+  if (hash(x, y) > .4) R(px + 4, py + 5, 7, 3, '#eef3fa');
+  if (x === 18) { R(px, py, 3, TS, '#b8ab8a'); R(px, py, 3, 2, '#f7faff'); R(px, py, 1, TS, '#9a8e70'); if (y % 2) R(px + 1, py + 6, 2, 4, '#ffd98a'); }
+  if (x === 20) { R(px + 13, py, 3, TS, '#b8ab8a'); R(px + 13, py, 3, 2, '#f7faff'); R(px + 15, py, 1, TS, '#9a8e70'); if (y % 2) R(px + 13, py + 6, 2, 4, '#ffd98a'); }
 }
 function arbre(px, py) {
-  // Platane: heller, gefleckter Stamm
-  R(px + 2, py + 13, 12, 3, 'rgb(0 0 0 / .16)');
-  R(px + 6, py + 9, 4, 7, '#b9a98a'); R(px + 6, py + 10, 2, 2, '#e3d9c2'); R(px + 8, py + 13, 2, 2, '#8f8064');
-  R(px + 1, py + 2, 14, 9, '#4f9a45'); R(px + 3, py, 10, 3, '#4f9a45'); R(px + 2, py + 10, 12, 1, '#3d7f36');
-  R(px + 3, py + 1, 6, 4, '#68b35a'); R(px + 9, py + 4, 4, 3, '#68b35a'); R(px + 4, py + 1, 3, 2, '#86c977');
-  R(px + 1, py + 6, 1, 3, '#3d7f36'); R(px + 14, py + 5, 1, 3, '#3d7f36');
+  // Kahle Platane mit Schnee auf den Ästen und Lichterkette
+  R(px + 2, py + 13, 12, 3, 'rgb(40 60 100 / .16)');
+  R(px + 6, py + 7, 4, 9, '#8f7c62'); R(px + 6, py + 9, 2, 2, '#b9a98a');
+  R(px + 3, py + 4, 2, 5, '#7a6852'); R(px + 11, py + 3, 2, 6, '#7a6852'); R(px + 5, py + 2, 2, 6, '#7a6852'); R(px + 9, py + 1, 2, 7, '#7a6852');
+  R(px + 1, py + 3, 3, 2, '#7a6852'); R(px + 12, py + 2, 3, 2, '#7a6852'); R(px + 4, py, 3, 2, '#7a6852'); R(px + 9, py - 1, 3, 2, '#7a6852');
+  R(px + 1, py + 2, 3, 1, '#f7faff'); R(px + 12, py + 1, 3, 1, '#f7faff'); R(px + 4, py - 1, 3, 1, '#f7faff'); R(px + 9, py - 2, 3, 1, '#f7faff'); R(px + 6, py + 6, 4, 1, '#f7faff');
+  const L = ['#ffd98a', '#fff1c4', '#ff8f6b', '#ffd98a'];
+  [[2, 5], [5, 3], [8, 2], [11, 4], [13, 6], [4, 7], [10, 6], [7, 9]].forEach(([dx, dy], i) => { if (((temps / 14) | 0) % 3 !== i % 3) R(px + dx, py + dy, 1, 1, L[i % 4]); });
 }
 function tuile(c, x, y, px, py) {
   switch (c) {
-    case ',': case 'k': case 'M': case 'E': pave(px, py, x, y); break;
+    case ',': case 'k': case 'M': case 'E': case 'N': pave(px, py, x, y); break;
     case '_': case 'Q': quai(px, py, x, y); break;
     case 'w': eau(px, py, x, y); break;
     case 'S': gras(px, py, x, y); break;
@@ -861,9 +867,13 @@ function tuile(c, x, y, px, py) {
     case 'L': case 'X': if (y === 17 || y === 22) quai(px, py, x, y); else if (y >= 6 && y <= 9) pave(px, py, x, y); else gras(px, py, x, y); break;
     default: gras(px, py, x, y);
   }
-  if (c === 'f') { const f = ['#ff8fb3', '#ffd600', '#ffffff', '#c39bff', '#ff6b6b']; for (let i = 0; i < 5; i++) { const a = hash(x + i * 3, y * 5 + i); const fx = px + 1 + (a * 12 | 0), fy = py + 2 + i * 3; R(fx + 1, fy + 2, 1, 2, '#4f9a3f'); R(fx, fy, 3, 2, f[i]); R(fx + 1, fy, 1, 1, '#fff7cc'); } }
+  if (c === 'f') {   // verschneiter Busch mit roten Beeren (Stechpalme)
+    R(px + 2, py + 13, 12, 2, 'rgb(40 60 100 / .12)'); R(px + 2, py + 6, 12, 8, '#2f6b3f'); R(px + 4, py + 4, 8, 3, '#3f8050');
+    R(px + 3, py + 4, 10, 2, '#f7faff'); R(px + 2, py + 7, 3, 1, '#f7faff'); R(px + 11, py + 8, 3, 1, '#f7faff');
+    R(px + 5, py + 9, 2, 2, '#e1000f'); R(px + 9, py + 10, 2, 2, '#e1000f'); R(px + 7, py + 7, 1, 1, '#ff5a5a');
+  }
   if (c === 'T') arbre(px, py);
-  if (c === 'L') { R(px + 5, py + 14, 6, 2, '#24402f'); R(px + 7, py + 4, 2, 11, '#24402f'); R(px + 8, py + 4, 1, 11, '#3f6b4f'); R(px + 4, py, 8, 2, '#24402f'); R(px + 5, py + 2, 6, 3, '#ffe680'); R(px + 6, py + 2, 2, 2, '#fffbe0'); R(px + 5, py + 5, 6, 1, '#24402f'); R(px + 3, py - 1, 10, 1, '#24402f'); }
+  if (c === 'L') { R(px + 1, py - 3, 14, 12, 'rgb(255 214 120 / .16)'); R(px + 3, py - 1, 10, 8, 'rgb(255 214 120 / .14)'); R(px + 5, py + 14, 6, 2, '#24402f'); R(px + 7, py + 4, 2, 11, '#24402f'); R(px + 8, py + 4, 1, 11, '#3f6b4f'); R(px + 4, py, 8, 2, '#24402f'); R(px + 5, py + 2, 6, 3, '#ffe680'); R(px + 6, py + 2, 2, 2, '#fffbe0'); R(px + 5, py + 5, 6, 1, '#24402f'); R(px + 3, py - 1, 10, 1, '#24402f'); }
   if (c === 'X') { R(px + 7, py + 8, 2, 8, '#24402f'); R(px + 1, py + 2, 14, 8, '#24402f'); R(px + 2, py + 3, 12, 6, '#2350c8'); R(px + 3, py + 4, 10, 1, '#ffffff'); R(px + 3, py + 6, 7, 1, '#ffffff'); }
   if (c === 'K') { R(px + 1, py + 13, 14, 2, 'rgb(0 0 0 / .15)'); R(px + 1, py + 3, 14, 2, '#2f6b4f'); R(px + 1, py + 7, 14, 2, '#3f8a62'); R(px + 1, py + 9, 14, 1, '#24533d'); R(px + 2, py + 5, 1, 2, '#24402f'); R(px + 13, py + 5, 1, 2, '#24402f'); R(px + 2, py + 10, 2, 4, '#24402f'); R(px + 12, py + 10, 2, 4, '#24402f'); }
   if (c === 'Q') {   // grüne Bouquinisten-Kiste mit offenem Deckel und Büchern
@@ -887,7 +897,10 @@ function tuile(c, x, y, px, py) {
   if (c === 'M') { R(px, py + 4, TS, 12, '#5d6470'); for (let i = 0; i < 4; i++) R(px, py + 6 + i * 3, TS, 1, '#7d8592'); }
 }
 function fenetre(px, py, h) {
-  R(px - 1, py - 1, 8, h + 2, '#d9ccb1'); R(px, py, 6, h, '#5a7fa0'); R(px, py, 6, 2, '#8fb5d3'); R(px + 3, py, 1, h, '#d9ccb1'); R(px + 1, py + 1, 1, 1, '#c6e2f5');
+  // warm beleuchtete Fenster (manche dunkel)
+  const an = hash(px + camX, py + camY) > .25;
+  R(px - 1, py - 1, 8, h + 2, '#d9ccb1'); R(px, py, 6, h, an ? '#f5c46a' : '#3d4d6a'); R(px, py, 6, 2, an ? '#ffe2a0' : '#56688a');
+  R(px + 3, py, 1, h, '#d9ccb1'); if (an) R(px + 1, py + 3, 1, 2, '#fff3d0');
 }
 function batiment(b, ox, oy) {
   const px = b.x * TS - ox, py = b.y * TS - oy, w = b.w * TS, h = b.h * TS;
@@ -895,9 +908,10 @@ function batiment(b, ox, oy) {
   R(px + 2, py + h, w, 3, 'rgb(0 0 0 / .15)');
   // Mansarddach aus Zink mit Gauben und Schornsteinen
   const toitH = 14;
-  R(px - 2, py, w + 4, toitH, '#7d8ca3');
+  R(px - 2, py, w + 4, toitH, '#6f7d94');
   for (let i = 0; i < w + 4; i += 3) R(px - 2 + i, py, 1, toitH, 'rgb(0 0 0 / .1)');
-  R(px - 2, py, w + 4, 1, '#a9b6c8'); R(px - 3, py + toitH - 2, w + 6, 2, '#5d6a7d');
+  R(px - 2, py, w + 4, 4, '#f7faff'); R(px - 2, py + 4, w + 4, 1, '#d5e0ee'); R(px - 3, py + toitH - 2, w + 6, 2, '#f7faff');
+  for (let i = 2; i < w; i += 7) R(px + i, py + toitH, 1, 2 + (i % 3), '#e4f4ff');   // Eiszapfen
   for (let i = 1; i < b.w; i += 2) { const dx = px + i * TS + 4; R(dx - 1, py + 2, 8, 9, '#efe3cc'); R(dx, py + 4, 6, 6, '#5a7fa0'); R(dx - 1, py + 1, 8, 2, '#7d8ca3'); }
   R(px + 6, py - 6, 7, 7, '#c9b79a'); R(px + 7, py - 8, 2, 3, '#d9784a'); R(px + 10, py - 8, 2, 3, '#d9784a');
   R(px + w - 14, py - 5, 6, 6, '#c9b79a'); R(px + w - 13, py - 7, 2, 3, '#d9784a');
@@ -908,21 +922,23 @@ function batiment(b, ox, oy) {
   // zwei Etagen mit hohen Fenstern und schmiedeeisernen Balkonen
   for (const fy of [py + toitH + 3, py + toitH + 21]) {
     for (let i = 0; i < b.w; i++) fenetre(px + i * TS + 5, fy, 10);
-    R(px + 1, fy + 10, w - 2, 1, '#2c3645'); for (let xx = px + 2; xx < px + w - 2; xx += 2) R(xx, fy + 11, 1, 3, '#2c3645'); R(px + 1, fy + 14, w - 2, 1, '#2c3645');
+    R(px + 1, fy + 10, w - 2, 1, '#2c3645'); for (let xx = px + 2; xx < px + w - 2; xx += 2) R(xx, fy + 11, 1, 3, '#2c3645'); R(px + 1, fy + 14, w - 2, 1, '#2c3645'); R(px + 1, fy + 9, w - 2, 1, '#f7faff');
+    if (fy === py + toitH + 21) for (let xx = px + 3, i = 0; xx < px + w - 2; xx += 4, i++) R(xx, fy + 15 + (i % 2), 1, 1, ((temps / 12 | 0) + i) % 3 ? ['#ffd98a', '#ff6b6b', '#8fe3a0', '#9fc8ff'][i % 4] : '#5d6a7d');   // Lichterkette
   }
   // Erdgeschoss
   const eg = py + h - 20;
   R(px, eg, w, 20, b.store ? '#2c3645' : '#e3d6bb');
   if (b.store) {
     for (let i = 0; i < w; i += 4) { const c = b.store[(i / 4) % 2]; R(px + i, eg - 2, 4, 6, c); R(px + i + 1, eg + 4, 2, 1, c); }
-    R(px + 3, eg + 6, w - 6, 12, '#a9cbe0'); R(px + 3, eg + 6, w - 6, 2, '#d4e8f5');
+    R(px + 3, eg + 6, w - 6, 12, '#f5c46a'); R(px + 3, eg + 6, w - 6, 2, '#ffe2a0');
     if (b.id === 'boulangerie') { for (let i = 0; i < 4; i++) { R(px + 6 + i * 7, eg + 13, 5, 3, '#d99a4a'); R(px + 7 + i * 7, eg + 13, 3, 1, '#f5d39a'); } R(px + 6, eg + 10, 30, 1, '#c8843a'); }
     if (b.id === 'cafe') { for (let i = 0; i < 4; i++) { R(px + 8 + i * 18, eg + 11, 6, 4, '#ffffff'); R(px + 9 + i * 18, eg + 11, 4, 1, '#7a4c26'); } }
-  } else { for (let i = 0; i < b.w; i++) if (b.x + i !== b.porte) { R(px + i * TS + 4, eg + 4, 8, 12, '#5a7fa0'); R(px + i * TS + 4, eg + 4, 8, 2, '#8fb5d3'); } }
+  } else { for (let i = 0; i < b.w; i++) if (b.x + i !== b.porte) { R(px + i * TS + 4, eg + 4, 8, 12, '#f5c46a'); R(px + i * TS + 4, eg + 4, 8, 2, '#ffe2a0'); } }
   // Tür mit Rundbogen
   const tx = b.porte * TS - ox;
   R(tx + 2, py + h - 17, 12, 17, '#d9ccb1'); R(tx + 3, py + h - 15, 10, 15, '#2f4f6f'); R(tx + 4, py + h - 17, 8, 2, '#2f4f6f');
   R(tx + 4, py + h - 13, 3, 11, '#3f6b8f'); R(tx + 9, py + h - 13, 3, 11, '#3f6b8f'); R(tx + 7, py + h - 7, 1, 2, '#ffd600');
+  R(tx + 5, py + h - 15, 6, 6, '#2f6b3f'); R(tx + 7, py + h - 13, 2, 2, '#3f6b8f'); R(tx + 6, py + h - 16, 1, 1, '#e1000f'); R(tx + 9, py + h - 16, 1, 1, '#e1000f'); R(tx + 7, py + h - 10, 2, 2, '#e1000f');   // Kranz
   if (b.nom) {
     cx.font = 'bold 6px sans-serif'; const tw = Math.ceil(cx.measureText(b.nom).width) + 6;
     R(px + w / 2 - tw / 2, eg - 9, tw, 8, '#2c3645'); cx.fillStyle = '#e0c060'; cx.textAlign = 'center'; cx.fillText(b.nom, px + w / 2, eg - 3);
@@ -948,23 +964,26 @@ function marche(ox, oy) {
   R(px + 1, py + 2, 46, 12, '#b07a3a'); R(px + 1, py + 2, 46, 2, '#d7a964'); R(px + 1, py + 8, 46, 1, '#8a5a2f');
   const kiste = (x, c1, c2) => { R(px + x, py - 2, 10, 6, '#8a5a2f'); for (let i = 0; i < 4; i++) { R(px + x + 1 + i * 2, py - 3 - (i % 2), 2, 2, c1); } R(px + x + 2, py - 4, 1, 1, c2); };
   kiste(3, '#e1000f', '#ff8f8f'); kiste(14, '#f97316', '#ffd27a'); kiste(25, '#ffd600', '#fff3a0'); kiste(36, '#4f9a3f', '#8fd06a');
-  R(px + 16, py + 4, 16, 5, '#f6f1e6'); cx.font = 'bold 4px sans-serif'; cx.fillStyle = '#c8202f'; cx.textAlign = 'center'; cx.fillText('MARCHÉ', px + 24, py + 8);
+  R(px + 8, py + 4, 32, 5, '#f6f1e6'); cx.font = 'bold 4px sans-serif'; cx.fillStyle = '#c8202f'; cx.textAlign = 'center'; cx.fillText('MARCHÉ DE NOËL', px + 24, py + 8);
+  for (let i = 0; i < 48; i += 3) R(px + i, py - 17, 48 - i > 0 ? 1 : 0, 1, ((temps / 10 | 0) + i) % 2 ? '#ffd98a' : '#ff8f6b');
+  R(px, py - 19, 48, 2, '#f7faff');
 }
 function fontaine(ox, oy) {
+  // Brunnen im Winter: abgestellt, das Wasser ist gefroren
   const px = 7 * TS - ox, py = 11 * TS - oy;
-  R(px + 2, py + 28, 30, 3, 'rgb(0 0 0 / .15)');
-  R(px + 1, py + 4, 30, 26, '#cfc6b2'); R(px + 1, py + 4, 30, 2, '#e3dccb'); R(px + 1, py + 27, 30, 3, '#b0a690');
-  R(px + 4, py + 7, 24, 19, '#6dbcf0'); R(px + 4, py + 7, 24, 2, '#4fa3e0');
-  for (let i = 0; i < 3; i++) { const o = (temps / 12 + i * 7) % 20; R(px + 5 + o, py + 12 + i * 4, 3, 1, '#bfe3ff'); }
-  R(px + 13, py + 8, 6, 12, '#d6cdb6'); R(px + 11, py + 6, 10, 3, '#e3dccb');
-  const s = (temps >> 3) % 3; R(px + 15, py - s, 2, 7 + s, '#bfe3ff'); R(px + 13 - s, py + 2, 1, 2, '#e4f4ff'); R(px + 18 + s, py + 2, 1, 2, '#e4f4ff');
+  R(px + 2, py + 28, 30, 3, 'rgb(40 60 100 / .15)');
+  R(px + 1, py + 4, 30, 26, '#cfc6b2'); R(px + 1, py + 3, 30, 3, '#f7faff'); R(px + 1, py + 27, 30, 3, '#b0a690');
+  R(px + 4, py + 7, 24, 19, '#bfe0f2'); R(px + 4, py + 7, 24, 2, '#a3cde6');
+  R(px + 6, py + 12, 8, 1, '#ffffff'); R(px + 18, py + 18, 7, 1, '#ffffff'); R(px + 9, py + 21, 4, 1, '#e4f4ff');
+  R(px + 13, py + 8, 6, 12, '#d6cdb6'); R(px + 11, py + 5, 10, 3, '#f7faff'); R(px + 15, py + 2, 2, 3, '#f7faff');
+  if (((temps / 20) | 0) % 4 === 0) R(px + 20, py + 14, 1, 1, '#ffffff');
 }
 /* La tour Eiffel: Gitterwerk aus Pixeln */
 function tourEiffel(ox, oy) {
   const bx = TOUR.x * TS + 8 - ox, by = TOUR.y * TS - oy, H = 170;
   if (bx < -80 || bx > VW + 80 || by - H > VH + 10 || by < -10) return;
-  const D = '#6b4b2e', M = '#8a6440', C = '#a8805a';
-  R(bx - 46, by - 2, 92, 4, 'rgb(0 0 0 / .18)');
+  const D = '#b07a22', M = '#e0a640', C = '#ffd27a';   // goldene Abendbeleuchtung
+  R(bx - 46, by - 2, 92, 4, 'rgb(40 60 100 / .18)'); R(bx - 50, by - 6, 100, 8, 'rgb(255 210 120 / .12)');
   for (let yy = 0; yy <= H; yy++) {
     const t = yy / H, hw = Math.round(42 * Math.pow(1 - t, 2.1) + 2), y = by - yy;
     if (yy < 34) {          // vier Füße mit Bogen dazwischen
@@ -981,6 +1000,28 @@ function tourEiffel(ox, oy) {
   const plat = (yy, ext) => { const hw = Math.round(42 * Math.pow(1 - yy / H, 2.1) + 2) + ext; R(bx - hw, by - yy - 2, hw * 2, 4, D); R(bx - hw, by - yy - 2, hw * 2, 1, C); for (let i = -hw; i < hw; i += 3) R(bx + i, by - yy + 2, 1, 2, D); };
   plat(34, 4); plat(78, 3); plat(142, 1);
   R(bx - 1, by - H - 14, 3, 14, D); R(bx, by - H - 18, 1, 4, '#c9c3b6');
+}
+function sapin(px, py) {
+  // geschmückter Weihnachtsbaum mit Stern
+  if (px < -30 || px > VW + 30 || py < -50 || py > VH + 20) return;
+  R(px + 1, py + 14, 14, 2, 'rgb(40 60 100 / .2)'); R(px + 6, py + 11, 4, 5, '#7a4c26'); R(px + 3, py + 13, 10, 3, '#c8202f'); R(px + 3, py + 13, 10, 1, '#ffd600');
+  const lagen = [[-1, 1, 18, 11], [1, -8, 14, 10], [3, -16, 10, 9], [5, -23, 6, 8]];
+  lagen.forEach(([dx, dy, w, h]) => { for (let r = 0; r < h; r++) { const b = Math.round(w * (r + 1) / h); R(px + 8 - b / 2, py + dy + r, b, 1, r % 3 ? '#2f7a45' : '#3f9a58'); } R(px + 8 - w / 2, py + dy + h - 1, w, 1, '#f7faff'); });
+  const K = ['#e1000f', '#ffd600', '#2350c8', '#ffffff', '#ff8fb3'];
+  [[4, 8], [11, 6], [7, 3], [5, -2], [10, -4], [7, -10], [9, -13], [6, -17], [8, -20]].forEach(([dx, dy], i) => R(px + dx, py + dy, 2, 2, ((temps / 12 | 0) + i) % 4 ? K[i % 5] : '#fff3d0'));
+  const s = (temps / 15 | 0) % 2; R(px + 7, py - 29, 2, 4, '#ffd600'); R(px + 6, py - 28, 4, 2, '#ffd600'); if (s) { R(px + 5, py - 30, 1, 1, '#fff3d0'); R(px + 10, py - 26, 1, 1, '#fff3d0'); }
+}
+/* Schneefall über dem ganzen Bild (Bildschirmkoordinaten, bewegt sich leicht mit der Kamera) */
+const FLOCONS = Array.from({ length: 90 }, (_, i) => ({ x: hash(i, 1) * VW, y: hash(i, 2) * VH, v: .25 + hash(i, 3) * .45, g: hash(i, 4) > .8 ? 2 : 1, p: hash(i, 5) * 6 }));
+let derniereCam = null;
+function neige(ox, oy) {
+  const dx = derniereCam ? ox - derniereCam[0] : 0, dy = derniereCam ? oy - derniereCam[1] : 0; derniereCam = [ox, oy];
+  FLOCONS.forEach(f => {
+    f.y += f.v * TEMPO - dy * .6; f.x += Math.sin((temps + f.p * 40) / 40) * .25 - dx * .6;
+    if (f.y > VH) { f.y -= VH + 4; f.x = Math.random() * VW; } if (f.y < -4) f.y += VH + 4;
+    if (f.x > VW) f.x -= VW; if (f.x < 0) f.x += VW;
+    R(f.x, f.y, f.g, f.g, f.g > 1 ? '#ffffff' : '#e8f0ff');
+  });
 }
 function scintiller(ox, oy) {   // la tour scintille (Finale)
   const bx = TOUR.x * TS + 8 - ox, by = TOUR.y * TS - oy, H = 170;
@@ -1019,6 +1060,8 @@ function personne(px, py, L, dir, pas) {
   if (L.chignon) { R(px + 5, py - 3 - bob, 3, 3, L.cheveux); R(px + 6, py - 3 - bob, 1, 1, 'rgb(255 255 255 / .3)'); }
   if (L.casquette) { R(px + 2, py - 1 - bob, 8, 2, L.casquette); R(px + (dir === 'gauche' ? -1 : dir === 'droite' ? 8 : 3), py + 1 - bob, 5, 1, L.casquette); }
   if (L.beret) { R(px + 2, py - 1 - bob, 8, 2, L.beret); R(px + 6, py - 2 - bob, 1, 1, L.beret); }
+  if (L.bonnet) { R(px + 2, py - 2 - bob, 8, 3, L.bonnet); R(px + 2, py - bob, 8, 1, '#ffffff'); R(px + 5, py - 4 - bob, 2, 2, '#ffffff'); }
+  if (L.echarpe) { R(px + 3, py + 6 - bob, 6, 2, L.echarpe); R(px + 7, py + 8 - bob, 2, 3, L.echarpe); }
   if (L.guitare) { R(px + 6, py + 7 - bob, 6, 5, '#b07a3a'); R(px + 7, py + 8 - bob, 2, 2, '#4a2c14'); R(px + 11, py + 3 - bob, 2, 5, '#7a4c26'); R(px + 11, py + 2 - bob, 3, 1, '#2c3645'); }
   if (dir === 'haut') { R(px + 3, py + 1 - bob, 6, 5, L.cheveux); return; }
   const ex = dir === 'gauche' ? -1 : dir === 'droite' ? 1 : 0;
@@ -1046,7 +1089,7 @@ function chienBassin(ox, oy) {
   if ((b.t += TEMPO) > 140) {
     baignade = null; etat.baignade = true; sauver();
     const plus = Belohnung.gutschrift('bonus', 'fontaine', 1);
-    dialogue('Praline', ['Splash ! 💦 Praline saute dans la fontaine, fait trois tours en nageant et ressort toute fière !', 'Robin : Praline ! Tu es trempée … Camille va adorer. 😅' + (plus ? ' (+1 croissant bonus 🥐)' : '')]);
+    dialogue('Praline', ['Wouf ! ⛸️ Praline saute sur la fontaine gelée et glisse comme une patineuse, trois fois en rond !', 'Robin : Praline ! Tu es pleine de neige … Camille va adorer. 😅' + (plus ? ' (+1 croissant bonus 🥐)' : '')]);
   }
 }
 function chien(px, py, dir, pas) {
@@ -1100,14 +1143,17 @@ function dessiner() {
   BATIMENTS.forEach(b => batiment(b, ox, oy));
   metro(ox, oy);
   marche(ox, oy);
+  R(0, 0, VW, VH, 'rgb(30 45 100 / .14)');   // Abendstimmung
   // Figuren nach y sortiert (der Turm wird mit seiner Grundlinie einsortiert)
   const liste = PNJ.filter(p => p.ou()).map(p => { const [x, y] = p.ou(); return { p, x: x * TS + 2, y: y * TS }; });
   liste.push({ moi: true, x: moi.x, y: moi.y });
   liste.push({ tour: true, x: 0, y: TOUR.y * TS - 18 });
+  liste.push({ sapin: true, x: 19 * TS, y: 13 * TS });
   if (chienSuit()) { const f = posChien(); liste.push({ chienSuit: true, x: f[0], y: f[1] + 4, dir: f[2] }); }
   if (chatSuit()) { const f = posChat(); liste.push({ chatSuit: true, x: f[0], y: f[1] + 3, dir: f[2] }); }
   liste.sort((a, b) => a.y - b.y).forEach(o => {
     if (o.tour) { tourEiffel(ox, oy); return; }
+    if (o.sapin) { sapin(Math.round(o.x - ox), Math.round(o.y - oy)); return; }
     const px = Math.round(o.x - ox), py = Math.round(o.y - oy);
     if (o.moi) { personne(px, py, LOOK.moi, moi.dir, moi.pas); return; }
     if (o.chienSuit) { if (baignade) chienBassin(ox, oy); else chien(px, py, o.dir, moi.pas); return; }
@@ -1119,7 +1165,8 @@ function dessiner() {
     const q = queteDe(o.p.id);
     if (q && !queteFinie(q) && disponible(q)) marqueur(px, py, q.principale ? '!' : '?', q.principale ? '#2350c8' : '#f2b700');
   });
-  if (finaleAn) { R(0, 0, VW, VH, 'rgb(25 35 80 / .22)'); scintiller(ox, oy); }
+  if (finaleAn) { R(0, 0, VW, VH, 'rgb(25 35 80 / .18)'); scintiller(ox, oy); }
+  neige(ox, oy);
   if (etincelles.length) { etincelles = etincelles.filter(e => (e.x += e.vx, e.y += e.vy, e.vy += .08, --e.v > 0)); etincelles.forEach(e => R(e.x, e.y, 2, 2, e.c)); }
 }
 let etincelles = [];
@@ -1200,7 +1247,7 @@ function majQuete() {
 function finale() {
   finaleAn = 1; majQuete();
   dialogue('Camille', ['Robin ! On est rentrés … Tu es où ? Et Praline ? 📱', 'Robin : Euh … on est à la tour Eiffel. Longue histoire ! Mais tout va bien, elle est avec moi. 😅',
-    'Camille : Merci, merci ! Tu es le meilleur / la meilleure correspondant·e du monde ! Regarde, la tour scintille pour vous ! ✨'], () => { quitterPlein(); setTimeout(() => Belohnung.bilanz(), 300); }, true);
+    'Camille : Merci, merci ! Tu es le meilleur / la meilleure correspondant·e du monde ! Regarde, la tour scintille pour vous ! ✨', 'Camille : Rentrez vite, le réveillon nous attend. Joyeux Noël, Robin ! 🎄'], () => { quitterPlein(); setTimeout(() => Belohnung.bilanz(), 300); }, true);
 }
 
 /* Steuerung */
@@ -1286,7 +1333,7 @@ document.getElementById('jouer').onclick = () => {
   if (!ouvert || !compris) return;
   actif = true; document.getElementById('titre').hidden = true; cadre.focus();
   if (tactile() && Math.min(innerWidth, innerHeight) < 600) pleinAn();   // Handy: gleich groß spielen
-  if (!queteFinie(Q('concierge')) && !etat.vu) { etat.vu = 1; sauver(); dialogue('Robin', ['Oh non ! J’ai lâché la laisse et Praline a couru après un pigeon … 😱', 'Camille et ses parents rentrent ce soir. Il faut absolument que je retrouve leur chienne !', 'Madame Rousseau, la concierge, est devant l’immeuble. Je vais lui demander.']); }
+  if (!queteFinie(Q('concierge')) && !etat.vu) { etat.vu = 1; sauver(); dialogue('Robin', ['Il neige sur Paris … et oh non ! J’ai lâché la laisse et Praline a couru après un pigeon … 😱', 'Camille et ses parents rentrent ce soir pour le réveillon de Noël. Il faut absolument que je retrouve leur chienne !', 'Madame Rousseau, la concierge, est devant l’immeuble. Je vais lui demander.']); }
 };
 /* Vollbild: echtes Vollbild, wo möglich; sonst (z. B. iPhone) füllt das Spielfeld per CSS den Bildschirm */
 const spielfeld = document.getElementById('spielfeld');
