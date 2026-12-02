@@ -122,6 +122,13 @@
   .indice, .solution { background: light-dark(#fff7cc, #3a3520); border-left: 4px solid #f2b700; border-radius: 10px; padding: 8px 12px; margin-top: 10px; }
   .victoire { text-align: center; padding: 10px 0; }
   .victoire .gros { font-size: 2.4rem; }
+  .infos-kurz { list-style: none; padding: 0; margin: .4rem 0; }
+  .infos-kurz li { margin: .35rem 0; }
+  .lecture { background: light-dark(#fffdf3, #2f2b1c); border: 2px solid #f2b700; border-radius: 14px; padding: 10px 14px; margin: 6px 0 12px; line-height: 1.55; }
+  .lecture h3 { margin: 0 0 .3rem; }
+  .lecture p { margin: .35rem 0; }
+  .q-lecture { margin: 12px 0; }
+  .q-lecture > p { font-weight: 600; margin: 0 0 6px; }
   .aide-memoire h3 { margin: 1rem 0 .3rem; }
   .aide-memoire ul { margin: .3rem 0; padding-left: 1.2rem; }
   @media (max-width: 560px) { .paire { grid-template-columns: 1fr; } .qf-inhalt { padding: 12px; }
@@ -143,10 +150,12 @@
   <article id="jeu">
     <div id="infos" hidden>
     <h2>Une semaine en Bretagne 🐱🎙️</h2>
-    <p>Tu es <b>Kim</b>, le correspondant allemand de <b>Léa</b>, et tu arrives pour une semaine à <b>Port-Mignon</b>, un petit port en Bretagne. Léa devait t’attendre à la gare … mais elle n’est pas là ! 😮</p>
-    <p><b>D’abord</b>, retrouve ta correspondante : demande aux gens du quartier. <b>Ensuite</b>, Léa et toi, vous allez résoudre ensemble un grand problème avant la <b>Fête de la Musique</b> de ce soir …</p>
-    <p><b>Chaque personne a son thème :</b> le chef de gare (passé composé / imparfait), Madame Dupain (pronoms), M. Benali (pronoms relatifs), Théo et Inès (subjonctif), Lucas et Nathan (vocabulaire « être jeune »), Papi Jean (futur et conditionnel), Zoé (vocabulaire des médias).</p>
-    <p>Pour parler, marche vers une personne. Il y a aussi deux <b>quêtes secondaires</b> : cherche les personnages avec un <b>?</b> jaune.</p>
+    <ul class="infos-kurz">
+      <li>🚆 Tu es <b>Kim</b>, le correspondant allemand de <b>Léa</b>. Tu arrives à Port-Mignon, en Bretagne … mais Léa n’est pas à la gare ! 😮</li>
+      <li>🎯 <b>Mission :</b> retrouve Léa, puis sauvez ensemble la Fête de la Musique de ce soir.</li>
+      <li>💬 Pour parler, marche vers une personne. Chacune a son thème.</li>
+      <li><b style="color:#2350c8">!</b> = quête principale · <b style="color:#d9a200">?</b> = quête secondaire · Surprises cachées ! 🐶</li>
+    </ul>
     <div id="ansporn"></div>
     </div>
     <div class="hud" aria-live="polite">
@@ -291,6 +300,26 @@ const QUETES = [
         debut: '', mots: ['c’est', 'l’émission', 'dont', 'tout le monde', 'parle'], ok: ['c\'est l\'émission dont tout le monde parle'], fin: ' !',
         indice: 'parler de l’émission → l’émission dont on parle.' }
     ] },
+  { id: 'fete', nom: 'L’affiche · La Fête de la Musique', theme: 'Lecture : la Fête de la Musique', pnj: 'ines', principale: true,
+    avant: ['Salut ! Moi, c’est Inès. Ce soir, j’anime la fête sur notre radio des jeunes, Radio Croissant. 🎙️', 'Kim, tu sais ce que c’est, la Fête de la Musique ? Non ? Alors lis notre affiche !'],
+    apres: ['Inès : Voilà, maintenant tu es un vrai expert ! 🎶', 'Inès : Mais il y a un gros problème … Parle avec Théo, il t’explique tout.'],
+    taches: [
+      { typ: 'lecture', et: 2, qui: 'Inès', dit: 'Voilà notre affiche. Lis bien le texte !', consigne: 'Lis le texte et coche la bonne réponse à chaque question.',
+        titre: '🎶 La Fête de la Musique',
+        texte: ['Chaque année, le 21 juin, la France fête la musique. C’est le premier jour de l’été et le jour le plus long de l’année.',
+          'La fête est née en 1982. Le ministre de la Culture de l’époque, Jack Lang, voulait que tout le monde puisse faire de la musique : les professionnels comme les amateurs. Le slogan joue avec les mots : « Faites de la musique ! »',
+          'Ce soir-là, on joue dans les rues, sur les places, dans les cafés et dans les parcs. Les concerts sont gratuits. Des groupes de rock, des chorales, des DJ ou des enfants avec leur flûte : tout le monde peut participer.',
+          'Aujourd’hui, on fête la musique dans plus de cent pays. Et à Port-Mignon, la fête se termine toujours par un grand feu d’artifice sur le port ! 🎆'],
+        questions: [
+          { q: 'Quand a lieu la Fête de la Musique ?', opts: ['le 21 juin', 'le 14 juillet', 'le premier samedi de juin'] },
+          { q: 'Pourquoi justement ce jour-là ?', opts: ['C’est le premier jour de l’été.', 'C’est la fête nationale.', 'C’est l’anniversaire de Jack Lang.'] },
+          { q: 'Depuis quand existe-t-elle ?', opts: ['depuis 1982', 'depuis 1789', 'depuis 2002'] },
+          { q: 'Qui peut jouer de la musique ?', opts: ['tout le monde, les amateurs comme les professionnels', 'seulement les musiciens professionnels', 'seulement les enfants des écoles de musique'] },
+          { q: 'Combien coûtent les concerts ?', opts: ['Ils sont gratuits.', 'Ils coûtent 10 euros.', 'On paie seulement dans les cafés.'] },
+          { q: 'Le slogan « Faites de la musique ! » …', opts: ['joue avec les mots « fête » et « faites ».', 'est en anglais.', 'est le nom d’un groupe de rock.'] }
+        ],
+        indice: 'Toutes les réponses sont dans le texte. Relis-le paragraphe par paragraphe.' }
+    ] },
   { id: 'radio', nom: 'La Maison des jeunes · Le subjonctif', theme: 'Subjonctif (et indicatif)', pnj: 'theo', principale: true,
     avant: ['Salut Léa ! Et toi, tu dois être Kim ? Moi, c’est Théo. J’organise la Fête de la Musique avec Inès. Le feu d’artifice a disparu de notre cave … C’est la catastrophe ! 😱',
             'Léa : Ne panique pas, Théo. Kim et moi, on va t’aider ! On fait ça ensemble.'],
@@ -379,7 +408,7 @@ const prochaine = () => PRINC.find(q => !queteFinie(q));
 
 Belohnung.start({ art: 'baguette', name: 'fr10-jeu-port-mignon',
   gruppen: Object.assign(Object.fromEntries(QUETES.map(q => [q.id, q.taches.reduce((n, t) => n + t.et, 0)])), { bonus: 1 }) });   // bonus: Biscotte im Meer
-document.getElementById('ansporn').append(Belohnung.hinweis());
+document.getElementById('ansporn').append(Belohnung.hinweis({ kurz: true }));
 
 const norm = s => s.normalize('NFC').toLowerCase().trim().replace(/ç/g, 'c').replace(/[’‘`´ʼʹ′]/g, "'")
   .replace(/[.!?…]+$/, '').replace(/\s+/g, ' ').replace(/\s*'\s*/g, "'").replace(/·/g, '').trim();
@@ -562,6 +591,33 @@ const TYPEN = {
         return ok ? 'ok' : 'faux';
       },
       loesen() { sel.forEach(s => { s.value = s.richtig; s.classList.add('juste'); s.disabled = true; }); }
+    };
+  },
+  lecture(ziel, t) {
+    // kurzer Lesetext mit mehreren Ankreuzfragen (jeweils opts[0] richtig), alles auf einmal prüfen
+    ziel.append($('div', { class: 'lecture', lang: 'fr' }, $('h3', null, t.titre), ...t.texte.map(x => $('p', null, x))));
+    const gruppen = t.questions.map(fr => {
+      const g = { fr, wahl: null, ok: false };
+      g.knoepfe = melanger(fr.opts).map(o => $('button', { type: 'button', lang: 'fr', onclick: e => {
+        if (g.ok || e.currentTarget.disabled) return; g.wahl = o;
+        g.knoepfe.forEach(b => { b.classList.toggle('gewaehlt', b.textContent === o); b.classList.remove('faux'); });
+      } }, o));
+      ziel.append($('div', { class: 'q-lecture' }, $('p', null, fr.q), $('div', { class: 'opts' }, ...g.knoepfe)));
+      return g;
+    });
+    return {
+      pruefen() {
+        if (gruppen.some(g => !g.ok && g.wahl === null)) return 'leer';
+        let falsch = 0;
+        gruppen.forEach(g => {
+          if (g.ok) return;
+          const b = g.knoepfe.find(x => x.textContent === g.wahl); b.classList.remove('gewaehlt');
+          if (g.wahl === g.fr.opts[0]) { g.ok = true; b.classList.add('juste'); g.knoepfe.forEach(x => x.disabled = true); }
+          else { falsch++; b.classList.add('faux'); g.wahl = null; }
+        });
+        return falsch ? '✗ ' + falsch + (falsch > 1 ? ' réponses ne sont pas encore justes.' : ' réponse n’est pas encore juste.') + ' Relis le texte.' : 'ok';
+      },
+      loesen() { gruppen.forEach(g => g.knoepfe.forEach(x => { x.disabled = true; x.classList.remove('gewaehlt', 'faux'); if (x.textContent === g.fr.opts[0]) x.classList.add('juste'); })); }
     };
   },
   libre(ziel, t) {
@@ -1047,6 +1103,7 @@ function parler(p) {
 function texteQuete(n) {
   if (!n) return 'Profite de la Fête de la Musique ! 🎶';
   return { gare: 'Léa n’est pas là ! Demande au chef de gare.', boulangerie: 'Cherche Léa : demande à Madame Dupain, à la boulangerie.', kiosque: 'Cherche Léa au kiosque de M. Benali.',
+    fete: 'Avec Léa : parle avec Inès devant la Maison des jeunes. C’est quoi, la Fête de la Musique ?',
     radio: 'Avec Léa : aidez Théo à la Maison des jeunes.', phare: 'Avec Léa : cherchez le feu d’artifice près du phare, au bord de la mer.' }[n.id];
 }
 function majQuete() {
