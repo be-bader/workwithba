@@ -454,7 +454,8 @@ const tid = (q, k) => q.id + '-' + k;
 const queteFinie = q => q.taches.every((_, k) => etat.fait[tid(q, k)]);
 const Q = id => QUETES.find(q => q.id === id);
 const PRINC = QUETES.filter(q => q.principale);
-const disponible = q => q.principale ? PRINC.indexOf(q) === 0 || queteFinie(PRINC[PRINC.indexOf(q) - 1]) : queteFinie(PRINC[0]);
+// Hauptquests nacheinander, Nebenquests jederzeit und in beliebiger Reihenfolge
+const disponible = q => q.principale ? PRINC.indexOf(q) === 0 || queteFinie(PRINC[PRINC.indexOf(q) - 1]) : true;
 const prochaine = () => PRINC.find(q => !queteFinie(q));
 
 Belohnung.start({ art: 'croissant', name: 'fr-ks-jeu-paris',
