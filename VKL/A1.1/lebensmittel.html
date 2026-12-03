@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lebensmittel: hören, schreiben, sprechen · VKL A1.1 · workwithba</title>
+<meta name="description" content="Deutsch lernen (A1.1): Lebensmittel mit Bildern hören, lesen und richtig schreiben, Sätze nachsprechen – mit ukrainischen Hilfen.">
+<script src="/brand/theme.js"></script>
+<script src="/brand/qr.js" defer></script>
+<script src="/brand/sprechblasen.js" defer></script>
+<script src="/brand/belohnung.js"></script>
+<script src="/brand/vkl.js"></script>
+<style>
+  /* Artikel-Farben: der – die – das */
+  .art { font-weight: 800; }
+  .art.der { color: #1d4ed8; }
+  .art.die { color: #c81e2a; }
+  .art.das { color: #15803d; }
+  .karte .plural { display: block; font-size: 1.05rem; margin: .1rem 0 .35rem; }
+  .karte .knoepfe { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+  .karte .hoeren { font-size: .95rem; padding: 6px 12px; }
+  .artikel-legende { display: flex; gap: 14px; flex-wrap: wrap; font-size: 1.15rem; margin: 8px 0; }
+
+  /* Buchstaben / Wörter legen */
+  .slots { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin: 12px 0 18px; }
+  .slots span {
+    min-width: 1.5em; height: 1.7em; padding: 0 .15em;
+    border-bottom: 4px solid var(--mark); font-size: 2.1rem; font-weight: 800;
+    text-align: center; line-height: 1.6em; color: var(--text);
+  }
+  .slots.woerter span { min-width: 3em; font-size: 1.5rem; }
+  .slots span.voll { border-bottom-color: light-dark(#22854c, #5fd49b); }
+  .kacheln { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+  button.antwort.kachel { min-width: 64px; min-height: 64px; font-size: 1.8rem; }
+  .kacheln.woerter button.antwort.kachel { font-size: 1.35rem; min-width: 90px; }
+  button.antwort.kachel.weg { visibility: hidden; }
+  button.antwort.kachel.tipp { outline: 4px dashed var(--sonne); outline-offset: 3px; }
+
+  /* Sätze nachsprechen */
+  .satzkarte { text-align: center; }
+  .satzkarte .emoji-gross { font-size: 4.5rem; line-height: 1.15; display: block; }
+  .satzwoerter { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 12px 0 6px; }
+  .satzwoerter button {
+    font-size: 1.8rem; font-weight: 700; padding: 6px 12px; border-radius: 12px;
+    border: 2px solid var(--linie); background: var(--flaeche);
+  }
+  .schritte { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin: 16px 0; text-align: left; }
+  .schritt { border: 2px solid var(--linie); border-radius: 14px; padding: 10px 12px; background: var(--flaeche); }
+  .schritt h3 { margin: 0 0 .4rem; font-size: 1.05rem; color: var(--acc); }
+  .schritt button { margin: 3px 4px 3px 0; }
+  .aufnahme.laeuft { background: var(--himbeer); border-color: var(--himbeer); color: #fff; }
+  .satznav { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .punkte-reihe { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; margin: 6px 0 12px; }
+  .punkte-reihe button { width: 30px; height: 30px; border-radius: 50%; padding: 0; font-size: .85rem; }
+  .punkte-reihe button.fertig { background: light-dark(#e0f5e8, #163a28); border-color: light-dark(#22854c, #5fd49b); }
+  .punkte-reihe button.jetzt { outline: 3px solid var(--acc); outline-offset: 2px; }
+  #app .kacheln { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+  #app .kacheln button.antwort.kachel { width: auto; flex: 0 0 auto; }
+  @media (max-width: 600px) {
+    #app .karten { grid-template-columns: 1fr 1fr; gap: 8px; }
+    #app .karte { padding: 8px 6px; }
+    #app .karte .emoji { font-size: 2.6rem; }
+    #app .karte .wort { font-size: 1.3rem; }
+    #app .karte .plural, #app .karte .uk { font-size: .9rem; }
+    #app .karte .hoeren { font-size: .85rem; padding: 5px 9px; }
+    .slots span { font-size: 1.7rem; }
+    button.antwort.kachel { min-width: 54px; min-height: 56px; font-size: 1.5rem; }
+    .satzwoerter button { font-size: 1.45rem; }
+  }
+</style>
+<link rel="stylesheet" href="/brand/brand.css">
+<link rel="stylesheet" href="/brand/lernpfad.css">
+<link rel="stylesheet" href="/brand/vkl.css">
+</head>
+<body>
+<div class="tricolore" aria-hidden="true"></div>
+<header class="kopf lp"><div class="wrap">
+  <p class="zurueck"><a href="/#vkl">← Alle Lernpfade</a></p>
+  <small>DEUTSCH · VKL · A1.1 · CA. 45–60 MIN</small>
+  <h1>Lebensmittel: hören, schreiben, sprechen</h1>
+  <p class="unter">Wörter hören · richtig schreiben · Sätze nachsprechen</p>
+</div></header>
+
+<main>
+  <nav class="stationen" id="stationen" aria-label="Stationen"></nav>
+  <article id="app"></article>
+</main>
+
+<footer><div class="wrap">
+  <p>Dein Lernfortschritt wird nur in deinem Browser gespeichert. Aufnahmen deiner Stimme bleiben nur kurz auf deinem Gerät und werden nicht gespeichert oder gesendet.</p>
+  <p class="rechtl"><a href="/impressum">Impressum · Datenschutz</a></p>
+</div></footer>
+
+<script>
+'use strict';
+const { el, mischen, zufall, hoerKnopf } = VKL;
+
+/* Wort, Artikel, Bild, Ukrainisch, typische falsche Schreibweisen, [Plural, Ukrainisch Plural] */
+const W = (wort, art, bild, uk, falsch, plural, ukPl) => ({ wort, art, bild, uk, falsch, plural, ukPl });
+const KERN = [
+  W('Tomate', 'die', '🍅', 'помідор', ['Tomahte', 'Tommate', 'Tomatte'], 'Tomaten', 'помідори'),
+  W('Apfel', 'der', '🍎', 'яблуко', ['Apfl', 'Abfel', 'Appfel'], 'Äpfel', 'яблука'),
+  W('Milch', 'die', '🥛', 'молоко', ['Milsch', 'Milh', 'Mielch']),
+  W('Wasser', 'das', '💧', 'вода', ['Waser', 'Vasser', 'Wassa']),
+  W('Tee', 'der', '🍵', 'чай', ['Te', 'Tie', 'Thee']),
+  W('Reis', 'der', '🍚', 'рис', ['Rais', 'Ries', 'Reiss']),
+  W('Nudeln', 'die', '🍝', 'макарони', ['Nudlen', 'Nuddeln', 'Nuteln']),
+  W('Salat', 'der', '🥗', 'салат', ['Sallat', 'Salaat', 'Zalat']),
+  W('Fisch', 'der', '🐟', 'риба', ['Fish', 'Fich', 'Fiesch']),
+  W('Fleisch', 'das', '🥩', 'м’ясо', ['Flaisch', 'Fleich', 'Fleish']),
+  W('Brot', 'das', '🍞', 'хліб', ['Brod', 'Brott', 'Prot']),
+  W('Banane', 'die', '🍌', 'банан', ['Bannane', 'Banahne', 'Benane'], 'Bananen', 'банани'),
+  W('Käse', 'der', '🧀', 'сир', ['Kese', 'Kässe', 'Kähse']),
+  W('Wurst', 'die', '🌭', 'ковбаса', ['Wurscht', 'Vurst', 'Wust']),
+  W('Soße', 'die', '🥫', 'соус', ['Sose', 'Zoße', 'Sohße'])
+];
+const EXTRA = [
+  W('Pizza', 'die', '🍕', 'піца', ['Piza', 'Pitza', 'Pizzer']),
+  W('Döner', 'der', '🥙', 'донер', ['Doner', 'Dönner', 'Döhner']),
+  W('Ei', 'das', '🥚', 'яйце', ['Ai', 'Ie', 'Eih'], 'Eier', 'яйця'),
+  W('Kartoffel', 'die', '🥔', 'картопля', ['Kartofel', 'Kartoffl', 'Kartoffell'], 'Kartoffeln', 'картоплини'),
+  W('Saft', 'der', '🧃', 'сік', ['Saaft', 'Zaft', 'Safft']),
+  W('Suppe', 'die', '🍲', 'суп', ['Supe', 'Zuppe', 'Suppa'])
+];
+const ALLE = [...KERN, ...EXTRA];
+const MEHRZAHL = ALLE.filter(w => w.plural);
+const mitArt = w => w.art + ' ' + w.wort;
+/* „die Nudeln“ gibt es nur in der Mehrzahl */
+const mitArtPl = w => 'die ' + w.plural;
+
+/* Sätze zum Nachsprechen und Bauen */
+const SAETZE = [
+  ['Ich esse Brot.', '🍞', 'Я їм хліб.'],
+  ['Ich trinke Wasser.', '💧', 'Я п’ю воду.'],
+  ['Ich trinke Milch.', '🥛', 'Я п’ю молоко.'],
+  ['Ich esse einen Apfel.', '🍎', 'Я їм яблуко.'],
+  ['Ich esse gern Pizza.', '🍕', 'Я люблю їсти піцу.'],
+  ['Du trinkst Tee.', '🍵', 'Ти п’єш чай.'],
+  ['Er isst Fisch.', '👨 🐟', 'Він їсть рибу.'],
+  ['Sie isst Salat.', '👩 🥗', 'Вона їсть салат.'],
+  ['Ich esse Nudeln mit Soße.', '🍝', 'Я їм макарони з соусом.'],
+  ['Ich esse Reis mit Fleisch.', '🍚 🥩', 'Я їм рис з м’ясом.'],
+  ['Ich mag Bananen.', '🍌🍌', 'Я люблю банани.'],
+  ['Ich möchte Brot mit Käse, bitte.', '🍞 🧀', 'Я хочу хліб із сиром, будь ласка.'],
+  ['Was isst du gern?', '🤔', 'Що ти любиш їсти?'],
+  ['Ich esse gern Döner.', '🥙', 'Я люблю їсти донер.']
+].map(([satz, bild, uk]) => ({ satz, bild, uk }));
+
+const STATIONEN = [
+  { titel: 'Start', zeigen: start },
+  { titel: '1 · Wörter hören', zeigen: woerterHoeren },
+  { titel: '2 · Hören → Bild ★', zeigen: () => quizStation(2, mischen(ALLE).slice(0, 14).map(aufgabeHoerenBild)) },
+  { titel: '3 · Bild → Wort ★', zeigen: () => quizStation(3, mischen(ALLE).slice(0, 14).map(aufgabeBildWort)) },
+  { titel: '4 · Eins oder viele? ★', zeigen: () => quizStation(4, MEHRZAHL.flatMap(w => [aufgabeEinsViele(w, false), aufgabeEinsViele(w, true)]), merkeMehrzahl()) },
+  { titel: '5 · Richtig geschrieben? ★★', zeigen: () => quizStation(5, mischen(ALLE).slice(0, 14).map(aufgabeSchreibung), merkeSchreibung()) },
+  { titel: '6 · Buchstaben legen ★★', zeigen: () => bauStation(6, mischen(KERN).slice(0, 10).map(aufgabeBuchstaben)) },
+  { titel: '7 · Sätze nachsprechen', zeigen: nachsprechen },
+  { titel: '8 · Sätze bauen ★★', zeigen: () => bauStation(8, mischen(SAETZE).slice(0, 8).map(aufgabeSatzBauen)) },
+  { titel: '9 · Abschlusstest ★★★', zeigen: () => quizStation(9, aufgabenAbschluss()) }
+];
+const speicher = VKL.speicher('vkl-a11-lebensmittel');
+const app = document.getElementById('app');
+const fuellen = (...teile) => app.replaceChildren(...teile.filter(t => t !== null && t !== undefined && t !== false));
+let station = 0;
+
+function navZeigen() {
+  document.getElementById('stationen').replaceChildren(...STATIONEN.map((s, i) => {
+    const fertig = i > 0 && speicher.lesen('s' + i, null) !== null;
+    return el('button', { type: 'button', class: i === station ? 'active' : '', 'aria-current': i === station ? 'step' : null,
+      onclick: () => gehe(i) }, s.titel, fertig ? el('span', { class: 'haken', 'aria-label': ' erledigt' }, ' ✓') : null);
+  }));
+}
+function gehe(i) {
+  station = i;
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  aufnahmeStopp(true);
+  navZeigen();
+  STATIONEN[i].zeigen();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function erledigt(i, punkte) {
+  const alt = speicher.lesen('s' + i, null);
+  if (alt === null || punkte > alt) speicher.schreiben('s' + i, punkte);
+  navZeigen();
+}
+function weiterKnopf(text) {
+  return el('button', { type: 'button', class: 'primary gross', onclick: () => gehe(Math.min(station + 1, STATIONEN.length - 1)) }, text || 'Weiter →');
+}
+function artikel(w, plural) {
+  const a = plural ? 'die' : w.art;
+  return el('span', null, el('span', { class: 'art ' + a }, a), ' ' + (plural ? w.plural : w.wort));
+}
+function andere(ziel, n, liste) { return mischen((liste || ALLE).filter(v => v !== ziel)).slice(0, n); }
+function titelVon(nr) { return STATIONEN[nr].titel.replace(/^\d+ · /, '').replace(/ ★+$/, ''); }
+
+/* ---------- Start ---------- */
+function start() {
+  fuellen(
+    el('h2', null, 'Hallo! 👋 Heute geht es um Essen und Trinken.'),
+    el('p', { class: 'gross-text' }, '🍅 🍎 🥛 🍞 🧀 🍕'),
+    el('p', { class: 'uk' }, 'Сьогодні ми вчимо слова про їжу та напої.'),
+    el('div', { class: 'merke' },
+      el('h3', null, 'So geht es'),
+      el('p', null, '👂 Hör die Wörter an.'),
+      el('p', null, '👀 Lies die Wörter.'),
+      el('p', null, '✍️ Lerne, wie man sie schreibt.'),
+      el('p', null, '🗣️ Sprich Sätze nach.'),
+      el('p', { class: 'uk' }, 'Послухай слова, прочитай їх, вивчи, як вони пишуться, і повторюй речення вголос.')),
+    el('p', null, 'Du kannst jede Station wiederholen. Fehler sind erlaubt!'),
+    el('p', { class: 'uk' }, 'Кожну станцію можна повторити. Помилятися можна!'),
+    VKL.kannSprechen ? null : el('p', { class: 'hinweis-ton' },
+      'Hinweis: Dieser Browser kann nicht vorlesen. Lies die Wörter dann gemeinsam mit deiner Lehrkraft.'),
+    Belohnung.hinweis({ uk: true }),
+    el('div', { class: 'aktionen' }, weiterKnopf('Los geht’s! →'))
+  );
+}
+
+/* ---------- 1 · Wörter hören ---------- */
+function karte(w) {
+  return el('div', { class: 'karte' },
+    el('span', { class: 'emoji', 'aria-hidden': 'true' }, w.bild),
+    el('span', { class: 'wort' }, artikel(w)),
+    w.plural ? el('span', { class: 'plural' }, w.bild + w.bild + ' ', artikel(w, true)) : null,
+    el('span', { class: 'uk' }, w.uk + (w.ukPl ? ' · ' + w.ukPl : '')),
+    el('div', { class: 'knoepfe' }, hoerKnopf(mitArt(w)), w.plural ? hoerKnopf(mitArtPl(w), 'Viele') : null));
+}
+function woerterHoeren() {
+  fuellen(
+    el('h2', null, 'Wörter hören und lesen'),
+    el('p', null, 'Klicke auf 🔊. Hör zu. Sprich das Wort laut nach. Lies das Wort.'),
+    el('p', { class: 'uk' }, 'Натисни 🔊. Послухай. Повтори слово вголос. Прочитай слово.'),
+    el('div', { class: 'artikel-legende' },
+      el('span', null, el('span', { class: 'art der' }, 'der'), ' Apfel'),
+      el('span', null, el('span', { class: 'art die' }, 'die'), ' Milch'),
+      el('span', null, el('span', { class: 'art das' }, 'das'), ' Brot')),
+    el('div', { class: 'karten' }, ...KERN.map(karte)),
+    el('h3', null, '⭐ Noch mehr wichtige Wörter'),
+    el('div', { class: 'karten' }, ...EXTRA.map(karte)),
+    el('div', { class: 'aktionen' }, el('button', { type: 'button', class: 'primary gross',
+      onclick: () => { erledigt(1, ALLE.length); gehe(2); } }, 'Ich habe alle Wörter gehört ✓'))
+  );
+}
+
+/* ---------- Aufgaben ---------- */
+function aufgabeHoerenBild(w) {
+  return {
+    frage: el('div', null, el('span', { class: 'emoji-gross', 'aria-hidden': 'true' }, '👂'),
+      el('span', { class: 'mitte', style: 'display:block' }, 'Hör zu. Welches Bild passt?'),
+      el('span', { class: 'uk mitte', style: 'display:block' }, 'Послухай. Який малюнок підходить?')),
+    vorlesen: mitArt(w), sofortVorlesen: true,
+    antworten: [w, ...andere(w, 3)].map((x, k) => ({ text: x.bild, wert: x.wort, bild: true, aria: 'Bild ' + (k + 1) })),
+    richtig: w.wort, loesung: mitArt(w)
+  };
+}
+function aufgabeBildWort(w) {
+  return {
+    frage: el('div', null, el('span', { class: 'emoji-gross', 'aria-label': 'Bild' }, w.bild),
+      el('span', { class: 'mitte', style: 'display:block' }, 'Was ist das?'),
+      el('span', { class: 'uk mitte', style: 'display:block' }, 'Що це?')),
+    antworten: [w, ...andere(w, 3)].map(x => ({ text: x.wort, wert: x.wort })),
+    richtig: w.wort, loesung: mitArt(w)
+  };
+}
+function merkeMehrzahl() {
+  return el('div', { class: 'merke' },
+    el('h3', null, 'Merke: eins – viele'),
+    el('table', { class: 'formen' }, el('tbody', null,
+      ...MEHRZAHL.map(w => el('tr', null,
+        el('td', null, w.bild + ' ', artikel(w)),
+        el('td', null, w.bild + w.bild + w.bild + ' ', artikel(w, true)))))),
+    el('p', null, 'Viele → immer ', el('span', { class: 'art die' }, 'die'), '.'),
+    el('p', { class: 'uk' }, 'один – багато. У множині завжди „die“.'));
+}
+function aufgabeEinsViele(w, viele) {
+  return {
+    frage: el('div', null, el('span', { class: 'emoji-gross', 'aria-label': viele ? 'viele' : 'eins' }, viele ? w.bild.repeat(3) : w.bild),
+      el('span', { class: 'mitte', style: 'display:block' }, viele ? 'Viele! Was ist richtig?' : 'Eins! Was ist richtig?')),
+    antworten: [{ text: mitArt(w), wert: 'eins' }, { text: mitArtPl(w), wert: 'viele' }],
+    richtig: viele ? 'viele' : 'eins', loesung: viele ? mitArtPl(w) : mitArt(w)
+  };
+}
+function merkeSchreibung() {
+  return el('div', { class: 'merke' },
+    el('h3', null, 'Merke: So schreibt man es'),
+    el('p', null, '🔠 Nomen schreibt man groß: ', el('b', null, 'B'), 'rot, ', el('b', null, 'M'), 'ilch, ', el('b', null, 'K'), 'äse.'),
+    el('p', null, '🔊 ei → Fl', el('mark', { class: 'lg' }, 'ei'), 'sch, R', el('mark', { class: 'lg' }, 'ei'), 's · sch → Fi', el('mark', { class: 'lg' }, 'sch'), ' · ä → K', el('mark', { class: 'lg' }, 'ä'), 'se, ', el('mark', { class: 'lg' }, 'Ä'), 'pfel · ß → So', el('mark', { class: 'lg' }, 'ß'), 'e'),
+    el('p', { class: 'uk' }, 'Іменники пишуться з великої літери.'));
+}
+function aufgabeSchreibung(w) {
+  return {
+    frage: el('div', null, el('span', { class: 'emoji-gross', 'aria-label': 'Bild' }, w.bild),
+      el('span', { class: 'mitte', style: 'display:block' }, 'Welches Wort ist richtig geschrieben?'),
+      el('span', { class: 'uk mitte', style: 'display:block' }, 'Яке слово написане правильно?')),
+    vorlesen: w.wort,
+    antworten: [w.wort, ...w.falsch].map(x => ({ text: x, wert: x })),
+    richtig: w.wort, loesung: mitArt(w)
+  };
+}
+function aufgabenAbschluss() {
+  return mischen(ALLE).slice(0, 12).map((w, k) =>
+    [aufgabeHoerenBild, aufgabeSchreibung, aufgabeBildWort][k % 3](w));
+}
+
+/* ---------- Bau-Aufgaben (Buchstaben bzw. Wörter antippen) ---------- */
+function aufgabeBuchstaben(w) {
+  return {
+    teile: [...w.wort], woerter: false, schluessel: w.wort, vorlesen: w.wort, loesung: mitArt(w),
+    frage: el('div', null, el('span', { class: 'emoji-gross', 'aria-label': 'Bild' }, w.bild),
+      el('span', { class: 'mitte', style: 'display:block' }, 'Hör zu. Tippe die Buchstaben in der richtigen Reihenfolge.'),
+      el('span', { class: 'uk mitte', style: 'display:block' }, w.uk + ' · Натискай літери в правильному порядку.'))
+  };
+}
+function aufgabeSatzBauen(s) {
+  return {
+    teile: s.satz.split(' '), woerter: true, schluessel: s.satz, vorlesen: s.satz, loesung: s.satz,
+    frage: el('div', null, el('span', { class: 'emoji-gross', 'aria-label': 'Bild' }, s.bild),
+      el('span', { class: 'mitte', style: 'display:block' }, 'Hör zu. Tippe die Wörter in der richtigen Reihenfolge.'),
+      el('span', { class: 'uk mitte', style: 'display:block' }, s.uk))
+  };
+}
+function bauStation(nr, aufgaben) {
+  const ziel = el('div');
+  const wert = sterne(nr);
+  fuellen(el('h2', null, titelVon(nr)), ziel);
+  let i = 0, punkte = 0;
+  function zeigen() {
+    ziel.replaceChildren();
+    if (i >= aufgaben.length) {
+      erledigt(nr, punkte);
+      VKL.ergebnis(app, punkte, aufgaben.length, [
+        el('button', { type: 'button', onclick: () => gehe(nr) }, '🔁 Noch einmal'), weiterKnopf('Nächste Station →')]);
+      return;
+    }
+    const a = aufgaben[i];
+    let pos = 0, fehler = 0;
+    const kopf = el('div', { class: 'quizkopf' },
+      el('span', { class: 'tag' }, 'Aufgabe ' + (i + 1) + ' von ' + aufgaben.length),
+      el('span', { class: 'sterne' }, '⭐ ' + punkte));
+    const balken = el('div', { class: 'balken', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': aufgaben.length, 'aria-valuenow': i },
+      el('div', { style: 'width:' + (100 * i / aufgaben.length) + '%' }));
+    const frage = el('div', { class: 'frage' }, a.frage, el('div', { class: 'mitte' }, hoerKnopf(a.vorlesen)));
+    const slots = el('div', { class: 'slots' + (a.woerter ? ' woerter' : ''), 'aria-live': 'polite' },
+      ...a.teile.map(() => el('span', null, ' ')));
+    const rueck = el('p', { class: 'rueck', 'aria-live': 'polite' });
+    const weiter = el('button', { type: 'button', class: 'primary gross', hidden: true,
+      onclick: () => { i++; zeigen(); window.scrollTo({ top: ziel.offsetTop - 20, behavior: 'smooth' }); } },
+      i === aufgaben.length - 1 ? 'Fertig ✓' : 'Weiter →');
+    const kacheln = el('div', { class: 'kacheln' + (a.woerter ? ' woerter' : '') });
+    const tipp = el('button', { type: 'button', onclick: () => {
+      const naechste = [...kacheln.children].find(k => !k.classList.contains('weg') && k.dataset.t === a.teile[pos]);
+      if (!naechste) return;
+      fehler++;
+      naechste.classList.add('tipp');
+      rueck.className = 'rueck'; rueck.textContent = '💡 Dieses ' + (a.woerter ? 'Wort' : 'Zeichen') + ' kommt jetzt.';
+    } }, '💡 Tipp');
+    // Teile mischen (nicht in der richtigen Reihenfolge lassen)
+    let reihe = mischen(a.teile);
+    for (let n = 0; n < 5 && a.teile.length > 1 && reihe.join('|') === a.teile.join('|'); n++) reihe = mischen(a.teile);
+    reihe.forEach(t => {
+      const b = el('button', { type: 'button', class: 'antwort kachel', 'data-t': t }, t);
+      b.addEventListener('click', () => {
+        if (b.classList.contains('weg') || pos >= a.teile.length) return;
+        if (t === a.teile[pos]) {
+          b.classList.add('weg'); b.classList.remove('tipp');
+          kacheln.querySelectorAll('.tipp').forEach(k => k.classList.remove('tipp'));
+          const s = slots.children[pos]; s.textContent = t; s.classList.add('voll');
+          pos++;
+          rueck.className = 'rueck'; rueck.textContent = '';
+          if (pos === a.teile.length) {
+            const p = Belohnung.punkte(wert, fehler, false);
+            Belohnung.gutschrift('s' + nr, a.schluessel, p);
+            if (!fehler) punkte++;
+            rueck.className = 'rueck ok';
+            rueck.textContent = (fehler ? '✓ Geschafft! ' : '✓ Richtig! Super! ') + a.loesung;
+            VKL.sprechen(a.loesung);
+            tipp.hidden = true;
+            weiter.hidden = false; weiter.focus();
+          }
+        } else {
+          fehler++;
+          b.classList.add('falsch');
+          rueck.className = 'rueck nein';
+          rueck.textContent = '✗ Noch nicht. Hör noch einmal genau hin.';
+          setTimeout(() => b.classList.remove('falsch'), 700);
+        }
+      });
+      kacheln.append(b);
+    });
+    ziel.append(kopf, balken, frage, slots, kacheln, rueck, el('div', { class: 'aktionen' }, tipp, weiter));
+    setTimeout(() => VKL.sprechen(a.vorlesen), 250);
+  }
+  zeigen();
+}
+
+/* ---------- 7 · Sätze nachsprechen ---------- */
+const kannAufnehmen = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+let rec = null, recStream = null, recTimer = null, recUrl = null;
+function aufnahmeStopp(verwerfen) {
+  clearTimeout(recTimer);
+  if (rec && rec.state !== 'inactive') { if (verwerfen) rec.ondataavailable = null; try { rec.stop(); } catch (e) {} }
+  if (recStream) { recStream.getTracks().forEach(t => t.stop()); recStream = null; }
+  if (verwerfen && recUrl) { URL.revokeObjectURL(recUrl); recUrl = null; }
+}
+let satzNr = 0;
+function nachsprechen() {
+  const fertigZahl = () => SAETZE.filter((_, k) => speicher.lesen('n' + k, false)).length;
+  const s = SAETZE[satzNr];
+  aufnahmeStopp(true);
+  const meine = el('button', { type: 'button', disabled: true, onclick: () => { if (recUrl) new Audio(recUrl).play().catch(() => {}); } }, '▶️ Meine Stimme');
+  const status = el('p', { class: 'hinweis-ton', 'aria-live': 'polite' });
+  const aufKnopf = el('button', { type: 'button', class: 'aufnahme' }, '🎙️ Aufnehmen');
+  aufKnopf.addEventListener('click', async () => {
+    if (rec && rec.state === 'recording') { aufnahmeStopp(false); return; }
+    try {
+      if (window.speechSynthesis) speechSynthesis.cancel();
+      recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const stuecke = [];
+      rec = new MediaRecorder(recStream);
+      rec.ondataavailable = e => { if (e.data && e.data.size) stuecke.push(e.data); };
+      rec.onstop = () => {
+        aufKnopf.classList.remove('laeuft'); aufKnopf.textContent = '🎙️ Noch einmal aufnehmen';
+        if (!stuecke.length) return;
+        if (recUrl) URL.revokeObjectURL(recUrl);
+        recUrl = URL.createObjectURL(new Blob(stuecke, { type: rec.mimeType || 'audio/webm' }));
+        meine.disabled = false;
+        status.textContent = 'Hör dich an und vergleiche mit 🔊. · Послухай себе й порівняй.';
+      };
+      rec.start();
+      aufKnopf.classList.add('laeuft'); aufKnopf.textContent = '⏹ Stopp';
+      status.textContent = '🔴 Sprich jetzt den Satz! · Говори зараз!';
+      recTimer = setTimeout(() => aufnahmeStopp(false), 8000);
+    } catch (e) {
+      aufnahmeStopp(true);
+      status.textContent = 'Das Mikrofon geht hier nicht. Sprich einfach laut nach. · Мікрофон не працює – просто говори вголос.';
+    }
+  });
+  const fertig = speicher.lesen('n' + satzNr, false);
+  fuellen(
+    el('h2', null, 'Sätze nachsprechen'),
+    el('p', null, 'Hör den Satz an. Sprich ihn laut nach. Nimm dich auf und vergleiche.'),
+    el('p', { class: 'uk' }, 'Послухай речення. Повтори його вголос. Запиши себе й порівняй.'),
+    el('div', { class: 'punkte-reihe', 'aria-label': 'Sätze' }, ...SAETZE.map((_, k) => el('button', { type: 'button',
+      class: (speicher.lesen('n' + k, false) ? 'fertig' : '') + (k === satzNr ? ' jetzt' : ''),
+      'aria-label': 'Satz ' + (k + 1), onclick: () => { satzNr = k; nachsprechen(); } }, String(k + 1)))),
+    el('div', { class: 'satzkarte frage' },
+      el('span', { class: 'tag' }, 'Satz ' + (satzNr + 1) + ' von ' + SAETZE.length),
+      el('span', { class: 'emoji-gross', 'aria-hidden': 'true' }, s.bild),
+      el('div', { class: 'satzwoerter' }, ...s.satz.split(' ').map(t =>
+        el('button', { type: 'button', 'aria-label': 'Wort anhören: ' + t, onclick: () => VKL.sprechen(t.replace(/[.,?!]/g, ''), .6) }, t))),
+      el('p', { class: 'uk' }, s.uk),
+      el('p', { class: 'hinweis-ton' }, 'Tipp: Tippe auf ein Wort, dann hörst du nur dieses Wort.')),
+    el('div', { class: 'schritte' },
+      el('div', { class: 'schritt' }, el('h3', null, '1 · Hören 👂'),
+        hoerKnopf(s.satz) || el('p', { class: 'hinweis-ton' }, 'Deine Lehrkraft liest vor.'),
+        VKL.kannSprechen ? el('button', { type: 'button', class: 'hoeren', onclick: () => VKL.sprechen(s.satz, .5) }, '🐢 Langsam') : null),
+      el('div', { class: 'schritt' }, el('h3', null, '2 · Nachsprechen 🗣️'),
+        el('p', null, 'Sprich den Satz 3-mal laut.'), el('p', { class: 'uk' }, 'Скажи речення 3 рази вголос.')),
+      kannAufnehmen ? el('div', { class: 'schritt' }, el('h3', null, '3 · Aufnehmen 🎙️'), aufKnopf, meine, status) : null),
+    el('div', { class: 'satznav' },
+      el('button', { type: 'button', disabled: satzNr === 0, onclick: () => { satzNr--; nachsprechen(); } }, '← Satz zurück'),
+      el('button', { type: 'button', class: 'primary gross', onclick: () => {
+        speicher.schreiben('n' + satzNr, true);
+        if (fertigZahl() === SAETZE.length) erledigt(7, SAETZE.length);
+        if (satzNr < SAETZE.length - 1) { satzNr++; nachsprechen(); } else nachsprechenFertig();
+      } }, fertig ? 'Nächster Satz →' : 'Ich habe es nachgesprochen ✓')),
+    el('p', { class: 'hinweis-ton' }, 'Deine Aufnahme bleibt auf deinem Gerät. Sie wird nicht gespeichert und nicht gesendet.')
+  );
+}
+function nachsprechenFertig() {
+  aufnahmeStopp(true);
+  fuellen(
+    el('h2', null, 'Super gesprochen! 🎉'),
+    el('p', { class: 'gross-text' }, 'Du hast alle ' + SAETZE.length + ' Sätze nachgesprochen.'),
+    el('p', { class: 'uk' }, 'Ти повторив/повторила всі речення.'),
+    el('div', { class: 'aktionen' },
+      el('button', { type: 'button', onclick: () => { satzNr = 0; nachsprechen(); } }, '🔁 Noch einmal'),
+      weiterKnopf('Nächste Station →')));
+}
+
+/* ---------- Quiz-Station ---------- */
+function quizStation(nr, aufgaben, merke) {
+  const ziel = el('div');
+  fuellen(...[el('h2', null, titelVon(nr)), merke, ziel].filter(Boolean));
+  VKL.quiz(ziel, {
+    belohnung: { gruppe: 's' + nr, wert: sterne(nr) },
+    aufgaben: mischen(aufgaben),
+    ende: (punkte, anzahl) => {
+      erledigt(nr, punkte);
+      if (nr === STATIONEN.length - 1) setTimeout(() => Belohnung.bilanz(), 600);
+      VKL.ergebnis(app, punkte, anzahl, [
+        el('button', { type: 'button', onclick: () => gehe(nr) }, '🔁 Noch einmal'),
+        nr < STATIONEN.length - 1 ? weiterKnopf('Nächste Station →')
+          : el('a', { class: 'knopf primary', href: '/#vkl' }, 'Zu allen Lernpfaden →')
+      ]);
+    }
+  });
+}
+
+/* Brezeln sammeln (brand/belohnung.js): Wert = Sterne der Station */
+const sterne = nr => (STATIONEN[nr].titel.match(/★/g) || []).length || 1;
+Belohnung.start({ art: 'brezel', name: 'vkl-a11-lebensmittel', gruppen: {
+  s2: 14, s3: 14, s4: MEHRZAHL.length * 2, s5: 14 * 2, s6: 10 * 2, s8: 8 * 2, s9: 12 * 3 } });
+
+gehe(0);
+</script>
+</body>
+</html>

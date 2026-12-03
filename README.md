@@ -29,7 +29,7 @@ Franzoesisch/       Lernpfade Französisch, nach Stufe:
   KS1-2/            Kursstufe 1–2: objektpronomen.html (Les pronoms compléments, en et y), relativpronomen.html (Les pronoms relatifs), jeu-paris.html (Pixel-Spiel zur Wiederholung der Zeiten in Paris: Hauptquest + 3 Nebenquests inkl. Marktstand mit Mengenangaben, Katze, Croissants)
   10/               Klasse 10: objektpronomen.html (Les pronoms compléments, en et y), relativpronomen.html (Les pronoms relatifs), subjonctif-formes.html (Subjonctif: Bildung, Wiederholung), subjonctif-indicatif.html (Subjonctif oder Indicatif, B1), jeu-port-mignon.html (Pixel-Spiel zur Wiederholung: Hauptquest mit Lesetext zur Fête de la Musique + 2 Nebenquests)
 VKL/                Lernpfade für die Vorbereitungsklasse, nach Niveau:
-  A1.1/             Einstieg (Niveau A1.1): buchstaben-lesen.html (Buchstaben-Kombinationen), verben-lesen.html (17 Verben, ich – du – er/sie)
+  A1.1/             Einstieg (Niveau A1.1): buchstaben-lesen.html (Buchstaben-Kombinationen), verben-lesen.html (17 Verben, ich – du – er/sie), lebensmittel.html (Lebensmittel hören, schreiben, Sätze nachsprechen mit Aufnahme)
   A1/               Niveau A1
   A2-B1/            Niveau A2 bis B1: wort-challenge.html (Synonyme, Ausbildung, Berufe), satzbau.html (Verbstellung in Haupt- und Nebensätzen)
 ```
