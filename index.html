@@ -36,7 +36,6 @@
   details.thema > summary::before { content: '▸ '; color: var(--mark); }
   details.thema[open] > summary::before { content: '▾ '; }
   .leer { color: var(--leise); }
-  .themawahl { display: flex; gap: .4rem; flex-wrap: wrap; }
 
 </style>
 <link rel="stylesheet" href="/brand/brand.css">
@@ -160,11 +159,6 @@
     <p class="unter">Interaktive Lernpfade für das Otto-Hahn-Gymnasium Nagold. Wähle deine Kategorie und dein Thema – oder such direkt nach einem Lernpfad.</p>
     <div class="werkzeug">
       <input type="search" id="suche" placeholder="Lernpfad suchen …" aria-label="Lernpfad suchen">
-      <div class="themawahl" role="group" aria-label="Darstellung">
-        <button data-t="auto">Automatisch</button>
-        <button data-t="light">Hell</button>
-        <button data-t="dark">Dunkel</button>
-      </div>
     </div>
   </div>
 </header>
@@ -354,10 +348,6 @@ document.getElementById('rubriken').addEventListener('click', e => {
   if (y < scrollY || y > scrollY + innerHeight - 160) scrollTo({ top: y, behavior: ruhig ? 'auto' : 'smooth' });
 });
 
-const knoepfe = document.querySelectorAll('[data-t]');
-function markieren() { knoepfe.forEach(b => b.classList.toggle('aktiv', b.dataset.t === wwbTheme.get())); }
-knoepfe.forEach(b => b.addEventListener('click', () => { wwbTheme.set(b.dataset.t); markieren(); }));
-markieren();
 </script>
 </body>
 </html>

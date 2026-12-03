@@ -1,19 +1,14 @@
-// Hell/Dunkel: liest die Wahl aus localStorage („wwb-theme“: auto | light | dark)
-// und setzt data-theme auf <html>. Ohne defer im <head> einbinden.
+// Darstellung: immer heller Modus (Dark Mode ist abgeschaltet, Wunsch der Lehrkraft:
+// auf Handys und Tablets nicht gut lesbar). Ohne defer im <head> einbinden.
 (function () {
   var KEY = 'wwb-theme';
-  // iPads (auch iPadOS, das sich als Mac ausgibt) starten immer hell, solange niemand selbst etwas gewählt hat
-  var IPAD = /iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  var STANDARD = IPAD ? 'light' : 'auto';
-  function lesen() { try { return localStorage.getItem(KEY) || STANDARD; } catch (e) { return STANDARD; } }
-  function setzen(w) {
-    if (w === 'light' || w === 'dark') document.documentElement.dataset.theme = w;
-    else delete document.documentElement.dataset.theme;
-  }
+  try { localStorage.removeItem(KEY); } catch (e) {}   // alte Einstellung „dunkel“ vergessen
+  function lesen() { return 'light'; }
+  function setzen() { document.documentElement.dataset.theme = 'light'; }
   setzen(lesen());
   window.wwbTheme = {
     get: lesen,
-    set: function (w) { try { localStorage.setItem(KEY, w); } catch (e) {} setzen(w); if (ersatz) ersatz(); }
+    set: function () { setzen(); if (ersatz) ersatz(); }
   };
 
   /* Ersatz für ältere Browser ohne CSS light-dark() (z. B. Safari unter iPadOS < 17.5):
@@ -25,11 +20,7 @@
   try { if (localStorage.getItem('wwb-ld-test') === '1') kann = false; } catch (e) {}   // nur zum Testen
   if (kann) return;
 
-  function dunkel() {
-    var t = document.documentElement.dataset.theme;
-    if (t) return t === 'dark';
-    return !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
-  }
+  function dunkel() { return false; }   // immer hell
   // light-dark(a, b) → a oder b (auch mit Klammern darin, z. B. rgb(...))
   function aufloesen(txt) {
     if (!txt || txt.indexOf('light-dark(') < 0) return txt;
@@ -126,7 +117,6 @@
       }
     }
   }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
-  if (window.matchMedia) { try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', ersatz); } catch (e) {} }
   alles();
   document.addEventListener('DOMContentLoaded', alles);
 })();

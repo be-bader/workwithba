@@ -3,7 +3,7 @@
    Hell/Dunkel über light-dark(); theme.js setzt data-theme auf <html>. */
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;   /* nur heller Modus (kein Dark Mode) */
   --bleu: #000091;        /* Bleu France */
   --bleu-hell: #6a6af4;
   --rouge: #e1000f;       /* Rouge Marianne */
@@ -23,7 +23,7 @@
   --schrift: "Aptos", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Roboto, Arial, sans-serif;
 }
 :root[data-theme="light"] { color-scheme: light; }
-:root[data-theme="dark"]  { color-scheme: dark; }
+:root[data-theme="dark"]  { color-scheme: light; }   /* Dark Mode abgeschaltet */
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
