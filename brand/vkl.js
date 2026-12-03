@@ -31,6 +31,40 @@
     } catch (e) { return false; }
   };
 
+  // Vorlesen in einer anderen Sprache (z. B. Ukrainisch für Erklärungen), Stimme des Geräts.
+  // V.sprechenIn('Привіт', 'uk-UA') → true, wenn das Gerät eine passende Stimme kennt.
+  V.stimmeFuer = function (lang) {
+    if (!V.kannSprechen) return null;
+    var kurz = lang.slice(0, 2).toLowerCase(), alle = speechSynthesis.getVoices() || [];
+    return alle.find(function (s) { return s.lang && s.lang.replace('_', '-').toLowerCase() === lang.toLowerCase(); }) ||
+           alle.find(function (s) { return s.lang && s.lang.slice(0, 2).toLowerCase() === kurz; }) || null;
+  };
+  V.sprechenIn = function (text, lang, tempo) {
+    if (!V.kannSprechen || !text) return false;
+    var st = V.stimmeFuer(lang);
+    try {
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = lang;
+      if (st) u.voice = st;
+      u.rate = tempo || 0.9;
+      speechSynthesis.speak(u);
+    } catch (e) { return false; }
+    return !!st;
+  };
+  // Knopf „🔊 Слухати“ für ukrainische Erklärungen. Fehlt die ukrainische Stimme, erscheint ein Hinweis.
+  V.hoerKnopfUk = function (text) {
+    if (!V.kannSprechen) return null;
+    var hinweis = V.el('span', { class: 'hinweis-ton', style: 'display:block', 'aria-live': 'polite' });
+    var knopf = V.el('button', { type: 'button', class: 'hoeren', lang: 'uk', 'aria-label': 'Послухати пояснення українською',
+      onclick: function () {
+        var ok = V.sprechenIn(text, 'uk-UA');
+        hinweis.textContent = ok ? '' : ' Auf diesem Gerät gibt es vielleicht keine ukrainische Stimme. · На цьому пристрої, можливо, немає українського голосу.';
+      } }, '🔊 Слухати українською');
+    var stopp = V.el('button', { type: 'button', class: 'hoeren', lang: 'uk', onclick: function () { speechSynthesis.cancel(); } }, '⏹ Стоп');
+    return V.el('span', { class: 'uk-hoeren' }, knopf, ' ', stopp, hinweis);
+  };
+
   // ---------- Hilfen ----------
   V.mischen = function (liste) {
     var a = liste.slice();

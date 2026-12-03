@@ -11,6 +11,11 @@
 <script src="/brand/belohnung.js"></script>
 <script src="/brand/vkl.js"></script>
 <style>
+  .uk-erklaerung { background: var(--zart); border: 2px solid var(--linie); border-radius: 14px; padding: 12px 16px; margin: 12px 0 16px; }
+  .uk-erklaerung h3 { margin: 0 0 .4rem; color: var(--acc); }
+  .uk-erklaerung p { margin: .3rem 0; font-size: 1.1rem; }
+  .uk-erklaerung .uk-hoeren { display: block; margin-top: .6rem; }
+  .uk-erklaerung .hoeren { font-size: 1.05rem; padding: 8px 14px; margin: 3px 4px 3px 0; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
   .chips span {
     font-size: 1.5rem; font-weight: 800; padding: 4px 14px; border-radius: 999px;
@@ -120,9 +125,20 @@ function weiterKnopf(text) {
 }
 
 /* ---------- Start ---------- */
+/* Erklärung auf Ukrainisch zum Vorlesen (Stimme des Geräts) */
+const UK_ERKLAERUNG = [
+  'Привіт! Сьогодні ти вчишся читати німецькі букви.',
+  'У німецькій мові часто дві або три букви стоять разом. Тоді вони звучать інакше, ніж окремо. Наприклад: sch, ch, ei, eu, au, ie.',
+  'Як це працює: подивись на малюнок. Прочитай слово. Натисни кнопку «Anhören» і послухай. Потім повтори слово вголос.',
+  'Після цього є вправи. Якщо відповідаєш правильно, отримуєш брецелі. Помилятися можна – просто спробуй ще раз!'
+];
 function start() {
   fuellen(
     el('h2', null, 'Hallo! 👋 Heute lernst du Buchstaben lesen.'),
+    el('div', { class: 'uk-erklaerung', lang: 'uk' },
+      el('h3', null, '🇺🇦 Пояснення українською'),
+      ...UK_ERKLAERUNG.map(t => el('p', null, t)),
+      VKL.hoerKnopfUk(UK_ERKLAERUNG.join(' '))),
     el('p', { class: 'gross-text' }, 'Im Deutschen gehören oft zwei oder drei Buchstaben zusammen.'),
     el('p', null, 'Sie klingen dann anders. Diese Buchstaben übst du heute:'),
     el('div', { class: 'chips', 'aria-label': 'Buchstaben-Kombinationen' }, ...GRUPPEN.map(g => el('span', null, g.lg))),
