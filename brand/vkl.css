@@ -139,3 +139,8 @@ table.formen td:first-child { font-weight: 700; color: var(--acc); }
 
 a.knopf { display: inline-block; text-decoration: none; border: 1px solid var(--linie); border-radius: 10px; padding: 12px 20px; font-size: 1.15rem; }
 a.knopf.primary { color: var(--auf-acc); }
+
+/* Stimmenauswahl im Fuß (brand/vkl.js) */
+.stimmenwahl { font-size: .95rem; }
+.stimmenwahl select { max-width: 100%; font: inherit; padding: 4px 6px; border-radius: 8px; }
+.stimmenwahl button { padding: 4px 10px; }

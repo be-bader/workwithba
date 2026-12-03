@@ -7,37 +7,100 @@
 
   // ---------- Vorlesen (Sprachausgabe des Geräts, keine externen Dienste) ----------
   V.kannSprechen = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
-  var stimme = null;
+  var stimme = null, STIMME_KEY = 'wwb-stimme-de';
+  // Gute Stimmen zuerst, künstliche Spaß-Stimmen (Apple „Eloquence“: Eddy, Flo, Oma, Opa, Reed, Rocko,
+  // Sandy, Shelley …) nie automatisch – sie sprechen deutsche Wörter roboterhaft und oft falsch aus.
+  var SCHLECHT = /\b(eddy|flo|grandma|grandpa|oma|opa|reed|rocko|sandy|shelley|albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|junior|ralph|fred|kathy)\b/i;
+  var GUT = /(premium|enhanced|erweitert|natural|neural|online)/i;
+  var BEKANNT = /(anna|petra|markus|yannick|helena|martin|katja|hedda|conrad|amala|killian|seraphina|florian|louisa|vicki|google deutsch)/i;
+  function punkte(s, lang) {
+    var l = (s.lang || '').replace('_', '-').toLowerCase(), p = 0;
+    if (l === lang.toLowerCase()) p += 10; else if (l.slice(0, 2) === lang.slice(0, 2).toLowerCase()) p += 4; else return -1;
+    if (SCHLECHT.test(s.name)) p -= 100;
+    if (GUT.test(s.name)) p += 30;
+    if (BEKANNT.test(s.name)) p += 20;
+    return p;
+  }
+  function besteStimme(lang) {
+    var alle = (V.kannSprechen && speechSynthesis.getVoices()) || [], best = null, bp = -1;
+    alle.forEach(function (s) { var p = punkte(s, lang); if (p > bp) { bp = p; best = s; } });
+    return best;
+  }
+  V.deutscheStimmen = function () {
+    var alle = (V.kannSprechen && speechSynthesis.getVoices()) || [];
+    return alle.filter(function (s) { return /^de/i.test(s.lang || ''); })
+      .sort(function (a, b) { return punkte(b, 'de-DE') - punkte(a, 'de-DE'); });
+  };
   function stimmeWaehlen() {
     if (!V.kannSprechen) return;
+    var gewaehlt = null;
+    try { gewaehlt = localStorage.getItem(STIMME_KEY); } catch (e) {}
     var alle = speechSynthesis.getVoices() || [];
-    stimme = alle.find(function (s) { return /^de[-_]DE/i.test(s.lang); }) ||
-             alle.find(function (s) { return /^de/i.test(s.lang); }) || null;
+    stimme = (gewaehlt && alle.find(function (s) { return s.voiceURI === gewaehlt || s.name === gewaehlt; })) || besteStimme('de-DE');
+    if (V.stimmenWahlAuffrischen) V.stimmenWahlAuffrischen();
   }
   if (V.kannSprechen) {
     stimmeWaehlen();
-    if ('onvoiceschanged' in speechSynthesis) speechSynthesis.onvoiceschanged = stimmeWaehlen;
+    try { speechSynthesis.addEventListener('voiceschanged', stimmeWaehlen); }
+    catch (e) { speechSynthesis.onvoiceschanged = stimmeWaehlen; }
+    setTimeout(stimmeWaehlen, 500); setTimeout(stimmeWaehlen, 1500);   // Safari meldet Stimmen manchmal spät
   }
+  // Text für die Sprachausgabe aufbereiten: Zeichen, die sonst mitgesprochen würden, entfernen.
+  V.ausspracheText = function (t) {
+    return String(t)
+      .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}\u{20E3}]/gu, ' ')   // Emojis
+      .replace(/_{2,}/g, ' … ')
+      .replace(/\s*(=|→|⇒|->)\s*/g, ': ')
+      .replace(/\s*\/\s*/g, ' oder ')
+      .replace(/\s+[–—-]\s+/g, ', ')
+      .replace(/[„“"«»]/g, '')
+      .replace(/\s+/g, ' ').trim();
+  };
   V.sprechen = function (text, tempo) {
     if (!V.kannSprechen || !text) return false;
     try {
       speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(text);
+      var u = new SpeechSynthesisUtterance(V.ausspracheText(text));
       u.lang = 'de-DE';
-      if (stimme) u.voice = stimme;
-      u.rate = tempo || 0.72;
+      if (!stimme) stimmeWaehlen();
+      if (stimme) { u.voice = stimme; u.lang = stimme.lang; }
+      u.rate = tempo || 0.75;
       speechSynthesis.speak(u);
       return true;
     } catch (e) { return false; }
   };
+  // Kleine Stimmenauswahl im Fuß der Seite (nur wenn das Gerät mehrere deutsche Stimmen hat)
+  V.stimmenWahlAuffrischen = function () {
+    var ort = document.querySelector('footer .wrap');
+    if (!ort) return;
+    var stimmen = V.deutscheStimmen(), box = document.getElementById('stimmenwahl');
+    if (stimmen.length < 2) { if (box) box.remove(); return; }
+    if (!box) {
+      box = V.el('p', { id: 'stimmenwahl', class: 'stimmenwahl' }, V.el('label', { for: 'stimme-sel' }, '🔊 Stimme zum Vorlesen: '),
+        V.el('select', { id: 'stimme-sel' }), ' ',
+        V.el('button', { type: 'button', onclick: function () { V.sprechen('Hallo! Ich lese dir die Wörter vor: Apfel, Schule, Brezel.'); } }, '▶ Probe'));
+      box.querySelector('select').addEventListener('change', function (e) {
+        try { localStorage.setItem(STIMME_KEY, e.target.value); } catch (x) {}
+        stimmeWaehlen();
+        V.sprechen('Hallo! So klinge ich.');
+      });
+      ort.insertBefore(box, ort.firstChild);
+    }
+    var sel = box.querySelector('select');
+    sel.replaceChildren.apply(sel, stimmen.map(function (s) {
+      var o = V.el('option', { value: s.voiceURI || s.name }, s.name.replace(/\s*\(.*\)$/, '') + ' (' + s.lang + ')');
+      if (stimme && (s.voiceURI === stimme.voiceURI)) o.selected = true;
+      return o;
+    }));
+  };
+  if (V.kannSprechen) document.addEventListener('DOMContentLoaded', function () { stimmeWaehlen(); });
 
   // Vorlesen in einer anderen Sprache (z. B. Ukrainisch für Erklärungen), Stimme des Geräts.
   // V.sprechenIn('Привіт', 'uk-UA') → true, wenn das Gerät eine passende Stimme kennt.
   V.stimmeFuer = function (lang) {
     if (!V.kannSprechen) return null;
-    var kurz = lang.slice(0, 2).toLowerCase(), alle = speechSynthesis.getVoices() || [];
-    return alle.find(function (s) { return s.lang && s.lang.replace('_', '-').toLowerCase() === lang.toLowerCase(); }) ||
-           alle.find(function (s) { return s.lang && s.lang.slice(0, 2).toLowerCase() === kurz; }) || null;
+    var st = besteStimme(lang);
+    return st && punkte(st, lang) >= 0 ? st : null;
   };
   V.sprechenIn = function (text, lang, tempo) {
     if (!V.kannSprechen || !text) return false;

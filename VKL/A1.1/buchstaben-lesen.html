@@ -132,13 +132,15 @@ const UK_ERKLAERUNG = [
   'Як це працює: подивись на малюнок. Прочитай слово. Натисни кнопку «Anhören» і послухай. Потім повтори слово вголос.',
   'Після цього є вправи. Якщо відповідаєш правильно, отримуєш брецелі. Помилятися можна – просто спробуй ще раз!'
 ];
+// Gesprochene Fassung ohne lateinische Buchstaben (die ukrainische Stimme würde sie falsch lesen)
+const UK_GESPROCHEN = UK_ERKLAERUNG.join(' ').replace(/ Наприклад:[^.]*\./, '').replace('кнопку «Anhören»', 'кнопку з динаміком');
 function start() {
   fuellen(
     el('h2', null, 'Hallo! 👋 Heute lernst du Buchstaben lesen.'),
     el('div', { class: 'uk-erklaerung', lang: 'uk' },
       el('h3', null, '🇺🇦 Пояснення українською'),
       ...UK_ERKLAERUNG.map(t => el('p', null, t)),
-      VKL.hoerKnopfUk(UK_ERKLAERUNG.join(' '))),
+      VKL.hoerKnopfUk(UK_GESPROCHEN)),
     el('p', { class: 'gross-text' }, 'Im Deutschen gehören oft zwei oder drei Buchstaben zusammen.'),
     el('p', null, 'Sie klingen dann anders. Diese Buchstaben übst du heute:'),
     el('div', { class: 'chips', 'aria-label': 'Buchstaben-Kombinationen' }, ...GRUPPEN.map(g => el('span', null, g.lg))),

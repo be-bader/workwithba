@@ -35,6 +35,7 @@ Ordner `VKL/A1.1`, `VKL/A1`, `VKL/A2-B1`. Viele Lernende sprechen Ukrainisch. Ma
 - **A1**: Präsens mit allen Personen (auch wir/ihr/sie Plural), sein/haben, Modalverben, Vokalwechsel (nimmst, isst). Nomen → Pronomen, Singular/Plural. Lückensätze mit eingetippter Form, kurze Lesetexte mit Verständnisfragen, erste eigene Sätze. Hilfen auf Deutsch und Ukrainisch.
 - **A2–B1**: einsprachig Deutsch, keine Übersetzungshilfen. Wortschatz im Kontext (Synonyme und Bedeutungsnuancen), Themen Schule, Alltag, Ausbildung und Berufe, Berufsorientierung. Längere Aufgabensätze und Lesetexte.
 - Farbwelt VKL: Magenta–Rot–Orange wie die Kategorie vkl auf der Startseite (Magenta #be185d, Himbeer #e11d48, Orange #f97316, Sonnengelb #fbbf24), zentral in `brand/vkl.css`; falsche Antworten bleiben rot, richtige grün.
+- Vorlesen: vkl.js wählt automatisch die beste deutsche Stimme (keine Apple-Spaßstimmen wie Eddy/Oma/Rocko), Auswahl „Stimme zum Vorlesen“ im Fuß jeder VKL-Seite (gespeichert im Browser); Texte werden vor dem Sprechen bereinigt (Emojis, =, →, / weg). Ukrainisch mit `VKL.hoerKnopfUk(text)`, ohne lateinische Buchstaben im gesprochenen Text.
 - Technik: `brand/vkl.js` (Vorlesen, Mischen, Quiz mit Wiederholung bei Fehlern, Speicher) und `brand/vkl.css` nach `lernpfad.css` einbinden; Muster: `VKL/A1.1/buchstaben-lesen.html`, `VKL/A1.1/verben-lesen.html`.
 - In VKL-Lernpfaden keine echten Namen von Lernenden (Beispielpersonen frei erfinden), keine Namensabfrage und kein Ergebnis-Export mit Namen; Fortschritt nur im Browser.
 
