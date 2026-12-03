@@ -112,12 +112,13 @@ const KERN = [
   W('Banane', 'die', '🍌', 'банан', ['Bannane', 'Banahne', 'Benane'], 'Bananen', 'банани'),
   W('Käse', 'der', '🧀', 'сир', ['Kese', 'Kässe', 'Kähse']),
   W('Wurst', 'die', '🌭', 'ковбаса', ['Wurscht', 'Vurst', 'Wust']),
-  W('Soße', 'die', '🥫', 'соус', ['Sose', 'Zoße', 'Sohße'])
+  W('Soße', 'die', '🥫', 'соус', ['Sose', 'Zoße', 'Sohße']),
+  W('Ei', 'das', '🥚', 'яйце', ['Ai', 'Ie', 'Eih'], 'Eier', 'яйця'),
+  W('Brezel', 'die', '🥨', 'брецель (крендель)', ['Bresel', 'Prezel', 'Brezell'], 'Brezeln', 'брецелі')
 ];
 const EXTRA = [
   W('Pizza', 'die', '🍕', 'піца', ['Piza', 'Pitza', 'Pizzer']),
   W('Döner', 'der', '🥙', 'донер', ['Doner', 'Dönner', 'Döhner']),
-  W('Ei', 'das', '🥚', 'яйце', ['Ai', 'Ie', 'Eih'], 'Eier', 'яйця'),
   W('Kartoffel', 'die', '🥔', 'картопля', ['Kartofel', 'Kartoffl', 'Kartoffell'], 'Kartoffeln', 'картоплини'),
   W('Saft', 'der', '🧃', 'сік', ['Saaft', 'Zaft', 'Safft']),
   W('Suppe', 'die', '🍲', 'суп', ['Supe', 'Zuppe', 'Suppa'])
@@ -143,6 +144,8 @@ const SAETZE = [
   ['Ich mag Bananen.', '🍌🍌', 'Я люблю банани.'],
   ['Ich möchte Brot mit Käse, bitte.', '🍞 🧀', 'Я хочу хліб із сиром, будь ласка.'],
   ['Was isst du gern?', '🤔', 'Що ти любиш їсти?'],
+  ['Ich esse ein Ei.', '🥚', 'Я їм яйце.'],
+  ['Ich esse eine Brezel.', '🥨', 'Я їм брецель.'],
   ['Ich esse gern Döner.', '🥙', 'Я люблю їсти донер.']
 ].map(([satz, bild, uk]) => ({ satz, bild, uk }));
 
