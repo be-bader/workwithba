@@ -72,7 +72,7 @@
   // Kleine Stimmenauswahl im Fuß der Seite (nur wenn das Gerät mehrere deutsche Stimmen hat)
   V.stimmenWahlAuffrischen = function () {
     var ort = document.querySelector('footer .wrap');
-    if (!ort) return;
+    if (!ort || V.ohneVorlesen) return;   // Seiten ohne Vorlesen: VKL.ohneVorlesen = true
     var stimmen = V.deutscheStimmen(), box = document.getElementById('stimmenwahl');
     if (stimmen.length < 2) { if (box) box.remove(); return; }
     if (!box) {
@@ -240,7 +240,7 @@
             wahl.querySelectorAll('button').forEach(function (k) { k.disabled = true; });
             rueck.className = 'rueck ok';
             rueck.textContent = (fehler ? '✓ Jetzt stimmt es!' : '✓ Richtig! Super!') + (a.loesung ? ' ' + a.loesung : '');
-            if (a.loesung) V.sprechen(a.loesung);
+            if (a.loesung && !V.ohneVorlesen) V.sprechen(a.loesung);
             weiter.hidden = false;
             weiter.focus();
           } else {

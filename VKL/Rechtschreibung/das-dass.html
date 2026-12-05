@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>das oder dass? · Rechtschreibung · workwithba</title>
+<meta name="description" content="Rechtschreibung Deutsch: das oder dass? Die Ersatzprobe entdecken, Artikel, Relativpronomen, Demonstrativpronomen und Konjunktion unterscheiden, üben und einen Heftaufschrieb erstellen (ca. 20 min).">
+<script src="/brand/theme.js"></script>
+<script src="/brand/qr.js" defer></script>
+<script src="/brand/sprechblasen.js" defer></script>
+<script src="/brand/belohnung.js"></script>
+<script src="/brand/vkl.js"></script>
+<style>
+  .wort-das, .wort-dass, .ersatz { font-weight: 700; border-radius: 6px; padding: 0 .25rem; }
+  .ziel { background: light-dark(#fff1c2, #5a4416); border-bottom: 3px solid var(--sonne); }
+  .ersatz { background: light-dark(#e6efff, #1d2c4a); border-bottom: 3px dashed #1d4ed8; }
+  .wort-das { background: light-dark(#e6efff, #1d2c4a); }
+  .wort-dass { background: light-dark(#ffe4ec, #4a1d2c); }
+
+  /* Ersatzprobe */
+  .probe-liste { display: grid; gap: 12px; margin: 14px 0; }
+  .probe { border: 2px solid var(--linie); border-radius: 14px; padding: 12px 14px; background: var(--flaeche); }
+  .probe.ok { border-color: light-dark(#22854c, #5fd49b); background: light-dark(#e9f8ef, #163a28); }
+  .probe .satz { font-size: 1.2rem; line-height: 1.6; margin: 0 0 .5rem; }
+  .probe .knoepfe { display: flex; flex-wrap: wrap; gap: 8px; }
+  .probe .ergebnis { margin: .5rem 0 0; font-weight: 600; }
+
+  /* Satz in Quizfragen */
+  .quizsatz { display: block; font-size: 1.3rem; line-height: 1.6; text-align: center; margin: .4rem 0; }
+  .luecke-strich { display: inline-block; min-width: 3.2em; border-bottom: 3px solid var(--acc); }
+  .typen { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 12px 0; }
+  .typ { border: 2px solid var(--linie); border-radius: 14px; padding: 10px 12px; background: var(--flaeche); }
+  .typ h3 { margin: 0 0 .3rem; font-size: 1.05rem; color: var(--acc); }
+  .typ p { margin: .2rem 0; }
+
+  /* Lückentext */
+  .text-luecken { font-size: 1.15rem; line-height: 2.3; background: var(--flaeche); border: 2px solid var(--linie); border-radius: 14px; padding: 12px 16px; }
+  .text-luecken select { font: inherit; font-size: 1.05rem; padding: .1rem .3rem; border-radius: 8px; border: 2px solid var(--acc); background: #fff; color: var(--text); }
+  .text-luecken select.juste { border-color: #22854c; background: #e0f5e8; }
+
+  /* Fehlerdetektiv */
+  .brief { font-size: 1.15rem; line-height: 2.2; background: light-dark(#fffdf3, #2c2430); border: 2px solid var(--sonne); border-radius: 14px; padding: 14px 18px; }
+  .brief button.tausch {
+    font: inherit; font-weight: 700; padding: 0 .4rem; min-height: 0; border-radius: 8px;
+    border: 2px dashed var(--acc); background: var(--flaeche); color: var(--text); cursor: pointer; line-height: 1.5;
+  }
+  .brief button.tausch.geaendert { border-style: solid; }
+  .brief button.tausch.juste { border-color: #22854c; background: #e0f5e8; }
+
+  /* Heftaufschrieb */
+  #app ol.auftraege { padding-left: 2.6rem; }
+  .auftraege li { margin: .45rem 0; }
+  .heft { background: light-dark(#fffdf3, #2c2430); border: 2px solid var(--sonne); border-radius: 14px; padding: 14px 18px; margin: 14px 0; }
+  .heft h3 { margin-top: 0; }
+  .heft p { margin: .35rem 0; }
+  .heft .bsp { padding-left: 1rem; }
+  #app .wahl button.antwort { white-space: normal; overflow-wrap: anywhere; hyphens: auto; min-width: 0; }
+  @media (max-width: 600px) { #app .wahl { grid-template-columns: 1fr; } #app .wahl button.antwort { font-size: 1.1rem; } }
+  @media print { .stationen, .aktionen, .qr-ecke, header .zurueck { display: none !important; } }
+</style>
+<link rel="stylesheet" href="/brand/brand.css">
+<link rel="stylesheet" href="/brand/lernpfad.css">
+<link rel="stylesheet" href="/brand/vkl.css">
+</head>
+<body>
+<div class="tricolore" aria-hidden="true"></div>
+<header class="kopf lp"><div class="wrap">
+  <p class="zurueck"><a href="/#vkl">← Alle Lernpfade</a></p>
+  <small>DEUTSCH · RECHTSCHREIBUNG · CA. 20 MIN</small>
+  <h1>das oder dass?</h1>
+  <p class="unter">Regel entdecken · üben · Heftaufschrieb</p>
+</div></header>
+
+<main>
+  <nav class="stationen" id="stationen" aria-label="Stationen"></nav>
+  <article id="app"></article>
+</main>
+
+<footer><div class="wrap">
+  <p>Dein Lernfortschritt wird nur in deinem Browser gespeichert.</p>
+  <p class="rechtl"><a href="/impressum">Impressum · Datenschutz</a></p>
+</div></footer>
+
+<script>
+'use strict';
+const { el, mischen } = VKL;
+VKL.ohneVorlesen = true;   // das und dass klingen gleich – Vorlesen hilft hier nicht
+
+/* ---------- Daten ---------- */
+// 1 · Ersatzprobe: vor + Wort + nach, Ersatzwort, ist es „das“?
+const PROBE = [
+  { vor: '', wort: 'Das', nach: ' Fahrrad steht im Hof.', ersatz: 'Dieses', das: true },
+  { vor: 'Ich hoffe, ', wort: 'dass', nach: ' es morgen nicht regnet.', ersatz: 'welches', das: false },
+  { vor: 'Das Buch, ', wort: 'das', nach: ' ich gerade lese, ist spannend.', ersatz: 'welches', das: true },
+  { vor: 'Mia sagt, ', wort: 'dass', nach: ' sie heute keine Zeit hat.', ersatz: 'dieses', das: false },
+  { vor: '', wort: 'Das', nach: ' ist mein Lieblingslied.', ersatz: 'Dies', das: true },
+  { vor: 'Wir freuen uns, ', wort: 'dass', nach: ' die Ferien bald beginnen.', ersatz: 'welches', das: false }
+];
+// 2 · Wortarten
+const TYPEN = {
+  artikel: { name: 'Artikel', info: 'steht als Begleiter vor einem Nomen', bsp: ['', 'Das', ' Fahrrad ist neu.'], ersatz: 'dieses' },
+  relativ: { name: 'Relativpronomen', info: 'leitet einen Relativsatz ein und bezieht sich auf ein Nomen davor', bsp: ['Das Buch, ', 'das', ' ich lese, ist spannend.'], ersatz: 'welches' },
+  demo: { name: 'Demonstrativpronomen', info: 'zeigt auf etwas und steht allein (ohne Nomen)', bsp: ['', 'Das', ' ist mein Lieblingslied.'], ersatz: 'dies' },
+  dass: { name: 'Konjunktion „dass“', info: 'leitet einen Nebensatz ein – nicht ersetzbar', bsp: ['Ich hoffe, ', 'dass', ' es nicht regnet.'], ersatz: '–' }
+};
+const SORTIEREN = [
+  ['', 'Das', ' Fahrrad gehört meinem Bruder.', 'artikel'],
+  ['Ich kaufe ', 'das', ' blaue T-Shirt.', 'artikel'],
+  ['Das Video, ', 'das', ' du geschickt hast, ist lustig.', 'relativ'],
+  ['Das Tor, ', 'das', ' Leon geschossen hat, war spektakulär.', 'relativ'],
+  ['', 'Das', ' habe ich nicht gewusst.', 'demo'],
+  ['Kannst du ', 'das', ' bitte wiederholen?', 'demo'],
+  ['Ich wusste nicht, ', 'dass', ' du heute Geburtstag hast.', 'dass'],
+  ['Es ist toll, ', 'dass', ' wir gewonnen haben.', 'dass']
+];
+// 3 · Schnelltest: Satz mit ___, richtige Form
+const SCHNELL = [
+  ['Ich glaube, ___ wir heute früher Schluss haben.', 'dass'],
+  ['___ Handy liegt auf dem Tisch.', 'das'],
+  ['Hast du ___ gesehen?', 'das'],
+  ['Der Lehrer sagt, ___ der Test verschoben wird.', 'dass'],
+  ['Das Spiel, ___ wir gestern gespielt haben, war super.', 'das'],
+  ['Es ist schön, ___ du gekommen bist.', 'dass'],
+  ['___ war ein toller Tag!', 'das'],
+  ['Weißt du, ___ morgen schulfrei ist?', 'dass'],
+  ['Das Pferd, ___ auf der Wiese steht, heißt Bella.', 'das'],
+  ['Mama freut sich, ___ ich mein Zimmer aufgeräumt habe.', 'dass'],
+  ['Kennst du ___ Lied von gestern?', 'das'],
+  ['Er rennt so schnell, ___ er den Bus noch erreicht.', 'dass'],
+  ['___ du da bist, freut mich sehr.', 'dass'],
+  ['Ich verspreche dir, ___ ich pünktlich bin.', 'dass'],
+  ['Das ist ___ Buch, von dem ich dir erzählt habe.', 'das'],
+  ['Das Zelt, ___ wir gekauft haben, ist wasserdicht.', 'das']
+];
+// 4 · Lückentext: Text mit [[Lösung]]
+const KLASSENFAHRT = 'Am Montag erfuhr die 6b, [[dass]] die Klassenfahrt an den Bodensee geht. [[Das]] war eine tolle Nachricht! ' +
+  'Lena hoffte, [[dass]] sie mit ihrer besten Freundin in ein Zimmer kommt. Das Zimmer, [[das]] die beiden bekamen, hatte sogar einen Balkon. ' +
+  'Am ersten Abend merkte Tim, [[dass]] er seine Zahnbürste vergessen hatte. Zum Glück hatte die Lehrerin ein Päckchen dabei, [[das]] sie ihm schenkte. ' +
+  '[[Dass]] es am letzten Tag regnete, störte niemanden. Alle waren sich einig, [[dass]] [[das]] die beste Klassenfahrt aller Zeiten war.';
+// 5 · Fehlerdetektiv: {angezeigt|richtig}
+const BRIEF = 'Liebe Oma,\nich wollte dir schreiben, {das|dass} ich mich sehr über dein Paket gefreut habe. {Das|Das} Buch, {dass|das} du mir geschickt hast, lese ich jeden Abend. ' +
+  'Mama meint, {dass|dass} ich bald eine Brille brauche. {Dass|Das} glaube ich aber nicht!\n' +
+  'Am Samstag spielen wir gegen den FC Nagold. Ich hoffe, {das|dass} wir gewinnen. Das Trikot, {das|das} ich trage, hat die Nummer 7. ' +
+  'Ich finde es schade, {das|dass} du nicht kommen kannst. Ist {dass|das} Wetter bei dir auch so kalt?\nViele Grüße\ndeine Mia';
+
+const STATIONEN = [
+  { titel: 'Start', zeigen: start },
+  { titel: '1 · Entdecken: Die Ersatzprobe', zeigen: ersatzprobe },
+  { titel: '2 · Entdecken: 3 × das, 1 × dass', zeigen: wortarten },
+  { titel: '3 · Schnelltest ★', zeigen: schnelltest },
+  { titel: '4 · Lückentext ★★', zeigen: lueckentext },
+  { titel: '5 · Fehlerdetektiv ★★★', zeigen: detektiv },
+  { titel: '6 · Heftaufschrieb', zeigen: heftaufschrieb }
+];
+const speicher = VKL.speicher('vkl-rs-das-dass');
+const app = document.getElementById('app');
+const fuellen = (...teile) => app.replaceChildren(...teile.filter(t => t !== null && t !== undefined && t !== false));
+let station = 0;
+
+function navZeigen() {
+  document.getElementById('stationen').replaceChildren(...STATIONEN.map((s, i) => {
+    const fertig = i > 0 && speicher.lesen('s' + i, null) !== null;
+    return el('button', { type: 'button', class: i === station ? 'active' : '', 'aria-current': i === station ? 'step' : null,
+      onclick: () => gehe(i) }, s.titel, fertig ? el('span', { class: 'haken', 'aria-label': ' erledigt' }, ' ✓') : null);
+  }));
+}
+function gehe(i) { station = i; navZeigen(); STATIONEN[i].zeigen(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function erledigt(i, punkte) {
+  const alt = speicher.lesen('s' + i, null);
+  if (alt === null || punkte > alt) speicher.schreiben('s' + i, punkte);
+  navZeigen();
+}
+function weiterKnopf(text) {
+  return el('button', { type: 'button', class: 'primary gross', onclick: () => gehe(Math.min(station + 1, STATIONEN.length - 1)) }, text || 'Weiter →');
+}
+const titelVon = nr => STATIONEN[nr].titel.replace(/^\d+ · /, '').replace(/ ★+$/, '');
+const markiert = (vor, wort, nach, klasse) => el('span', null, vor, el('span', { class: klasse || 'ziel wort-ziel' }, wort), nach);
+const gross = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+/* ---------- Start ---------- */
+function start() {
+  fuellen(
+    el('h2', null, 'das oder dass? 🤔'),
+    el('p', { class: 'gross-text' }, 'Man hört keinen Unterschied – aber man schreibt sie verschieden.'),
+    el('p', null, 'Mit einem einfachen Trick findest du immer heraus, was richtig ist. Den Trick entdeckst du selbst!'),
+    el('div', { class: 'merke' },
+      el('h3', null, 'So geht es (ca. 20 Minuten)'),
+      el('p', null, '🔍 Stationen 1–2: Regel entdecken'),
+      el('p', null, '✏️ Stationen 3–5: üben (★ leicht bis ★★★ schwer)'),
+      el('p', null, '📒 Station 6: deinen eigenen Heftaufschrieb erstellen')),
+    Belohnung.hinweis(),
+    el('div', { class: 'aktionen' }, weiterKnopf('Los geht’s! →')));
+}
+
+/* ---------- 1 · Ersatzprobe ---------- */
+function ersatzprobe() {
+  let fertig = 0;
+  const unten = el('div');
+  const karten = mischen(PROBE).map((p, k) => {
+    let fehler = 0;
+    const wortEl = el('span', { class: 'ziel' }, p.wort);
+    const ergebnis = el('p', { class: 'ergebnis', 'aria-live': 'polite' });
+    const knoepfe = el('div', { class: 'knoepfe' });
+    const karte = el('div', { class: 'probe' }, el('p', { class: 'satz' }, p.vor, wortEl, p.nach), knoepfe, ergebnis);
+    const probeKnopf = el('button', { type: 'button', class: 'primary' }, '🔁 Ersatzprobe machen');
+    probeKnopf.addEventListener('click', () => {
+      wortEl.className = 'ersatz'; wortEl.textContent = p.ersatz;
+      knoepfe.replaceChildren(...mischen([[true, '👍 Klingt richtig'], [false, '👎 Klingt falsch']]).map(([passt, text]) => {
+        const b = el('button', { type: 'button', class: 'antwort' }, text);
+        b.addEventListener('click', () => {
+          if (passt !== p.das) {
+            fehler++; b.classList.add('falsch'); b.disabled = true;
+            ergebnis.className = 'ergebnis rueck nein'; ergebnis.textContent = '✗ Lies den Satz mit dem neuen Wort noch einmal laut.';
+            return;
+          }
+          Belohnung.gutschrift('s1', 'probe' + p.vor + p.nach, Belohnung.punkte(1, fehler, false));
+          wortEl.className = p.das ? 'wort-das' : 'wort-dass'; wortEl.textContent = p.wort;
+          karte.classList.add('ok'); knoepfe.replaceChildren();
+          ergebnis.className = 'ergebnis rueck ok';
+          ergebnis.textContent = p.das
+            ? '✓ „' + p.ersatz + '“ passt → hier schreibt man das (mit einem s).'
+            : '✓ „' + p.ersatz + '“ passt nicht → hier schreibt man dass (mit ss).';
+          if (++fertig === PROBE.length) regelFrage();
+        });
+        return b;
+      }));
+    });
+    knoepfe.append(probeKnopf);
+    return karte;
+  });
+  function regelFrage() {
+    const wahl = el('div', { class: 'wahl' });
+    const erkl = el('p', { class: 'rueck', 'aria-live': 'polite' });
+    const richtig = 'Kann man das Wort durch dieses, dies oder welches ersetzen, schreibt man das. Sonst schreibt man dass.';
+    let versuche = 0;
+    mischen([richtig, 'Nach einem Komma schreibt man immer dass.', 'Am Satzanfang schreibt man immer das.',
+      'Vor einem Nomen schreibt man dass.']).forEach(t => {
+      const b = el('button', { type: 'button', class: 'antwort' }, t);
+      b.addEventListener('click', () => {
+        if (t === richtig) {
+          b.classList.add('richtig'); wahl.querySelectorAll('button').forEach(x => x.disabled = true);
+          erkl.className = 'rueck ok'; erkl.textContent = '✓ Genau! Das ist die Ersatzprobe.';
+          Belohnung.gutschrift('s1', 'regel', Belohnung.punkte(2, versuche, false));
+          erledigt(1, 1);
+          unten.append(el('div', { class: 'merke' }, el('h3', null, 'Die Ersatzprobe'),
+            el('p', null, el('span', { class: 'wort-das' }, 'das'), ' → kann man durch ', el('b', null, 'dieses, dies'), ' oder ', el('b', null, 'welches'), ' ersetzen.'),
+            el('p', null, el('span', { class: 'wort-dass' }, 'dass'), ' → kann man nicht ersetzen.')),
+            el('div', { class: 'aktionen' }, weiterKnopf()));
+        } else {
+          versuche++; b.classList.add('falsch'); b.disabled = true;
+          erkl.className = 'rueck nein';
+          erkl.textContent = t.includes('Komma') ? '✗ Schau auf „Das Buch, das ich gerade lese“: Da steht ein Komma – und trotzdem das!' : '✗ Schau dir die grünen Karten noch einmal an.';
+        }
+      });
+      wahl.append(b);
+    });
+    unten.append(el('h3', null, 'Was hast du entdeckt?'), wahl, erkl);
+    unten.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  fuellen(
+    el('h2', null, titelVon(1)),
+    el('p', null, 'In jedem Satz ist ein Wort gelb markiert: ', el('b', null, 'das'), ' oder ', el('b', null, 'dass'), '.'),
+    el('p', null, 'Mach die Ersatzprobe: Setze statt des markierten Wortes ', el('b', null, 'dieses'), ', ', el('b', null, 'dies'), ' oder ', el('b', null, 'welches'), ' ein. Lies den Satz leise vor. Klingt er noch richtig?'),
+    el('div', { class: 'probe-liste' }, ...karten), unten);
+}
+
+/* ---------- 2 · Wortarten ---------- */
+function wortarten() {
+  const ziel = el('div');
+  const typKasten = ([key, t]) => el('div', { class: 'typ' },
+    el('h3', null, (key === 'dass' ? 'dass – ' : 'das – ') + t.name),
+    el('p', null, t.info + '.'),
+    el('p', null, markiert(t.bsp[0], t.bsp[1], t.bsp[2], key === 'dass' ? 'wort-dass' : 'wort-das')),
+    el('p', { class: 'hinweis-ton' }, key === 'dass' ? 'Ersatzprobe: geht nicht' : 'Ersatzprobe: ' + t.ersatz));
+  fuellen(
+    el('h2', null, titelVon(2)),
+    el('p', null, 'Das Wort ', el('b', null, 'das'), ' kann drei verschiedene Aufgaben im Satz haben. ', el('b', null, 'dass'), ' hat nur eine.'),
+    el('div', { class: 'typen' }, ...Object.entries(TYPEN).map(typKasten)),
+    el('h3', null, 'Ordne zu: Was ist das markierte Wort?'),
+    ziel);
+  const antworten = Object.entries(TYPEN).map(([k, t]) => ({ text: (k === 'dass' ? '' : 'das als ') + t.name, wert: k }));
+  const aufgaben = mischen(SORTIEREN).map(([vor, w, nach, typ]) => ({
+    frage: el('span', { class: 'quizsatz' }, markiert(vor, w, nach)),
+    antworten, richtig: typ,
+    loesung: typ === 'dass' ? 'Konjunktion – „dieses/welches“ passt nicht.' : TYPEN[typ].name + ' – Ersatzprobe: ' + TYPEN[typ].ersatz + '.'
+  }));
+  aufgaben.push({
+    frage: el('span', { class: 'quizsatz' }, 'Was steht vor ', el('b', null, 'dass'), ' (fast) immer?'),
+    antworten: [{ text: 'ein Komma', wert: 'komma' }, { text: 'ein Nomen', wert: 'nomen' }, { text: 'ein Punkt', wert: 'punkt' }],
+    richtig: 'komma', loesung: 'dass leitet einen Nebensatz ein – davor steht ein Komma. Am Satzanfang natürlich nicht: „Dass du da bist, freut mich.“'
+  }, {
+    frage: el('span', { class: 'quizsatz' }, 'Steht vor dem Wort ein Komma, schreibt man dann immer ', el('b', null, 'dass'), '?'),
+    antworten: [{ text: 'Nein – auch vor dem Relativpronomen das steht ein Komma. Ersatzprobe machen!', wert: 'nein' },
+      { text: 'Ja, nach einem Komma immer dass.', wert: 'ja' }],
+    richtig: 'nein', loesung: 'Das Buch, das (welches) ich lese … Das Komma allein reicht nicht – die Ersatzprobe entscheidet.'
+  });
+  VKL.quiz(ziel, {
+    belohnung: { gruppe: 's2', wert: 1 }, aufgaben,
+    ende: (punkte, anzahl) => {
+      erledigt(2, punkte);
+      VKL.ergebnis(ziel, punkte, anzahl, [el('button', { type: 'button', onclick: () => gehe(2) }, '🔁 Noch einmal'), weiterKnopf('Jetzt üben →')]);
+    }
+  });
+}
+
+/* ---------- 3 · Schnelltest ---------- */
+function schnelltest() {
+  const ziel = el('div');
+  fuellen(el('h2', null, titelVon(3)), el('p', null, 'das oder dass? Mach im Kopf die Ersatzprobe.'), ziel);
+  const aufgaben = mischen(SCHNELL).slice(0, 10).map(([satz, form]) => {
+    const amAnfang = satz.startsWith('___');
+    const f = x => amAnfang ? gross(x) : x;
+    const [vor, nach] = satz.split('___');
+    return {
+      frage: el('span', { class: 'quizsatz' }, vor, el('span', { class: 'luecke-strich' }, ' '), nach),
+      antworten: [{ text: f('das'), wert: 'das' }, { text: f('dass'), wert: 'dass' }],
+      richtig: form,
+      loesung: vor + f(form) + nach + (form === 'das' ? ' (dieses/welches/dies passt)' : ' (Ersatz passt nicht)')
+    };
+  });
+  VKL.quiz(ziel, {
+    belohnung: { gruppe: 's3', wert: 1 }, aufgaben,
+    ende: (punkte, anzahl) => {
+      erledigt(3, punkte);
+      VKL.ergebnis(app, punkte, anzahl, [el('button', { type: 'button', onclick: () => gehe(3) }, '🔁 Noch einmal'), weiterKnopf('Nächste Station →')]);
+    }
+  });
+}
+
+/* ---------- 4 · Lückentext ---------- */
+function lueckentext() {
+  const felder = [];
+  const text = el('p', { class: 'text-luecken' }, ...KLASSENFAHRT.split(/(\[\[[^\]]+\]\])/).filter(Boolean).map(teil => {
+    const m = teil.match(/^\[\[(.+)\]\]$/);
+    if (!m) return teil;
+    const r = m[1], f = r[0] === 'D' ? gross : (x => x);
+    const s = el('select', { 'aria-label': 'Lücke ' + (felder.length + 1) },
+      el('option', { value: '' }, '…'), ...['das', 'dass'].map(x => el('option', { value: f(x) }, f(x))));
+    s.dataset.richtig = r; s.dataset.fehler = '0';
+    s.addEventListener('change', () => s.classList.remove('juste', 'faux'));
+    felder.push(s);
+    return s;
+  }));
+  const rueck = el('p', { class: 'rueck', 'aria-live': 'polite' });
+  const unten = el('div');
+  let versuche = 0, fertig = false;
+  const pruefen = el('button', { type: 'button', class: 'primary' }, 'Alles prüfen');
+  const loesung = el('button', { type: 'button' }, 'Lösung zeigen');
+  loesung.addEventListener('click', () => {
+    felder.forEach(s => { if (s.value !== s.dataset.richtig) { s.value = s.dataset.richtig; s.dataset.loesung = '1'; } s.classList.add('juste'); s.classList.remove('faux'); s.disabled = true; });
+    abschluss('Lösung eingesetzt. Lies den Text noch einmal genau.');
+  });
+  function abschluss(t) {
+    fertig = true; pruefen.hidden = true; loesung.remove();
+    const richtig = felder.filter(s => !s.dataset.loesung && s.dataset.fehler === '0').length;
+    erledigt(4, richtig);
+    rueck.className = 'rueck ok'; rueck.textContent = t;
+    unten.replaceChildren(el('div', { class: 'aktionen' }, el('button', { type: 'button', onclick: () => gehe(4) }, '🔁 Noch einmal'), weiterKnopf('Nächste Station →')));
+  }
+  pruefen.addEventListener('click', () => {
+    if (fertig) return;
+    const ausgefuellt = felder.filter(s => s.value && !s.disabled);
+    if (!ausgefuellt.length) { rueck.className = 'rueck'; rueck.textContent = 'Wähle zuerst in den Lücken das oder dass aus.'; return; }
+    let falsch = 0;
+    ausgefuellt.forEach((s, n) => {
+      if (s.value === s.dataset.richtig) {
+        s.classList.add('juste'); s.disabled = true;
+        Belohnung.gutschrift('s4', 'l' + felder.indexOf(s), Belohnung.punkte(2, +s.dataset.fehler, false));
+      } else { s.classList.add('faux'); s.dataset.fehler = +s.dataset.fehler + 1; falsch++; }
+    });
+    const offen = felder.filter(s => !s.disabled).length;
+    if (!offen) { abschluss('✓ Alles richtig! Super!'); return; }
+    if (falsch) versuche++;
+    rueck.className = falsch ? 'rueck nein' : 'rueck';
+    rueck.textContent = (falsch ? '✗ ' + falsch + ' Lücke(n) stimmen noch nicht. Mach dort die Ersatzprobe. ' : '') +
+      (offen - falsch > 0 ? 'Noch ' + (offen - falsch) + ' Lücke(n) leer.' : '');
+    if (versuche >= 2 && !loesung.isConnected) pruefen.after(' ', loesung);
+  });
+  fuellen(el('h2', null, titelVon(4)),
+    el('p', null, 'Wähle in jeder Lücke das oder dass. Prüfe am Ende alles auf einmal.'),
+    el('h3', null, '🚌 Die Klassenfahrt'), text,
+    el('div', { class: 'aktionen' }, pruefen), rueck, unten);
+}
+
+/* ---------- 5 · Fehlerdetektiv ---------- */
+function detektiv() {
+  const woerter = [];
+  const absatz = () => el('p', { style: 'margin:.2rem 0' });
+  const brief = el('div', { class: 'brief' });
+  BRIEF.split('\n').forEach(zeile => {
+    const p = absatz();
+    zeile.split(/(\{[^}]+\})/).filter(Boolean).forEach(teil => {
+      const m = teil.match(/^\{(.+)\|(.+)\}$/);
+      if (!m) { p.append(teil); return; }
+      const [, start, richtig] = m;
+      const b = el('button', { type: 'button', class: 'tausch' }, start);
+      b.dataset.richtig = richtig; b.dataset.start = start; b.dataset.fehler = '0';
+      b.addEventListener('click', () => {
+        if (b.disabled) return;
+        const jetzt = b.textContent;
+        const neu = /ss$/.test(jetzt) ? jetzt.slice(0, -1) : jetzt + 's';
+        b.textContent = neu; b.classList.toggle('geaendert', neu !== start); b.classList.remove('faux');
+      });
+      woerter.push(b); p.append(b);
+    });
+    brief.append(p);
+  });
+  const anzahlFehler = woerter.filter(b => b.dataset.start !== b.dataset.richtig).length;
+  const rueck = el('p', { class: 'rueck', 'aria-live': 'polite' });
+  const unten = el('div');
+  let versuche = 0;
+  const pruefen = el('button', { type: 'button', class: 'primary' }, 'Brief prüfen');
+  const loesung = el('button', { type: 'button' }, 'Lösung zeigen');
+  function ende(t) {
+    woerter.forEach(b => { b.disabled = true; });
+    pruefen.hidden = true; loesung.remove();
+    rueck.className = 'rueck ok'; rueck.textContent = t;
+    erledigt(5, woerter.filter(b => b.dataset.start !== b.dataset.richtig && b.dataset.gut === '1').length);
+    unten.replaceChildren(el('div', { class: 'aktionen' }, el('button', { type: 'button', onclick: () => gehe(5) }, '🔁 Noch einmal'), weiterKnopf('Zum Heftaufschrieb →')));
+  }
+  loesung.addEventListener('click', () => {
+    woerter.forEach(b => { b.textContent = b.dataset.richtig; b.classList.add('juste'); b.classList.remove('faux'); });
+    ende('Lösung eingesetzt. Die grünen Wörter sind richtig – vergleiche mit deinen Verbesserungen.');
+  });
+  pruefen.addEventListener('click', () => {
+    versuche++;
+    const falsch = woerter.filter(b => b.textContent !== b.dataset.richtig);
+    // Brezeln für jeden gefundenen Fehler (Wert 3, halbiert je Fehlversuch)
+    woerter.filter(b => b.dataset.start !== b.dataset.richtig && b.textContent === b.dataset.richtig && b.dataset.gut !== '1')
+      .forEach(b => { b.dataset.gut = '1'; Belohnung.gutschrift('s5', 'w' + woerter.indexOf(b), Belohnung.punkte(3, versuche - 1, false)); });
+    if (!falsch.length) { woerter.forEach(b => b.classList.add('juste')); ende('✓ Fall gelöst! Du hast alle ' + anzahlFehler + ' Fehler gefunden. 🕵️'); return; }
+    rueck.className = 'rueck nein';
+    if (versuche === 1) {
+      rueck.textContent = '✗ Im Brief stimmen noch ' + falsch.length + ' Wörter nicht. Such weiter – mach bei jedem Wort die Ersatzprobe!';
+    } else {
+      falsch.forEach(b => b.classList.add('faux'));
+      rueck.textContent = '✗ Noch ' + falsch.length + ' Fehler. Die roten Wörter stimmen nicht – tippe sie an, um sie zu ändern.';
+      if (!loesung.isConnected) pruefen.after(' ', loesung);
+    }
+  });
+  fuellen(el('h2', null, titelVon(5)),
+    el('p', null, 'Mia hat ihrer Oma einen Brief geschrieben. Dabei sind ihr ', el('b', null, anzahlFehler + ' Fehler'), ' mit das und dass passiert.'),
+    el('p', null, 'Tippe auf ein falsches Wort, dann wird es geändert (das ↔ dass). Nochmal tippen macht es rückgängig. Wenn du fertig bist: „Brief prüfen“.'),
+    brief, el('div', { class: 'aktionen' }, pruefen), rueck, unten);
+}
+
+/* ---------- 6 · Heftaufschrieb ---------- */
+function musterloesung() {
+  const d = t => el('span', { class: 'wort-das' }, t), ss = t => el('span', { class: 'wort-dass' }, t);
+  const p = (...k) => el('p', { class: 'bsp' }, ...k);
+  return el('div', { class: 'heft' },
+    el('h3', null, '📒 Musterlösung: das oder dass?'),
+    el('p', null, el('b', null, 'Ersatzprobe: '), 'Kann man das Wort durch ', el('b', null, 'dieses, dies'), ' oder ', el('b', null, 'welches'), ' ersetzen, schreibt man ', d('das'), '. Sonst schreibt man ', ss('dass'), '.'),
+    el('p', null, el('b', null, 'das'), ' (mit einem s) gibt es dreimal:'),
+    p('1. Artikel (vor einem Nomen): ', d('Das'), ' Fahrrad ist neu. → Dieses Fahrrad'),
+    p('2. Relativpronomen: Das Buch, ', d('das'), ' ich lese, ist spannend. → welches'),
+    p('3. Demonstrativpronomen: ', d('Das'), ' ist mein Lieblingslied. → Dies'),
+    el('p', null, el('b', null, 'dass'), ' (mit ss) ist eine Konjunktion. Es leitet einen Nebensatz ein und lässt sich nicht ersetzen. Es steht oft nach Verben wie sagen, glauben, hoffen, wissen, sich freuen, finden.'),
+    p('Ich hoffe, ', ss('dass'), ' es nicht regnet. / Mia sagt, ', ss('dass'), ' sie keine Zeit hat.'),
+    el('p', null, el('b', null, 'Tipp zum Komma: '), 'Vor ', ss('dass'), ' steht meistens ein Komma. Aber Vorsicht: Auch vor dem Relativpronomen ', d('das'), ' steht ein Komma! Das Komma allein entscheidet also nicht – die Ersatzprobe schon.'));
+}
+function heftaufschrieb() {
+  const unten = el('div');
+  const knopf = el('button', { type: 'button', class: 'primary gross' }, 'Ich bin fertig – Musterlösung zeigen');
+  knopf.addEventListener('click', () => {
+    knopf.remove();
+    erledigt(6, 1);
+    unten.replaceChildren(
+      el('p', null, 'Vergleiche deinen Heftaufschrieb mit der Musterlösung. Ergänze, was dir fehlt – in einer anderen Farbe.'),
+      musterloesung(),
+      el('div', { class: 'aktionen' },
+        el('button', { type: 'button', onclick: () => window.print() }, '🖨️ Drucken'),
+        el('a', { class: 'knopf primary', href: '/#vkl' }, 'Zu allen Lernpfaden →')));
+    setTimeout(() => Belohnung.bilanz(), 400);
+    unten.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  fuellen(el('h2', null, 'Heftaufschrieb: das oder dass?'),
+    el('p', null, 'Erstelle jetzt in deinem Heft einen eigenen kleinen Heftaufschrieb. Schreibe die Überschrift „das oder dass?“ und arbeite diese Aufträge ab:'),
+    el('ol', { class: 'auftraege merke' },
+      el('li', null, 'Erkläre die Ersatzprobe in einem eigenen Satz.'),
+      el('li', null, 'Nenne die drei Arten von ', el('b', null, 'das'), ' und schreibe zu jeder Art einen eigenen Beispielsatz.'),
+      el('li', null, 'Erkläre, wann man ', el('b', null, 'dass'), ' schreibt. Schreibe zwei eigene Beispielsätze.'),
+      el('li', null, 'Schreibe einen Tipp zum Komma auf – und warum das Komma allein nicht reicht.'),
+      el('li', null, 'Markiere ', el('b', null, 'das'), ' und ', el('b', null, 'dass'), ' in zwei verschiedenen Farben.')),
+    el('p', { class: 'hinweis-ton' }, 'Tipp: Schau in den Stationen 1 und 2 nach. Erst wenn du fertig bist, kannst du die Musterlösung ansehen.'),
+    el('div', { class: 'aktionen' }, knopf), unten);
+}
+
+/* Brezeln (brand/belohnung.js): Ersatzprobe 1 je Satz + Regel 2, Zuordnen 1, Schnelltest 1, Lückentext 2, Detektiv 3 je Fehler */
+Belohnung.start({ art: 'brezel', name: 'vkl-rs-das-dass', gruppen: {
+  s1: PROBE.length + 2, s2: SORTIEREN.length + 2, s3: 10,
+  s4: (KLASSENFAHRT.match(/\[\[/g) || []).length * 2,
+  s5: (BRIEF.match(/\{([^|]+)\|([^}]+)\}/g) || []).filter(x => { const [a, b] = x.slice(1, -1).split('|'); return a !== b; }).length * 3 } });
+gehe(0);
+</script>
+</body>
+</html>
