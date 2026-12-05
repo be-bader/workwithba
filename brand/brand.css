@@ -139,7 +139,7 @@ header.kopf .wrap { display: flow-root; }
 .qr-ecke:hover { box-shadow: 0 4px 14px rgb(0 0 60 / .15); }
 @media (max-width: 600px) { .qr-ecke { width: 72px; height: 72px; } }
 .qr-gross {
-  position: fixed; inset: 0; z-index: 1000;
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; z-index: 1000;
   display: grid; place-items: center;
   background: rgb(0 0 30 / .75);
   padding: 1rem;
@@ -152,7 +152,7 @@ header.kopf .wrap { display: flow-root; }
   width: min(90vw, 80vh, 560px);
   text-align: center;
 }
-.qr-karte svg { aspect-ratio: 1; height: auto; }
+.qr-karte svg { width: 100%; height: min(86vw, 74vh, 528px); aspect-ratio: 1; }
 .qr-karte p { margin: .6rem 0 .8rem; font-weight: 600; word-break: break-all; }
 .qr-karte button { background: #000091; border-color: #000091; color: #fff; }
 @media print { .qr-ecke { border: 0; } .qr-gross { display: none !important; } }
@@ -173,7 +173,7 @@ header.kopf .wrap { display: flow-root; }
 }
 
 /* Hintergrund-Sprechblasen (Farben aus dem Konzept, auf dunklem Grund) */
-.hintergrund { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+.hintergrund { position: fixed; top: 0; left: 0; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
 .hintergrund .bl-blau     { --f: #6f9bff; }
 .hintergrund .bl-himmel   { --f: #8fd0ff; }
 .hintergrund .bl-lavendel { --f: #a9b8ff; }
@@ -182,10 +182,10 @@ header.kopf .wrap { display: flow-root; }
 .hintergrund .bl-rot      { --f: #ff6b7f; }
 .hintergrund .bl-gelb     { --f: #ffd84d; }
 .hintergrund path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.hintergrund .flaeche { fill: color-mix(in srgb, var(--f) 13%, transparent); }
-.hintergrund .strich  { stroke: color-mix(in srgb, var(--f) 72%, transparent); stroke-width: 2; }
-.hintergrund .strich2 { stroke: color-mix(in srgb, var(--f) 55%, transparent); stroke-width: 1; stroke-dasharray: 260 14 90 10; }
-.hintergrund text { fill: color-mix(in srgb, var(--f) 45%, transparent); text-anchor: middle; font-family: var(--hand); }
+.hintergrund .flaeche { fill: var(--f); fill-opacity: .13; }   /* ohne color-mix: ältere iPads */
+.hintergrund .strich  { stroke: var(--f); stroke-opacity: .72; stroke-width: 2; }
+.hintergrund .strich2 { stroke: var(--f); stroke-opacity: .55; stroke-width: 1; stroke-dasharray: 260 14 90 10; }
+.hintergrund text { fill: var(--f); fill-opacity: .45; text-anchor: middle; font-family: var(--hand); }
 
 /* Gezeichnete Sprechblasen: Fläche und Linien kommen aus dem SVG, das „kritzeln“ einsetzt */
 .kritzel { position: relative; isolation: isolate; background: none !important; border: 0 !important; box-shadow: none !important; overflow: visible !important; }

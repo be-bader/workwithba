@@ -1,5 +1,12 @@
 // Darstellung: immer heller Modus (Dark Mode ist abgeschaltet, Wunsch der Lehrkraft:
 // auf Handys und Tablets nicht gut lesbar). Ohne defer im <head> einbinden.
+// Ersatz für ältere iPads (Safari < 14): replaceChildren nachrüsten
+(function () {
+  function ersetzeKinder() { while (this.firstChild) this.removeChild(this.firstChild); this.append.apply(this, arguments); }
+  [window.Element, window.Document, window.DocumentFragment].forEach(function (K) {
+    if (K && K.prototype && !K.prototype.replaceChildren && K.prototype.append) K.prototype.replaceChildren = ersetzeKinder;
+  });
+})();
 (function () {
   var KEY = 'wwb-theme';
   try { localStorage.removeItem(KEY); } catch (e) {}   // alte Einstellung „dunkel“ vergessen
