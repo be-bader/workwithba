@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lichterzauber auf dem Weihnachtsmarkt · Spiel · VKL A2–B1 · workwithba</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Pixel-Spiel zur Wiederholung (VKL A2–B1): auf dem verschneiten Weihnachtsmarkt einkaufen und bestellen, Wintervokabular, Synonyme und das Verb auf Platz 2 – mit acht Aufgaben in beliebiger Reihenfolge und einem Rentier.">
+<script src="/brand/theme.js"></script>
+<script src="/brand/qr.js" defer></script>
+<script src="/brand/sprechblasen.js" defer></script>
+<script src="/brand/belohnung.js"></script>
+<script src="/brand/vkl.js"></script>
+<style>
+  /* STIMME: kleiner Weihnachtsmarkt in einer Stadt in Baden-Württemberg, freundlich, du-Ansprache, einfache Sätze (A2–B1)
+     IDEE: Um 18 Uhr sollen die Lichter am großen Tannenbaum leuchten. Wer den Leuten am Markt hilft, bekommt eine Lichterkette.
+     FARBEN: Schnee, Holzbuden, warmes Licht · VKL-Magenta für Wichtiges, Gelb für die Sprechblasen */
+  .jeu-cadre { position: relative; margin: 10px 0 0; border-radius: 14px; overflow: hidden; background: #2c3645; border: 2px solid var(--rand); outline: none; }
+  .jeu-cadre:focus-visible { box-shadow: 0 0 0 3px var(--sonne); }
+  #cv { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; image-rendering: pixelated; image-rendering: crisp-edges; }
+  .hud { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin: 12px 0 0; }
+  .hud .quete { font-weight: 600; }
+  .hud .quete b { color: var(--acc); }
+  .hud .knoepfe { display: flex; flex-wrap: wrap; gap: 6px; }
+  .bulle {
+    position: absolute; left: 3%; right: 3%; bottom: 4%; padding: 10px 14px 12px 14px; border-radius: 16px 22px 18px 12px;
+    background: #fff7cc; color: #2c3645; border: 2px solid #f2b700; font-size: clamp(.85rem, 2.2vw, 1.05rem); line-height: 1.4;
+    box-shadow: 0 4px 0 rgb(0 0 0 / .25);
+  }
+  .bulle .qui { display: block; font-weight: 700; color: #be185d; font-size: .9em; }
+  .bulle .suite { position: absolute; right: 12px; bottom: 4px; font-size: .75em; color: #5b6170; animation: zwinker 1s infinite; }
+  .bulle .vorlesen { position: absolute; top: -12px; right: 30px; width: 30px; height: 30px; padding: 0; border-radius: 50%;
+    background: #fff7cc; color: #2c3645; border: 2px solid #f2b700; font-size: .85rem; line-height: 1; }
+  @keyframes zwinker { 50% { opacity: .3; } }
+  .ecran { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    background: rgb(28 34 46 / .78); color: #fff; text-align: center; padding: 16px; }
+  .ecran[hidden], .bulle[hidden], .hud[hidden] { display: none; }
+  .ecran h2 { color: #fbbf24 !important; margin: 0; font-size: clamp(1.5rem, 4.5vw, 2.4rem); }
+  .ecran p { margin: 0; max-width: 34rem; color: #e3e8f2; }
+  .ecran button { font-size: 1.1rem; }
+  .pave { display: none; gap: 14px; justify-content: space-between; align-items: center; margin-top: 10px; user-select: none; -webkit-user-select: none; touch-action: none; }
+  .pave .croix { display: grid; grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(3, 52px); gap: 4px; }
+  .pave button { width: 52px; height: 52px; padding: 0; font-size: 1.3rem; border-radius: 12px; touch-action: none; }
+  .pave .a { width: 76px; height: 76px; border-radius: 50%; font-weight: 700; font-size: 1.4rem; }
+  @media (pointer: coarse), (max-width: 760px) { .pave { display: flex; } }
+  body.tactile .pave { display: flex; }
+  .pave button { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  .tactile-seul, .quete-plein { display: none; }
+  body.tactile .tactile-seul { display: inline; }
+  body.tactile .clavier-seul { display: none; }
+  .commandes { font-size: .9rem; color: var(--leise); margin: 8px 0 0; }
+  .bulle .fermer-bulle { position: absolute; top: -12px; right: -8px; width: 30px; height: 30px; padding: 0; border-radius: 50%;
+    background: #2c3645; color: #fbbf24; border: 2px solid #f2b700; font-size: .95rem; line-height: 1; }
+  /* Vollbild (auch auf dem Handy): Spiel groß, Steuerkreuz und A-Knopf darüber */
+  #spielfeld { position: relative; }
+  #spielfeld .belohnung { position: absolute; left: 8px; top: 8px; }   /* Brezel-Zähler oben links im Spielfenster */
+  #spielfeld .bl-plus { position: absolute; left: 14px; top: 34px; }
+  #spielfeld .quitter { display: none; }
+  #spielfeld.plein { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1000; background: #1b222c; display: flex; align-items: center; justify-content: center;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  #spielfeld.plein .jeu-cadre { width: min(100vw, calc(100dvh * 16 / 9)); margin: 0; border: 0; border-radius: 0; }
+  #spielfeld.plein .quitter { display: block; position: absolute; top: max(8px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); z-index: 3;
+    width: 40px; height: 40px; padding: 0; border-radius: 50%; background: rgb(44 54 69 / .85); color: #fff; border: 2px solid #f2b700; font-size: 1.1rem; }
+  #spielfeld.plein .pave { position: absolute; left: 0; right: 0; bottom: max(12px, env(safe-area-inset-bottom)); margin: 0; padding: 0 16px; z-index: 2; pointer-events: none; }
+  #spielfeld.plein .pave > * { pointer-events: auto; }
+  #spielfeld.plein .pave button { background: rgb(255 255 255 / .32); color: #fff; border: 2px solid rgb(255 255 255 / .7); backdrop-filter: blur(2px); }
+  #spielfeld.plein .pave .a { background: rgb(242 183 0 / .75); color: #2c3645; }
+  @media (pointer: coarse) { #spielfeld.plein .pave { display: flex; } }
+  body.tactile #spielfeld.plein .pave { display: flex; }
+  /* Handy quer: Sprechblase oben, damit Steuerkreuz und A-Knopf unten nichts verdecken */
+  @media (orientation: landscape) {
+    body.tactile #spielfeld.plein .bulle { top: 44px; bottom: auto; left: 14%; right: 14%; }
+    body.tactile #spielfeld.plein .pave button { width: 48px; height: 48px; }
+    body.tactile #spielfeld.plein .pave .croix { grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(3, 48px); }
+    body.tactile #spielfeld.plein .pave .a { width: 72px; height: 72px; }
+  }
+  /* Handy hoch: oben der Auftrag, dann das Spiel, darunter Platz für die Sprechblase, unten die Steuerung */
+  @media (orientation: portrait) {
+    body.tactile #spielfeld.plein { flex-direction: column; justify-content: flex-start; padding-top: max(56px, env(safe-area-inset-top)); }
+    body.tactile #spielfeld.plein .quete-plein { display: block; margin: 0 0 10px; padding: 0 14px; color: #e3e8f2; font-size: .95rem; line-height: 1.35; width: 100%; }
+    body.tactile #spielfeld.plein .quete-plein b { color: #fbbf24; }
+    body.tactile #spielfeld.plein .jeu-cadre { overflow: visible; margin-bottom: 150px; }
+    body.tactile #spielfeld.plein .bulle { top: calc(100% + 12px); bottom: auto; left: 10px; right: 10px; font-size: 1rem; }
+    body.tactile #spielfeld.plein .pave { position: static; margin: auto 0 max(18px, env(safe-area-inset-bottom)); padding: 0 22px; width: 100%; }
+    body.tactile #spielfeld.plein .pave button { width: 64px; height: 64px; font-size: 1.5rem; }
+    body.tactile #spielfeld.plein .pave .croix { grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(3, 64px); }
+    body.tactile #spielfeld.plein .pave .a { width: 96px; height: 96px; font-size: 1.8rem; }
+  }
+
+  /* Aufgaben-Fenster */
+  dialog.quete-fenetre { width: min(720px, calc(100% - 20px)); max-height: calc(100dvh - 30px); padding: 0; border: 2px solid var(--rand); border-radius: 22px;
+    background: var(--blase); color: var(--text); overflow: auto; }
+  dialog.quete-fenetre[open] { display: block; }
+  dialog.quete-fenetre.ersatz { position: fixed; top: 15px; left: 0; right: 0; margin: 0 auto; z-index: 1200; box-shadow: 0 0 0 100vmax rgb(15 20 30 / .6); }
+  dialog.quete-fenetre::backdrop { background: rgb(15 20 30 / .6); }
+  .qf-kopf { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 18px 8px; position: sticky; top: 0; background: var(--blase); z-index: 1; border-bottom: 1px solid var(--linie); }
+  .qf-kopf h2 { margin: 0; font-size: 1.5rem; }
+  .qf-kopf .punkte { font-size: .9rem; color: var(--leise); }
+  .qf-inhalt { padding: 14px 18px 18px; }
+  .dit { display: flex; gap: 10px; align-items: flex-start; margin: 6px 0 12px; }
+  .dit .visage { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 12px; background: var(--zart); display: grid; place-items: center; font-size: 1.6rem; }
+  .dit .texte { background: var(--flaeche); border: 1px solid var(--linie); border-radius: 4px 14px 14px 14px; padding: 8px 12px; }
+  .dit .texte b { color: var(--acc); display: block; font-size: .85rem; }
+  .dit .hoeren { margin-left: 6px; padding: 2px 8px; font-size: .85rem; border-radius: 999px; }
+  .consigne { font-weight: 600; margin: 8px 0; }
+  .etoiles { color: #f2b700; letter-spacing: 1px; }
+  .wortkasten { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; padding: 8px 10px; border: 1.5px dashed #f2b700; border-radius: 12px; background: light-dark(#fffbe6, #3a3520); }
+  .wortkasten span { padding: 2px 10px; border-radius: 999px; background: var(--flaeche); border: 1px solid var(--linie); }
+  .opts { display: grid; gap: 8px; }
+  .opts button { text-align: left; border-radius: 12px; padding: 10px 14px; line-height: 1.35; }
+  .opts button.gewaehlt { border: 2px solid var(--acc); background: var(--zart); font-weight: 600; }
+  .opts button.juste, .chips button.juste { background: light-dark(#e0f5e8, #163a28); border-color: light-dark(#22854c, #5fd49b); color: light-dark(#125b2d, #b9f0d0); opacity: 1; }
+  .opts button.faux { background: light-dark(#fdecea, #3d1c1f); border-color: var(--falsch); color: light-dark(#87261e, #ffb4b0); opacity: 1; }
+  .lignes p { margin: .6rem 0; line-height: 2.2; }
+  .lignes input { font: inherit; width: 9.5rem; max-width: 100%; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--linie); background: var(--flaeche); color: var(--text); }
+  .lignes input.faux, .frei textarea.faux { border-color: var(--falsch); background: light-dark(#fdecea, #3d1c1f); }
+  .lignes input.juste, .frei textarea.juste { border-color: light-dark(#22854c, #5fd49b); background: light-dark(#e0f5e8, #163a28); }
+  .verbe { color: var(--leise); }
+  .ablage { min-height: 56px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 10px; border: 2px dashed var(--acc); border-radius: 12px; background: var(--flaeche); margin: 8px 0; }
+  .ablage .leer { color: var(--leise); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; min-height: 44px; }
+  .chips button, .ablage button { border-radius: 10px; padding: 6px 12px; }
+  .paire { display: grid; grid-template-columns: minmax(8rem, 15rem) 1fr; gap: 8px; align-items: center; margin: 6px 0; }
+  .paire select { font: inherit; padding: 6px; border-radius: 8px; border: 1px solid var(--linie); background: var(--flaeche); color: var(--text); max-width: 100%; }
+  .paire select.faux { border-color: var(--falsch); } .paire select.juste { border-color: light-dark(#22854c, #5fd49b); }
+  .frei textarea { font: inherit; width: 100%; min-height: 4.5rem; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--linie); background: var(--flaeche); color: var(--text); }
+  .outils { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+  .retour { margin: 10px 0 0; min-height: 1.4em; font-weight: 600; }
+  .retour.ok { color: light-dark(#08764c, #5fd49b); } .retour.bad { color: var(--falsch); }
+  .indice, .solution { background: light-dark(#fff7cc, #3a3520); border-left: 4px solid #f2b700; border-radius: 10px; padding: 8px 12px; margin-top: 10px; }
+  .achtung { background: light-dark(#fff1e6, #3d2a1c); border-left: 4px solid #f97316; border-radius: 10px; padding: 8px 12px; margin: 8px 0; }
+  .victoire { text-align: center; padding: 10px 0; }
+  .victoire .gros { font-size: 2.4rem; }
+  .infos-kurz { list-style: none; padding: 0; margin: .4rem 0; }
+  .infos-kurz li { margin: .35rem 0; }
+  .aide-memoire h3 { margin: 1rem 0 .3rem; }
+  .aide-memoire ul { margin: .3rem 0; padding-left: 1.2rem; }
+  .aide-memoire table { border-collapse: collapse; margin: .4rem 0; }
+  .aide-memoire td, .aide-memoire th { border: 1px solid var(--linie); padding: 4px 8px; text-align: left; vertical-align: top; }
+  @media (max-width: 560px) { .paire { grid-template-columns: 1fr; } .qf-inhalt { padding: 12px; }
+    .ecran { gap: 4px; padding: 8px; } .ecran > p { display: none; } .ecran h2 { font-size: 1.3rem; } .ecran form p { font-size: .9rem; } }
+</style>
+<link rel="stylesheet" href="/brand/brand.css">
+<link rel="stylesheet" href="/brand/lernpfad.css">
+<link rel="stylesheet" href="/brand/vkl.css">
+</head>
+<body>
+<div class="tricolore" aria-hidden="true"></div>
+<header class="kopf lp"><div class="wrap">
+  <p class="zurueck"><a href="/#vkl">← Alle Lernpfade</a></p>
+  <small>DEUTSCH · VKL · A2–B1 · SPIEL ZUR WIEDERHOLUNG · CA. 60 MIN</small>
+  <h1>Lichterzauber auf dem Weihnachtsmarkt</h1>
+  <p class="unter">Einkaufen und bestellen · Wörter zum Winter · Synonyme · Das Verb auf Platz 2</p>
+</div></header>
+
+<main>
+  <article id="jeu">
+    <div id="infos" hidden>
+    <h2>Weihnachtsmarkt in Lindenbach ❄️🎄</h2>
+    <ul class="infos-kurz">
+      <li>🧣 Du bist <b>Alex</b>. Heute ist Weihnachtsmarkt in Lindenbach – und es schneit!</li>
+      <li>🎯 <b>Dein Auftrag:</b> Um 18 Uhr sollen die Lichter am großen Tannenbaum leuchten. Aber die Lichterketten sind bei den Leuten auf dem Markt. Hilf ihnen: Für jede erledigte Aufgabe bekommst du eine Lichterkette. 💡</li>
+      <li>💬 Zum Sprechen läufst du zu einer Person. <b>Die Reihenfolge ist egal</b> – du kannst mit jeder Person anfangen.</li>
+      <li><b style="color:#be185d">!</b> = Person mit Aufgabe · 🔊 = vorlesen lassen · Irgendwo versteckt sich ein Rentier … 🦌</li>
+    </ul>
+    <div id="ansporn"></div>
+    </div>
+    <div class="hud" aria-live="polite">
+      <span class="quete" id="quete">Auftrag: <b>Lichterketten sammeln</b></span>
+      <span class="knoepfe">
+        <button type="button" id="plein">⛶ Vollbild</button>
+        <button type="button" id="recommencer">↺ Neu starten</button>
+      </span>
+    </div>
+    <div id="spielfeld">
+    <button type="button" class="quitter" id="quitterPlein" aria-label="Vollbild beenden">✕</button>
+    <p class="quete-plein" id="quetePlein" aria-hidden="true"></p>
+    <div class="jeu-cadre" id="cadre" tabindex="0" aria-label="Spiel: Mit den Pfeiltasten läufst du, mit der Leertaste sprichst du">
+      <canvas id="cv" width="320" height="180"></canvas>
+      <div class="bulle" id="bulle" hidden><button type="button" class="vorlesen" id="vorlesenBulle" aria-label="Vorlesen" title="Vorlesen">🔊</button><button type="button" class="fermer-bulle" id="fermerBulle" aria-label="Gespräch beenden" title="Gespräch beenden (Esc)">✕</button><span class="qui"></span><span class="txt"></span><span class="suite"><span class="clavier-seul">▼ Leertaste / tippen</span><span class="tactile-seul">▼ A / tippen</span></span></div>
+      <div class="ecran" id="titre">
+        <h2>Lichterzauber auf dem Weihnachtsmarkt ❄️</h2>
+        <p><span class="clavier-seul">Laufen: Pfeiltasten oder WASD · Sprechen / weiter: Leertaste, E oder der Knopf A</span><span class="tactile-seul">Laufen: das Steuerkreuz · Sprechen / weiter: der Knopf A · Das Spiel öffnet sich im Vollbild.</span></p>
+        <form id="verrou" hidden>
+          <p>🔒 Dieses Spiel hat ein Passwort. Deine Lehrkraft sagt es dir.</p>
+          <p><label for="mdp">Passwort:</label> <input id="mdp" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" style="font:inherit;padding:6px 10px;border-radius:10px;border:1px solid #f2b700;max-width:12rem">
+          <button type="submit" class="primary">Öffnen</button></p>
+          <p id="mdpRetour" role="status" style="color:#ffb4b0;min-height:1.4em"></p>
+        </form>
+        <button type="button" class="primary" id="jouer">▶ Spielen</button>
+      </div>
+    </div>
+    <div class="pave" aria-label="Steuerung zum Tippen">
+      <div class="croix">
+        <span></span><button type="button" data-dir="haut" aria-label="Hoch">▲</button><span></span>
+        <button type="button" data-dir="gauche" aria-label="Links">◀</button><span></span><button type="button" data-dir="droite" aria-label="Rechts">▶</button>
+        <span></span><button type="button" data-dir="bas" aria-label="Runter">▼</button><span></span>
+      </div>
+      <button type="button" class="a primary" id="boutonA" aria-label="Sprechen">A</button>
+    </div>
+    </div>
+    <p class="commandes"><span class="clavier-seul">Laufen: Pfeiltasten oder WASD · Zum Sprechen läufst du zu einer Person (oder Leertaste / E) · Weiter: Leertaste · Gespräch beenden: ✕ oder Esc · Auf Tablet und Handy: Steuerkreuz und Knopf A (auch im Vollbild).</span><span class="tactile-seul">📱 Laufen: das Steuerkreuz · Zum Sprechen läufst du zu einer Person oder drückst <b>A</b> · Weiter: <b>A</b> oder die Sprechblase antippen · Gespräch beenden: ✕ · Groß spielen: <b>⛶ Vollbild</b> (hochkant oder Handy drehen).</span></p>
+
+    <details class="aide-memoire">
+      <summary>Spickzettel 📓</summary>
+      <div class="rule">
+        <h3>Wörter zum Winter</h3>
+        <ul>
+          <li><b>Das Wetter:</b> Es ist kalt. · Es ist schön. · der Schnee (es schneit) · der Nebel · der Raureif · das Eis</li>
+          <li><b>Die Kleidung:</b> der Schal · die Mütze · die Handschuhe · die Winterjacke · der Pullover · der Wintermantel</li>
+          <li><b>Das Essen und das Trinken:</b> die Suppe · der Crêpe · die Bratwurst · der Tee · der Punsch (Kinderpunsch: ohne Alkohol) · der Glühwein ⚠️ <b>Alkohol!</b> (Wein: erst ab 16 Jahren)</li>
+          <li><b>Die Aktivitäten:</b> Ski fahren · Eisbahn fahren · Schlittschuh laufen</li>
+          <li><b>Weihnachten:</b> der Weihnachtsmarkt · den Tannenbaum schmücken · die Dekoration · das Licht (die Lichter)</li>
+        </ul>
+        <h3>Einkaufen auf dem Weihnachtsmarkt</h3>
+        <ul>
+          <li>Bestellen: <b>Ich hätte gern</b> einen Crêpe. · <b>Ich möchte</b> eine Bratwurst. · <b>Ich nehme</b> einen Tee.</li>
+          <li>Fragen: <b>Was kostet</b> eine Mütze? · <b>Wie viel kostet</b> der Punsch? · <b>Kann ich</b> mit Karte <b>bezahlen</b>? · Kann ich den Schal <b>anprobieren</b>?</li>
+          <li>Antworten: Das <b>macht</b> 4,50 Euro. · Sie bekommen 50 Cent <b>zurück</b>. · Für die Tasse zahlen Sie 2 Euro <b>Pfand</b>.</li>
+          <li>Akkusativ: der → <b>einen</b> Crêpe · die → <b>eine</b> Bratwurst · das → <b>ein</b> Brötchen</li>
+        </ul>
+        <h3>Synonyme (aus der Wort-Challenge)</h3>
+        <table>
+          <tr><th>schön</th><td>wunderschön, hübsch, bezaubernd, herrlich</td></tr>
+          <tr><th>gut</th><td>köstlich (Essen!), ausgezeichnet, großartig, hervorragend</td></tr>
+          <tr><th>schlecht</th><td>furchtbar, miserabel, schrecklich, grauenhaft, misslungen</td></tr>
+          <tr><th>nett</th><td>freundlich, lieb, hilfsbereit, sympathisch</td></tr>
+          <tr><th>hässlich</th><td>unansehnlich, widerlich, abscheulich</td></tr>
+        </table>
+        <p>Achtung: Nicht jedes Synonym passt in jeden Satz! Essen ist <b>köstlich</b>, ein Mensch ist <b>hilfsbereit</b>.</p>
+        <h3>Das Verb auf Platz 2</h3>
+        <ul>
+          <li>Im Aussagesatz steht das konjugierte Verb auf <b>Position 2</b>: Im Winter <b>trinke</b> ich gern Tee.</li>
+          <li>Hat das Verb zwei Teile, steht Teil 2 <b>am Satzende</b> (Satzklammer): Bei Kälte <b>muss</b> man eine Mütze <b>tragen</b>.</li>
+          <li>Steht ein Nebensatz vorne (wenn …, weil …), kommt nach dem Komma sofort das Verb: Wenn es schneit, <b>bauen</b> wir einen Schneemann.</li>
+        </ul>
+      </div>
+    </details>
+  </article>
+</main>
+
+<dialog class="quete-fenetre" id="infoFenetre" aria-labelledby="infoTitre">
+  <div class="qf-kopf"><h2 id="infoTitre">Bevor es losgeht 🎄</h2></div>
+  <div class="qf-inhalt"><div id="infoCopie"></div>
+    <div class="outils"><button type="button" class="primary" id="compris">Verstanden! 👍</button></div></div>
+</dialog>
+<dialog class="quete-fenetre" id="fenetre" aria-labelledby="qfTitre">
+  <div class="qf-kopf"><div><h2 id="qfTitre"></h2><span class="punkte" id="qfPunkte"></span></div><button type="button" id="qfFermer" aria-label="Schließen">✕</button></div>
+  <div class="qf-inhalt" id="qfInhalt"></div>
+</dialog>
+
+<footer><div class="wrap">
+  <p>Dein Spielstand wird nur in deinem Browser gespeichert.</p>
+  <p class="rechtl"><a href="/impressum">Impressum · Datenschutz</a></p>
+</div></footer>
+
+<script>
+'use strict';
+/* =========================================================
+   Daten: Aufgaben (alle Personen frei erfunden)
+   Aufgabentypen: mc (eine Antwort wählen, opts[0] ist richtig), luecke (Lücken tippen), ordre (Satz aus Satzteilen bauen),
+   paires (zuordnen), libre (freie Antwort, Prüfung über Muster).
+   Alle Personen mit Aufgabe sind von Anfang an ansprechbar – Reihenfolge egal.
+   Brezeln: ★ = 1, ★★ = 2, ★★★ = 3; nach einem Fehler die Hälfte, mit Lösung 0.
+   ========================================================= */
+const QUETES = [
+  { id: 'crepes', nom: 'Am Crêpes-Stand · Bestellen und bezahlen', pnj: 'luca',
+    avant: ['Hallo! Willkommen am Crêpes-Stand! 🥞 Heute ist so viel los …', 'Hilfst du mir? Ich zeige dir, wie man hier bestellt und bezahlt. Danach bekommst du eine Lichterkette für den Tannenbaum!'],
+    apres: ['Super, du kannst jetzt auf jedem Weihnachtsmarkt bestellen! 😄', 'Hier ist deine Lichterkette. 💡 Und riech mal – Zimt und Zucker!'],
+    taches: [
+      { typ: 'mc', et: 1, qui: 'Luca', dit: 'Ein Kunde kommt an meinen Stand. Was sagt er höflich?', consigne: 'Wähle die höfliche Bestellung.',
+        opts: ['Guten Tag! Ich hätte gern einen Crêpe mit Zimt und Zucker.', 'Crêpe! Schnell!', 'Guten Tag! Ich habe einen Crêpe mit Zimt und Zucker.'],
+        pourquoi: '„Ich hätte gern …“ oder „Ich möchte …“ sind höflich. „Ich habe“ bedeutet etwas anderes: Der Crêpe gehört dir schon.', indice: 'Höflich bestellen: Ich hätte gern … / Ich möchte …' },
+      { typ: 'paires', et: 2, qui: 'Luca', dit: 'Meine Kunden fragen viel. Was antworte ich?', consigne: 'Ordne jeder Frage die passende Antwort zu.',
+        paires: [['Was kostet ein Crêpe mit Schokolade?', 'Er kostet 4,50 Euro.'], ['Kann ich mit Karte bezahlen?', 'Ja, natürlich. Hier ist das Gerät.'],
+                 ['Mit Schokolade oder mit Apfelmus?', 'Mit Apfelmus, bitte.'], ['Möchten Sie noch etwas?', 'Nein danke, das ist alles.']],
+        indice: 'Lies die Frage genau: Geht es um den Preis, um das Bezahlen oder um die Füllung?' },
+      { typ: 'luecke', et: 2, qui: 'Luca', dit: 'Hier ist ein ganzes Gespräch an meinem Stand.', consigne: 'Ergänze das Gespräch. Die Wörter im Kasten helfen dir.',
+        wortkasten: ['macht', 'bezahlen', 'hätte', 'zurück', 'Appetit'],
+        lignes: [['Kunde: Guten Abend! Ich ', ['hätte'], ' gern einen Crêpe mit Zucker.'],
+                 ['Luca: Gern. Das ', ['macht'], ' 3,50 Euro.'],
+                 ['Kunde: Kann ich mit Karte ', ['bezahlen', 'zahlen'], '?'],
+                 ['Luca: Leider nur bar. … Danke! Sie bekommen 1,50 Euro ', ['zurück'], '.'],
+                 ['Luca: Und hier ist Ihr Crêpe. Guten ', ['Appetit'], '!']],
+        indice: 'Der Preis: Das macht … · Geld zurückgeben: Sie bekommen … zurück · Vor dem Essen: Guten Appetit!' },
+      { typ: 'mc', et: 2, qui: 'Luca', dit: 'Ein Crêpe kostet 4,50 €, ein Kakao 3,00 €. Eine Kundin nimmt beides und gibt mir 10 Euro. Was sage ich?', consigne: 'Rechne und wähle die richtige Antwort.',
+        opts: ['Das macht 7,50 Euro. Sie bekommen 2,50 Euro zurück.', 'Das macht 7,50 Euro. Sie bekommen 3,50 Euro zurück.', 'Das macht 8,50 Euro. Sie bekommen 1,50 Euro zurück.'],
+        pourquoi: '4,50 € + 3,00 € = 7,50 € · 10,00 € − 7,50 € = 2,50 € zurück.', indice: 'Zuerst addieren, dann von 10 Euro abziehen.' }
+    ] },
+  { id: 'wurst', nom: 'Wurst und Suppe · Essen bestellen', pnj: 'krause',
+    avant: ['Bratwurst! Heiße Suppe! 🌭🍲 Kommen Sie, kommen Sie!', 'Oh, hallo! Mein Schild ist kaputt und meine Kunden bestellen ganz komisch. Hilfst du mir mit den Wörtern?'],
+    apres: ['Danke! Jetzt bestellen alle richtig: „Eine Bratwurst, bitte!“ 😄', 'Hier, eine Lichterkette für den Baum. 💡 Lass es dir schmecken!'],
+    taches: [
+      { typ: 'paires', et: 2, qui: 'Herr Krause', dit: 'Auf meine neue Tafel schreibe ich die Wörter mit Artikel. Welcher Artikel passt?', consigne: 'Ordne jedem Wort den richtigen Artikel zu.',
+        paires: [['Suppe', 'die'], ['Bratwurst', 'die'], ['Glühwein', 'der'], ['Crêpe', 'der'], ['Tee', 'der'], ['Brötchen', 'das']],
+        indice: 'die Suppe, die Bratwurst – der Tee, der Punsch, der Glühwein, der Crêpe – das Brötchen.' },
+      { typ: 'mc', et: 1, qui: 'Herr Krause', dit: 'Was isst man mit Senf in einem Brötchen?', consigne: 'Wähle das richtige Wort.',
+        opts: ['die Bratwurst', 'die Suppe', 'der Tee'], pourquoi: 'Die Bratwurst isst man oft im Brötchen mit Senf. Die Suppe isst man mit dem Löffel.', indice: 'Es ist heiß, lang und kommt vom Grill.' },
+      { typ: 'luecke', et: 2, qui: 'Herr Krause', dit: 'So bestellen meine Kunden. Aber es fehlen die Artikel!', consigne: 'Schreibe einen, eine oder ein (Akkusativ).',
+        wortkasten: ['einen', 'eine', 'ein'],
+        lignes: [['Ich nehme ', ['eine'], ' Bratwurst mit Senf. <span class="verbe">(die Bratwurst)</span>'],
+                 ['Ich möchte ', ['einen'], ' Teller Suppe. <span class="verbe">(der Teller)</span>'],
+                 ['Für meinen Bruder bitte ', ['einen'], ' Crêpe. <span class="verbe">(der Crêpe)</span>'],
+                 ['Und ', ['ein'], ' Brötchen, bitte. <span class="verbe">(das Brötchen)</span>']],
+        indice: 'Nach „Ich nehme / Ich möchte“ steht der Akkusativ: der → einen · die → eine · das → ein.' },
+      { typ: 'libre', et: 2, qui: 'Herr Krause', dit: 'Und du? Du hast bestimmt Hunger. Was möchtest du?', consigne: 'Bestelle höflich etwas zu essen – in einem ganzen Satz.',
+        test: s => s.split(' ').length >= 4 && /\b(ich hätte gern|ich hätte gerne|ich möchte|ich nehme|ich würde gern)\b/.test(s),
+        exemple: 'Ich hätte gern eine Bratwurst mit Senf, bitte.', indice: 'Beginne mit „Ich hätte gern …“, „Ich möchte …“ oder „Ich nehme …“.' }
+    ] },
+  { id: 'punsch', nom: 'Punsch und Tee · Heiße Getränke', pnj: 'weber',
+    avant: ['Heißer Tee, Kakao, Kinderpunsch … und Glühwein für die Erwachsenen. ☕', 'Aber Vorsicht: Nicht jedes Getränk ist für dich! Weißt du, warum?'],
+    apres: ['Prima! Und denk dran: Kinderpunsch ja, Glühwein nein. 😉', 'Hier ist deine Lichterkette. 💡 Bring die Tasse zurück, dann bekommst du dein Pfand!'],
+    taches: [
+      { typ: 'mc', et: 1, qui: 'Frau Weber', dit: 'Ein Junge (14 Jahre) sagt: „Einen Glühwein, bitte!“', consigne: 'Was antwortet Frau Weber?',
+        opts: ['Tut mir leid, Glühwein enthält Alkohol. Möchtest du einen Kinderpunsch?', 'Gern, das macht 4 Euro.', 'Glühwein ist doch nur Tee. Bitte schön!'],
+        pourquoi: '⚠️ Glühwein ist heißer Wein mit Gewürzen. Er enthält Alkohol. Wein bekommt man in Deutschland erst ab 16 Jahren. Kinderpunsch ist ohne Alkohol.', indice: 'Was ist in Glühwein drin? Und wie alt ist der Junge?' },
+      { typ: 'paires', et: 2, qui: 'Frau Weber', dit: 'Was ist in meinen Getränken?', consigne: 'Ordne jedem Getränk die passende Erklärung zu.',
+        paires: [['der Glühwein', 'heißer Wein mit Gewürzen – mit Alkohol ⚠️'], ['der Kinderpunsch', 'heißer Saft mit Gewürzen – ohne Alkohol'],
+                 ['der Tee', 'heißes Wasser mit Kräutern oder Früchten'], ['der Kakao', 'heiße Milch mit Schokolade']],
+        indice: 'Wein = Alkohol. Saft = kein Alkohol.' },
+      { typ: 'luecke', et: 2, qui: 'Frau Weber', dit: 'Auf dem Weihnachtsmarkt bekommst du die Getränke in einer schönen Tasse.', consigne: 'Ergänze das Gespräch. Die Wörter im Kasten helfen dir.',
+        wortkasten: ['kostet', 'Pfand', 'bekommst', 'heiß'],
+        lignes: [['Alex: Wie viel ', ['kostet'], ' ein Kinderpunsch?'],
+                 ['Frau Weber: 3 Euro – und 2 Euro ', ['Pfand'], ' für die Tasse.'],
+                 ['Frau Weber: Wenn du die Tasse zurückbringst, ', ['bekommst'], ' du die 2 Euro wieder.'],
+                 ['Frau Weber: Vorsicht, der Punsch ist sehr ', ['heiß'], '!']],
+        indice: 'Pfand = Geld für die Tasse. Du bekommst es zurück, wenn du die Tasse zurückgibst.' },
+      { typ: 'ordre', et: 2, qui: 'Frau Weber', dit: 'Was trinkst du im Winter?', consigne: 'Baue den Satz. Beginne mit „Im Winter“. Das Verb steht auf Position 2.',
+        mots: ['Im Winter', 'trinke', 'ich', 'gern', 'heißen Tee'], debut: '', fin: '.', erst: 'Im Winter',
+        ok: ['Im Winter trinke ich gern heißen Tee'],
+        indice: 'Position 1: Im Winter · Position 2: das Verb (trinke) · dann: ich …' }
+    ] },
+  { id: 'muetzen', nom: 'Mützen und Schals · Kleidung kaufen', pnj: 'hilde',
+    avant: ['Hallo, mein Kind! Alles selbst gestrickt: Mützen, Schals, Handschuhe … 🧶', 'Bei dieser Kälte braucht jeder warme Sachen. Hilfst du mir beim Verkaufen?'],
+    apres: ['Wunderbar! Jetzt friert hier niemand mehr. 🧣', 'Hier, deine Lichterkette. 💡 Und zieh deine Mütze richtig an, es ist kalt!'],
+    taches: [
+      { typ: 'paires', et: 1, qui: 'Oma Hilde', dit: 'Was zieht man wo an?', consigne: 'Ordne jedem Körperteil die passende Kleidung zu.',
+        paires: [['der Kopf', 'die Mütze'], ['der Hals', 'der Schal'], ['die Hände', 'die Handschuhe'], ['der Oberkörper (unter der Jacke)', 'der Pullover'], ['über alles drüber', 'der Wintermantel']],
+        indice: 'Die Handschuhe sind für die Hände, die Mütze für den Kopf …' },
+      { typ: 'luecke', et: 2, qui: 'Oma Hilde', dit: 'So klingt es an meinem Stand.', consigne: 'Ergänze das Gespräch. Die Wörter im Kasten helfen dir.',
+        wortkasten: ['anprobieren', 'passen', 'Farbe', 'nehme', 'kostet'],
+        lignes: [['Kundin: Kann ich den Schal ', ['anprobieren'], '?'],
+                 ['Oma Hilde: Natürlich! Welche ', ['Farbe'], ' möchten Sie? Rot oder Blau?'],
+                 ['Kundin: Die Handschuhe ', ['passen'], ' perfekt!'],
+                 ['Kundin: Was ', ['kostet'], ' die rote Mütze?'],
+                 ['Kundin: Gut, ich ', ['nehme'], ' die Mütze und den Schal.']],
+        indice: 'anprobieren = Kleidung testen, bevor man sie kauft · passen = nicht zu groß und nicht zu klein.' },
+      { typ: 'mc', et: 2, qui: 'Oma Hilde', dit: 'Ein Kunde probiert eine Mütze an. Sie ist zu klein.', consigne: 'Was fragt der Kunde?',
+        opts: ['Haben Sie die Mütze auch eine Nummer größer?', 'Haben Sie die Mütze auch eine Nummer kleiner?', 'Kann ich die Mütze essen?'],
+        pourquoi: 'Die Mütze ist zu klein → er braucht eine größere: eine Nummer größer.', indice: 'zu klein → er braucht etwas …?' },
+      { typ: 'ordre', et: 2, qui: 'Oma Hilde', dit: 'Mein wichtigster Tipp für den Winter:', consigne: 'Baue den Satz. Beginne mit „Bei Kälte“. Denk an die Satzklammer!',
+        mots: ['Bei Kälte', 'muss', 'man', 'eine Mütze', 'tragen'], fin: '!', erst: 'Bei Kälte',
+        ok: ['Bei Kälte muss man eine Mütze tragen'],
+        indice: 'Das Modalverb (muss) steht auf Position 2, der Infinitiv (tragen) am Satzende.' },
+      { typ: 'libre', et: 2, qui: 'Oma Hilde', dit: 'Und was ziehst du im Winter an?', consigne: 'Schreibe einen Satz mit mindestens zwei Kleidungsstücken.',
+        test: s => s.split(' ').length >= 5 && (s.match(/(mütze|schal|handschuh|winterjacke|jacke|pullover|pulli|wintermantel|mantel|stiefel|socken|winterschuh)/g) || []).length >= 2,
+        exemple: 'Im Winter ziehe ich eine Mütze, einen Schal und eine dicke Winterjacke an.', indice: 'Im Winter ziehe ich … und … an. / Im Winter trage ich …' }
+    ] },
+  { id: 'wetter', nom: 'Herr Sommer · Das Wetter im Winter', pnj: 'sommer',
+    avant: ['Brrr! Minus vier Grad! 🌡️ Ich bin Herr Sommer – ja, wirklich, ausgerechnet im Winter. 😄', 'Ich schreibe jeden Tag den Wetterbericht für die Stadtzeitung. Heute brauche ich Hilfe mit den Wetterwörtern.'],
+    apres: ['Perfekt, mein Wetterbericht ist fertig! ❄️', 'Hier ist deine Lichterkette. 💡 Und pass auf: Auf den Wegen ist Eis!'],
+    taches: [
+      { typ: 'mc', et: 1, qui: 'Herr Sommer', dit: 'Heute Morgen waren das Gras und die Bäume ganz weiß – wie mit Zucker bestreut. Aber es hat nicht geschneit!', consigne: 'Wie heißt das?',
+        opts: ['der Raureif', 'der Nebel', 'der Regen'], pourquoi: 'Raureif sind kleine, weiße Eiskristalle an Ästen und Gras. Er entsteht in kalten Nächten.', indice: 'Es ist weiß und es ist Eis – aber es kommt nicht vom Himmel.' },
+      { typ: 'paires', et: 2, qui: 'Herr Sommer', dit: 'Für meinen Wetterbericht brauche ich die richtigen Wörter.', consigne: 'Ordne jedem Wort die passende Erklärung zu.',
+        paires: [['der Nebel', 'Die Luft ist grau. Man kann nicht weit sehen.'], ['der Schnee', 'Weiße Flocken fallen vom Himmel.'],
+                 ['das Eis', 'Gefrorenes Wasser – Vorsicht, glatt!'], ['der Raureif', 'Weiße Eiskristalle an Ästen und Gras.']],
+        indice: 'Nebel: grau · Schnee: Flocken · Eis: glatt · Raureif: Kristalle an den Bäumen.' },
+      { typ: 'luecke', et: 2, qui: 'Herr Sommer', dit: 'Hier ist mein Wetterbericht. Es fehlen noch Wörter.', consigne: 'Ergänze den Wetterbericht. Die Wörter im Kasten helfen dir.',
+        wortkasten: ['kalt', 'schneit', 'Eis', 'schön', 'Nebel'],
+        lignes: [['Heute ist es sehr ', ['kalt'], ': minus vier Grad!'],
+                 ['Seit dem Mittag ', ['schneit'], ' es.'],
+                 ['Auf dem See ist schon ', ['Eis'], '.'],
+                 ['Morgen früh gibt es ', ['Nebel'], ' – fahren Sie vorsichtig!'],
+                 ['Am Wochenende scheint die Sonne. Es ist ', ['schön'], '.']],
+        indice: 'Das Verb „schneien“: es schneit. · Nebel: Man sieht nicht weit.' },
+      { typ: 'mc', et: 2, qui: 'Herr Sommer', dit: 'Für den Schluss möchte ich ein besseres Wort als „schön“: Die Sonne scheint auf den Schnee. Es ist wirklich ___.', consigne: 'Welches Synonym passt?',
+        opts: ['herrlich', 'miserabel', 'hilfsbereit'], pourquoi: '„Herrlich“ ist ein Synonym für „schön“ und passt gut zum Wetter. „Hilfsbereit“ passt nur zu Menschen.', indice: 'Suche ein Synonym für „schön“.' },
+      { typ: 'ordre', et: 2, qui: 'Herr Sommer', dit: 'Und noch ein Satz über heute Morgen:', consigne: 'Baue den Satz. Beginne mit „Heute Morgen“. Das Verb steht auf Position 2.',
+        mots: ['Heute Morgen', 'war', 'es', 'sehr neblig'], fin: '.', erst: 'Heute Morgen',
+        ok: ['Heute Morgen war es sehr neblig'],
+        indice: 'Position 1: Heute Morgen · Position 2: war · dann: es …' }
+    ] },
+  { id: 'eisbahn', nom: 'Auf der Eisbahn · Winteraktivitäten', pnj: 'jana',
+    avant: ['Hey! Ich bin Jana, ich arbeite hier auf der Eisbahn. ⛸️', 'Willst du später Schlittschuh laufen? Dann musst du erst meine Winter-Fragen beantworten! 😄'],
+    apres: ['Klasse! Du bist ein echter Winter-Profi. ⛷️', 'Hier ist deine Lichterkette. 💡 Und komm mal mit Schlittschuhen wieder!'],
+    taches: [
+      { typ: 'mc', et: 1, qui: 'Jana', dit: 'Was machen die Leute hier auf der Eisbahn?', consigne: 'Wähle die richtige Antwort.',
+        opts: ['Sie laufen Schlittschuh.', 'Sie fahren Ski.', 'Sie schmücken den Tannenbaum.'], pourquoi: 'Auf dem Eis läuft man Schlittschuh. Ski fährt man im Schnee, zum Beispiel in den Bergen.', indice: 'Auf dem Eis braucht man Schuhe mit Kufen …' },
+      { typ: 'paires', et: 2, qui: 'Jana', dit: 'Im Winter kann man so viel machen!', consigne: 'Welches Verb passt? Ordne zu.',
+        paires: [['Ski', 'fahren'], ['Schlittschuh', 'laufen'], ['einen Schneemann', 'bauen'], ['den Tannenbaum', 'schmücken'], ['Plätzchen', 'backen']],
+        indice: 'Ski fahren · Schlittschuh laufen · einen Schneemann bauen …' },
+      { typ: 'ordre', et: 2, qui: 'Jana', dit: 'Meine Familie und ich lieben die Berge.', consigne: 'Baue den Satz. Beginne mit „Am Wochenende“. Das Verb steht auf Position 2.',
+        mots: ['Am Wochenende', 'fahren', 'wir', 'in den Bergen', 'Ski'], fin: '.', erst: 'Am Wochenende',
+        ok: ['Am Wochenende fahren wir in den Bergen Ski'],
+        indice: 'Position 1: Am Wochenende · Position 2: fahren · dann: wir … · „Ski“ gehört zu „fahren“ und steht am Ende.' },
+      { typ: 'ordre', et: 3, qui: 'Jana', dit: 'Und im Winter gehen wir auf den See.', consigne: 'Baue den Satz. Beginne mit dem Nebensatz „Wenn das Eis dick genug ist,“.',
+        mots: ['Wenn das Eis dick genug ist,', 'laufen', 'wir', 'auf dem See', 'Schlittschuh'], fin: '.', erst: 'Wenn das Eis dick genug ist,',
+        ok: ['Wenn das Eis dick genug ist, laufen wir auf dem See Schlittschuh'],
+        indice: 'Der ganze Nebensatz ist Position 1. Nach dem Komma kommt sofort das Verb (laufen).' },
+      { typ: 'libre', et: 3, qui: 'Jana', dit: 'Und du? Was machst du am Wochenende im Winter?', consigne: 'Schreibe einen Satz. Beginne mit „Am Wochenende …“ – das Verb steht auf Position 2!',
+        test: s => s.split(' ').length >= 5 && /^am wochenende (?!ich\b|wir\b|meine?\b|mein\b|du\b|er\b|sie\b)[a-zäöüß]+ (ich|wir|meine?|mein|du|er|sie|mit)\b/.test(s),
+        exemple: 'Am Wochenende gehe ich mit meinen Freunden Schlittschuh laufen.', indice: 'Am Wochenende + Verb + ich … (zum Beispiel: Am Wochenende baue ich …)' }
+    ] },
+  { id: 'baum', nom: 'Am großen Tannenbaum · Weihnachten', pnj: 'engel',
+    avant: ['Guten Abend! Ich bin Frau Engel, die Marktmeisterin. 🎄', 'Um 18 Uhr schalten wir die Lichter am großen Tannenbaum ein. Aber alle Lichterketten sind noch bei den Leuten auf dem Markt!', 'Hilf mir zuerst mit den Weihnachtswörtern – dann bekommst du auch von mir eine Lichterkette.'],
+    apres: ['Danke! Hier ist meine Lichterkette. 💡', 'Sammle auch die anderen Lichterketten. Wenn du alle hast, leuchtet der Baum!'],
+    taches: [
+      { typ: 'luecke', et: 2, qui: 'Frau Engel', dit: 'Ich schreibe einen Text für das Programm vom Weihnachtsmarkt.', consigne: 'Ergänze den Text. Die Wörter im Kasten helfen dir.',
+        wortkasten: ['Weihnachtsmarkt', 'schmücken', 'Dekoration', 'Lichter'],
+        lignes: [['Willkommen auf dem ', ['Weihnachtsmarkt'], ' in Lindenbach!'],
+                 ['Die ', ['Dekoration'], ' an den Ständen haben die Kinder gebastelt.'],
+                 ['Am Nachmittag ', ['schmücken'], ' wir zusammen den großen Tannenbaum.'],
+                 ['Um 18 Uhr leuchten die ', ['Lichter'], ' am Baum.']],
+        indice: 'Sterne und Kugeln = Dekoration · den Tannenbaum schmücken · das Licht – die Lichter.' },
+      { typ: 'mc', et: 1, qui: 'Frau Engel', dit: 'Welcher Satz ist richtig?', consigne: 'Achte auf das Verb.',
+        opts: ['Heute Abend leuchtet der Tannenbaum.', 'Heute Abend der Tannenbaum leuchtet.', 'Heute Abend der Tannenbaum leuchten.'],
+        pourquoi: '„Heute Abend“ ist Position 1, das Verb „leuchtet“ steht auf Position 2.', indice: 'Das Verb steht auf Position 2.' },
+      { typ: 'ordre', et: 2, qui: 'Frau Engel', dit: 'Und so steht es auf dem Plakat:', consigne: 'Baue den Satz. Beginne mit „Um 18 Uhr“. „einschalten“ ist ein trennbares Verb!',
+        mots: ['Um 18 Uhr', 'schalten', 'wir', 'die Lichter am Baum', 'ein'], fin: '.', erst: 'Um 18 Uhr',
+        ok: ['Um 18 Uhr schalten wir die Lichter am Baum ein'],
+        indice: 'einschalten: „schalten“ steht auf Position 2, „ein“ am Satzende.' },
+      { typ: 'mc', et: 2, qui: 'Frau Engel', dit: 'Was macht man, wenn man „den Tannenbaum schmückt“?', consigne: 'Wähle die richtige Erklärung.',
+        opts: ['Man hängt Kugeln, Sterne und Lichter an den Baum.', 'Man fällt den Baum im Wald.', 'Man gießt den Baum mit Wasser.'],
+        pourquoi: 'schmücken = schön machen, dekorieren. Am Tannenbaum hängen Kugeln, Sterne, Lichter …', indice: 'schmücken = dekorieren' }
+    ] },
+  { id: 'zeitung', nom: 'Emil von der Schülerzeitung · Synonyme', pnj: 'emil',
+    avant: ['Hi! Ich bin Emil, ich schreibe für unsere Schülerzeitung einen Artikel über den Weihnachtsmarkt. 📰', 'Mein Problem: Alles ist „schön“, „gut“ und „nett“. Langweilig! Kennst du bessere Wörter?'],
+    apres: ['Mega! Mein Artikel klingt jetzt viel besser. ✍️', 'Hier, die Lichterkette habe ich für dich aufgehoben. 💡'],
+    taches: [
+      { typ: 'paires', et: 2, qui: 'Emil', dit: 'Zuerst sortiere ich meine neuen Wörter.', consigne: 'Zu welchem Grundwort gehört das Synonym?',
+        paires: [['wunderschön', 'schön'], ['hervorragend', 'gut'], ['grauenhaft', 'schlecht'], ['hilfsbereit', 'nett'], ['widerlich', 'hässlich']],
+        indice: 'Denk an die Wort-Challenge: schön – gut – schlecht – nett – hässlich.' },
+      { typ: 'mc', et: 1, qui: 'Emil', dit: 'Die Bratwurst von Herrn Krause schmeckt ___.', consigne: 'Welches Synonym passt in den Satz?',
+        opts: ['köstlich', 'hilfsbereit', 'unansehnlich'], pourquoi: 'Bei Essen passt „köstlich“ (= sehr gut). „Hilfsbereit“ passt nur zu Menschen.', indice: 'Es geht um Essen, und das Essen ist sehr gut.' },
+      { typ: 'luecke', et: 2, qui: 'Emil', dit: 'Mach meine Sätze spannender!', consigne: 'Ersetze das Wort in Klammern durch ein passendes Synonym.',
+        lignes: [['Die Lichter am Markt sind ', ['wunderschön', 'herrlich', 'bezaubernd', 'hübsch'], '. <span class="verbe">(schön)</span>'],
+                 ['Die Crêpes von Luca sind ', ['köstlich', 'ausgezeichnet', 'hervorragend', 'großartig'], '. <span class="verbe">(gut)</span>'],
+                 ['Die Verkäuferin am Punschstand ist sehr ', ['freundlich', 'hilfsbereit', 'sympathisch', 'lieb'], '. <span class="verbe">(nett)</span>'],
+                 ['Aber die Musik aus dem Lautsprecher war ', ['furchtbar', 'schrecklich', 'miserabel', 'grauenhaft'], '. <span class="verbe">(schlecht)</span>']],
+        indice: 'schön → wunderschön, herrlich … · gut → köstlich, hervorragend … · nett → freundlich, hilfsbereit … · schlecht → furchtbar, schrecklich …' },
+      { typ: 'mc', et: 2, qui: 'Emil', dit: 'Der alte, kaputte Mülleimer hinter den Ständen sieht ___ aus.', consigne: 'Welches Synonym passt?',
+        opts: ['unansehnlich', 'köstlich', 'sympathisch'], pourquoi: '„Unansehnlich“ ist ein Synonym für „hässlich“ und beschreibt das Aussehen.', indice: 'Der Mülleimer ist nicht schön …' },
+      { typ: 'libre', et: 3, qui: 'Emil', dit: 'Jetzt du! Schreib einen Satz für meinen Artikel über den Weihnachtsmarkt.', consigne: 'Schreibe einen Satz (mindestens 5 Wörter) mit einem Synonym aus der Wort-Challenge.',
+        test: s => s.split(' ').length >= 5 && /(wunderschön|hübsch|bezaubernd|herrlich|köstlich|ausgezeichnet|großartig|grossartig|hervorragend|furchtbar|miserabel|schrecklich|grauenhaft|misslungen|freundlich|lieb|hilfsbereit|sympathisch|unansehnlich|widerlich|abscheulich)/.test(s),
+        exemple: 'Die Lichter auf dem Weihnachtsmarkt sind wunderschön und der Punsch ist köstlich.', indice: 'Zum Beispiel: Der Crêpe ist köstlich. / Die Verkäufer sind hilfsbereit.' }
+    ] }
+];
+
+/* =========================================================
+   Spielstand und Belohnung
+   ========================================================= */
+const CLE = 'wwb-vkl-a2b1-jeu-weihnachtsmarkt';
+let etat = { fait: {}, x: null, y: null };
+try { etat = Object.assign(etat, JSON.parse(localStorage.getItem(CLE) || '{}')); } catch (e) {}
+const sauver = () => { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) {} };
+const tid = (q, k) => q.id + '-' + k;
+const queteFinie = q => q.taches.every((_, k) => etat.fait[tid(q, k)]);
+const Q = id => QUETES.find(q => q.id === id);
+const nbFinies = () => QUETES.filter(queteFinie).length;
+const toutFini = () => nbFinies() === QUETES.length;
+
+const GRUPPEN = { bonus: 2 };   // bonus: Rentier Flocke gefunden, Flocke auf der Eisbahn
+QUETES.forEach(q => { GRUPPEN[q.id] = q.taches.reduce((n, t) => n + t.et, 0); });
+Belohnung.start({ art: 'brezel', name: 'vkl-a2b1-jeu-weihnachtsmarkt', gruppen: GRUPPEN });
+document.getElementById('ansporn').append(Belohnung.hinweis({ kurz: true }));
+
+/* Eingaben vergleichen: Groß/klein, Satzzeichen am Ende, Leerzeichen egal; ß = ss */
+const norm = s => s.normalize('NFC').toLowerCase().trim().replace(/[’‘`´ʼʹ′]/g, "'").replace(/ß/g, 'ss')
+  .replace(/[.!?…]+$/, '').replace(/\s+/g, ' ').trim();
+const ohneUmlaut = s => s.replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u').replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u');
+const melanger = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const z = a[i]; a[i] = a[j]; a[j] = z; } return a; };
+const $ = (tag, attr, ...kinder) => {
+  const e = document.createElement(tag);
+  for (const [k, w] of Object.entries(attr || {})) {
+    if (w === null || w === undefined || w === false) continue;
+    if (k === 'class') e.className = w; else if (k === 'html') e.innerHTML = w;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), w); else e.setAttribute(k, w === true ? '' : w);
+  }
+  for (const k of kinder) if (k !== null && k !== undefined && k !== false) e.append(k instanceof Node ? k : document.createTextNode(String(k)));
+  return e;
+};
+const sprechen = t => { if (window.VKL && VKL.sprechen) VKL.sprechen(String(t).replace(/<[^>]+>/g, ' ').replace(/___/g, 'Lücke')); };
+
+/* Dialog-Fenster: mit Ersatz für ältere iPads ohne <dialog> */
+function oeffnen(d) {
+  if (typeof d.showModal === 'function') { if (!d.open) d.showModal(); }
+  else { d.setAttribute('open', ''); d.classList.add('ersatz'); }
+}
+function schliessen(d) {
+  if (typeof d.close === 'function' && typeof d.showModal === 'function') { if (d.open) d.close(); }
+  else if (d.hasAttribute('open')) { d.removeAttribute('open'); d.dispatchEvent(new Event('close')); }
+}
+const istOffen = d => d.hasAttribute('open');
+
+/* =========================================================
+   Aufgaben-Fenster: Aufgaben nacheinander
+   ========================================================= */
+const fen = document.getElementById('fenetre'), inhalt = document.getElementById('qfInhalt');
+const VISAGE = { 'Luca': '🥞', 'Herr Krause': '🌭', 'Frau Weber': '☕', 'Oma Hilde': '🧶', 'Herr Sommer': '🌡️', 'Jana': '⛸️', 'Frau Engel': '🎄', 'Emil': '📰', 'Alex': '🙂', 'Kunde': '🙂', 'Kundin': '🙂' };
+let queteOuverte = null;
+document.getElementById('qfFermer').onclick = () => schliessen(fen);
+fen.addEventListener('close', () => { queteOuverte = null; majQuete(); document.getElementById('cadre').focus(); });
+
+function ouvrirQuete(q) {
+  queteOuverte = q;
+  document.getElementById('qfTitre').textContent = q.nom;
+  oeffnen(fen);
+  const k = q.taches.findIndex((_, i) => !etat.fait[tid(q, i)]);
+  if (k < 0) victoireQuete(q); else montrerTache(q, k);
+}
+function punkteZeile(q) {
+  const max = q.taches.reduce((n, t) => n + t.et, 0), faites = q.taches.filter((_, k) => etat.fait[tid(q, k)]).length;
+  document.getElementById('qfPunkte').textContent = 'Aufgabe ' + Math.min(faites + 1, q.taches.length) + ' / ' + q.taches.length + ' · bis zu ' + max + ' 🥨 · du hast ' + Belohnung.stand().hat + ' / ' + Belohnung.stand().max + ' 🥨';
+}
+function montrerTache(q, k) {
+  punkteZeile(q);
+  const t = q.taches[k];
+  let fehler = 0, solution = false, fini = false;
+  const retour = $('p', { class: 'retour', role: 'status' });
+  const extra = $('div');
+  const corps = $('div');
+  const verifier = $('button', { type: 'button', class: 'primary' }, 'Prüfen');
+  const indiceK = $('button', { type: 'button' }, '💡 Tipp');
+  const solK = $('button', { type: 'button', hidden: true }, 'Lösung zeigen');
+  const suite = $('button', { type: 'button', class: 'primary', hidden: true }, k < q.taches.length - 1 ? 'Nächste Aufgabe →' : 'Fertig ✓');
+  if (t.wortkasten) corps.append($('div', { class: 'wortkasten', 'aria-label': 'Wortkasten' }, ...melanger(t.wortkasten).map(w => $('span', null, w))));
+  const pruefer = TYPEN[t.typ](corps, t);
+  indiceK.onclick = () => { if (!extra.querySelector('.indice')) extra.append($('div', { class: 'indice', html: '<b>Tipp:</b> ' + t.indice })); };
+  const abschliessen = () => {
+    fini = true; etat.fait[tid(q, k)] = true; sauver();
+    const p = Belohnung.punkte(t.et, fehler, solution);
+    Belohnung.gutschrift(q.id, tid(q, k), p);
+    punkteZeile(q);
+    verifier.hidden = true; solK.hidden = true; indiceK.disabled = true; suite.hidden = false; suite.focus();
+    return p;
+  };
+  verifier.onclick = () => {
+    if (fini) return;
+    const r = pruefer.pruefen();
+    if (r === 'leer') { retour.className = 'retour bad'; retour.textContent = 'Beantworte zuerst alles.'; return; }
+    if (r === 'ok') {
+      const p = abschliessen();
+      retour.className = 'retour ok';
+      retour.innerHTML = (fehler ? '✓ Jetzt ist es richtig! ' : '✓ Super, richtig! ') + (p ? '+' + p + ' 🥨 ' : '') + (t.pourquoi ? '<br><span style="font-weight:400">' + t.pourquoi + '</span>' : '');
+      if (t.typ === 'libre') extra.append($('div', { class: 'solution', html: '<b>Noch ein Beispiel:</b> ' + t.exemple }));
+    } else {
+      fehler++;
+      retour.className = 'retour bad';
+      retour.textContent = (typeof r === 'string' && r !== 'faux' ? r : '✗ Noch nicht. Korrigiere, was rot ist.') + (fehler === 1 ? ' (Du kannst einen Tipp ansehen.)' : '');
+      if (fehler >= 2) solK.hidden = false;
+    }
+  };
+  solK.onclick = () => {
+    solution = true; pruefer.loesen(); abschliessen();
+    retour.className = 'retour'; retour.textContent = 'Hier ist die Lösung. Lies sie genau – diesmal gibt es keine Brezel, aber du kannst weitermachen.';
+    if (t.pourquoi) extra.append($('div', { class: 'solution', html: t.pourquoi }));
+  };
+  suite.onclick = () => { const n = q.taches.findIndex((_, i) => !etat.fait[tid(q, i)]); if (n < 0) victoireQuete(q); else montrerTache(q, n); };
+  const hk = (window.VKL && VKL.kannSprechen) ? $('button', { type: 'button', class: 'hoeren', 'aria-label': 'Vorlesen', onclick: () => sprechen(t.dit) }, '🔊') : null;
+  inhalt.replaceChildren(
+    $('div', { class: 'dit' }, $('span', { class: 'visage', 'aria-hidden': 'true' }, VISAGE[t.qui] || '💬'), $('div', { class: 'texte' }, $('b', null, t.qui), $('span', { html: t.dit }), hk)),
+    $('p', { class: 'consigne' }, $('span', { class: 'etoiles', 'aria-label': t.et + ' Stern(e)' }, '★'.repeat(t.et) + ' '), t.consigne),
+    corps, $('div', { class: 'outils' }, verifier, indiceK, solK, suite), retour, extra);
+  fen.scrollTop = 0;
+  // Fokus nur in Eingabefelder; sonst auf die Überschrift – damit keine Antwort vorab umrandet ist
+  const erst = corps.querySelector('input, textarea');
+  if (erst) erst.focus(); else { const h = document.getElementById('qfTitre'); h.tabIndex = -1; h.focus(); }
+}
+function victoireQuete(q) {
+  punkteZeile(q);
+  const d = Belohnung.stand(), n = nbFinies();
+  inhalt.replaceChildren($('div', { class: 'victoire' },
+    $('div', { class: 'gros', 'aria-hidden': 'true' }, '💡'),
+    $('h3', null, 'Geschafft! Du bekommst eine Lichterkette.'),
+    $('p', null, 'Lichterketten: ' + n + ' von ' + QUETES.length + ' · Brezeln: ' + d.hat + ' von ' + d.max + '.'),
+    $('button', { type: 'button', class: 'primary', onclick: () => { schliessen(fen); dialogue(nomPnj(q.pnj), q.apres, () => { if (toutFini() && !etat.finale) finale(); }, true); } }, 'Zurück zum Spiel →')));
+}
+
+/* ---------- Aufgabentypen: anzeigen + prüfen + lösen ---------- */
+const TYPEN = {
+  mc(ziel, t) {
+    let wahl = null;
+    const knoepfe = melanger(t.opts).map(o => $('button', { type: 'button', onclick: e => {
+      if (e.currentTarget.disabled) return; wahl = o; knoepfe.forEach(b => b.classList.toggle('gewaehlt', b.textContent === o));
+    } }, o));
+    ziel.append($('div', { class: 'opts' }, ...knoepfe));
+    return {
+      pruefen() {
+        if (wahl === null) return 'leer';
+        const b = knoepfe.find(x => x.textContent === wahl);
+        b.classList.remove('gewaehlt');
+        if (wahl === t.opts[0]) { b.classList.add('juste'); knoepfe.forEach(x => x.disabled = true); return 'ok'; }
+        b.classList.add('faux'); b.disabled = true; wahl = null; return 'faux';
+      },
+      loesen() { knoepfe.forEach(x => { x.disabled = true; if (x.textContent === t.opts[0]) x.classList.add('juste'); }); }
+    };
+  },
+  luecke(ziel, t) {
+    const felder = [];
+    ziel.append($('div', { class: 'lignes' }, ...t.lignes.map(([vor, antw, nach]) => {
+      const f = $('input', { type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': 'Antwort' });
+      f.addEventListener('input', () => f.classList.remove('faux'));
+      f.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const n = felder[felder.indexOf(f) + 1]; if (n) n.focus(); else verifierAktuell(); } });
+      felder.push(f); f.antw = antw;
+      return $('p', null, $('span', { html: vor }), f, $('span', { html: nach }));
+    })));
+    return {
+      pruefen() {
+        if (felder.some(f => !f.disabled && !norm(f.value))) return 'leer';
+        let ok = true, umlaut = false;
+        felder.forEach(f => {
+          if (f.disabled) return;
+          const v = norm(f.value);
+          if (f.antw.some(a => norm(a) === v)) { f.classList.add('juste'); f.disabled = true; }
+          else { ok = false; f.classList.add('faux'); if (f.antw.some(a => ohneUmlaut(norm(a)) === ohneUmlaut(v))) umlaut = true; }
+        });
+        return ok ? 'ok' : umlaut ? '✗ Fast! Achte auf ä, ö und ü.' : 'faux';
+      },
+      loesen() { felder.forEach(f => { if (!f.disabled) { f.value = f.antw[0]; f.classList.remove('faux'); f.classList.add('juste'); f.disabled = true; } }); }
+    };
+  },
+  ordre(ziel, t) {
+    let folge = [];
+    const mots = t.mots.map((m, i) => ({ m, i }));
+    let vorrat = melanger(mots);
+    if (vorrat.map(x => x.i).join() === mots.map(x => x.i).join()) vorrat = vorrat.slice(1).concat(vorrat.slice(0, 1));   // nie schon richtig
+    const ablage = $('div', { class: 'ablage', 'aria-label': 'Dein Satz' }), chips = $('div', { class: 'chips', 'aria-label': 'Satzteile' });
+    let fertig = false;
+    const malen = () => {
+      ablage.replaceChildren(...(t.debut ? [$('span', null, t.debut)] : []), ...folge.map((x, k) => $('button', { type: 'button', disabled: fertig, onclick: () => { folge.splice(k, 1); malen(); } }, x.m)),
+        ...(folge.length ? [$('span', null, t.fin || '')] : [$('span', { class: 'leer' }, 'Tippe die Satzteile in der richtigen Reihenfolge an.')]));
+      chips.replaceChildren(...vorrat.filter(x => folge.indexOf(x) < 0).map(x => $('button', { type: 'button', disabled: fertig, onclick: () => { folge.push(x); malen(); } }, x.m)));
+    };
+    ziel.append(ablage, chips, $('button', { type: 'button', onclick: () => { if (!fertig) { folge = []; malen(); } } }, '↺ Löschen'));
+    malen();
+    const satz = () => norm(folge.map(x => x.m).join(' ')).replace(/,/g, '');
+    const passt = () => t.ok.some(o => norm(o).replace(/,/g, '') === satz());
+    return {
+      pruefen() {
+        if (folge.length !== mots.length) return 'leer';
+        if (passt()) { fertig = true; malen(); ablage.style.borderStyle = 'solid'; return 'ok'; }
+        if (t.erst && folge[0].m !== t.erst) return '✗ Beginne den Satz mit „' + t.erst + '“.';
+        return '✗ Noch nicht die richtige Reihenfolge. Wo steht das Verb? Es muss auf Position 2 stehen.';
+      },
+      loesen() { folge = mots.slice(); fertig = true; malen(); }
+    };
+  },
+  paires(ziel, t) {
+    const defs = melanger(t.paires.map(p => p[1]).filter((d, i, a) => a.indexOf(d) === i));
+    const sel = t.paires.map(([mot, def]) => {
+      const s = $('select', { 'aria-label': mot }, $('option', { value: '' }, '– wähle –'), ...defs.map(d => $('option', { value: d }, d)));
+      s.richtig = def; s.addEventListener('change', () => s.classList.remove('faux'));
+      ziel.append($('div', { class: 'paire' }, $('b', null, mot), s));
+      return s;
+    });
+    return {
+      pruefen() {
+        if (sel.some(s => !s.disabled && !s.value)) return 'leer';
+        let ok = true;
+        sel.forEach(s => { if (s.disabled) return; if (s.value === s.richtig) { s.classList.add('juste'); s.disabled = true; } else { ok = false; s.classList.add('faux'); } });
+        return ok ? 'ok' : 'faux';
+      },
+      loesen() { sel.forEach(s => { s.value = s.richtig; s.classList.add('juste'); s.disabled = true; }); }
+    };
+  },
+  libre(ziel, t) {
+    const f = $('textarea', { spellcheck: 'false', 'aria-label': 'Deine Antwort', placeholder: 'Schreibe deine Antwort auf Deutsch …' });
+    f.addEventListener('input', () => f.classList.remove('faux'));
+    ziel.append($('div', { class: 'frei' }, f));
+    return {
+      pruefen() {
+        const roh = f.value.normalize('NFC').toLowerCase().replace(/[.!?…]+\s*$/, '').replace(/[,;:]/g, ' ').replace(/\s+/g, ' ').trim();
+        if (!roh) return 'leer';
+        if (t.test(roh)) { f.classList.add('juste'); f.disabled = true; return 'ok'; }
+        f.classList.add('faux'); return '✗ Deine Antwort passt noch nicht zur Aufgabe. Lies die Aufgabe noch einmal genau.';
+      },
+      loesen() { f.value = t.exemple; f.disabled = true; f.classList.add('juste'); }
+    };
+  }
+};
+// „Prüfen“ der offenen Aufgabe (für Enter in der letzten Lücke)
+function verifierAktuell() { const b = inhalt.querySelector('.outils .primary:not([hidden])'); if (b) b.click(); }
+
+/* =========================================================
+   Pixel-Welt: 40 × 30 Kacheln à 16 px, Ausschnitt 320 × 180
+   ========================================================= */
+const TS = 16, MW = 40, MH = 30, VW = 320, VH = 180;
+const cv = document.getElementById('cv'), cx = cv.getContext('2d');
+cx.imageSmoothingEnabled = false;
+const R = (x, y, w, h, c) => { cx.fillStyle = c; cx.fillRect(Math.round(x), Math.round(y), w, h); };
+const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) ^ 0x5bf03635; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+
+/* Karte: . Schnee  , Pflaster  i Eis (Eisbahn)  Z Bande  T Tanne  f Busch  K Bank  L Laterne  X Schild
+          H Marktbude  N großer Tannenbaum  S Schneemann  B Haus */
+const carte = [];
+for (let y = 0; y < MH; y++) { carte.push([]); for (let x = 0; x < MW; x++) carte[y].push(x < 1 || x >= MW - 1 || y < 1 || y >= MH - 1 ? 'T' : '.'); }
+const pose = (x, y, c) => { if (x >= 0 && y >= 0 && x < MW && y < MH) carte[y][x] = c; };
+const zone = (x1, y1, x2, y2, c) => { for (let y = y1; y <= y2; y++) for (let x = x1; x <= x2; x++) pose(x, y, c); };
+zone(1, 6, 38, 7, ',');                               // Straße vor den Häusern
+zone(2, 8, 37, 18, ',');                              // Marktplatz
+zone(17, 19, 21, 28, ',');                            // Weg nach unten
+zone(22, 23, 31, 23, ',');                            // Weg in den Park
+zone(2, 20, 15, 28, 'Z'); zone(3, 21, 14, 27, 'i');   // Eisbahn mit Bande
+zone(8, 20, 9, 20, ',');                              // Eingang Eisbahn
+zone(18, 11, 20, 13, 'N');                            // großer Tannenbaum
+// Wald unten rechts (dahinter versteckt: das Rentier)
+[[24, 20], [31, 20], [36, 20], [33, 21], [24, 27], [27, 26], [30, 27], [32, 25],
+ [34, 24], [35, 24], [36, 24], [37, 24], [38, 24], [34, 25], [34, 26], [34, 27], [23, 19], [37, 21]].forEach(([x, y]) => pose(x, y, 'T'));
+[[8, 1], [16, 1], [22, 1], [29, 1]].forEach(([x, y]) => pose(x, y, 'T'));
+[[22, 21], [29, 21], [26, 28], [20, 9], [16, 9], [2, 19], [37, 19]].forEach(([x, y]) => pose(x, y, 'f'));
+[[28, 22], [29, 22]].forEach(([x, y]) => pose(x, y, 'K'));                          // Bank im Park
+[[3, 8], [15, 8], [23, 8], [37, 8], [16, 18], [22, 18], [17, 26], [21, 26]].forEach(([x, y]) => pose(x, y, 'L'));
+pose(23, 25, 'S');                                                                  // Schneemann
+const SCHILDER = [
+  { x: 24, y: 12, t: ['Weihnachtsmarkt Lindenbach 🎄', 'Täglich von 11 bis 21 Uhr geöffnet. Um 18 Uhr: Lichter am großen Tannenbaum!'] },
+  { x: 16, y: 20, t: ['Eisbahn ⛸️', 'Schlittschuhe ausleihen: 3 Euro. Bitte nur mit Handschuhen auf das Eis!'] },
+  { x: 25, y: 22, t: ['Thermometer: −4 °C 🌡️', 'Es ist kalt! Achtung: Auf den Wegen ist Eis. Es ist glatt!'] }
+];
+SCHILDER.forEach(s => pose(s.x, s.y, 'X'));
+const BATIMENTS = [
+  { id: 'haus1', x: 2, y: 1, w: 6, h: 5, mur: '#f4ead6', porte: 4, nom: '' },
+  { id: 'rathaus', x: 9, y: 1, w: 7, h: 5, mur: '#f6e2c8', porte: 12, nom: 'RATHAUS', uhr: true },
+  { id: 'baeckerei', x: 17, y: 1, w: 5, h: 5, mur: '#f4ead6', porte: 19, nom: 'BÄCKEREI', laden: '#be185d' },
+  { id: 'haus2', x: 23, y: 1, w: 6, h: 5, mur: '#efe0c8', porte: 25, nom: '' },
+  { id: 'cafe', x: 30, y: 1, w: 8, h: 5, mur: '#f4ead6', porte: 33, nom: 'CAFÉ SCHNEEFLOCKE', laden: '#f97316' }
+];
+BATIMENTS.forEach(b => zone(b.x, b.y, b.x + b.w - 1, b.y + b.h - 1, 'B'));
+/* Marktbuden: 3 × 2 Kacheln, die Person steht davor */
+const BUDEN = [
+  { id: 'crepes', x: 4, y: 9, nom: 'CRÊPES', dach: '#be185d', ware: 'crepe' },
+  { id: 'wurst', x: 10, y: 9, nom: 'WURST & SUPPE', dach: '#e11d48', ware: 'wurst' },
+  { id: 'punsch', x: 26, y: 9, nom: 'PUNSCH & TEE', dach: '#f97316', ware: 'tasse' },
+  { id: 'muetzen', x: 32, y: 9, nom: 'MÜTZEN & SCHALS', dach: '#be185d', ware: 'muetze' },
+  { id: 'kerzen', x: 4, y: 15, nom: 'KERZEN', dach: '#f97316', ware: 'kerze' },
+  { id: 'lebkuchen', x: 32, y: 15, nom: 'LEBKUCHEN', dach: '#e11d48', ware: 'herz' }
+];
+BUDEN.forEach(b => zone(b.x, b.y, b.x + 2, b.y + 1, 'H'));
+const SOLIDE = new Set(['T', 'K', 'L', 'X', 'B', 'H', 'N', 'S', 'Z', 'f']);
+const BAUM = { x: 19 * TS + 8, y: 14 * TS };          // Fuß des großen Tannenbaums (Pixel)
+const EISBAHN = { x1: 3 * TS, y1: 21 * TS, x2: 15 * TS, y2: 28 * TS, mx: 9 * TS, my: 24 * TS + 8 };
+
+/* Figuren */
+const LOOK = {
+  moi: { peau: '#f2c9a0', cheveux: '#5a3a22', haut: '#2f5fd0', bas: '#2c3645', detail: '#fbbf24', bonnet: '#be185d', echarpe: '#f97316' },   // Alex
+  luca: { peau: '#f2c9a0', cheveux: '#2b1d14', haut: '#ffffff', bas: '#2c3645', detail: '#be185d', tablier: '#be185d', bonnet: '#e11d48' },
+  krause: { peau: '#efc4a0', cheveux: '#8a6a4a', haut: '#e11d48', bas: '#2c3645', detail: '#ffffff', tablier: '#f3ead8', casquette: '#2c3645' },
+  weber: { peau: '#e3b48c', cheveux: '#8a3b20', haut: '#2f6b4f', bas: '#4a4f5a', detail: '#fbbf24', chignon: 1, echarpe: '#e11d48' },
+  hilde: { peau: '#f6d2b0', cheveux: '#e8e8e8', haut: '#7d5ba6', bas: '#4a4f5a', detail: '#ffffff', chignon: 1, echarpe: '#f97316', bonnet: '#fbbf24' },
+  sommer: { peau: '#efc4a0', cheveux: '#d8d8d8', haut: '#3f6b8f', bas: '#2c3645', detail: '#ffffff', casquette: '#3f6b8f', echarpe: '#fbbf24' },
+  jana: { peau: '#8d5a3b', cheveux: '#1d1410', haut: '#e11d48', bas: '#2c3645', detail: '#ffffff', long: 1, bonnet: '#ffffff', echarpe: '#2f5fd0' },
+  engel: { peau: '#f6d2b0', cheveux: '#e0b04a', haut: '#2f6b4f', bas: '#2c3645', detail: '#fbbf24', long: 1, echarpe: '#be185d' },
+  emil: { peau: '#f2c9a0', cheveux: '#b0642a', haut: '#fbbf24', bas: '#2c3645', detail: '#2c3645', bonnet: '#2f6b4f', echarpe: '#2f6b4f' },
+  mia: { peau: '#f6d2b0', cheveux: '#2b1d14', haut: '#ff8fb3', bas: '#7d5ba6', detail: '#ffffff', long: 1, bonnet: '#ffffff', echarpe: '#ff8fb3', klein: 1 },
+  lange: { peau: '#b97f55', cheveux: '#1d1410', haut: '#8a5a2f', bas: '#2c3645', detail: '#ffffff', tablier: '#f3ead8', bonnet: '#e11d48' }
+};
+const PNJ = [
+  { id: 'luca', nom: 'Luca', look: 'luca', ou: () => [5, 11] },
+  { id: 'krause', nom: 'Herr Krause', look: 'krause', ou: () => [11, 11] },
+  { id: 'weber', nom: 'Frau Weber', look: 'weber', ou: () => [27, 11] },
+  { id: 'hilde', nom: 'Oma Hilde', look: 'hilde', ou: () => [33, 11] },
+  { id: 'engel', nom: 'Frau Engel', look: 'engel', ou: () => [19, 15] },
+  { id: 'emil', nom: 'Emil', look: 'emil', ou: () => [12, 16] },
+  { id: 'jana', nom: 'Jana', look: 'jana', ou: () => [6, 23] },
+  { id: 'sommer', nom: 'Herr Sommer', look: 'sommer', ou: () => [27, 22] },
+  { id: 'mia', nom: 'Mia', look: 'mia', ou: () => [20, 21], parle: () => etat.tier
+      ? ['Oh! Ist das das Rentier aus dem Wald? Wie süß! 🦌', 'Darf ich es streicheln? … Es ist ganz weich!']
+      : ['Hallo! Ich bin Mia. Ich warte auf meine Mama. Sie kauft Lebkuchen. 🍪', 'Weißt du was? Ich habe vorhin ein Rentier gesehen! Wirklich!', 'Es war ganz unten rechts im Wald, hinter den Tannen. 🌲🦌'] },
+  { id: 'lange', nom: 'Herr Lange', look: 'lange', ou: () => [33, 17], parle: () => ['Lebkuchenherzen! Frisch und lecker! 💖', '„Frohe Weihnachten“, „Ich hab dich lieb“ … Was soll auf deinem Herz stehen?', 'Ein Herz kostet 5 Euro. Das ist ein schönes Geschenk!'] },
+  // Rentier Flocke: versteckt im Wald unten rechts; nach dem Ansprechen läuft es mit
+  { id: 'flocke', nom: 'Flocke', tier: true, ou: () => etat.tier ? null : [36, 27] }
+];
+const nomPnj = id => (PNJ.find(p => p.id === id) || {}).nom || '';
+const queteDe = id => QUETES.find(q => q.pnj === id);
+
+/* Spieler */
+const depart = { x: 19 * TS + 2, y: 6 * TS + 6 };
+const moi = { x: etat.x != null ? etat.x : depart.x, y: etat.y != null ? etat.y : depart.y, dir: 'bas', pas: 0 };
+const touches = new Set();
+let actif = false, bulleOffen = null, temps = 0, finaleAn = 0;
+
+/* Figur, gegen die man läuft (für „Anlaufen = Ansprechen“) */
+function pnjEn(px, py) {
+  for (const p of PNJ) { const o = p.ou(); if (!o) continue; const ax = o[0] * TS + 2, ay = o[1] * TS; if (px + 10 > ax + 1 && px + 1 < ax + 10 && py + 15 > ay + 9 && py + 10 < ay + 15) return p; }
+  return null;
+}
+let contact = null;
+/* Flocke folgt Alex' Spur mit etwas Abstand */
+const spur = [];
+const tierSuit = () => !!etat.tier;
+function posTier() { return spur.length > 16 ? spur[spur.length - 17] : [moi.x - (moi.dir === 'gauche' ? -16 : 16), moi.y + 2, moi.dir]; }
+function bloque(px, py) {
+  // Fußbereich 10 × 6 px
+  const pts = [[px + 1, py + 10], [px + 10, py + 10], [px + 1, py + 15], [px + 10, py + 15]];
+  for (const [x, y] of pts) {
+    const tx = Math.floor(x / TS), ty = Math.floor(y / TS);
+    if (tx < 0 || ty < 0 || tx >= MW || ty >= MH || SOLIDE.has(carte[ty][tx])) return true;
+  }
+  if (pnjEn(px, py)) return true;
+  return false;
+}
+const surGlace = () => { const tx = Math.floor((moi.x + 6) / TS), ty = Math.floor((moi.y + 13) / TS); return carte[ty] && carte[ty][tx] === 'i'; };
+function bouger() {
+  if (!actif || bulleOffen || istOffen(fen) || glissade) return;
+  let dx = 0, dy = 0;
+  if (touches.has('gauche')) dx -= 1; if (touches.has('droite')) dx += 1;
+  if (touches.has('haut')) dy -= 1; if (touches.has('bas')) dy += 1;
+  if (!dx && !dy) { moi.pas = 0; return; }
+  const v = surGlace() ? 1.35 : 1.05;   // auf dem Eis rutscht man schneller
+  const vorher = [moi.x, moi.y];
+  if (dx) { moi.dir = dx < 0 ? 'gauche' : 'droite'; if (!bloque(moi.x + dx * v, moi.y)) moi.x += dx * v; }
+  if (dy) { if (!dx) moi.dir = dy < 0 ? 'haut' : 'bas'; if (!bloque(moi.x, moi.y + dy * v)) moi.y += dy * v; }
+  // Läuft man gegen eine Figur, fängt sie an zu reden (einmal, bis man sich wieder entfernt)
+  const gegen = pnjEn(moi.x + dx * 5, moi.y + dy * 5);
+  if (gegen && gegen !== contact) { contact = gegen; touches.clear(); moi.pas = 0; parler(gegen); return; }
+  if (!gegen && (moi.x !== vorher[0] || moi.y !== vorher[1])) contact = null;
+  moi.pas += 1;
+  // Flocke läuft mit und Alex betritt die Eisbahn → Flocke rutscht einmal über das Eis (Bonus)
+  if (tierSuit() && !etat.eislauf && surGlace()) { const f = posTier(); glissade = { t: 0, x: f[0], y: f[1] }; touches.clear(); moi.pas = 0; }
+  if (moi.x !== vorher[0] || moi.y !== vorher[1]) { spur.push([moi.x, moi.y, moi.dir]); if (spur.length > 60) spur.shift(); }
+  if (moi.pas % 30 === 0) { etat.x = Math.round(moi.x); etat.y = Math.round(moi.y); sauver(); }
+}
+
+/* Zeichnen – Pixelgrafik (alles im Code, keine Bilddateien) */
+function neigeSol(px, py, x, y) {
+  // Schnee mit leichten Schatten und glitzernden Kristallen
+  const h = hash(x, y);
+  R(px, py, TS, TS, ['#eef3fa', '#e8eff8', '#f3f6fb'][(h * 3) | 0]);
+  for (let i = 0; i < 3; i++) {
+    const a = hash(x * 7 + i, y * 13 + i); if (a < .5) continue;
+    R(px + 1 + (a * 12 | 0), py + 2 + (hash(x + i, y - i) * 11 | 0), 3, 1, '#d5e0ee');
+  }
+  if (h > .8) { const g = ((temps / 20 + h * 40) | 0) % 6; R(px + (h * 37 % 14 | 0), py + (h * 53 % 14 | 0), 1, 1, g < 2 ? '#ffffff' : '#c6d6ea'); }
+}
+function pave(px, py, x, y) {
+  // Kopfsteinpflaster mit Schneeresten
+  R(px, py, TS, TS, '#9c98a2');
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+    const t = hash(x * 4 + c, y * 4 + r), sx = px + c * 4 + ((r % 2) ? 2 : 0), sy = py + r * 4;
+    const x0 = Math.max(sx, px), x1 = Math.min(sx + 3, px + TS);
+    if (x1 > x0) { R(x0, sy, x1 - x0, 3, t < .3 ? '#b0adb5' : t < .7 ? '#a8a5ae' : '#bab7bf'); R(x0, sy, x1 - x0, 1, t > .55 ? '#eef3fa' : '#c4c1c9'); }
+  }
+  if (hash(x + 3, y) > .7) { R(px + 2, py + 9, 6, 3, '#e8eff8'); R(px + 3, py + 8, 4, 1, '#f3f6fb'); }
+}
+function glace(px, py, x, y) {
+  // Eisfläche mit Kratzern der Schlittschuhe und Glanz
+  R(px, py, TS, TS, '#cfe9f7');
+  if (hash(x, y) > .4) R(px + (hash(y, x) * 8 | 0), py + 4 + (hash(x + 1, y) * 8 | 0), 7, 1, '#b5d8ee');
+  if (hash(x + 2, y + 5) > .6) R(px + 2 + (hash(x, y + 2) * 6 | 0), py + 2 + (hash(x + 4, y) * 10 | 0), 5, 1, '#e8f6ff');
+  if (((temps / 25 + x * 3 + y) | 0) % 17 === 0) R(px + 8, py + 8, 2, 1, '#ffffff');
+}
+function bande(px, py, x, y) {
+  // Bande um die Eisbahn
+  const innen = carte[y] && ((carte[y][x - 1] === 'i') || (carte[y][x + 1] === 'i') || (carte[y - 1] && carte[y - 1][x] === 'i') || (carte[y + 1] && carte[y + 1][x] === 'i'));
+  if (innen) glace(px, py, x, y); else neigeSol(px, py, x, y);
+  const waag = y === 20 || y === 28;
+  if (waag) { R(px, py + 6, TS, 7, '#f3ead8'); R(px, py + 6, TS, 2, '#be185d'); R(px, py + 12, TS, 1, '#c9b79a'); R(px, py + 4, TS, 2, '#f7faff'); }
+  else { R(px + 5, py, 6, TS, '#f3ead8'); R(px + 5, py, 2, TS, '#be185d'); R(px + 10, py, 1, TS, '#c9b79a'); }
+}
+function sapin(px, py) {
+  // Tanne mit Schnee und Raureif
+  R(px + 2, py + 13, 12, 3, 'rgb(40 60 100 / .16)');
+  R(px + 7, py + 11, 2, 4, '#6b4426');
+  const lagen = [[0, 6, 16, 6], [2, 1, 12, 6], [4, -4, 8, 6]];
+  lagen.forEach(([dx, dy, w, h]) => { for (let r = 0; r < h; r++) { const b = Math.round(w * (r + 1) / h); R(px + 8 - b / 2, py + dy + r, b, 1, r % 2 ? '#24533d' : '#2f6b4f'); } R(px + 8 - w / 2, py + dy + h - 1, w, 1, '#f7faff'); });
+  R(px + 7, py - 5, 2, 2, '#f7faff');
+  if (((temps / 20 + px) | 0) % 9 === 0) R(px + 4 + ((px / 3) | 0) % 8, py + 3, 1, 1, '#ffffff');   // Raureif glitzert
+}
+function tuile(c, x, y, px, py) {
+  switch (c) {
+    case ',': pave(px, py, x, y); break;
+    case 'i': glace(px, py, x, y); break;
+    case 'Z': bande(px, py, x, y); break;
+    case 'L': case 'X': case 'f': if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => carte[y + b] && carte[y + b][x + a] === ',')) pave(px, py, x, y); else neigeSol(px, py, x, y); break;
+    case 'H': case 'N': pave(px, py, x, y); break;
+    default: neigeSol(px, py, x, y);
+  }
+  if (c === 'f') {   // verschneiter Busch mit roten Beeren (Stechpalme)
+    R(px + 2, py + 13, 12, 2, 'rgb(40 60 100 / .12)'); R(px + 2, py + 6, 12, 8, '#2f6b3f'); R(px + 4, py + 4, 8, 3, '#3f8050');
+    R(px + 3, py + 4, 10, 2, '#f7faff'); R(px + 2, py + 7, 3, 1, '#f7faff'); R(px + 11, py + 8, 3, 1, '#f7faff');
+    R(px + 5, py + 9, 2, 2, '#e1000f'); R(px + 9, py + 10, 2, 2, '#e1000f'); R(px + 7, py + 7, 1, 1, '#ff5a5a');
+  }
+  if (c === 'T') sapin(px, py);
+  if (c === 'L') { R(px + 1, py - 3, 14, 12, 'rgb(255 214 120 / .16)'); R(px + 3, py - 1, 10, 8, 'rgb(255 214 120 / .14)'); R(px + 5, py + 14, 6, 2, '#2c3645'); R(px + 7, py + 4, 2, 11, '#2c3645'); R(px + 8, py + 4, 1, 11, '#4a5568'); R(px + 4, py, 8, 2, '#2c3645'); R(px + 5, py + 2, 6, 3, '#ffe680'); R(px + 6, py + 2, 2, 2, '#fffbe0'); R(px + 5, py + 5, 6, 1, '#2c3645'); R(px + 3, py - 1, 10, 1, '#f7faff'); }
+  if (c === 'X') { R(px + 7, py + 8, 2, 8, '#6b4426'); R(px + 1, py + 2, 14, 8, '#6b4426'); R(px + 2, py + 3, 12, 6, '#be185d'); R(px + 3, py + 4, 10, 1, '#ffffff'); R(px + 3, py + 6, 7, 1, '#ffffff'); R(px + 1, py + 1, 14, 1, '#f7faff'); }
+  if (c === 'K') { R(px + 1, py + 13, 14, 2, 'rgb(0 0 0 / .15)'); R(px + 1, py + 3, 14, 2, '#8a5a2f'); R(px + 1, py + 7, 14, 2, '#a86f3c'); R(px + 1, py + 6, 14, 1, '#f7faff'); R(px + 1, py + 9, 14, 1, '#6b4426'); R(px + 2, py + 10, 2, 4, '#3a3f4a'); R(px + 12, py + 10, 2, 4, '#3a3f4a'); }
+  if (c === 'S') {   // Schneemann mit Mütze, Schal und Karottennase
+    R(px + 2, py + 14, 12, 2, 'rgb(40 60 100 / .16)');
+    R(px + 2, py + 8, 12, 7, '#ffffff'); R(px + 3, py + 7, 10, 1, '#ffffff'); R(px + 11, py + 9, 2, 5, '#dbe6f2');
+    R(px + 4, py + 2, 8, 6, '#ffffff'); R(px + 10, py + 3, 2, 4, '#dbe6f2');
+    R(px + 4, py - 2, 8, 2, '#be185d'); R(px + 5, py - 4, 6, 2, '#be185d'); R(px + 7, py - 5, 2, 1, '#ffffff');
+    R(px + 6, py + 4, 1, 1, '#2c3645'); R(px + 9, py + 4, 1, 1, '#2c3645'); R(px + 7, py + 5, 4, 1, '#f97316');
+    R(px + 4, py + 7, 8, 2, '#2f5fd0'); R(px + 10, py + 8, 2, 3, '#2f5fd0'); R(px + 7, py + 10, 1, 1, '#2c3645'); R(px + 7, py + 12, 1, 1, '#2c3645');
+    R(px, py + 6, 3, 1, '#6b4426'); R(px + 13, py + 5, 3, 1, '#6b4426');
+  }
+}
+function fenetre(px, py, h) {
+  const an = hash(px + camX, py + camY) > .2;
+  R(px - 1, py - 1, 8, h + 2, '#6b4426'); R(px, py, 6, h, an ? '#f5c46a' : '#3d4d6a'); R(px, py, 6, 2, an ? '#ffe2a0' : '#56688a');
+  R(px + 3, py, 1, h, '#6b4426'); R(px, py + (h >> 1), 6, 1, '#6b4426');
+}
+function batiment(b, ox, oy) {
+  // Fachwerkhaus mit verschneitem Dach
+  const px = b.x * TS - ox, py = b.y * TS - oy, w = b.w * TS, h = b.h * TS;
+  if (px > VW + 20 || py > VH + 20 || px + w < -20 || py + h < -30) return;
+  R(px + 2, py + h, w, 3, 'rgb(0 0 0 / .15)');
+  const toitH = 18;
+  R(px - 2, py, w + 4, toitH, '#a5432f');
+  for (let i = 0; i < w + 4; i += 4) R(px - 2 + i, py + 5, 1, toitH - 5, 'rgb(0 0 0 / .12)');
+  for (let yy = py + 8; yy < py + toitH; yy += 4) R(px - 2, yy, w + 4, 1, 'rgb(0 0 0 / .1)');
+  R(px - 2, py, w + 4, 6, '#f7faff'); R(px - 2, py + 6, w + 4, 1, '#d5e0ee'); R(px - 3, py + toitH - 2, w + 6, 2, '#f7faff');
+  for (let i = 2; i < w; i += 6) R(px + i, py + toitH, 1, 2 + (i % 3), '#e4f4ff');   // Eiszapfen
+  R(px + 8, py - 6, 6, 7, '#8a5a3a'); R(px + 8, py - 7, 6, 2, '#f7faff');               // Schornstein
+  if (((temps / 18) | 0) % 3) { R(px + 10, py - 11 - ((temps / 6) | 0) % 4, 3, 2, 'rgb(230 235 245 / .7)'); }
+  if (b.uhr) { const ux = px + w / 2 - 5; R(ux - 2, py - 10, 14, 12, '#a5432f'); R(ux - 2, py - 11, 14, 2, '#f7faff'); R(ux, py - 7, 10, 8, '#f7f1e0'); R(ux + 4, py - 6, 1, 4, '#2c3645'); R(ux + 4, py - 3, 3, 1, '#2c3645'); }
+  // Fassade: heller Putz mit dunklem Fachwerk
+  R(px, py + toitH, w, h - toitH, b.mur);
+  const H = '#6b4426';
+  R(px, py + toitH, w, 2, H); R(px, py + toitH + 20, w, 2, H); R(px, py + h - 2, w, 2, H);
+  for (let i = 0; i <= b.w; i++) R(Math.min(px + i * TS, px + w - 2), py + toitH, 2, h - toitH, H);
+  for (let i = 0; i < b.w; i++) { const sx = px + i * TS + 2; for (let k = 0; k < 9; k++) R(sx + (i % 2 ? 12 - k * 1.4 : k * 1.4), py + toitH + 2 + k * 2, 2, 2, H); }
+  for (let i = 0; i < b.w; i++) fenetre(px + i * TS + 5, py + toitH + 5, 10);
+  // Erdgeschoss
+  const eg = py + h - 20;
+  if (b.laden) {
+    for (let i = 0; i < w; i += 4) { R(px + i, eg - 1, 4, 5, (i / 4) % 2 ? '#ffffff' : b.laden); }
+    R(px + 3, eg + 6, w - 6, 12, '#f5c46a'); R(px + 3, eg + 6, w - 6, 2, '#ffe2a0');
+    if (b.id === 'baeckerei') for (let i = 0; i < 4; i++) { R(px + 8 + i * 14, eg + 12, 6, 4, '#c8843a'); R(px + 9 + i * 14, eg + 11, 4, 2, '#d99a4a'); R(px + 10 + i * 14, eg + 13, 2, 1, '#f5d39a'); }   // Brezeln im Fenster
+    if (b.id === 'cafe') for (let i = 0; i < 6; i++) { R(px + 8 + i * 18, eg + 11, 6, 4, '#ffffff'); R(px + 9 + i * 18, eg + 11, 4, 1, '#7a4c26'); }
+  } else { for (let i = 0; i < b.w; i++) if (b.x + i !== b.porte) fenetre(px + i * TS + 5, eg + 4, 10); }
+  // Tür mit Kranz
+  const tx = b.porte * TS - ox;
+  R(tx + 2, py + h - 17, 12, 17, H); R(tx + 3, py + h - 15, 10, 15, '#8a3b2a');
+  R(tx + 4, py + h - 13, 3, 11, '#a5432f'); R(tx + 9, py + h - 13, 3, 11, '#a5432f'); R(tx + 7, py + h - 7, 1, 2, '#fbbf24');
+  R(tx + 5, py + h - 15, 6, 6, '#2f6b3f'); R(tx + 7, py + h - 13, 2, 2, '#8a3b2a'); R(tx + 6, py + h - 16, 1, 1, '#e1000f'); R(tx + 9, py + h - 16, 1, 1, '#e1000f'); R(tx + 7, py + h - 10, 2, 2, '#e1000f');
+  if (b.nom) {
+    cx.font = 'bold 6px sans-serif'; const tw = Math.ceil(cx.measureText(b.nom).width) + 6;
+    R(px + w / 2 - tw / 2, eg - 9, tw, 8, '#2c3645'); cx.fillStyle = '#fbbf24'; cx.textAlign = 'center'; cx.fillText(b.nom, px + w / 2, eg - 3);
+  }
+  // Lichterkette unter dem Dach
+  for (let xx = px + 2, i = 0; xx < px + w - 2; xx += 4, i++) R(xx, py + toitH + 2 + (i % 2), 1, 1, ((temps / 12 | 0) + i) % 3 ? ['#ffd98a', '#ff6b6b', '#8fe3a0', '#9fc8ff'][i % 4] : '#5d6a7d');
+}
+function bude(b, ox, oy) {
+  // Holzbude mit verschneitem Dach, Theke, Schild und Waren
+  const px = b.x * TS - ox, py = b.y * TS - oy, w = 48;
+  if (px > VW + 10 || px < -60 || py > VH + 20 || py < -40) return;
+  R(px + 1, py + 31, w, 3, 'rgb(0 0 0 / .18)');
+  R(px + 1, py + 2, w - 2, 30, '#a86f3c');
+  for (let i = 4; i < w - 2; i += 5) R(px + i, py + 2, 1, 30, '#8a5a2f');
+  R(px + 4, py + 7, w - 8, 13, '#3a2418'); R(px + 4, py + 7, w - 8, 13, 'rgb(245 196 106 / .55)');    // Öffnung mit warmem Licht
+  // Dach
+  R(px - 3, py - 6, w + 6, 9, b.dach); for (let i = 0; i < w + 6; i += 6) R(px - 3 + i, py - 6, 3, 9, 'rgb(255 255 255 / .18)');
+  R(px - 4, py - 9, w + 8, 4, '#f7faff'); R(px - 3, py - 10, w + 6, 1, '#e8eff8'); R(px - 4, py + 2, w + 8, 1, 'rgb(0 0 0 / .2)');
+  for (let i = 0; i < w + 4; i += 7) R(px - 2 + i, py + 3, 1, 2 + (i % 3), '#e4f4ff');
+  for (let i = 0, xx = px - 2; xx < px + w + 2; xx += 4, i++) R(xx, py + 3, 1, 1, ((temps / 10 | 0) + i) % 3 ? ['#ffd98a', '#ff8f6b', '#fff3a0'][i % 3] : '#7a6852');
+  // Waren in der Öffnung
+  const W = px + 6, Y = py + 9;
+  if (b.ware === 'crepe') for (let i = 0; i < 5; i++) { R(W + i * 7, Y + 4, 6, 4, '#f2d08a'); R(W + 1 + i * 7, Y + 3, 4, 1, '#f2d08a'); R(W + 2 + i * 7, Y + 5, 1, 1, '#8a5a2f'); R(W + 4 + i * 7, Y + 6, 1, 1, '#5a3a22'); }
+  if (b.ware === 'wurst') { R(W, Y + 6, 20, 2, '#2c3645'); for (let i = 0; i < 4; i++) { R(W + 1 + i * 5, Y + 4, 4, 2, '#b4532a'); R(W + 1 + i * 5, Y + 4, 4, 1, '#d0743f'); } R(W + 24, Y + 2, 10, 7, '#4a4f5a'); R(W + 25, Y + 2, 8, 2, '#e0a640'); R(W + 27, Y - 2 - ((temps / 8) | 0) % 3, 2, 3, 'rgb(240 240 250 / .7)'); }
+  if (b.ware === 'tasse') for (let i = 0; i < 5; i++) { const c = ['#e11d48', '#f7faff', '#e11d48', '#2f6b4f', '#f7faff'][i]; R(W + 1 + i * 7, Y + 4, 5, 5, c); R(W + 6 + i * 7, Y + 5, 1, 2, c); R(W + 2 + i * 7, Y + 5, 3, 1, '#fbbf24'); if (((temps / 9) | 0) % 5 === i) R(W + 2 + i * 7, Y + 1, 1, 2, 'rgb(240 240 250 / .8)'); }
+  if (b.ware === 'muetze') for (let i = 0; i < 6; i++) { const c = ['#be185d', '#2f5fd0', '#fbbf24', '#2f6b4f', '#e11d48', '#f97316'][i]; if (i % 2) { R(W + i * 6, Y + 1, 3, 9, c); R(W + i * 6, Y + 3, 3, 1, '#ffffff'); R(W + i * 6, Y + 6, 3, 1, '#ffffff'); } else { R(W + i * 6, Y + 3, 5, 4, c); R(W + i * 6, Y + 6, 5, 1, '#ffffff'); R(W + 1 + i * 6, Y + 1, 2, 2, '#ffffff'); } }
+  if (b.ware === 'kerze') for (let i = 0; i < 6; i++) { const hh = 3 + (i * 3) % 5; R(W + 1 + i * 6, Y + 9 - hh, 3, hh, ['#f7f1e0', '#e11d48', '#fbbf24'][i % 3]); R(W + 2 + i * 6, Y + 7 - hh - (((temps / 6) | 0) + i) % 2, 1, 2, '#ffb347'); R(W + 2 + i * 6, Y + 8 - hh, 1, 1, '#ffe680'); }
+  if (b.ware === 'herz') for (let i = 0; i < 4; i++) { const hx = W + 1 + i * 9, hy = Y + 2 + (i % 2); R(hx, hy, 3, 2, '#8a4a22'); R(hx + 4, hy, 3, 2, '#8a4a22'); R(hx, hy + 2, 7, 2, '#8a4a22'); R(hx + 1, hy + 4, 5, 1, '#8a4a22'); R(hx + 2, hy + 5, 3, 1, '#8a4a22'); R(hx + 3, hy + 6, 1, 1, '#8a4a22'); R(hx + 1, hy + 2, 5, 1, ['#ff8fb3', '#ffffff', '#8fe3a0', '#fbbf24'][i]); R(hx + 3, hy - 3, 1, 3, '#e11d48'); }
+  // Theke
+  R(px + 2, py + 20, w - 4, 4, '#c99a5a'); R(px + 2, py + 20, w - 4, 1, '#f7faff'); R(px + 2, py + 24, w - 4, 1, '#6b4426');
+  // Schild
+  cx.font = 'bold 5px sans-serif'; const tw = Math.min(w + 2, Math.ceil(cx.measureText(b.nom).width) + 6);
+  R(px + w / 2 - tw / 2, py - 4, tw, 7, '#2e1424'); cx.fillStyle = '#fbbf24'; cx.textAlign = 'center'; cx.fillText(b.nom, px + w / 2, py + 1.5, w);
+}
+/* Großer Tannenbaum: Für jede gesammelte Lichterkette leuchten mehr Lichter */
+const KUGELN = [[-2, -6], [3, -9], [-5, -12], [5, -15], [0, -18], [-7, -19], [7, -21], [-3, -24], [2, -27], [-6, -29], [5, -31], [-1, -34], [3, -38], [-4, -40], [1, -44], [-2, -48], [2, -51], [0, -55],
+                [-10, -8], [10, -11], [-11, -16], [11, -18], [-9, -26], [9, -27]];
+function grosserBaum(ox, oy) {
+  const bx = BAUM.x - ox, by = BAUM.y - oy;
+  if (bx < -40 || bx > VW + 40 || by < -10 || by - 80 > VH) return;
+  R(bx - 18, by - 3, 36, 4, 'rgb(40 60 100 / .18)');
+  R(bx - 3, by - 8, 6, 8, '#6b4426'); R(bx - 8, by - 5, 16, 5, '#be185d'); R(bx - 8, by - 5, 16, 1, '#fbbf24');
+  const lagen = [[-6, 26, 14], [-20, 22, 14], [-33, 17, 13], [-45, 12, 12], [-56, 7, 11]];
+  lagen.forEach(([dy, hw, h]) => { for (let r = 0; r < h; r++) { const b = Math.round(hw * (r + 1) / h); R(bx - b, by + dy - h + r, b * 2, 1, r % 3 ? '#24533d' : '#2f7a45'); } R(bx - hw, by + dy - 1, hw * 2, 1, '#f7faff'); R(bx - hw + 3, by + dy - 2, 5, 1, '#f7faff'); R(bx + hw - 9, by + dy - 2, 4, 1, '#f7faff'); });
+  const an = finaleAn ? KUGELN.length : Math.round(KUGELN.length * nbFinies() / QUETES.length);
+  const F = ['#ffd98a', '#ff6b6b', '#8fe3a0', '#9fc8ff', '#ffffff', '#ff8fb3'];
+  KUGELN.forEach(([dx, dy], i) => {
+    const leuchtet = i < an;
+    if (leuchtet) { if (finaleAn || ((temps / 14 | 0) + i) % 5) { R(bx + dx - 1, by + dy - 1, 4, 4, 'rgb(255 230 150 / .3)'); R(bx + dx, by + dy, 2, 2, F[i % F.length]); } else R(bx + dx, by + dy, 2, 2, '#fff3d0'); }
+    else R(bx + dx, by + dy, 2, 2, '#4a5a4a');
+  });
+  // Stern
+  const sy = by - 62, st = finaleAn ? '#fbbf24' : '#9a8f6a';
+  R(bx - 1, sy - 4, 2, 8, st); R(bx - 4, sy - 1, 8, 2, st); R(bx - 2, sy - 2, 4, 4, st);
+  if (finaleAn && (temps / 10 | 0) % 2) { R(bx - 6, sy - 6, 1, 1, '#ffffff'); R(bx + 5, sy + 4, 1, 1, '#ffffff'); R(bx - 1, sy - 8, 2, 2, 'rgb(255 255 255 / .6)'); }
+}
+/* Schneefall über dem ganzen Bild (Bildschirmkoordinaten, bewegt sich leicht mit der Kamera) */
+const FLOCONS = Array.from({ length: 110 }, (_, i) => ({ x: hash(i, 1) * VW, y: hash(i, 2) * VH, v: .25 + hash(i, 3) * .45, g: hash(i, 4) > .8 ? 2 : 1, p: hash(i, 5) * 6 }));
+let derniereCam = null;
+function neige(ox, oy) {
+  const dx = derniereCam ? ox - derniereCam[0] : 0, dy = derniereCam ? oy - derniereCam[1] : 0; derniereCam = [ox, oy];
+  FLOCONS.forEach(f => {
+    f.y += f.v * TEMPO - dy * .6; f.x += Math.sin((temps + f.p * 40) / 40) * .25 - dx * .6;
+    if (f.y > VH) { f.y -= VH + 4; f.x = Math.random() * VW; } if (f.y < -4) f.y += VH + 4;
+    if (f.x > VW) f.x -= VW; if (f.x < 0) f.x += VW;
+    R(f.x, f.y, f.g, f.g, f.g > 1 ? '#ffffff' : '#e8f0ff');
+  });
+}
+function personne(px, py, L, dir, pas) {
+  const marche = pas ? Math.floor(pas / 11) % 2 : 0, bob = marche;
+  if (L.klein) py += 2;
+  R(px + 1, py + 15 - (L.klein ? 2 : 0), 10, 2, 'rgb(0 0 0 / .2)');
+  const l1 = marche ? 1 : 0;
+  R(px + 3, py + 11, 2, 3 - l1, L.bas); R(px + 7, py + 11, 2, 3 + l1 - 1, L.bas);
+  R(px + 2, py + 14 - l1, 3, 1, '#2c3645'); R(px + 7, py + 14 + l1 - 1, 3, 1, '#2c3645');
+  R(px + 2, py + 6 - bob, 8, 6, L.haut); R(px + 2, py + 10 - bob, 8, 2, 'rgb(0 0 0 / .15)'); R(px + 8, py + 6 - bob, 2, 6, 'rgb(0 0 0 / .1)');
+  if (L.tablier) { R(px + 3, py + 8 - bob, 6, 5, L.tablier); }
+  R(px + 4, py + 6 - bob, 4, 1, L.detail); R(px + 5, py + 7 - bob, 2, 1, L.detail);
+  const a = marche ? 1 : 0;
+  R(px + 1, py + 7 - bob + a, 1, 4, L.haut); R(px + 10, py + 7 - bob - a + 1, 1, 4, L.haut);
+  R(px + 1, py + 11 - bob + a, 1, 1, L.peau); R(px + 10, py + 11 - bob - a + 1, 1, 1, L.peau);
+  R(px + 3, py + 1 - bob, 6, 6, L.peau); R(px + 8, py + 2 - bob, 1, 4, 'rgb(0 0 0 / .08)');
+  R(px + 3, py - bob, 6, 2, L.cheveux); R(px + 2, py + 1 - bob, 1, 3, L.cheveux); R(px + 9, py + 1 - bob, 1, 2, L.cheveux); R(px + 4, py - bob, 2, 1, 'rgb(255 255 255 / .25)');
+  if (L.long) { R(px + 2, py + 1 - bob, 1, 7, L.cheveux); R(px + 9, py + 1 - bob, 1, 7, L.cheveux); }
+  if (L.chignon && !L.bonnet) { R(px + 5, py - 3 - bob, 3, 3, L.cheveux); R(px + 6, py - 3 - bob, 1, 1, 'rgb(255 255 255 / .3)'); }
+  if (L.casquette) { R(px + 2, py - 1 - bob, 8, 2, L.casquette); R(px + (dir === 'gauche' ? -1 : dir === 'droite' ? 8 : 3), py + 1 - bob, 5, 1, L.casquette); }
+  if (L.bonnet) { R(px + 2, py - 2 - bob, 8, 3, L.bonnet); R(px + 2, py - bob, 8, 1, '#ffffff'); R(px + 5, py - 4 - bob, 2, 2, '#ffffff'); }
+  if (L.echarpe) { R(px + 3, py + 6 - bob, 6, 2, L.echarpe); R(px + 7, py + 8 - bob, 2, 3, L.echarpe); }
+  if (dir === 'haut') { R(px + 3, py + 1 - bob, 6, 5, L.cheveux); return; }
+  const ex = dir === 'gauche' ? -1 : dir === 'droite' ? 1 : 0;
+  R(px + 4 + ex, py + 3 - bob, 1, 2, '#2c3645'); R(px + 7 + ex, py + 3 - bob, 1, 2, '#2c3645');
+  R(px + 4 + ex, py + 3 - bob, 1, 1, '#5b6170'); R(px + 7 + ex, py + 3 - bob, 1, 1, '#5b6170');
+  R(px + 3 + ex, py + 5 - bob, 1, 1, '#f5a3a3'); R(px + 8 + ex, py + 5 - bob, 1, 1, '#f5a3a3');
+  R(px + 5 + ex, py + 5 - bob, 2, 1, '#c26a5a');
+}
+function rentier(px, py, dir, pas) {
+  // Flocke: kleines Rentier mit Geweih und Glöckchen am roten Halsband
+  const lauf = pas ? Math.floor(pas / 9) % 2 : 0, g = dir === 'gauche', b = (temps >> 4) % 2;
+  const X = (x, wd) => g ? px + 15 - x - wd : px + x;
+  R(px + 1, py + 15, 14, 2, 'rgb(0 0 0 / .2)');
+  R(X(2, 3), py + 11, 1, 4 - lauf, '#5a3a1f'); R(X(4, 1), py + 11, 1, 3 + lauf, '#5a3a1f'); R(X(9, 1), py + 11, 1, 4 - lauf, '#5a3a1f'); R(X(11, 1), py + 11, 1, 3 + lauf, '#5a3a1f');
+  R(X(1, 11), py + 6, 11, 5, '#8a5a32'); R(X(3, 7), py + 9, 7, 2, '#d9b48a'); R(X(1, 11), py + 6, 11, 1, '#9e6c40');
+  R(X(0, 2), py + 6 - b, 2, 2, '#f3ead8');                                          // Schwanz
+  R(X(10, 3), py + 3, 3, 5, '#8a5a32');                                             // Hals
+  R(X(11, 4), py + 1, 4, 4, '#9e6c40'); R(X(14, 2), py + 3, 2, 2, '#9e6c40'); R(X(15, 1), py + 3, 1, 1, '#2c3645');
+  R(X(13, 1), py + 2, 1, 1, '#1d1410'); R(X(11, 1), py, 1, 2, '#7a4c26');
+  R(X(11, 1), py - 4, 1, 4, '#e8d5b0'); R(X(10, 1), py - 4, 1, 1, '#e8d5b0'); R(X(12, 1), py - 3, 1, 1, '#e8d5b0');
+  R(X(13, 1), py - 4, 1, 4, '#e8d5b0'); R(X(14, 1), py - 5, 1, 2, '#e8d5b0'); R(X(12, 1), py - 5, 1, 1, '#e8d5b0');
+  R(X(10, 3), py + 6, 3, 1, '#e11d48'); R(X(11, 1), py + 7, 1, 1, '#fbbf24');      // Halsband mit Glöckchen
+}
+/* Flocke rutscht einmal über die Eisbahn (+1 Bonus-Brezel) */
+let glissade = null;
+function tierGlace(ox, oy) {
+  const g = glissade, t = g.t, r = 34;
+  let x, y, dir;
+  if (t < 30) { const k = t / 30; x = g.x + (EISBAHN.mx - g.x) * k; y = g.y + (EISBAHN.my - g.y) * k; dir = EISBAHN.mx > g.x ? 'droite' : 'gauche'; }
+  else if (t < 150) { const a = (t - 30) / 120 * Math.PI * 4; x = EISBAHN.mx + Math.cos(a) * r - r; y = EISBAHN.my + Math.sin(a) * r * .45; dir = Math.sin(a) > 0 ? 'gauche' : 'droite'; }
+  else { const k = (t - 150) / 25; x = EISBAHN.mx + (moi.x - 16 - EISBAHN.mx) * k; y = EISBAHN.my + (moi.y - EISBAHN.my) * k; dir = 'droite'; }
+  const px = Math.round(x - ox), py = Math.round(y - oy);
+  rentier(px, py, dir, 0);
+  if (t > 30 && t < 150 && (t | 0) % 4 === 0) etincelles.push({ x: px + 7, y: py + 15, vx: (Math.random() - .5) * .6, vy: -.3, v: 18, c: '#ffffff' });
+  if ((g.t += TEMPO) > 175) {
+    glissade = null; etat.eislauf = true; sauver();
+    spur.length = 0;
+    const plus = Belohnung.gutschrift('bonus', 'eisbahn', 1);
+    dialogue('Flocke', ['(Flocke rutscht über das Eis und dreht zwei Runden – wie ein Profi!) ⛸️🦌', 'Jana: Wow! Ein Rentier, das Schlittschuh läuft! Das habe ich noch nie gesehen! 😂' + (plus ? ' (+1 Bonus-Brezel 🥨)' : '')]);
+  }
+}
+function marqueur(px, py, txt, col) {
+  const b = Math.sin(temps / 10) * 2;
+  R(px + 2, py - 13 + b, 8, 10, col); R(px + 3, py - 12 + b, 6, 8, '#fff7cc');
+  cx.fillStyle = '#2c3645'; cx.font = 'bold 8px sans-serif'; cx.textAlign = 'center'; cx.fillText(txt, px + 6, py - 5 + b);
+}
+let camX = 0, camY = 0;
+function dessiner() {
+  const ox = camX = Math.max(0, Math.min(MW * TS - VW, Math.round(moi.x + 6 - VW / 2)));
+  const oy = camY = Math.max(0, Math.min(MH * TS - VH, Math.round(moi.y + 8 - VH / 2)));
+  const x0 = Math.floor(ox / TS), y0 = Math.floor(oy / TS);
+  for (let y = y0; y <= y0 + Math.ceil(VH / TS); y++) for (let x = x0; x <= x0 + Math.ceil(VW / TS); x++) {
+    if (y < 0 || x < 0 || y >= MH || x >= MW) continue;
+    tuile(carte[y][x], x, y, x * TS - ox, y * TS - oy);
+  }
+  BATIMENTS.forEach(b => batiment(b, ox, oy));
+  BUDEN.forEach(b => bude(b, ox, oy));
+  R(0, 0, VW, VH, 'rgb(30 45 100 / .14)');   // Abendstimmung
+  // Figuren nach y sortiert (der große Baum wird mit seinem Fuß einsortiert)
+  const liste = PNJ.filter(p => p.ou()).map(p => { const [x, y] = p.ou(); return { p, x: x * TS + 2, y: y * TS }; });
+  liste.push({ moi: true, x: moi.x, y: moi.y });
+  liste.push({ baum: true, x: 0, y: BAUM.y - 18 });
+  if (tierSuit()) { const f = posTier(); liste.push({ tierSuit: true, x: f[0], y: f[1], dir: f[2] }); }
+  liste.sort((a, b) => a.y - b.y).forEach(o => {
+    if (o.baum) { grosserBaum(ox, oy); return; }
+    const px = Math.round(o.x - ox), py = Math.round(o.y - oy);
+    if (o.moi) { personne(px, py, LOOK.moi, moi.dir, moi.pas); return; }
+    if (o.tierSuit) { if (glissade) tierGlace(ox, oy); else rentier(px - 2, py, o.dir, moi.pas); return; }
+    if (o.p.tier) { rentier(px - 2, py, 'gauche', 0); return; }
+    personne(px, py, LOOK[o.p.look], 'bas', 0);
+    const q = queteDe(o.p.id);
+    if (q && !queteFinie(q)) marqueur(px, py, '!', '#be185d');
+  });
+  if (finaleAn) R(0, 0, VW, VH, 'rgb(255 200 120 / .06)');
+  neige(ox, oy);
+  if (etincelles.length) { etincelles = etincelles.filter(e => (e.x += e.vx, e.y += e.vy, e.vy += .04, --e.v > 0)); etincelles.forEach(e => R(e.x, e.y, 2, 2, e.c)); }
+  if (finaleAn && bild % 9 === 0 && etincelles.length < 80) {   // Funkeln um den Baum
+    const bx = BAUM.x - ox, by = BAUM.y - oy;
+    etincelles.push({ x: bx + (Math.random() - .5) * 50, y: by - 30 - Math.random() * 40, vx: 0, vy: -.2, v: 30, c: ['#fbbf24', '#ffffff', '#ff8fb3'][bild % 3] });
+  }
+}
+let etincelles = [];
+
+/* Sprechblase */
+const bulle = document.getElementById('bulle');
+let bulleText = '';
+/* ensuite: läuft am Ende des Gesprächs. immer = true: läuft auch, wenn man das Gespräch mit ✕ beendet. */
+function dialogue(qui, lignes, ensuite, immer) {
+  let i = 0;
+  const zeigen = () => {
+    const l = lignes[i]; const m = /^([^:]{2,20}): (.*)$/.exec(l);
+    bulle.querySelector('.qui').textContent = m ? m[1] : qui;
+    bulle.querySelector('.txt').textContent = m ? m[2] : l;
+    bulleText = m ? m[2] : l;
+  };
+  const fin = mitFolge => { bulle.hidden = true; bulleOffen = null; if (window.speechSynthesis) { try { speechSynthesis.cancel(); } catch (e) {} } if (ensuite && mitFolge) ensuite(); cadre.focus({ preventScroll: true }); };
+  bulleOffen = { weiter: () => { i++; if (i < lignes.length) zeigen(); else fin(true); }, fermer: () => fin(!!immer) };
+  bulle.hidden = false; zeigen();
+}
+bulle.addEventListener('click', () => bulleOffen && bulleOffen.weiter());
+document.getElementById('fermerBulle').addEventListener('click', e => { e.stopPropagation(); if (bulleOffen) bulleOffen.fermer(); });
+const vorlesenK = document.getElementById('vorlesenBulle');
+if (!(window.VKL && VKL.kannSprechen)) vorlesenK.hidden = true;
+vorlesenK.addEventListener('click', e => { e.stopPropagation(); sprechen(bulleText); cadre.focus({ preventScroll: true }); });
+
+function interagir() {
+  if (!actif || istOffen(fen)) return;
+  if (bulleOffen) { bulleOffen.weiter(); return; }
+  const cx0 = moi.x + 6, cy0 = moi.y + 10;
+  const vor = { haut: [0, -12], bas: [0, 12], gauche: [-12, 0], droite: [12, 0] }[moi.dir];
+  const px = cx0 + vor[0], py = cy0 + vor[1];
+  let best = null, bd = 22;
+  PNJ.forEach(p => { const o = p.ou(); if (!o) return; const d = Math.hypot(o[0] * TS + 8 - px, o[1] * TS + 10 - py); if (d < bd) { bd = d; best = p; } });
+  if (!best && tierSuit()) { const f = posTier(); if (Math.hypot(f[0] + 6 - cx0, f[1] + 10 - cy0) < 24) best = PNJ.find(p => p.id === 'flocke'); }
+  if (best) { parler(best); return; }
+  const tx = Math.floor(px / TS), ty = Math.floor(py / TS);
+  const s = SCHILDER.find(s => s.x === tx && s.y === ty);
+  if (s) { dialogue('Schild', s.t); return; }
+  const c = carte[ty] && carte[ty][tx];
+  if (c === 'S') { dialogue('Der Schneemann', ['Ein Schneemann mit Mütze, Schal und einer Karotte als Nase. ⛄', 'Jemand hat ein Schild an ihn gehängt: „Bitte nicht umwerfen!“ 😄']); return; }
+  if (c === 'H') {
+    const b = BUDEN.find(b => tx >= b.x && tx <= b.x + 2 && ty >= b.y && ty <= b.y + 1);
+    if (b && b.id === 'kerzen') { dialogue('Kerzenstand', ['Hier gibt es Kerzen in allen Farben. 🕯️ Ein Zettel hängt an der Theke:', '„Bin gleich zurück! Ich hole neue Dekoration für den Stand.“']); return; }
+  }
+  if (Math.hypot(px - BAUM.x, py - (BAUM.y - 12)) < 30) dialogue('Der große Tannenbaum', [finaleAn ? 'Der Baum leuchtet in allen Farben! ✨🎄' : 'Lichter am Baum: ' + nbFinies() + ' von ' + QUETES.length + ' Lichterketten. 💡 Sammle alle, dann leuchtet der ganze Baum!']);
+}
+function parler(p) {
+  if (p.id === 'flocke') {
+    if (!etat.tier) dialogue('Flocke', ['(Zwischen den Tannen steht ein kleines Rentier mit einem roten Halsband. Das Glöckchen klingelt leise.) 🔔', 'Alex: Oh! Ein Rentier! Hallo … Hast du dich verlaufen? Auf deinem Halsband steht „Flocke“.', '(Flocke schnuppert an deiner Hand und stupst dich mit der Nase an.) 🦌', '(Flocke läuft jetzt überall mit dir mit! 🐾)'],
+      () => { etat.tier = true; sauver(); spur.length = 0; const plus = Belohnung.gutschrift('bonus', 'rentier', 1); majQuete(); if (plus) dialogue('Flocke', ['(Das Glöckchen klingelt fröhlich.) 🔔 (+1 Bonus-Brezel 🥨)']); }, true);
+    else dialogue('Flocke', [['(Flocke stupst dich an.) 🦌', '(Flocke schaut neugierig zum Crêpes-Stand … sie riecht den Zucker!)', '(Flocke schüttelt sich. Überall fliegt Schnee herum!) ❄️', '(Das Glöckchen am Halsband klingelt.) 🔔'][bild % 4]]);
+    return;
+  }
+  const q = queteDe(p.id);
+  if (p.parle && !q) { dialogue(p.nom, p.parle()); return; }
+  if (!q) return;
+  if (queteFinie(q)) { dialogue(p.nom, q.apres); return; }
+  dialogue(p.nom, q.avant, () => ouvrirQuete(q));
+}
+function texteQuete() {
+  const n = nbFinies(), t = QUETES.length;
+  if (etat.finale) return 'Der Baum leuchtet! Frohe Weihnachten! 🎄' + (etat.tier ? '' : ' (Hast du das Rentier schon gefunden? 🦌)');
+  if (n === t) return 'Alle Lichterketten gesammelt! Geh zu Frau Engel am großen Tannenbaum. 🎄';
+  return 'Lichterketten ' + n + ' / ' + t + ' 💡 – sprich mit allen Personen mit <span style="color:#be185d">!</span>, die Reihenfolge ist egal.';
+}
+function majQuete() {
+  document.getElementById('quete').innerHTML = 'Auftrag: <b>' + texteQuete() + '</b>';
+  document.getElementById('quetePlein').innerHTML = '🧭 <b>' + texteQuete() + '</b>';
+}
+function finale() {
+  finaleAn = 1; etat.finale = true; sauver(); majQuete();
+  for (let i = 0; i < 40; i++) etincelles.push({ x: BAUM.x - camX, y: BAUM.y - camY - 40, vx: Math.cos(i) * 1.6, vy: Math.sin(i) * 1.6 - 1, v: 45, c: ['#fbbf24', '#ffffff', '#ff8fb3', '#8fe3a0'][i % 4] });
+  dialogue('Frau Engel', ['Du hast alle Lichterketten! Es ist 18 Uhr … Achtung! Drei, zwei, eins …', '✨🎄✨ Der große Tannenbaum leuchtet in allen Farben! Alle Leute auf dem Markt klatschen.',
+    'Frau Engel: Vielen Dank, Alex! Ohne dich wäre der Baum heute dunkel geblieben.', 'Frau Engel: Frohe Weihnachten und schöne Ferien! 🎁' + (etat.tier ? '' : ' Ach ja: Mia sagt, im Wald versteckt sich ein Rentier … 🦌')],
+    () => { quitterPlein(); setTimeout(() => Belohnung.bilanz(), 300); }, true);
+}
+
+/* Steuerung */
+/* Touch-Geräte erkennen: dann Steuerkreuz und A-Knopf immer zeigen und Hilfetexte für Touch */
+const tactile = () => document.body.classList.contains('tactile');
+if ((window.matchMedia && matchMedia('(pointer: coarse)').matches) || navigator.maxTouchPoints > 0 || 'ontouchstart' in window) document.body.classList.add('tactile');
+window.addEventListener('touchstart', () => document.body.classList.add('tactile'), { once: true, passive: true });
+const cadre = document.getElementById('cadre');
+const KEYS = { ArrowUp: 'haut', KeyW: 'haut', ArrowDown: 'bas', KeyS: 'bas', ArrowLeft: 'gauche', KeyA: 'gauche', ArrowRight: 'droite', KeyD: 'droite' };
+document.addEventListener('keydown', e => {
+  if (!actif || istOffen(fen) || !cadre.contains(document.activeElement)) return;
+  if (e.code === 'Escape' && bulleOffen) { e.preventDefault(); bulleOffen.fermer(); return; }
+  if (KEYS[e.code]) { touches.add(KEYS[e.code]); e.preventDefault(); }
+  else if (e.code === 'Space' || e.code === 'KeyE' || e.code === 'Enter') { e.preventDefault(); if (!e.repeat) interagir(); }
+});
+document.addEventListener('keyup', e => { if (KEYS[e.code]) touches.delete(KEYS[e.code]); });
+window.addEventListener('blur', () => touches.clear());
+document.querySelectorAll('.pave [data-dir]').forEach(b => {
+  const d = b.dataset.dir;
+  b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (err) {} touches.add(d); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => b.addEventListener(ev, () => touches.delete(d)));
+});
+document.getElementById('boutonA').addEventListener('click', () => interagir());
+cv.addEventListener('click', () => { cadre.focus(); if (bulleOffen) bulleOffen.weiter(); });
+/* Passwortschutz (nur eine Hürde im Unterricht, keine echte Sicherheit): gespeichert wird nur der Hash */
+const MDP_HASH = 'b9bb53276af20a7f8b04f9176a9f9e89567a36435cc85c92acd3c77a8f27616e';
+const verrou = document.getElementById('verrou'), jouerK = document.getElementById('jouer');
+let ouvert = false, compris = false;
+try { ouvert = localStorage.getItem('wwb-vkl-a2b1-jeu-ouvert') === MDP_HASH; compris = ouvert && localStorage.getItem('wwb-vkl-a2b1-jeu-compris') === '1'; } catch (e) {}
+/* Nach dem Passwort: Infos zum Spiel als Fenster, mit „Verstanden“ bestätigen – danach stehen sie über dem Spiel */
+const infos = document.getElementById('infos'), infoFen = document.getElementById('infoFenetre');
+function montrerInfos() {
+  const kopie = infos.cloneNode(true); kopie.hidden = false; kopie.removeAttribute('id');
+  kopie.querySelector('h2').remove(); kopie.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+  document.getElementById('infoCopie').replaceChildren(...kopie.childNodes);
+  oeffnen(infoFen);
+  document.getElementById('compris').focus();
+}
+document.getElementById('compris').onclick = () => {
+  compris = true; try { localStorage.setItem('wwb-vkl-a2b1-jeu-compris', '1'); } catch (e) {}
+  schliessen(infoFen);
+  verrouiller(); infos.scrollIntoView({ behavior: 'smooth', block: 'start' }); jouerK.focus({ preventScroll: true });
+};
+infoFen.addEventListener('cancel', e => e.preventDefault());   // nur mit „Verstanden“ schließen
+/* SHA-256 ohne crypto.subtle – funktioniert auch ohne https und in älteren Browsern */
+function sha256(text) {
+  const b = new TextEncoder().encode(text), K = [], H = [];
+  const frac = x => (x - Math.floor(x)) * 4294967296 | 0;
+  for (let n = 2, c = 0; c < 64; n++) { let p = true; for (let d = 2; d * d <= n; d++) if (n % d === 0) { p = false; break; }
+    if (p) { if (c < 8) H[c] = frac(Math.sqrt(n)); K[c++] = frac(Math.cbrt(n)); } }
+  const l = b.length, m = new Uint8Array(((l + 9 + 63) >> 6) << 6); m.set(b); m[l] = 0x80;
+  const dv = new DataView(m.buffer); dv.setUint32(m.length - 4, l * 8); dv.setUint32(m.length - 8, Math.floor(l / 536870912));
+  const r = (x, n) => (x >>> n) | (x << (32 - n)), w = new Array(64);
+  for (let o = 0; o < m.length; o += 64) {
+    for (let i = 0; i < 16; i++) w[i] = dv.getUint32(o + i * 4);
+    for (let i = 16; i < 64; i++) { const s0 = r(w[i - 15], 7) ^ r(w[i - 15], 18) ^ (w[i - 15] >>> 3), s1 = r(w[i - 2], 17) ^ r(w[i - 2], 19) ^ (w[i - 2] >>> 10); w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0; }
+    let [a, bb, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      const t1 = (h + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+      const t2 = ((r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & bb) ^ (a & c) ^ (bb & c))) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = bb; bb = a; a = (t1 + t2) | 0;
+    }
+    H[0] = (H[0] + a) | 0; H[1] = (H[1] + bb) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0; H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+  }
+  return H.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+}
+/* Eingabe tolerant: Groß/klein, Leer- und Satzzeichen egal */
+const mdpNorm = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+function verrouiller() { verrou.hidden = ouvert; jouerK.hidden = !(ouvert && compris); infos.hidden = !(ouvert && compris); document.querySelector('.hud').hidden = infos.hidden; if (!ouvert) setTimeout(() => document.getElementById('mdp').focus({ preventScroll: true }), 0); }
+verrou.addEventListener('submit', e => {
+  e.preventDefault();
+  const v = mdpNorm(document.getElementById('mdp').value);
+  let ok = false;
+  try { ok = !!v && sha256('vkl-a2b1-jeu:' + v) === MDP_HASH; } catch (err) { document.getElementById('mdpRetour').textContent = 'Fehler im Browser: ' + err.message; return; }
+  if (ok) {
+    document.getElementById('mdpRetour').textContent = '';
+    ouvert = true; try { localStorage.setItem('wwb-vkl-a2b1-jeu-ouvert', MDP_HASH); } catch (e) {}
+    verrouiller(); montrerInfos();
+  } else { document.getElementById('mdpRetour').textContent = 'Das ist nicht das richtige Passwort.'; }
+});
+verrouiller();
+document.getElementById('jouer').onclick = () => {
+  if (!ouvert || !compris) return;
+  actif = true; document.getElementById('titre').hidden = true; cadre.focus();
+  if (tactile() && Math.min(innerWidth, innerHeight) < 600) pleinAn();   // Handy: gleich groß spielen
+  if (!etat.vu) { etat.vu = 1; sauver(); dialogue('Alex', ['Es schneit! ❄️ Heute ist Weihnachtsmarkt in Lindenbach. Es riecht nach Zimt, Crêpes und Bratwurst …', 'Aber der große Tannenbaum ist noch ganz dunkel. Um 18 Uhr sollen die Lichter leuchten!', 'Frau Engel, die Marktmeisterin, steht am Baum. Und die Leute mit dem ! haben Lichterketten für mich. Ich kann anfangen, wo ich will!']); }
+};
+/* Vollbild: echtes Vollbild, wo möglich; sonst (z. B. iPhone) füllt das Spielfeld per CSS den Bildschirm */
+const spielfeld = document.getElementById('spielfeld');
+function pleinAn() {
+  spielfeld.classList.add('plein'); document.documentElement.style.overflow = 'hidden'; Belohnung.verankern(spielfeld);
+  if (spielfeld.requestFullscreen && !document.fullscreenElement) spielfeld.requestFullscreen().catch(() => {});
+  else if (spielfeld.webkitRequestFullscreen) { try { spielfeld.webkitRequestFullscreen(); } catch (e) {} }
+  try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {}
+  cadre.focus({ preventScroll: true });
+}
+function quitterPlein() {
+  spielfeld.classList.remove('plein'); document.documentElement.style.overflow = '';
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+}
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) { spielfeld.classList.remove('plein'); document.documentElement.style.overflow = ''; } });
+Belohnung.verankern(spielfeld);   // Zähler immer im Spielfenster
+document.getElementById('plein').onclick = () => spielfeld.classList.contains('plein') ? quitterPlein() : pleinAn();
+document.getElementById('quitterPlein').onclick = quitterPlein;
+document.getElementById('recommencer').onclick = () => {
+  if (!confirm('Spiel neu starten? Deine Brezeln werden gelöscht.')) return;
+  etat = { fait: {}, x: null, y: null }; spur.length = 0; sauver(); Belohnung.loeschen(); moi.x = depart.x; moi.y = depart.y; finaleAn = 0; glissade = null; majQuete();
+};
+
+/* TEMPO < 1: alle Animationen (Schnee, Lichter, Rentier …) etwas langsamer */
+const TEMPO = 0.75;
+let bild = 0;
+function boucle() { temps += TEMPO; bild++; bouger(); dessiner(); requestAnimationFrame(boucle); }
+majQuete();
+if (etat.finale) finaleAn = 1;
+boucle();
+</script>
+</body>
+</html>
