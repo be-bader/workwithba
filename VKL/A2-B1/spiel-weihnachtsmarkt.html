@@ -210,6 +210,7 @@
           <li><b>Die Kleidung:</b> der Schal · die Mütze · die Handschuhe · die Winterjacke · der Pullover · der Wintermantel</li>
           <li><b>Das Essen und das Trinken:</b> die Suppe · der Crêpe · die Bratwurst · der Tee · der Punsch (Kinderpunsch: ohne Alkohol) · der Glühwein ⚠️ <b>Alkohol!</b> (Wein: erst ab 16 Jahren)</li>
           <li><b>Die Aktivitäten:</b> Ski fahren · Eisbahn fahren · Schlittschuh laufen</li>
+          <li><b>Der Schneemann ⛄:</b> die Karotte (die Nase) · der Hut · der Schal</li>
           <li><b>Weihnachten:</b> der Weihnachtsmarkt · den Tannenbaum schmücken · die Dekoration · das Licht (die Lichter)</li>
         </ul>
         <h3>Einkaufen auf dem Weihnachtsmarkt</h3>
@@ -460,8 +461,17 @@ const Q = id => QUETES.find(q => q.id === id);
 const nbFinies = () => QUETES.filter(queteFinie).length;
 const toutFini = () => nbFinies() === QUETES.length;
 
+/* Extra (keine Lichterkette): Karotte wieder an den Schneemann stecken, dann die Teile benennen */
+const SCHNEEMANN = { id: 'schneemann', nom: 'Der Schneemann · Wörter mit Artikel', extra: true,
+  apres: ['(Der Schneemann sieht wieder richtig fröhlich aus. Mit Karotte, Schal und Hut!) ⛄', 'Alex: Perfekt! So bleibt er bis Weihnachten stehen.'],
+  taches: [
+    { typ: 'luecke', et: 2, qui: 'Alex', dit: 'So, die Karotte ist wieder dran! Weißt du, wie alles heißt?', bild: 'schneemann', artikel: true,
+      consigne: 'Wie heißen die Teile? Schreibe jedes Wort mit Artikel (der, die, das).',
+      lignes: [['<b>1</b> ', ['die Karotte', 'die Möhre'], ''], ['<b>2</b> ', ['der Hut'], ''], ['<b>3</b> ', ['der Schal'], ''], ['<b>4</b> ', ['der Schneemann'], '']],
+      indice: 'Die Nase ist orange und man kann sie essen. Auf dem Kopf trägt er einen schwarzen … Um den Hals hat er einen … Und alles zusammen ist ein …' }
+  ] };
 const GRUPPEN = { bonus: 2 };   // bonus: Rentier Flocke gefunden, Flocke auf der Eisbahn
-QUETES.forEach(q => { GRUPPEN[q.id] = q.taches.reduce((n, t) => n + t.et, 0); });
+QUETES.concat([SCHNEEMANN]).forEach(q => { GRUPPEN[q.id] = q.taches.reduce((n, t) => n + t.et, 0); });
 Belohnung.start({ art: 'brezel', name: 'vkl-a2b1-jeu-weihnachtsmarkt', gruppen: GRUPPEN });
 document.getElementById('ansporn').append(Belohnung.hinweis({ kurz: true }));
 
@@ -570,11 +580,39 @@ function montrerTache(q, k) {
 function victoireQuete(q) {
   punkteZeile(q);
   const d = Belohnung.stand(), n = nbFinies();
+  if (q.extra) {
+    inhalt.replaceChildren($('div', { class: 'victoire' },
+      $('div', { class: 'gros', 'aria-hidden': 'true' }, '⛄'),
+      $('h3', null, 'Super! Der Schneemann ist wieder komplett.'),
+      $('p', null, 'Brezeln: ' + d.hat + ' von ' + d.max + '.'),
+      $('button', { type: 'button', class: 'primary', onclick: () => { schliessen(fen); dialogue('Der Schneemann', q.apres); } }, 'Zurück zum Spiel →')));
+    return;
+  }
   inhalt.replaceChildren($('div', { class: 'victoire' },
     $('div', { class: 'gros', 'aria-hidden': 'true' }, '💡'),
     $('h3', null, 'Geschafft! Du bekommst eine Lichterkette.'),
     $('p', null, 'Lichterketten: ' + n + ' von ' + QUETES.length + ' · Brezeln: ' + d.hat + ' von ' + d.max + '.'),
     $('button', { type: 'button', class: 'primary', onclick: () => { schliessen(fen); dialogue(nomPnj(q.pnj), q.apres, () => { if (toutFini() && !etat.finale) finale(); }, true); } }, 'Zurück zum Spiel →')));
+}
+
+/* Bild zum Benennen: Schneemann mit Nummern (Pixelgrafik, 4-fach vergrößert) */
+function schneemannBild() {
+  const c = $('canvas', { width: 64, height: 56, role: 'img', 'aria-label': 'Schneemann mit Nummern: 1 Nase, 2 auf dem Kopf, 3 um den Hals, 4 der ganze Schneemann',
+    style: 'display:block;width:256px;max-width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges;margin:6px auto 4px;border-radius:12px;border:1px solid var(--linie);background:#dfeaf6' });
+  const g = c.getContext('2d'), r = (x, y, w, h, f) => { g.fillStyle = f; g.fillRect(x, y, w, h); };
+  r(0, 44, 64, 12, '#f3f6fb'); r(14, 46, 26, 3, 'rgb(40 60 100 / .16)');
+  r(16, 30, 22, 16, '#ffffff'); r(18, 28, 18, 2, '#ffffff'); r(33, 31, 4, 13, '#dbe6f2');         // Bauch
+  r(19, 15, 16, 13, '#ffffff'); r(31, 17, 3, 10, '#dbe6f2');                                        // Kopf
+  r(18, 12, 18, 3, '#1d1d1d'); r(21, 3, 12, 9, '#1d1d1d'); r(21, 9, 12, 2, '#be185d');              // Hut
+  r(23, 19, 2, 2, '#2c3645'); r(30, 19, 2, 2, '#2c3645'); r(23, 25, 1, 1, '#2c3645'); r(25, 26, 4, 1, '#2c3645'); r(30, 25, 1, 1, '#2c3645');
+  r(27, 21, 8, 2, '#f97316'); r(27, 21, 3, 1, '#ffa34d'); r(35, 22, 2, 1, '#f97316');               // Karotte
+  r(18, 27, 18, 4, '#2f5fd0'); r(30, 31, 4, 8, '#2f5fd0'); r(30, 38, 4, 1, '#fbbf24');             // Schal
+  r(26, 34, 2, 2, '#2c3645'); r(26, 39, 2, 2, '#2c3645');
+  r(6, 30, 10, 1, '#6b4426'); r(4, 28, 2, 2, '#6b4426'); r(38, 29, 10, 1, '#6b4426'); r(48, 27, 2, 2, '#6b4426');
+  const nr = (x, y, n, lx, ly) => { g.strokeStyle = '#be185d'; g.lineWidth = 1; g.beginPath(); g.moveTo(x + 3, y + 3); g.lineTo(lx, ly); g.stroke();
+    r(x, y, 9, 9, '#be185d'); g.fillStyle = '#ffffff'; g.font = 'bold 8px sans-serif'; g.textAlign = 'center'; g.fillText(n, x + 4.5, y + 7.5); };
+  nr(53, 14, '1', 37, 22); nr(3, 3, '2', 21, 7); nr(3, 38, '3', 18, 30); nr(53, 44, '4', 37, 40);
+  return c;
 }
 
 /* ---------- Aufgabentypen: anzeigen + prüfen + lösen ---------- */
@@ -598,6 +636,7 @@ const TYPEN = {
   },
   luecke(ziel, t) {
     const felder = [];
+    if (t.bild === 'schneemann') ziel.append(schneemannBild());
     ziel.append($('div', { class: 'lignes' }, ...t.lignes.map(([vor, antw, nach]) => {
       const f = $('input', { type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': 'Antwort' });
       f.addEventListener('input', () => f.classList.remove('faux'));
@@ -608,14 +647,15 @@ const TYPEN = {
     return {
       pruefen() {
         if (felder.some(f => !f.disabled && !norm(f.value))) return 'leer';
-        let ok = true, umlaut = false;
+        let ok = true, umlaut = false, artikel = false;
         felder.forEach(f => {
           if (f.disabled) return;
           const v = norm(f.value);
           if (f.antw.some(a => norm(a) === v)) { f.classList.add('juste'); f.disabled = true; }
-          else { ok = false; f.classList.add('faux'); if (f.antw.some(a => ohneUmlaut(norm(a)) === ohneUmlaut(v))) umlaut = true; }
+          else { ok = false; f.classList.add('faux'); if (f.antw.some(a => ohneUmlaut(norm(a)) === ohneUmlaut(v))) umlaut = true;
+            if (t.artikel && f.antw.some(a => { const w = norm(a).split(' ').pop(); return v === w || v.split(' ').pop() === w; })) artikel = true; }
         });
-        return ok ? 'ok' : umlaut ? '✗ Fast! Achte auf ä, ö und ü.' : 'faux';
+        return ok ? 'ok' : artikel ? '✗ Fast! Prüfe den Artikel: der, die oder das? (Das Wort selbst stimmt.)' : umlaut ? '✗ Fast! Achte auf ä, ö und ü.' : 'faux';
       },
       loesen() { felder.forEach(f => { if (!f.disabled) { f.value = f.antw[0]; f.classList.remove('faux'); f.classList.add('juste'); f.disabled = true; } }); }
     };
@@ -712,6 +752,7 @@ zone(18, 11, 20, 13, 'N');                            // großer Tannenbaum
 [[28, 22], [29, 22]].forEach(([x, y]) => pose(x, y, 'K'));                          // Bank im Park
 [[3, 8], [15, 8], [23, 8], [37, 8], [16, 18], [22, 18], [17, 26], [21, 26]].forEach(([x, y]) => pose(x, y, 'L'));
 pose(23, 25, 'S');                                                                  // Schneemann
+const KAROTTE = { x: 23, y: 26 };                                                   // seine Karotte liegt davor im Schnee
 const SCHILDER = [
   { x: 24, y: 12, t: ['Weihnachtsmarkt Lindenbach 🎄', 'Täglich von 11 bis 21 Uhr geöffnet. Um 18 Uhr: Lichter am großen Tannenbaum!'] },
   { x: 16, y: 20, t: ['Eisbahn ⛸️', 'Schlittschuhe ausleihen: 3 Euro. Bitte nur mit Handschuhen auf das Eis!'] },
@@ -814,6 +855,8 @@ function bouger() {
   const gegen = pnjEn(moi.x + dx * 5, moi.y + dy * 5);
   if (gegen && gegen !== contact) { contact = gegen; touches.clear(); moi.pas = 0; parler(gegen); return; }
   if (!gegen && (moi.x !== vorher[0] || moi.y !== vorher[1])) contact = null;
+  const sx = Math.floor((moi.x + 6 + dx * 8) / TS), sy = Math.floor((moi.y + 13 + dy * 8) / TS);
+  if (carte[sy] && carte[sy][sx] === 'S' && contact !== 'schneemann' && !queteFinie(SCHNEEMANN)) { contact = 'schneemann'; touches.clear(); moi.pas = 0; schneemann(); return; }
   moi.pas += 1;
   // Flocke läuft mit und Alex betritt die Eisbahn → Flocke rutscht einmal über das Eis (Bonus)
   if (tierSuit() && !etat.eislauf && surGlace()) { const f = posTier(); glissade = { t: 0, x: f[0], y: f[1] }; touches.clear(); moi.pas = 0; }
@@ -881,15 +924,16 @@ function tuile(c, x, y, px, py) {
     R(px + 5, py + 9, 2, 2, '#e1000f'); R(px + 9, py + 10, 2, 2, '#e1000f'); R(px + 7, py + 7, 1, 1, '#ff5a5a');
   }
   if (c === 'T') sapin(px, py);
+  if (x === KAROTTE.x && y === KAROTTE.y && !etat.karotte) { R(px + 4, py + 8, 8, 2, '#f97316'); R(px + 4, py + 8, 3, 1, '#ffa34d'); R(px + 12, py + 8, 1, 1, '#f97316'); R(px + 2, py + 7, 2, 1, '#4f9a3f'); R(px + 1, py + 9, 2, 1, '#4f9a3f'); R(px + 3, py + 10, 10, 1, '#d5e0ee'); }
   if (c === 'L') { R(px + 1, py - 3, 14, 12, 'rgb(255 214 120 / .16)'); R(px + 3, py - 1, 10, 8, 'rgb(255 214 120 / .14)'); R(px + 5, py + 14, 6, 2, '#2c3645'); R(px + 7, py + 4, 2, 11, '#2c3645'); R(px + 8, py + 4, 1, 11, '#4a5568'); R(px + 4, py, 8, 2, '#2c3645'); R(px + 5, py + 2, 6, 3, '#ffe680'); R(px + 6, py + 2, 2, 2, '#fffbe0'); R(px + 5, py + 5, 6, 1, '#2c3645'); R(px + 3, py - 1, 10, 1, '#f7faff'); }
   if (c === 'X') { R(px + 7, py + 8, 2, 8, '#6b4426'); R(px + 1, py + 2, 14, 8, '#6b4426'); R(px + 2, py + 3, 12, 6, '#be185d'); R(px + 3, py + 4, 10, 1, '#ffffff'); R(px + 3, py + 6, 7, 1, '#ffffff'); R(px + 1, py + 1, 14, 1, '#f7faff'); }
   if (c === 'K') { R(px + 1, py + 13, 14, 2, 'rgb(0 0 0 / .15)'); R(px + 1, py + 3, 14, 2, '#8a5a2f'); R(px + 1, py + 7, 14, 2, '#a86f3c'); R(px + 1, py + 6, 14, 1, '#f7faff'); R(px + 1, py + 9, 14, 1, '#6b4426'); R(px + 2, py + 10, 2, 4, '#3a3f4a'); R(px + 12, py + 10, 2, 4, '#3a3f4a'); }
-  if (c === 'S') {   // Schneemann mit Mütze, Schal und Karottennase
+  if (c === 'S') {   // Schneemann mit Hut und Schal; die Karottennase liegt am Anfang vor ihm im Schnee
     R(px + 2, py + 14, 12, 2, 'rgb(40 60 100 / .16)');
     R(px + 2, py + 8, 12, 7, '#ffffff'); R(px + 3, py + 7, 10, 1, '#ffffff'); R(px + 11, py + 9, 2, 5, '#dbe6f2');
     R(px + 4, py + 2, 8, 6, '#ffffff'); R(px + 10, py + 3, 2, 4, '#dbe6f2');
-    R(px + 4, py - 2, 8, 2, '#be185d'); R(px + 5, py - 4, 6, 2, '#be185d'); R(px + 7, py - 5, 2, 1, '#ffffff');
-    R(px + 6, py + 4, 1, 1, '#2c3645'); R(px + 9, py + 4, 1, 1, '#2c3645'); R(px + 7, py + 5, 4, 1, '#f97316');
+    R(px + 3, py + 1, 10, 2, '#1d1d1d'); R(px + 5, py - 5, 6, 6, '#1d1d1d'); R(px + 5, py - 1, 6, 1, '#be185d');
+    R(px + 6, py + 4, 1, 1, '#2c3645'); R(px + 9, py + 4, 1, 1, '#2c3645'); if (etat.karotte) R(px + 7, py + 5, 4, 1, '#f97316'); else R(px + 7, py + 6, 2, 1, '#9aa8b8');
     R(px + 4, py + 7, 8, 2, '#2f5fd0'); R(px + 10, py + 8, 2, 3, '#2f5fd0'); R(px + 7, py + 10, 1, 1, '#2c3645'); R(px + 7, py + 12, 1, 1, '#2c3645');
     R(px, py + 6, 3, 1, '#6b4426'); R(px + 13, py + 5, 3, 1, '#6b4426');
   }
@@ -1093,6 +1137,7 @@ function dessiner() {
     const q = queteDe(o.p.id);
     if (q && !queteFinie(q)) marqueur(px, py, '!', '#be185d');
   });
+  if (!queteFinie(SCHNEEMANN)) marqueur(23 * TS + 2 - ox, 25 * TS - 6 - oy, '?', '#f97316');
   if (finaleAn) R(0, 0, VW, VH, 'rgb(255 200 120 / .06)');
   neige(ox, oy);
   if (etincelles.length) { etincelles = etincelles.filter(e => (e.x += e.vx, e.y += e.vy, e.vy += .04, --e.v > 0)); etincelles.forEach(e => R(e.x, e.y, 2, 2, e.c)); }
@@ -1139,12 +1184,21 @@ function interagir() {
   const s = SCHILDER.find(s => s.x === tx && s.y === ty);
   if (s) { dialogue('Schild', s.t); return; }
   const c = carte[ty] && carte[ty][tx];
-  if (c === 'S') { dialogue('Der Schneemann', ['Ein Schneemann mit Mütze, Schal und einer Karotte als Nase. ⛄', 'Jemand hat ein Schild an ihn gehängt: „Bitte nicht umwerfen!“ 😄']); return; }
+  if (c === 'S' || (tx === KAROTTE.x && ty === KAROTTE.y)) { schneemann(); return; }
   if (c === 'H') {
     const b = BUDEN.find(b => tx >= b.x && tx <= b.x + 2 && ty >= b.y && ty <= b.y + 1);
     if (b && b.id === 'kerzen') { dialogue('Kerzenstand', ['Hier gibt es Kerzen in allen Farben. 🕯️ Ein Zettel hängt an der Theke:', '„Bin gleich zurück! Ich hole neue Dekoration für den Stand.“']); return; }
   }
   if (Math.hypot(px - BAUM.x, py - (BAUM.y - 12)) < 30) dialogue('Der große Tannenbaum', [finaleAn ? 'Der Baum leuchtet in allen Farben! ✨🎄' : 'Lichter am Baum: ' + nbFinies() + ' von ' + QUETES.length + ' Lichterketten. 💡 Sammle alle, dann leuchtet der ganze Baum!']);
+}
+function schneemann() {
+  if (!etat.karotte) {
+    dialogue('Der Schneemann', ['Ein Schneemann mit Hut und Schal. ⛄ Aber … wo ist seine Nase?', 'Alex: Ah, da liegt sie! Die Karotte ist in den Schnee gefallen. 🥕', '(Du hebst die Karotte auf und steckst sie wieder an den Schneemann.)'],
+      () => { etat.karotte = true; sauver(); ouvrirQuete(SCHNEEMANN); }, true);
+    return;
+  }
+  if (!queteFinie(SCHNEEMANN)) { ouvrirQuete(SCHNEEMANN); return; }
+  dialogue('Der Schneemann', ['Der Schneemann hat wieder eine Nase. ⛄🥕', 'Jemand hat ein Schild an ihn gehängt: „Bitte nicht umwerfen!“ 😄']);
 }
 function parler(p) {
   if (p.id === 'flocke') {
