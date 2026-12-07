@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verben konjugieren: ich – du – er/sie/es · VKL A1.1 · workwithba</title>
+<meta name="description" content="Deutsch lernen (A1.1): gehen, machen, haben, arbeiten mit ich, du, er/sie/es – Endungen entdecken, Formen wählen, kurze Sätze und eine kleine Geschichte lesen, mit ukrainischen Hilfen.">
+<script src="/brand/theme.js"></script>
+<script src="/brand/qr.js" defer></script>
+<script src="/brand/sprechblasen.js" defer></script>
+<script src="/brand/belohnung.js"></script>
+<script src="/brand/vkl.js"></script>
+<style>
+  .karte .beispiel { display: block; font-size: 1.05rem; margin: .3rem 0 .2rem; }
+  .karte .beispiel + .uk { font-size: .9rem; }
+  .karte .knoepfe { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-top: .4rem; }
+  .karte .hoeren { font-size: .95rem; padding: 6px 12px; }
+  .personen { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin: 10px 0; }
+  .personen div { text-align: center; padding: 10px; border-radius: 12px; background: var(--flaeche); border: 2px solid var(--linie); }
+  .personen b { display: block; font-size: 1.5rem; color: var(--acc); }
+  .personen .emoji { font-size: 2.4rem; display: block; }
+  .tabellen { display: flex; flex-wrap: wrap; gap: 10px 28px; }
+  .tabellen table.formen { font-size: 1.25rem; }
+  table.formen th { text-align: left; padding: 6px 14px; color: var(--leise); font-weight: 600; font-size: 1rem; }
+  table.formen td { padding: 4px 14px 4px 0; }
+  .lesetext { font-size: 1.25rem; line-height: 1.8; }
+  .lesetext p { margin: .3rem 0; }
+  .heft { font-weight: 600; }
+</style>
+<link rel="stylesheet" href="/brand/brand.css">
+<link rel="stylesheet" href="/brand/lernpfad.css">
+<link rel="stylesheet" href="/brand/vkl.css">
+</head>
+<body>
+<div class="tricolore" aria-hidden="true"></div>
+<header class="kopf lp"><div class="wrap">
+  <p class="zurueck"><a href="/#vkl">← Alle Lernpfade</a></p>
+  <small>DEUTSCH · VKL · A1.1 · CA. 45 MIN</small>
+  <h1>Verben: ich – du – er/sie/es</h1>
+  <p class="unter">gehen · machen · haben · arbeiten</p>
+</div></header>
+
+<main>
+  <nav class="stationen" id="stationen" aria-label="Stationen"></nav>
+  <article id="app"></article>
+</main>
+
+<footer><div class="wrap">
+  <p>Dein Lernfortschritt wird nur in deinem Browser gespeichert.</p>
+  <p class="rechtl"><a href="/impressum">Impressum · Datenschutz</a></p>
+</div></footer>
+
+<script>
+'use strict';
+const { el, mischen, zufall, hoerKnopf } = VKL;
+
+/* Die vier Verben: Formen für ich, du, er/sie/es; Stamm + Endung für die Endungs-Übung */
+const VERBEN = [
+  { wort: 'gehen', bild: '🚶', uk: 'іти, ходити', formen: { ich: 'gehe', du: 'gehst', er: 'geht' },
+    teile: { ich: ['geh', 'e'], du: ['geh', 'st'], er: ['geh', 't'] },
+    beispiel: 'Ich gehe in die Schule.', beispielUk: 'Я йду до школи.' },
+  { wort: 'machen', bild: '🛠️', uk: 'робити', formen: { ich: 'mache', du: 'machst', er: 'macht' },
+    teile: { ich: ['mach', 'e'], du: ['mach', 'st'], er: ['mach', 't'] },
+    beispiel: 'Ich mache Hausaufgaben.', beispielUk: 'Я роблю домашнє завдання.' },
+  { wort: 'haben', bild: '🎒', uk: 'мати', formen: { ich: 'habe', du: 'hast', er: 'hat' },
+    teile: { ich: ['hab', 'e'], du: ['ha', 'st'], er: ['ha', 't'] },
+    beispiel: 'Ich habe einen Rucksack.', beispielUk: 'У мене є рюкзак.' },
+  { wort: 'arbeiten', bild: '👷', uk: 'працювати', formen: { ich: 'arbeite', du: 'arbeitest', er: 'arbeitet' },
+    teile: { ich: ['arbeit', 'e'], du: ['arbeit', 'est'], er: ['arbeit', 'et'] },
+    beispiel: 'Ich arbeite viel.', beispielUk: 'Я багато працюю.' }
+];
+const VERB = {}; VERBEN.forEach(v => { VERB[v.wort] = v; });
+
+/* Pronomen: Schlüssel er steht für die 3. Person (er / sie / es) */
+const PRON = { ich: ['ich', 'я'], du: ['du', 'ти'], er: ['er', 'він'], sie: ['sie', 'вона'], es: ['es', 'воно'] };
+const DRITTE = ['er', 'sie', 'es'];
+const person = p => (p === 'ich' || p === 'du') ? p : 'er';   // er/sie/es → gleiche Verbform
+const gross = t => t.charAt(0).toUpperCase() + t.slice(1);
+
+/* Nomen → Pronomen (der → er, die → sie, das → es) */
+const PERSONEN = [
+  ['der Vater', '👨', 'er'], ['die Mutter', '👩', 'sie'], ['das Kind', '🧒', 'es'],
+  ['der Junge', '👦', 'er'], ['das Mädchen', '👧', 'es'], ['die Lehrerin', '👩‍🏫', 'sie'],
+  ['der Lehrer', '👨‍🏫', 'er'], ['die Oma', '👵', 'sie'], ['der Opa', '👴', 'er'],
+  ['das Baby', '👶', 'es'], ['die Frau', '🙋‍♀️', 'sie'], ['der Mann', '🙋‍♂️', 'er']
+];
+
+/* Lückensätze: [Subjekt, Person, Verb, Rest, Bild, Ukrainisch] */
+const SAETZE = [
+  ['Ich', 'ich', 'gehen', 'in die Schule.', '🏫', 'Я йду до школи.'],
+  ['Du', 'du', 'gehen', 'nach Hause.', '🏠', 'Ти йдеш додому.'],
+  ['Er', 'er', 'gehen', 'in den Park.', '🌳', 'Він іде в парк.'],
+  ['Das Mädchen', 'er', 'gehen', 'zum Bus.', '🚌', 'Дівчинка йде до автобуса.'],
+  ['Ich', 'ich', 'machen', 'Hausaufgaben.', '📝', 'Я роблю домашнє завдання.'],
+  ['Du', 'du', 'machen', 'Sport.', '⚽', 'Ти займаєшся спортом.'],
+  ['Sie', 'er', 'machen', 'ein Foto.', '📷', 'Вона фотографує.'],
+  ['Der Junge', 'er', 'machen', 'Musik.', '🎵', 'Хлопець грає музику.'],
+  ['Ich', 'ich', 'haben', 'einen Hund.', '🐶', 'У мене є собака.'],
+  ['Du', 'du', 'haben', 'ein Handy.', '📱', 'У тебе є телефон.'],
+  ['Die Oma', 'er', 'haben', 'eine Katze.', '🐱', 'У бабусі є кішка.'],
+  ['Das Kind', 'er', 'haben', 'einen Ball.', '🏀', 'У дитини є м’яч.'],
+  ['Ich', 'ich', 'arbeiten', 'am Computer.', '💻', 'Я працюю за комп’ютером.'],
+  ['Du', 'du', 'arbeiten', 'gut.', '👍', 'Ти добре працюєш.'],
+  ['Der Vater', 'er', 'arbeiten', 'im Büro.', '💼', 'Тато працює в офісі.'],
+  ['Die Mutter', 'er', 'arbeiten', 'im Krankenhaus.', '🏥', 'Мама працює в лікарні.']
+];
+
+/* Lesetext (Personen frei erfunden) */
+const LESETEXT = [
+  ['Das ist Timo. 👦', 'Це Тімо.'],
+  ['Timo ist 12 Jahre alt.', 'Тімо 12 років.'],
+  ['Am Morgen geht er in die Schule. 🏫', 'Вранці він іде до школи.'],
+  ['In der Schule hat er viele Freunde. 👫', 'У школі в нього багато друзів.'],
+  ['Am Nachmittag macht er Sport. ⚽', 'Після обіду він займається спортом.'],
+  ['Sein Vater arbeitet im Supermarkt. 🛒', 'Його тато працює в супермаркеті.'],
+  ['Seine Mutter arbeitet im Krankenhaus. 🏥', 'Його мама працює в лікарні.'],
+  ['Timo sagt: „Ich habe heute keine Hausaufgaben. Ich gehe in den Park!“ 🌳', 'Тімо каже: «Сьогодні в мене немає домашнього завдання. Я йду в парк!»']
+];
+/* erste Antwort = richtig (wird gemischt) */
+const LESEFRAGEN = [
+  ['Wohin geht Timo am Morgen?', ['in die Schule 🏫', 'nach Hause 🏠', 'in den Park 🌳']],
+  ['Was hat Timo in der Schule?', ['viele Freunde 👫', 'einen Hund 🐶', 'ein Handy 📱']],
+  ['Was macht Timo am Nachmittag?', ['Sport ⚽', 'Musik 🎵', 'Hausaufgaben 📝']],
+  ['Wo arbeitet der Vater?', ['im Supermarkt 🛒', 'im Büro 💼', 'im Krankenhaus 🏥']],
+  ['Wo arbeitet die Mutter?', ['im Krankenhaus 🏥', 'im Supermarkt 🛒', 'in der Schule 🏫']],
+  ['Hat Timo heute Hausaufgaben?', ['Nein 👎', 'Ja 👍']]
+];
+
+const STATIONEN = [
+  { titel: 'Start', zeigen: start },
+  { titel: '1 · Vier Verben', zeigen: woerterSehen },
+  { titel: '2 · Bild und Wort ★', zeigen: () => quizStation(2, [...VERBEN.map(aufgabeBildWort), ...VERBEN.map(aufgabeWortBild)]) },
+  { titel: '3 · er, sie oder es? ★', zeigen: () => quizStation(3, PERSONEN.map(aufgabePerson), merkePersonen()) },
+  { titel: '4 · Endungen ★', zeigen: () => quizStation(4, alleFormen().map(([v, p]) => aufgabeEndung(v, p)), merkeEndungen()) },
+  { titel: '5 · Verbformen ★★', zeigen: () => quizStation(5, alleFormen().map(([v, p]) => aufgabeForm(v, p)), merkeKurz()) },
+  { titel: '6 · Wer? ★★', zeigen: () => quizStation(6, alleFormen().map(([v, p]) => aufgabeWer(v, p)), merkeKurz()) },
+  { titel: '7 · Sätze ★★', zeigen: () => quizStation(7, mischen(SAETZE).slice(0, 12).map(aufgabeSatz)) },
+  { titel: '8 · Geschichte ★★', zeigen: geschichte },
+  { titel: '9 · Abschlusstest ★★★', zeigen: () => quizStation(9, aufgabenAbschluss()) }
+];
+const speicher = VKL.speicher('vkl-a11-konjugation');
+const app = document.getElementById('app');
+const fuellen = (...teile) => app.replaceChildren(...teile.filter(t => t !== null && t !== undefined && t !== false));
+let station = 0;
+
+function navZeigen() {
+  document.getElementById('stationen').replaceChildren(...STATIONEN.map((s, i) => {
+    const fertig = i > 0 && speicher.lesen('s' + i, null) !== null;
+    return el('button', { type: 'button', class: i === station ? 'active' : '', 'aria-current': i === station ? 'step' : null,
+      onclick: () => gehe(i) }, s.titel, fertig ? el('span', { class: 'haken', 'aria-label': ' erledigt' }, ' ✓') : null);
+  }));
+}
+function gehe(i) {
+  station = i;
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  navZeigen();
+  STATIONEN[i].zeigen();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function erledigt(i, punkte) {
+  const alt = speicher.lesen('s' + i, null);
+  if (alt === null || punkte > alt) speicher.schreiben('s' + i, punkte);
+  navZeigen();
+}
+function weiterKnopf(text) {
+  return el('button', { type: 'button', class: 'primary gross', onclick: () => gehe(Math.min(station + 1, STATIONEN.length - 1)) }, text || 'Weiter →');
+}
+/* alle 12 Kombinationen Verb × Person (3. Person zufällig er, sie oder es) */
+function alleFormen() {
+  const liste = [];
+  VERBEN.forEach(v => ['ich', 'du', zufall(DRITTE)].forEach(p => liste.push([v, p])));
+  return liste;
+}
+
+/* ---------- Start ---------- */
+function start() {
+  fuellen(
+    el('h2', null, 'Hallo! 👋'),
+    el('p', { class: 'gross-text' }, 'Heute lernst du 4 Verben: gehen, machen, haben, arbeiten.'),
+    el('p', { class: 'uk' }, 'Сьогодні ти вивчаєш 4 дієслова: gehen (іти), machen (робити), haben (мати), arbeiten (працювати).'),
+    el('div', { class: 'personen' }, ...[['🙋', 'ich'], ['👉', 'du'], ['👨', 'er'], ['👩', 'sie'], ['🧒', 'es']].map(([b, p]) =>
+      el('div', null, el('span', { class: 'emoji', 'aria-hidden': 'true' }, b), el('b', null, p), el('span', { class: 'uk' }, PRON[p][1])))),
+    el('div', { class: 'merke' },
+      el('h3', null, 'So geht es'),
+      el('p', null, '👀 Schau die Bilder an.'),
+      el('p', null, '🔊 Klicke auf „Anhören“ und sprich laut nach.'),
+      el('p', null, '🔎 Entdecke die Endungen: ich geh', el('span', { class: 'endung' }, 'e'), ' – du geh', el('span', { class: 'endung' }, 'st'), ' – er geh', el('span', { class: 'endung' }, 't'), '.'),
+      el('p', null, '✅ Übe danach mit großen Knöpfen.'),
+      el('p', { class: 'uk' }, 'Подивись на малюнки, послухай і повтори вголос. Знайди закінчення дієслів. Потім виконуй вправи.'),
+      VKL.hoerKnopfUk('Подивись на малюнки, послухай і повтори вголос. Знайди закінчення дієслів. Потім виконуй вправи.')),
+    el('p', null, 'Du kannst jede Übung wiederholen. Fehler sind erlaubt!'),
+    el('p', { class: 'uk' }, 'Кожну вправу можна повторити. Помилятися можна!'),
+    el('p', null, '📚 Mehr Verben mit ich – du – er/sie: ', el('a', { href: '/VKL/A1.1/verben-lesen' }, 'Verben lesen'), '.'),
+    VKL.kannSprechen ? null : el('p', { class: 'hinweis-ton' },
+      'Hinweis: Dieser Browser kann nicht vorlesen. Lies die Wörter dann gemeinsam mit deiner Lehrkraft.'),
+    Belohnung.hinweis({ uk: true }),
+    el('div', { class: 'aktionen' }, weiterKnopf('Los geht’s! →'))
+  );
+}
+
+/* ---------- 1 · Vier Verben ---------- */
+function woerterSehen() {
+  fuellen(
+    el('h2', null, 'Vier Verben sehen, hören und lesen'),
+    el('p', null, 'Sieh dir das Bild an. Lies das Wort und den Satz. Hör zu und sprich nach.'),
+    el('p', { class: 'uk' }, 'Подивись на малюнок. Прочитай слово і речення. Послухай і повтори.'),
+    el('div', { class: 'karten' }, ...VERBEN.map(v => el('div', { class: 'karte' },
+      el('span', { class: 'emoji', 'aria-hidden': 'true' }, v.bild),
+      el('span', { class: 'wort' }, v.wort),
+      el('span', { class: 'uk' }, v.uk),
+      el('span', { class: 'beispiel' }, v.beispiel),
+      el('span', { class: 'uk' }, v.beispielUk),
+      el('span', { class: 'knoepfe' }, hoerKnopf(v.wort, 'Wort'), hoerKnopf(v.beispiel, 'Satz'))))),
+    el('div', { class: 'aktionen' }, el('button', { type: 'button', class: 'primary gross',
+      onclick: () => { erledigt(1, VERBEN.length); gehe(2); } }, 'Ich habe alle Wörter gelesen ✓'))
+  );
+}
+
+/* ---------- 2 · Bild und Wort ---------- */
+function aufgabeBildWort(v) {
+  return {
+    frage: el('div', null, el('span', { class: 'emoji-gross', 'aria-label': 'Bild' }, v.bild),
+      el('span', { class: 'mitte', style: 'display:block' }, 'Welches Verb passt?')),
+    antworten: VERBEN.map(x => ({ text: x.wort, wert: x.wort })),
+    richtig: v.wort, loesung: v.wort
+  };
+}
+function aufgabeWortBild(v) {
+  return {
+    frage: el('div', null, el('span', { class: 'satz' }, v.wort), el('span', { class: 'mitte', style: 'display:block' }, 'Welches Bild passt?')),
+    vorlesen: v.wort,
+    antworten: VERBEN.map((x, k) => ({ text: x.bild, wert: x.wort, bild: true, aria: 'Bild ' + (k + 1) })),
+    richtig: v.wort, loesung: v.wort + ' = ' + v.uk
+  };
+}
+
+/* ---------- 3 · er, sie oder es? ---------- */
+function merkePersonen() {
+  return el('div', { class: 'merke' },
+    el('h3', null, 'Merke: der → er · die → sie · das → es'),
+    el('div', { class: 'personen' }, ...[['👨', 'der Vater', 'er'], ['👩', 'die Mutter', 'sie'], ['🧒', 'das Kind', 'es']].map(([b, n, p]) =>
+      el('div', null, el('span', { class: 'emoji', 'aria-hidden': 'true' }, b), n, el('b', null, '= ' + p), el('span', { class: 'uk' }, PRON[p][1])))),
+    el('p', { class: 'uk' }, 'der → er (він) · die → sie (вона) · das → es (воно). Das Mädchen = es!'),
+    VKL.hoerKnopfUk('Дер — ер, він. Ді — зі, вона. Дас — ес, воно. Дас медхен — це ес.'));
+}
+function aufgabePerson([wer, bild, p]) {
+  return {
+    frage: el('div', null, el('span', { class: 'emoji-gross', 'aria-hidden': 'true' }, bild),
+      el('span', { class: 'satz' }, wer + ' = ?')),
+    vorlesen: wer,
+    antworten: DRITTE.map(x => ({ text: x, wert: x })),
+    richtig: p, loesung: wer + ' = ' + p
+  };
+}
+
+/* ---------- 4 · Endungen ---------- */
+function tabelle(v) {
+  return el('table', { class: 'formen' },
+    el('thead', null, el('tr', null, el('th', { colspan: 2 }, v.bild + ' ' + v.wort))),
+    el('tbody', null, ...[['ich', 'ich'], ['du', 'du'], ['er', 'er / sie / es']].map(([k, p]) =>
+      el('tr', null, el('td', null, p), el('td', null, v.teile[k][0], el('span', { class: 'endung' }, v.teile[k][1]))))));
+}
+function merkeEndungen() {
+  return el('div', { class: 'merke' },
+    el('h3', null, 'Merke: Das Verb hat eine Endung.'),
+    el('div', { class: 'tabellen' }, ...VERBEN.map(tabelle)),
+    el('p', { class: 'gross-text' }, 'ich → -e · du → -st · er / sie / es → -t'),
+    el('h3', null, 'Achtung!'),
+    el('p', null, 'arbeiten: du arbeit', el('span', { class: 'endung' }, 'est'), ' · er arbeit', el('span', { class: 'endung' }, 'et'), ' (mit e, sonst kann man es nicht sprechen)'),
+    el('p', null, 'haben: du ha', el('span', { class: 'endung' }, 'st'), ' · er ha', el('span', { class: 'endung' }, 't'), ' (ohne b!)'),
+    el('p', { class: 'uk' }, 'ich → -e, du → -st, er/sie/es → -t. Увага: du arbeitest, er arbeitet (додаємо -e-). du hast, er hat (без b).'),
+    VKL.hoerKnopfUk('Після іх дієслово закінчується на е. Після ду — на ес-те. Після ер, зі, ес — на те. Увага: ду арбайтест, ер арбайтет. Ду гаст, ер гат — без бе.'),
+    el('p', { class: 'heft' }, '📓 Schreib die vier Tabellen in dein Heft.'),
+    el('p', { class: 'uk' }, 'Перепиши чотири таблиці у зошит.'));
+}
+const ENDUNGEN = ['e', 'st', 't', 'est', 'et'];
+function aufgabeEndung(v, p) {
+  const k = person(p), [stamm, endung] = v.teile[k];
+  return {
+    frage: el('div', null, el('span', { class: 'emoji-gross', 'aria-hidden': 'true' }, v.bild),
+      el('span', { class: 'luecke' }, PRON[p][0] + ' ' + stamm, el('span', { class: 'leer' }, '__')),
+      el('span', { class: 'mitte', style: 'display:block' }, 'Verb: ', el('b', null, v.wort), ' · Welche Endung?')),
+    antworten: ENDUNGEN.map(e => ({ text: '-' + e, wert: e })),
+    richtig: endung, loesung: gross(PRON[p][0]) + ' ' + v.formen[k] + '.'
+  };
+}
+
+/* ---------- 5 · Verbformen ---------- */
+function merkeKurz() {
+  return el('div', { class: 'merke' },
+    el('p', { class: 'gross-text' }, 'ich -e · du -st · er / sie / es -t'),
+    el('p', null, 'du arbeitest · er arbeitet · du hast · er hat'));
+}
+function aufgabeForm(v, p) {
+  const k = person(p);
+  return {
+    frage: el('div', null, el('span', { class: 'emoji-gross', 'aria-hidden': 'true' }, v.bild),
+      el('span', { class: 'satz' }, gross(PRON[p][0]) + ' ______ .'),
+      el('span', { class: 'mitte', style: 'display:block' }, 'Verb: ', el('b', null, v.wort))),
+    antworten: ['ich', 'du', 'er'].map(x => ({ text: v.formen[x], wert: v.formen[x] })),
+    richtig: v.formen[k], loesung: gross(PRON[p][0]) + ' ' + v.formen[k] + '.'
+  };
+}
+
+/* ---------- 6 · Wer? ---------- */
+function aufgabeWer(v, p) {
+  const k = person(p);
+  return {
+    frage: el('div', null, el('span', { class: 'emoji-gross', 'aria-hidden': 'true' }, v.bild),
+      el('span', { class: 'satz' }, '______ ' + v.formen[k] + '.'),
+      el('span', { class: 'mitte', style: 'display:block' }, 'Wer? Schau auf die Endung.')),
+    antworten: [{ text: 'ich', wert: 'ich' }, { text: 'du', wert: 'du' }, { text: 'er / sie / es', wert: 'er' }],
+    richtig: k, loesung: (k === 'er' ? 'Er / Sie / Es' : gross(k)) + ' ' + v.formen[k] + '.'
+  };
+}
+
+/* ---------- 7 · Sätze ---------- */
+function aufgabeSatz([wer, p, verb, rest, bild, uk]) {
+  const v = VERB[verb], form = v.formen[p];
+  return {
+    frage: el('div', null, el('span', { class: 'emoji-gross', 'aria-hidden': 'true' }, bild),
+      el('span', { class: 'satz' }, wer + ' ______ ' + rest),
+      el('span', { class: 'mitte uk', style: 'display:block' }, uk),
+      el('span', { class: 'mitte', style: 'display:block' }, 'Verb: ', el('b', null, verb))),
+    antworten: ['ich', 'du', 'er'].map(x => ({ text: v.formen[x], wert: v.formen[x] })),
+    richtig: form, loesung: wer + ' ' + form + ' ' + rest
+  };
+}
+
+/* ---------- 8 · Geschichte ---------- */
+function geschichte() {
+  const nr = 8, ziel = el('div');
+  const ganzerText = LESETEXT.map(t => t[0]).join(' ');
+  fuellen(
+    el('h2', null, 'Eine kleine Geschichte: Timo'),
+    el('p', null, 'Lies den Text. Hör ihn auch an. Beantworte dann die Fragen.'),
+    el('p', { class: 'uk' }, 'Прочитай текст, послухай його і дай відповіді на запитання.'),
+    el('div', { class: 'merke lesetext' }, ...LESETEXT.map(t => el('p', null, t[0], ' ', hoerKnopf(t[0], 'Satz'))),
+      el('div', { class: 'aktionen' }, hoerKnopf(ganzerText, 'Ganzen Text anhören'),
+        VKL.kannSprechen ? el('button', { type: 'button', class: 'hoeren', onclick: () => speechSynthesis.cancel() }, '⏹ Stopp') : null)),
+    el('details', null, el('summary', null, '🇺🇦 Переклад українською'),
+      el('div', { class: 'uk', lang: 'uk' }, ...LESETEXT.map(t => el('p', null, t[1])))),
+    ziel
+  );
+  VKL.quiz(ziel, {
+    belohnung: { gruppe: 's' + nr, wert: sterne(nr) },
+    aufgaben: LESEFRAGEN.map(([frage, antw]) => ({
+      frage: el('div', null, el('span', { class: 'satz' }, frage)),
+      vorlesen: frage,
+      antworten: antw.map(a => ({ text: a, wert: a })),
+      richtig: antw[0], loesung: antw[0]
+    })),
+    ende: (punkte, anzahl) => stationEnde(nr, punkte, anzahl)
+  });
+}
+
+/* ---------- 9 · Abschlusstest ---------- */
+function aufgabenAbschluss() {
+  const formen = mischen(alleFormen());
+  const saetze = mischen(SAETZE).slice(0, 4);
+  return [
+    ...formen.slice(0, 3).map(([v, p]) => aufgabeEndung(v, p)),
+    ...formen.slice(3, 6).map(([v, p]) => aufgabeForm(v, p)),
+    ...formen.slice(6, 8).map(([v, p]) => aufgabeWer(v, p)),
+    ...saetze.map(aufgabeSatz)
+  ];
+}
+
+/* ---------- Quiz-Station ---------- */
+function stationEnde(nr, punkte, anzahl) {
+  erledigt(nr, punkte);
+  if (nr === STATIONEN.length - 1) setTimeout(() => Belohnung.bilanz(), 600);
+  VKL.ergebnis(app, punkte, anzahl, [
+    el('button', { type: 'button', onclick: () => gehe(nr) }, '🔁 Noch einmal'),
+    nr < STATIONEN.length - 1 ? weiterKnopf('Nächste Station →')
+      : el('a', { class: 'knopf primary', href: '/#vkl' }, 'Zu allen Lernpfaden →')
+  ]);
+}
+function quizStation(nr, aufgaben, merke) {
+  const ziel = el('div');
+  fuellen(el('h2', null, STATIONEN[nr].titel.replace(/^\d+ · /, '').replace(/ ★+$/, '')), merke, ziel);
+  VKL.quiz(ziel, {
+    belohnung: { gruppe: 's' + nr, wert: sterne(nr) },
+    aufgaben: mischen(aufgaben),
+    ende: (punkte, anzahl) => stationEnde(nr, punkte, anzahl)
+  });
+}
+
+/* Brezeln sammeln (brand/belohnung.js): Wert = Sterne der Station */
+const sterne = nr => (STATIONEN[nr].titel.match(/★/g) || []).length || 1;
+Belohnung.start({ art: 'brezel', name: 'vkl-a11-konjugation', gruppen: {
+  s2: VERBEN.length * 2, s3: PERSONEN.length, s4: 12, s5: 12 * 2, s6: 12 * 2, s7: 12 * 2,
+  s8: LESEFRAGEN.length * 2, s9: 12 * 3 } });
+
+gehe(0);
+</script>
+</body>
+</html>
