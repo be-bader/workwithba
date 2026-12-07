@@ -214,7 +214,7 @@ const STATIONEN = [
         el('p', null, 'Nach diesen Wörtern ändert sich nichts. Das Verb bleibt auf Position 2:'),
         el('p', null, 'Ich spiele gern Basketball, ', el('b', null, 'aber'), ' mein Bruder ', el('span', { class: 'v' }, 'mag'), ' lieber Fußball.'),
         el('p', null, 'Ich bleibe zu Hause, ', el('b', null, 'denn'), ' ich ', el('span', { class: 'v' }, 'bin'), ' krank.')) }) },
-  { titel: '5 · Festhalten: Merksatz', zeigen: merksatz },
+  { titel: '5 · Merksatz ins Heft 📓', zeigen: merksatz },
   { titel: '6 · Ordnen: Hauptsatz ★', zeigen: () => ordnenStation(6, U_HAUPT, 'Bilde einen richtigen Satz. Klicke die Satzteile in der richtigen Reihenfolge an. Es gibt oft mehrere richtige Lösungen.') },
   { titel: '7 · Ordnen: Satzklammer ★★', zeigen: () => ordnenStation(7, U_KLAMMER, 'Das Verb hat zwei Teile. Denke an die Satzklammer!') },
   { titel: '8 · Ordnen: Fragen ★★', zeigen: () => ordnenStation(8, U_FRAGEN, 'Bilde eine Frage. Ja/Nein-Frage oder W-Frage?') },
@@ -226,14 +226,21 @@ const app = document.getElementById('app');
 const fuellen = (...teile) => app.replaceChildren(...teile.filter(t => t !== null && t !== undefined && t !== false));
 let station = 0;
 
+/* Station 5: Heft muss von der Lehrkraft kontrolliert sein, sonst sind die Stationen 6–10 gesperrt */
+const HEFT_NR = 5;
+const heftKontrolliert = () => speicher.lesen('heft5', false) === true;
+const gesperrt = i => i > HEFT_NR && !heftKontrolliert();
 function navZeigen() {
   document.getElementById('stationen').replaceChildren(...STATIONEN.map((s, i) => {
-    const fertig = i > 0 && speicher.lesen('s' + i, null) !== null;
+    const fertig = i === HEFT_NR ? heftKontrolliert() : i > 0 && speicher.lesen('s' + i, null) !== null;
+    const zu = gesperrt(i);
     return el('button', { type: 'button', class: i === station ? 'active' : '', 'aria-current': i === station ? 'step' : null,
-      onclick: () => gehe(i) }, s.titel, fertig ? el('span', { class: 'haken', 'aria-label': ' erledigt' }, ' ✓') : null);
+      disabled: zu ? '' : null, title: zu ? 'Erst Station 5: Deine Lehrkraft muss dein Heft kontrollieren.' : null,
+      onclick: () => gehe(i) }, zu ? '🔒 ' : null, s.titel, fertig ? el('span', { class: 'haken', 'aria-label': ' erledigt' }, ' ✓') : null);
   }));
 }
 function gehe(i) {
+  if (gesperrt(i)) i = HEFT_NR;
   station = i;
   navZeigen();
   STATIONEN[i].zeigen();
@@ -265,7 +272,7 @@ function start() {
     el('div', { class: 'merke' },
       el('h3', null, 'So geht es'),
       el('p', null, '🔍 Stationen 1–4: Entdecken – klicke auf die Verben und finde die Regel.'),
-      el('p', null, '✍️ Station 5: Merksatz ergänzen und ins Heft schreiben.'),
+      el('p', null, '✍️ Station 5: Merksatz ergänzen, ins Heft schreiben und eigene Beispiele finden. Deine Lehrkraft kontrolliert dein Heft – erst dann geht es weiter.'),
       el('p', null, '🧩 Stationen 6–9: Satzteile ordnen (★ leicht bis ★★★ schwer).'),
       el('p', null, '🏁 Station 10: Abschlusstest.')),
     el('p', null, 'Ein Satzteil (Satzglied) = eine Position. „Am Samstag“ sind zwei Wörter, aber nur eine Position.'),
@@ -346,11 +353,9 @@ function merksatz() {
   }));
   const rueck = el('p', { class: 'rueck', 'aria-live': 'polite' });
   const heft = el('div');
-  function zeigeHeft() {
-    heft.replaceChildren(heftaufschrieb(), el('div', { class: 'aktionen' },
-      el('button', { type: 'button', onclick: () => window.print() }, '🖨️ Drucken'),
-      el('button', { type: 'button', class: 'primary gross', onclick: () => { erledigt(5, MERKSATZ.length); gehe(6); } }, 'Ich habe den Merksatz abgeschrieben ✓')));
-    heft.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  function zeigeHeft(scrollen = true) {
+    heft.replaceChildren(heftaufschrieb(), heftAuftrag());
+    if (scrollen) heft.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   let versuche = 0;
   const pruefen = el('button', { type: 'button', class: 'primary' }, 'Prüfen');
@@ -374,10 +379,50 @@ function merksatz() {
     rueck.className = 'rueck ok'; rueck.textContent = 'Lösung eingesetzt. Lies den Merksatz genau und schreibe ihn ab.'; zeigeHeft();
   } }, 'Lösung zeigen');
   fuellen(
-    el('h2', null, 'Festhalten: Merksatz'),
-    el('p', null, 'Ergänze die Lücken. Wenn alles stimmt, bekommst du den Heftaufschrieb mit Beispielen.'),
+    el('h2', null, 'Merksatz ins Heft 📓'),
+    el('p', null, 'Ergänze die Lücken. Wenn alles stimmt, bekommst du den Heftaufschrieb. Den schreibst du in dein Heft und ergänzt eigene Beispiele.'),
     el('div', { class: 'merke merksatz' }, el('h3', null, 'Merksatz: Wo steht das Verb?'), liste),
     el('div', { class: 'aktionen' }, pruefen), rueck, heft);
+  if (heftKontrolliert()) zeigeHeft(false);
+}
+/* Auftrag: Merksatz + eigene Beispiele ins Heft, Lehrkraft kontrolliert → erst dann weiter */
+function heftAuftrag() {
+  const kasten = el('div');
+  function malen() {
+    if (heftKontrolliert()) {
+      kasten.replaceChildren(
+        el('p', { class: 'rueck ok' }, '✓ Erledigt. Deine Lehrkraft hat deinen Merksatz und deine Beispiele gesehen. Jetzt geht es weiter!'),
+        el('div', { class: 'aktionen' },
+          el('button', { type: 'button', onclick: () => window.print() }, '🖨️ Drucken'),
+          weiterKnopf('Weiter zu Station 6 →')));
+      return;
+    }
+    kasten.replaceChildren(
+      el('div', { class: 'merke heft' },
+        el('h3', null, '📓 Dein Auftrag: Merksatz ins Heft + eigene Beispiele'),
+        el('p', null, el('b', null, '1. '), 'Schreibe den Merksatz (Regeln 1–6) ordentlich in dein Heft. Unterstreiche die Verben.'),
+        el('p', null, el('b', null, '2. '), 'Schreibe zu ', el('b', null, 'jeder Regel mindestens ein eigenes Beispiel'), '. Nimm nicht die Beispiele von oben – denk dir eigene Sätze aus!'),
+        el('p', null, el('b', null, '3. '), 'Zeige dein Heft deiner Lehrkraft. Sie kontrolliert deine Beispiele.'),
+        el('p', null, '🔒 Erst wenn deine Lehrkraft dein Heft kontrolliert hat, darfst du mit Station 6 weitermachen.'),
+        el('p', { class: 'uk', lang: 'uk' }, 'Перепиши правило у свій зошит і підкресли дієслова. До кожного правила напиши щонайменше один власний приклад – не бери приклади зверху, придумай свої речення! Потім покажи зошит учителю/учительці. Тільки після перевірки можна працювати далі.'),
+        VKL.hoerKnopfUk('Перепиши правило у свій зошит і підкресли дієслова. До кожного правила напиши щонайменше один власний приклад. Не бери приклади зверху, придумай свої речення. Потім покажи зошит учителю або учительці. Тільки після перевірки можна працювати далі.')),
+      el('div', { class: 'merke' },
+        el('h3', null, '✅ Prüfe selbst, bevor du dein Heft zeigst:'),
+        el('p', null, '☐ Ich habe alle 6 Regeln abgeschrieben.'),
+        el('p', null, '☐ Zu jeder Regel steht mindestens ein eigener Satz.'),
+        el('p', null, '☐ In jedem Beispiel ist das Verb unterstrichen und steht an der richtigen Stelle.'),
+        el('p', null, '☐ Jeder Satz beginnt groß und endet mit Punkt oder Fragezeichen. Vor weil, dass, wenn, obwohl steht ein Komma.'),
+        el('p', { class: 'uk', lang: 'uk' }, 'Перевір себе: усі 6 правил переписані, до кожного є власний приклад, дієслово підкреслене і стоїть на правильному місці, велика літера на початку, крапка або знак питання в кінці, кома перед weil, dass, wenn, obwohl.')),
+      el('div', { class: 'aktionen' },
+        el('button', { type: 'button', onclick: () => window.print() }, '🖨️ Drucken'),
+        el('button', { type: 'button', class: 'primary gross', onclick: () => {
+          speicher.schreiben('heft5', true);
+          erledigt(HEFT_NR, MERKSATZ.length);
+          malen();
+        } }, '📓 Meine Lehrkraft hat mein Heft kontrolliert ✓')));
+  }
+  malen();
+  return kasten;
 }
 function heftaufschrieb() {
   const v = t => el('span', { class: 'v' }, t);
