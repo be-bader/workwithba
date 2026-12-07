@@ -31,7 +31,7 @@ Franzoesisch/       Lernpfade Französisch, nach Stufe:
 VKL/                Lernpfade für die Vorbereitungsklasse, nach Niveau:
   A1.1/             Einstieg (Niveau A1.1): buchstaben-lesen.html (Buchstaben-Kombinationen), verben-lesen.html (17 Verben, ich – du – er/sie), lebensmittel.html (Lebensmittel hören, schreiben, Sätze nachsprechen mit Aufnahme), konjugation-singular.html (gehen, machen, haben, arbeiten mit ich – du – er/sie/es: Endungen, Formen, Sätze, Geschichte)
   A1/               Niveau A1
-  A1.2/             Niveau A1.2: verben-praesens.html (12 neue Verben im Präsens mit allen Personen: Pronomen, Verbformen, Lückensätze, Lesetext, eigene Sätze)
+  A1.2/             Niveau A1.2: verben-praesens.html (12 neue Verben im Präsens mit allen Personen: Pronomen, Verbformen, Lückensätze, Lesetext, eigene Sätze ins Heft)
   A2-B1/            Niveau A2 bis B1: wort-challenge.html (Synonyme, Ausbildung, Berufe), satzbau.html (Verbstellung in Haupt- und Nebensätzen)
   Rechtschreibung/   Rechtschreibung für deutsche Muttersprachler: das-dass.html (das oder dass? Ersatzprobe, Übungen, Heftaufschrieb)
 ```

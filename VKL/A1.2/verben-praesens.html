@@ -27,8 +27,8 @@
   .q .satz-luecke { font-size: 1.25rem; line-height: 2.2; }
   .q .satz-luecke input { width: 8.5em; display: inline-block; padding: 6px 10px; margin: 0 .2em; font-size: 1.15rem; }
   .q .verb { color: var(--leise); font-size: 1rem; }
-  .q textarea { width: 100%; min-height: 70px; font: inherit; padding: 10px; border-radius: 10px; border: 1px solid var(--linie); background: var(--flaeche); color: var(--text); }
-  textarea.juste { border: 2px solid light-dark(#22854c, #5fd49b); }
+  .heft-aufgaben { font-size: 1.2rem; line-height: 1.6; padding-left: 1.6em; }
+  .heft-aufgaben li { margin: .45rem 0; }
   .q .loes { font-size: .95rem; padding: 4px 12px; margin-top: 6px; }
   .zusammenfassung { font-weight: 700; font-size: 1.15rem; }
   @media (max-width: 600px) { .q .satz-luecke { font-size: 1.1rem; } }
@@ -172,7 +172,7 @@ const STATIONEN = [
   { titel: '4 · Verbformen ★★', zeigen: () => quizStation(4, KONJ.map(aufgabeForm), merkeFormen()) },
   { titel: '5 · Lückensätze ★★', zeigen: lueckensaetze },
   { titel: '6 · Lesetext ★★', zeigen: lesetext },
-  { titel: '7 · Sätze schreiben ★', zeigen: saetzeSchreiben },
+  { titel: '7 · Sätze ins Heft 📓', zeigen: saetzeSchreiben },
   { titel: '8 · Abschlusstest ★★★', zeigen: () => quizStation(8, ABSCHLUSS.map(aufgabeAbschluss)) }
 ];
 const speicher = VKL.speicher('vkl-a12-verben');
@@ -222,7 +222,7 @@ function start() {
       el('h3', null, 'So geht es'),
       el('p', null, '👀 Lies die neuen Verben und hör sie an.'),
       el('p', null, '🧩 Übe: Wer ist das? Welche Verbform passt?'),
-      el('p', null, '✍️ Schreibe Lückensätze und eigene Sätze.'),
+      el('p', null, '✍️ Schreibe Lückensätze. Eigene Sätze schreibst du ins Heft.'),
       el('p', null, '📖 Lies einen kurzen Text und mach den Abschlusstest.'),
       el('p', { class: 'uk' }, 'Прочитай і послухай нові дієслова. Потім вправи, текст і підсумковий тест.')),
     el('p', null, 'Arbeite langsam und genau. Fehler sind erlaubt! Du kannst jede Station wiederholen.'),
@@ -417,60 +417,38 @@ function lesetext() {
   })), true);
 }
 
-/* ---------- 7 · Sätze schreiben ---------- */
+/* ---------- 7 · Sätze ins Heft (Kontrolle durch die Lehrkraft) ---------- */
 function saetzeSchreiben() {
   const nr = 7;
-  const fehler = SCHREIBEN.map(() => 0);
-  const teile = [];
-  const zusammenfassung = el('p', { class: 'zusammenfassung', 'aria-live': 'polite' });
-  const liste = el('div', null, ...SCHREIBEN.map(([wer, verb, form, beispiel], i) => {
-    const feld = el('textarea', { 'aria-label': 'Satz ' + (i + 1), placeholder: 'Mein Satz …' });
-    feld.value = speicher.lesen('w' + i, '');
-    feld.addEventListener('input', () => { speicher.schreiben('w' + i, feld.value); feld.classList.remove('falsch', 'juste'); });
-    const rueck = el('div', { class: 'feedback', 'aria-live': 'polite' });
-    const bsp = el('button', { type: 'button', class: 'loes', hidden: true, onclick: () => {
-      rueck.className = 'feedback ok'; rueck.textContent = 'Beispiel: ' + beispiel; bsp.hidden = true;
-    } }, '💡 Beispiel zeigen');
-    teile.push({ feld, rueck, bsp });
-    return el('div', { class: 'q' },
-      el('label', null, (i + 1) + '. Schreibe einen Satz mit „' + wer + '“ und „' + verb + '“.'),
-      feld, rueck, bsp);
-  }));
-  function pruefen() {
-    let gut = 0;
-    SCHREIBEN.forEach(([wer, verb, form], i) => {
-      const t = teile[i], text = t.feld.value.trim();
-      if (!text) return;
-      const woerter = text.toLowerCase().split(/[^a-zäöüß]+/);
-      if (woerter.indexOf(form) >= 0 && text.split(/\s+/).length >= 2) {
-        gut++;
-        t.feld.classList.remove('falsch'); t.feld.classList.add('juste');
-        t.rueck.className = 'feedback ok';
-        t.rueck.textContent = '✓ Die Verbform „' + form + '“ stimmt. Prüfe noch: Großschreibung am Anfang, Punkt am Ende.';
-        Belohnung.gutschrift('s' + nr, 'w' + i, Belohnung.punkte(1, fehler[i], false));
-      } else {
-        fehler[i]++;
-        t.feld.classList.add('falsch');
-        t.rueck.className = 'feedback bad';
-        t.rueck.textContent = '✗ Prüfe die Verbform: Wer ist „' + wer + '“? Welche Endung passt zu „' + verb + '“?';
-        if (fehler[i] >= 2) t.bsp.hidden = false;
-      }
-    });
-    zusammenfassung.textContent = gut + ' von ' + SCHREIBEN.length + ' Sätzen mit richtiger Verbform.';
-    if (gut === SCHREIBEN.length) erledigt(nr, gut);
-  }
+  const fertig = speicher.lesen('s' + nr, null) !== null;
+  const bestaetigt = el('p', { class: 'zusammenfassung', 'aria-live': 'polite' },
+    fertig ? '✓ Erledigt. Deine Lehrkraft hat deine Sätze gesehen.' : '');
+  const liste = el('ol', { class: 'heft-aufgaben' }, ...SCHREIBEN.map(([wer, verb]) =>
+    el('li', null, 'Schreibe einen Satz mit „', el('b', null, wer), '“ und „', el('b', null, verb), '“.')));
   fuellen(
     el('h2', null, titelOhneNr(nr)),
-    el('div', { class: 'merke' },
-      el('p', null, 'Schreibe ', el('b', null, 'ganze Sätze'), '. Achte auf die Person und die Verbform.'),
-      el('p', null, 'Beispiel: ', el('b', null, 'Meine Oma trinkt gern Tee.')),
-      el('p', { class: 'uk' }, 'Напиши повні речення. Зверни увагу на особу та форму дієслова.')),
+    el('div', { class: 'merke heft' },
+      el('h3', null, '📓 Schreibe die Sätze in dein Heft!'),
+      el('p', null, 'Schreibe zu jeder Aufgabe einen ', el('b', null, 'ganzen Satz'), ' in dein Heft. Schreibe die Nummer davor.'),
+      el('p', null, 'Zeige dann dein Heft deiner Lehrkraft. Sie kontrolliert deine Sätze.'),
+      el('p', { class: 'uk', lang: 'uk' }, 'Напиши речення у свій зошит! До кожного завдання – одне повне речення з номером. Потім покажи зошит учителю/учительці. Він/вона перевірить твої речення.'),
+      VKL.hoerKnopfUk('Напиши речення у свій зошит! До кожного завдання – одне повне речення з номером. Потім покажи зошит учителю або учительці. Вони перевірять твої речення.')),
+    el('p', null, 'Beispiel: ', el('b', null, 'Meine Oma trinkt gern Tee.')),
     liste,
-    el('p', { class: 'hinweis-ton' }, 'Der Computer prüft nur die Verbform. Zeige deine Sätze deiner Lehrkraft oder lies sie laut vor.'),
+    el('div', { class: 'merke' },
+      el('h3', null, '✅ Prüfe selbst, bevor du dein Heft zeigst:'),
+      el('p', null, '☐ Der Satz beginnt mit einem großen Buchstaben.'),
+      el('p', null, '☐ Das Verb hat die richtige Endung (Wer? → Pronomen → Endung).'),
+      el('p', null, '☐ Das Verb steht auf Platz 2. Bei können: das zweite Verb steht am Ende.'),
+      el('p', null, '☐ Am Ende steht ein Punkt.'),
+      el('p', { class: 'uk', lang: 'uk' }, 'Перевір себе: велика літера на початку, правильне закінчення дієслова, дієслово на 2-му місці, крапка в кінці.')),
     el('div', { class: 'aktionen' },
-      el('button', { type: 'button', class: 'primary gross', onclick: pruefen }, 'Sätze prüfen ✓'),
+      el('button', { type: 'button', class: 'primary gross', onclick: () => {
+        erledigt(nr, SCHREIBEN.length);
+        bestaetigt.textContent = '✓ Erledigt. Deine Lehrkraft hat deine Sätze gesehen.';
+      } }, '📓 Meine Lehrkraft hat mein Heft kontrolliert ✓'),
       weiterKnopf('Nächste Station →')),
-    zusammenfassung
+    bestaetigt
   );
 }
 
@@ -518,10 +496,8 @@ function exportieren() {
   STATIONEN.forEach((s, i) => {
     if (i < 2) return;
     const p = speicher.lesen('s' + i, null);
-    t += s.titel + ': ' + (p === null ? 'noch nicht gemacht' : p + ' richtig beim ersten Versuch') + '\n';
+    t += s.titel + ': ' + (p === null ? 'noch nicht gemacht' : (i === 7 ? 'im Heft, von der Lehrkraft kontrolliert' : p + ' richtig beim ersten Versuch')) + '\n';
   });
-  t += '\nMeine Sätze:\n';
-  SCHREIBEN.forEach((x, i) => { t += (i + 1) + '. ' + (speicher.lesen('w' + i, '') || '–') + '\n'; });
   const s = Belohnung.stand();
   t += '\nBrezeln: ' + s.hat + ' von ' + s.max + '\n';
   const blob = new Blob([t], { type: 'text/plain;charset=utf-8' }), url = URL.createObjectURL(blob);
@@ -533,7 +509,7 @@ function exportieren() {
 /* Brezeln sammeln (brand/belohnung.js): Wert = Sterne der Station */
 Belohnung.start({ art: 'brezel', name: 'vkl-a12-verben', gruppen: {
   s2: VERBEN.length * 1, s3: PERSONEN.length * 1, s4: KONJ.length * 2, s5: LUECKEN.length * 2,
-  s6: LESEFRAGEN.length * 2, s7: SCHREIBEN.length * 1, s8: ABSCHLUSS.length * 3 } });
+  s6: LESEFRAGEN.length * 2, s8: ABSCHLUSS.length * 3 } });
 
 gehe(0);
 </script>
