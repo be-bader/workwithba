@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verben im Präsens: 12 neue Verben · VKL A1.2 · workwithba</title>
+<meta name="description" content="Deutsch lernen (A1.2): 12 neue Verben im Präsens – lesen, fahren, helfen, können, mögen … mit allen Personen, Pronomen, Lückensätzen, Lesetext und ukrainischen Hilfen.">
+<script src="/brand/theme.js"></script>
+<script src="/brand/qr.js" defer></script>
+<script src="/brand/sprechblasen.js" defer></script>
+<script src="/brand/belohnung.js"></script>
+<script src="/brand/vkl.js"></script>
+<style>
+  .karte .beispiel { display: block; font-size: 1.05rem; margin: .3rem 0 .2rem; }
+  .karte .beispiel + .uk { font-size: .9rem; }
+  .karte .knoepfe { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-top: .4rem; }
+  .karte .hoeren { font-size: .95rem; padding: 6px 12px; }
+  .pronomen-liste { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin: 10px 0; }
+  .pronomen-liste div { text-align: center; padding: 8px; border-radius: 12px; background: var(--flaeche); border: 2px solid var(--linie); }
+  .pronomen-liste b { display: block; font-size: 1.35rem; color: var(--acc); }
+  .tabellen { display: flex; flex-wrap: wrap; gap: 10px 28px; }
+  .tabellen table.formen { font-size: 1.2rem; }
+  table.formen th { text-align: left; padding: 6px 14px; color: var(--leise); font-weight: 600; font-size: 1rem; }
+  .achtung td:first-child { color: var(--mark); }
+  .lesetext { font-size: 1.2rem; line-height: 1.75; }
+  .lesetext p { margin: .4rem 0; }
+  .q .satz-luecke { font-size: 1.25rem; line-height: 2.2; }
+  .q .satz-luecke input { width: 8.5em; display: inline-block; padding: 6px 10px; margin: 0 .2em; font-size: 1.15rem; }
+  .q .verb { color: var(--leise); font-size: 1rem; }
+  .q textarea { width: 100%; min-height: 70px; font: inherit; padding: 10px; border-radius: 10px; border: 1px solid var(--linie); background: var(--flaeche); color: var(--text); }
+  textarea.juste { border: 2px solid light-dark(#22854c, #5fd49b); }
+  .q .loes { font-size: .95rem; padding: 4px 12px; margin-top: 6px; }
+  .zusammenfassung { font-weight: 700; font-size: 1.15rem; }
+  @media (max-width: 600px) { .q .satz-luecke { font-size: 1.1rem; } }
+</style>
+<link rel="stylesheet" href="/brand/brand.css">
+<link rel="stylesheet" href="/brand/lernpfad.css">
+<link rel="stylesheet" href="/brand/vkl.css">
+</head>
+<body>
+<div class="tricolore" aria-hidden="true"></div>
+<header class="kopf lp"><div class="wrap">
+  <p class="zurueck"><a href="/#vkl">← Alle Lernpfade</a></p>
+  <small>DEUTSCH · VKL · A1.2 · CA. 45–60 MIN</small>
+  <h1>Verben im Präsens: 12 neue Verben</h1>
+  <p class="unter">lesen · fahren · helfen · können · mögen … mit allen Personen</p>
+</div></header>
+
+<main>
+  <nav class="stationen" id="stationen" aria-label="Stationen"></nav>
+  <article id="app"></article>
+</main>
+
+<footer><div class="wrap">
+  <p>Dein Lernfortschritt wird nur in deinem Browser gespeichert.</p>
+  <p class="rechtl"><a href="/impressum">Impressum · Datenschutz</a></p>
+</div></footer>
+
+<script>
+'use strict';
+const { el, mischen, hoerKnopf } = VKL;
+
+/* ---------- Daten ---------- */
+/* Personen-Reihenfolge der Formen: ich, du, er/sie/es, wir, ihr, sie (Plural) */
+const P = ['ich', 'du', 'er/sie/es', 'wir', 'ihr', 'sie'];
+const VERBEN = [
+  { wort: 'lesen',    bild: '📖', uk: 'читати',            formen: ['lese', 'liest', 'liest', 'lesen', 'lest', 'lesen'],              beispiel: 'Ich lese ein Buch.',          beispielUk: 'Я читаю книжку.' },
+  { wort: 'schlafen', bild: '😴', uk: 'спати',             formen: ['schlafe', 'schläfst', 'schläft', 'schlafen', 'schlaft', 'schlafen'], beispiel: 'Das Baby schläft.',        beispielUk: 'Немовля спить.' },
+  { wort: 'fahren',   bild: '🚌', uk: 'їхати / їздити',    formen: ['fahre', 'fährst', 'fährt', 'fahren', 'fahrt', 'fahren'],         beispiel: 'Wir fahren mit dem Bus.',     beispielUk: 'Ми їдемо автобусом.' },
+  { wort: 'sehen',    bild: '👀', uk: 'бачити',            formen: ['sehe', 'siehst', 'sieht', 'sehen', 'seht', 'sehen'],             beispiel: 'Ich sehe einen Hund.',        beispielUk: 'Я бачу собаку.' },
+  { wort: 'helfen',   bild: '🤝', uk: 'допомагати',        formen: ['helfe', 'hilfst', 'hilft', 'helfen', 'helft', 'helfen'],         beispiel: 'Ich helfe meiner Mutter.',    beispielUk: 'Я допомагаю мамі.' },
+  { wort: 'können',   bild: '💪', uk: 'могти / вміти',     formen: ['kann', 'kannst', 'kann', 'können', 'könnt', 'können'],           beispiel: 'Ich kann schwimmen.',         beispielUk: 'Я вмію плавати.' },
+  { wort: 'mögen',    bild: '❤️', uk: 'любити / подобатися', formen: ['mag', 'magst', 'mag', 'mögen', 'mögt', 'mögen'],               beispiel: 'Ich mag Pizza.',              beispielUk: 'Я люблю піцу.' },
+  { wort: 'arbeiten', bild: '👷', uk: 'працювати',         formen: ['arbeite', 'arbeitest', 'arbeitet', 'arbeiten', 'arbeitet', 'arbeiten'], beispiel: 'Mein Vater arbeitet.',  beispielUk: 'Мій тато працює.' },
+  { wort: 'trinken',  bild: '🥤', uk: 'пити',              formen: ['trinke', 'trinkst', 'trinkt', 'trinken', 'trinkt', 'trinken'],   beispiel: 'Ich trinke Wasser.',          beispielUk: 'Я п’ю воду.' },
+  { wort: 'gehen',    bild: '🚶', uk: 'іти / ходити',      formen: ['gehe', 'gehst', 'geht', 'gehen', 'geht', 'gehen'],               beispiel: 'Wir gehen nach Hause.',       beispielUk: 'Ми йдемо додому.' },
+  { wort: 'spielen',  bild: '⚽', uk: 'грати',             formen: ['spiele', 'spielst', 'spielt', 'spielen', 'spielt', 'spielen'],   beispiel: 'Die Kinder spielen Fußball.', beispielUk: 'Діти грають у футбол.' },
+  { wort: 'lernen',   bild: '📚', uk: 'вчити / вчитися',   formen: ['lerne', 'lernst', 'lernt', 'lernen', 'lernt', 'lernen'],         beispiel: 'Ich lerne Deutsch.',          beispielUk: 'Я вчу німецьку.' }
+];
+const VERB = {};
+VERBEN.forEach(v => { VERB[v.wort] = v; });
+// Bekannte Verben zur Wiederholung
+VERB.sein = { wort: 'sein', formen: ['bin', 'bist', 'ist', 'sind', 'seid', 'sind'] };
+VERB.haben = { wort: 'haben', formen: ['habe', 'hast', 'hat', 'haben', 'habt', 'haben'] };
+VERB.essen = { wort: 'essen', formen: ['esse', 'isst', 'isst', 'essen', 'esst', 'essen'] };
+
+const PRONOMEN = ['er', 'sie', 'es', 'wir', 'ihr', 'sie (Plural)'];
+const PRON_UK = { ich: 'я', du: 'ти', er: 'він', sie: 'вона', es: 'воно', wir: 'ми', ihr: 'ви', 'sie (Plural)': 'вони' };
+/* [Person, Bild, Pronomen] – Beispielpersonen frei erfunden */
+const PERSONEN = [
+  ['der Busfahrer', '🚌', 'er'], ['die Ärztin', '👩‍⚕️', 'sie'], ['das Baby', '👶', 'es'], ['die Oma', '👵', 'sie'],
+  ['mein Onkel', '👨', 'er'], ['meine Tante', '👩', 'sie'], ['das Mädchen', '👧', 'es'], ['die Nachbarn', '🏠', 'sie (Plural)'],
+  ['Anna und Leon', '👫', 'sie (Plural)'], ['Leon und ich', '🙋', 'wir'], ['du und Anna', '👉', 'ihr'], ['die Lehrer', '👨‍🏫', 'sie (Plural)'],
+  ['die Katze', '🐈', 'sie'], ['der Hund', '🐕', 'er'], ['meine Klasse', '🏫', 'sie'], ['meine Cousins', '👦', 'sie (Plural)'],
+  ['du und dein Bruder', '👉', 'ihr'], ['meine Mutter und ich', '🙋', 'wir'], ['das Kind', '🧒', 'es'], ['die Mädchen', '👧', 'sie (Plural)']
+];
+/* [Person, Pronomen, Verb, Index der Form] */
+const KONJ = [
+  ['die Ärztin', 'sie', 'arbeiten', 2], ['du', 'du', 'lesen', 1], ['wir', 'wir', 'fahren', 3], ['das Baby', 'es', 'schlafen', 2],
+  ['ihr', 'ihr', 'können', 4], ['mein Onkel', 'er', 'helfen', 2], ['ich', 'ich', 'mögen', 0], ['die Kinder', 'sie (Plural)', 'spielen', 5],
+  ['du', 'du', 'sehen', 1], ['Leon und ich', 'wir', 'gehen', 3], ['meine Tante', 'sie', 'trinken', 2], ['ihr', 'ihr', 'lernen', 4],
+  ['der Busfahrer', 'er', 'fahren', 2], ['du', 'du', 'arbeiten', 1]
+];
+/* [Satz mit ___, Verb, richtige Form, Hilfe] */
+const LUECKEN = [
+  ['Meine Schwester ___ ein Buch.', 'lesen', 'liest', 'Meine Schwester = sie · e → ie'],
+  ['Das Baby ___ zehn Stunden.', 'schlafen', 'schläft', 'Das Baby = es · a → ä'],
+  ['Wir ___ mit dem Bus zur Schule.', 'fahren', 'fahren', 'wir → -en'],
+  ['Du ___ den Hund im Park.', 'sehen', 'siehst', 'du · e → ie'],
+  ['Ich ___ meiner Mutter in der Küche.', 'helfen', 'helfe', 'ich → -e'],
+  ['Ihr ___ gut Deutsch sprechen.', 'können', 'könnt', 'ihr → -t'],
+  ['Leon ___ Pizza.', 'mögen', 'mag', 'Leon = er · er mag (ohne Endung)'],
+  ['Mein Vater ___ im Krankenhaus.', 'arbeiten', 'arbeitet', 'Mein Vater = er · arbeit + e + t'],
+  ['Die Kinder ___ Wasser.', 'trinken', 'trinken', 'Die Kinder = sie (Plural) → -en'],
+  ['Anna und ich ___ nach Hause.', 'gehen', 'gehen', 'Anna und ich = wir → -en'],
+  ['Du ___ gern Fußball.', 'spielen', 'spielst', 'du → -st'],
+  ['Mein Bruder ___ mit dem Fahrrad.', 'fahren', 'fährt', 'Mein Bruder = er · a → ä'],
+  ['Ihr ___ heute Deutsch.', 'lernen', 'lernt', 'ihr → -t'],
+  ['Der Opa ___ dem Kind.', 'helfen', 'hilft', 'Der Opa = er · e → i'],
+  ['Ich ___ 13 Jahre alt.', 'sein', 'bin', 'Wiederholung: ich bin'],
+  ['Wir ___ heute Sport.', 'haben', 'haben', 'Wiederholung: wir haben']
+];
+const LESETEXT = [
+  'Heute ist Samstag. Daria schläft lange. Um zehn Uhr trinkt sie Kakao.',
+  'Ihr Vater arbeitet heute nicht. Er liest die Zeitung. Daria hilft ihrer Mutter in der Küche.',
+  'Am Nachmittag fahren Daria und ihr Bruder Maksym mit dem Fahrrad in den Park. Dort sehen sie ihre Freunde.',
+  'Die Kinder spielen Fußball. Maksym kann sehr schnell laufen. Daria mag Fußball nicht so gern. Sie lernt lieber Deutsch mit einer App.',
+  'Am Abend gehen alle zusammen ins Kino. Der Film ist super!'
+];
+const LESEFRAGEN = [
+  ['Was macht Daria am Morgen?', ['Sie schläft lange.', 'Sie arbeitet.', 'Sie spielt Fußball.']],
+  ['Was trinkt Daria?', ['Kakao', 'Tee', 'Wasser']],
+  ['Was macht der Vater?', ['Er liest die Zeitung.', 'Er arbeitet.', 'Er kocht.']],
+  ['Wem hilft Daria?', ['ihrer Mutter', 'ihrem Vater', 'Maksym']],
+  ['Wie fahren die Kinder in den Park?', ['mit dem Fahrrad', 'mit dem Bus', 'mit dem Auto']],
+  ['Was spielen die Kinder?', ['Fußball', 'Basketball', 'Karten']],
+  ['Was kann Maksym gut?', ['schnell laufen', 'kochen', 'singen']],
+  ['Wohin gehen alle am Abend?', ['ins Kino', 'in die Schule', 'in den Park']]
+];
+/* [Aufgabe, gesuchte Verbform, Beispielsatz] */
+const SCHREIBEN = [
+  ['ich', 'lesen', 'lese', 'Ich lese gern Comics.'],
+  ['meine Mutter', 'arbeiten', 'arbeitet', 'Meine Mutter arbeitet in einem Café.'],
+  ['wir', 'spielen', 'spielen', 'Wir spielen Basketball.'],
+  ['du', 'können', 'kannst', 'Du kannst gut malen.'],
+  ['mein Freund', 'mögen', 'mag', 'Mein Freund mag Schokolade.'],
+  ['die Kinder', 'schlafen', 'schlafen', 'Die Kinder schlafen schon.'],
+  ['ihr', 'fahren', 'fahrt', 'Ihr fahrt nach Stuttgart.'],
+  ['ich', 'helfen', 'helfe', 'Ich helfe meinem Bruder.']
+];
+/* Abschlusstest: [Frage, [richtige Antwort, falsche …]] */
+const ABSCHLUSS = [
+  ['Das Mädchen → ?', ['es', 'sie', 'sie (Plural)']],
+  ['Meine Freunde → ?', ['sie (Plural)', 'sie', 'ihr']],
+  ['Du und Leon → ?', ['ihr', 'wir', 'sie (Plural)']],
+  ['Der Zug ___ nach Stuttgart.', ['fährt', 'fahrt', 'fahren']],
+  ['Ich ___ gut schwimmen.', ['kann', 'kanne', 'kannst']],
+  ['Du ___ Schokolade.', ['magst', 'mögst', 'mag']],
+  ['Ihr ___ den Film.', ['seht', 'sieht', 'sehen']],
+  ['Mein Onkel ___ in einer Bäckerei.', ['arbeitet', 'arbeit', 'arbeiten']],
+  ['Wir ___ unserer Oma.', ['helfen', 'hilft', 'helft']],
+  ['Die Katze ___ auf dem Sofa.', ['schläft', 'schlaft', 'schlafen']],
+  ['Was heißt „грати“?', ['spielen', 'gehen', 'lernen']],
+  ['Was heißt „допомагати“?', ['helfen', 'sehen', 'trinken']]
+];
+
+const STATIONEN = [
+  { titel: 'Start', zeigen: start },
+  { titel: '1 · Neue Verben', zeigen: neueVerben },
+  { titel: '2 · Wortschatz ★', zeigen: () => quizStation(2, VERBEN.map(aufgabeWortschatz), merkeWortschatz()) },
+  { titel: '3 · Wer ist das? ★', zeigen: () => quizStation(3, PERSONEN.map(aufgabePerson), merkePronomen()) },
+  { titel: '4 · Verbformen ★★', zeigen: () => quizStation(4, KONJ.map(aufgabeForm), merkeFormen()) },
+  { titel: '5 · Lückensätze ★★', zeigen: lueckensaetze },
+  { titel: '6 · Lesetext ★★', zeigen: lesetext },
+  { titel: '7 · Sätze schreiben ★', zeigen: saetzeSchreiben },
+  { titel: '8 · Abschlusstest ★★★', zeigen: () => quizStation(8, ABSCHLUSS.map(aufgabeAbschluss)) }
+];
+const speicher = VKL.speicher('vkl-a12-verben');
+const app = document.getElementById('app');
+const fuellen = (...teile) => app.replaceChildren(...teile.filter(t => t !== null && t !== undefined && t !== false));
+let station = 0;
+
+function navZeigen() {
+  document.getElementById('stationen').replaceChildren(...STATIONEN.map((s, i) => {
+    const fertig = i > 0 && speicher.lesen('s' + i, null) !== null;
+    return el('button', { type: 'button', class: i === station ? 'active' : '', 'aria-current': i === station ? 'step' : null,
+      onclick: () => gehe(i) }, s.titel, fertig ? el('span', { class: 'haken', 'aria-label': ' erledigt' }, ' ✓') : null);
+  }));
+}
+function gehe(i) {
+  station = i;
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  navZeigen();
+  STATIONEN[i].zeigen();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function erledigt(i, punkte) {
+  const alt = speicher.lesen('s' + i, null);
+  if (alt === null || punkte > alt) speicher.schreiben('s' + i, punkte);
+  navZeigen();
+}
+function weiterKnopf(text) {
+  return el('button', { type: 'button', class: 'primary gross', onclick: () => gehe(Math.min(station + 1, STATIONEN.length - 1)) }, text || 'Weiter →');
+}
+const titelOhneNr = nr => STATIONEN[nr].titel.replace(/^\d+ · /, '').replace(/ ★+$/, '');
+const sterne = nr => (STATIONEN[nr].titel.match(/★/g) || []).length || 1;
+const normal = s => String(s).trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.!?,;]+$/, '');
+
+/* ---------- Start ---------- */
+function start() {
+  fuellen(
+    el('h2', null, 'Hallo! 👋'),
+    el('p', { class: 'gross-text' }, 'Heute lernst du 12 neue Verben – mit allen Personen.'),
+    el('p', { class: 'uk' }, 'Сьогодні ти вивчиш 12 нових дієслів – з усіма особами.'),
+    el('div', { class: 'merke' },
+      el('h3', null, 'Das kennst du schon'),
+      el('p', null, 'sein · haben · fragen · sprechen · kommen · wohnen · kaufen · wollen · müssen · essen · geben · nehmen'),
+      el('h3', null, 'Das ist neu'),
+      el('p', null, VERBEN.map(v => v.wort).join(' · ')),
+      el('p', { class: 'uk' }, 'Нові дієслова. Деякі старі дієслова теж трапляються – для повторення.')),
+    el('div', { class: 'merke' },
+      el('h3', null, 'So geht es'),
+      el('p', null, '👀 Lies die neuen Verben und hör sie an.'),
+      el('p', null, '🧩 Übe: Wer ist das? Welche Verbform passt?'),
+      el('p', null, '✍️ Schreibe Lückensätze und eigene Sätze.'),
+      el('p', null, '📖 Lies einen kurzen Text und mach den Abschlusstest.'),
+      el('p', { class: 'uk' }, 'Прочитай і послухай нові дієслова. Потім вправи, текст і підсумковий тест.')),
+    el('p', null, 'Arbeite langsam und genau. Fehler sind erlaubt! Du kannst jede Station wiederholen.'),
+    el('p', null, '🔁 Zur Wiederholung: ', el('a', { href: '/VKL/A1.1/verben-lesen' }, 'Verben lesen: ich – du – er/sie (A1.1)'), '.'),
+    Belohnung.hinweis({ uk: true }),
+    el('div', { class: 'aktionen' }, weiterKnopf('Los geht’s! →'))
+  );
+}
+
+/* ---------- 1 · Neue Verben ---------- */
+function neueVerben() {
+  fuellen(
+    el('h2', null, 'Neue Verben sehen, hören und lesen'),
+    el('p', null, 'Lies das Verb und den Beispielsatz. Hör zu und sprich laut nach.'),
+    el('p', { class: 'uk' }, 'Прочитай дієслово і приклад. Послухай і повтори вголос.'),
+    el('div', { class: 'karten' }, ...VERBEN.map(v => el('div', { class: 'karte' },
+      el('span', { class: 'emoji', 'aria-hidden': 'true' }, v.bild),
+      el('span', { class: 'wort' }, v.wort),
+      el('span', { class: 'uk', lang: 'uk' }, v.uk),
+      el('span', { class: 'beispiel' }, v.beispiel),
+      el('span', { class: 'uk', lang: 'uk' }, v.beispielUk),
+      el('span', { class: 'knoepfe' }, hoerKnopf(v.wort, 'Wort'), hoerKnopf(v.beispiel, 'Satz'))))),
+    el('div', { class: 'aktionen' }, el('button', { type: 'button', class: 'primary gross',
+      onclick: () => { erledigt(1, VERBEN.length); gehe(2); } }, 'Ich habe alle Verben gelesen ✓'))
+  );
+}
+
+/* ---------- 2 · Wortschatz ---------- */
+function merkeWortschatz() {
+  return el('div', { class: 'merke' },
+    el('p', null, 'Wähle die richtige ukrainische Übersetzung.'),
+    el('p', { class: 'uk' }, 'Обери правильний переклад українською.'));
+}
+function aufgabeWortschatz(v) {
+  const andere = mischen(VERBEN.filter(x => x !== v)).slice(0, 3);
+  return {
+    frage: el('div', null, el('span', { class: 'satz' }, v.wort)),
+    vorlesen: v.wort,
+    antworten: [v].concat(andere).map(x => ({ text: x.uk, wert: x.wort })),
+    richtig: v.wort, loesung: v.wort
+  };
+}
+
+/* ---------- 3 · Wer ist das? ---------- */
+function merkePronomen() {
+  return el('div', { class: 'merke' },
+    el('h3', null, 'Merke: Person → Pronomen'),
+    el('div', { class: 'pronomen-liste' }, ...[['der', 'er'], ['die', 'sie'], ['das', 'es']].map(([a, p]) =>
+      el('div', null, a + ' …', el('b', null, p), el('span', { class: 'uk', lang: 'uk' }, PRON_UK[p])))),
+    el('p', null, 'Eine Person = ', el('b', null, 'Singular'), ' (er / sie / es). Mehrere Personen = ', el('b', null, 'Plural'), ' (sie).'),
+    el('p', null, '… und ich = ', el('b', null, 'wir'), ' · du und … = ', el('b', null, 'ihr')),
+    el('p', null, 'Achtung: ', el('b', null, 'das Mädchen = es'), ' · ', el('b', null, 'die Mädchen = sie (Plural)')),
+    el('p', { class: 'uk' }, 'Одна особа = однина (er / sie / es). Кілька осіб = множина (sie). «… і я» = wir, «ти і …» = ihr.'));
+}
+function aufgabePerson([wer, bild, p]) {
+  return {
+    frage: el('div', null, el('span', { class: 'emoji-gross', 'aria-hidden': 'true' }, bild), el('span', { class: 'satz' }, wer + ' → ?')),
+    antworten: PRONOMEN.map(x => ({ text: x, wert: x })),
+    richtig: p, loesung: wer + ' = ' + p
+  };
+}
+
+/* ---------- 4 · Verbformen ---------- */
+function tabelle(kopf, zeilen, klasse) {
+  return el('table', { class: 'formen' + (klasse ? ' ' + klasse : '') },
+    el('thead', null, el('tr', null, el('th', { colspan: 2 }, kopf))),
+    el('tbody', null, ...zeilen.map(([p, form, endung, hervor]) =>
+      el('tr', null, el('td', null, p), el('td', null, hervor ? el('span', { class: 'endung' }, form) : form, endung ? el('span', { class: 'endung' }, endung) : null)))));
+}
+function merkeFormen() {
+  const regel = [['ich', 'lern', 'e'], ['du', 'lern', 'st'], ['er/sie/es', 'lern', 't'], ['wir', 'lern', 'en'], ['ihr', 'lern', 't'], ['sie', 'lern', 'en']];
+  const modal = VERB['können'].formen.map((f, i) => [P[i], f + ' / ' + VERB['mögen'].formen[i]]);
+  return el('div', { class: 'merke' },
+    el('h3', null, 'Merke: So ändert sich das Verb'),
+    el('div', { class: 'tabellen' },
+      tabelle('lernen (regelmäßig)', regel),
+      tabelle('können / mögen', modal)),
+    el('p', null, 'können und mögen: ', el('b', null, 'ich kann – er kann'), ', ', el('b', null, 'ich mag – er mag'), ' (ohne Endung!)'),
+    el('p', null, 'Ich ', el('b', null, 'kann'), ' gut ', el('b', null, 'schwimmen'), '. → Das zweite Verb steht am Ende.'),
+    el('h3', null, 'Achtung! Hier ändert sich der Vokal (nur bei du und er/sie/es):'),
+    el('div', { class: 'tabellen' },
+      tabelle('du', [['lesen', 'du liest'], ['sehen', 'du siehst'], ['helfen', 'du hilfst'], ['schlafen', 'du schläfst'], ['fahren', 'du fährst']], 'achtung'),
+      tabelle('er / sie / es', [['lesen', 'er liest'], ['sehen', 'er sieht'], ['helfen', 'er hilft'], ['schlafen', 'er schläft'], ['fahren', 'er fährt']], 'achtung')),
+    el('p', null, 'arbeiten: du arbeit', el('span', { class: 'endung' }, 'est'), ' · er arbeit', el('span', { class: 'endung' }, 'et'), ' · ihr arbeit', el('span', { class: 'endung' }, 'et')),
+    el('p', { class: 'uk' }, 'У дієсловах lesen, sehen, helfen, schlafen, fahren змінюється голосна у формах du та er/sie/es. У können і mögen форми ich та er/sie/es однакові й без закінчення.'),
+    VKL.hoerKnopfUk('У дієсловах лезен, зеен, гельфен, шляфен, фарен змінюється голосна у формах ду та ер, зі, ес. У кьоннен і мьоґен форми іх та ер, зі, ес однакові й без закінчення.'));
+}
+function aufgabeForm([wer, pron, verb, idx]) {
+  const v = VERB[verb];
+  const formen = v.formen.filter((f, i) => v.formen.indexOf(f) === i);
+  const form = v.formen[idx];
+  const satz = wer.charAt(0).toUpperCase() + wer.slice(1) + ' ' + form + '.';
+  return {
+    frage: el('div', null, el('span', { class: 'emoji-gross', 'aria-hidden': 'true' }, v.bild),
+      el('span', { class: 'satz' }, wer + ' ______'),
+      el('span', { class: 'mitte', style: 'display:block' }, 'Verb: ', el('b', null, verb))),
+    antworten: formen.map(f => ({ text: f, wert: f })),
+    richtig: form,
+    loesung: (wer === pron ? '' : wer + ' = ' + pron + ' → ') + satz
+  };
+}
+
+/* ---------- 5 · Lückensätze (eintippen) ---------- */
+function lueckensaetze() {
+  const nr = 5, wert = sterne(nr);
+  const zustand = LUECKEN.map(() => ({ fehler: 0, fertig: false, gezeigt: false }));
+  const felder = [];
+  const zusammenfassung = el('p', { class: 'zusammenfassung', 'aria-live': 'polite' });
+  const liste = el('div', null, ...LUECKEN.map(([satz, verb, form, hilfe], i) => {
+    const teile = satz.split('___');
+    const feld = el('input', { type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': 'Lücke ' + (i + 1) + ': ' + verb });
+    const gespeichert = speicher.lesen('l' + i, '');
+    feld.value = gespeichert;
+    feld.addEventListener('input', () => { speicher.schreiben('l' + i, feld.value); feld.classList.remove('falsch'); });
+    feld.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); const n = felder[i + 1]; if (n) n.focus(); else pruefen(); }
+    });
+    felder.push(feld);
+    const rueck = el('div', { class: 'feedback', 'aria-live': 'polite' });
+    const loes = el('button', { type: 'button', class: 'loes', hidden: true, onclick: () => {
+      zustand[i].gezeigt = true; zustand[i].fertig = true;
+      feld.value = form; feld.disabled = true; feld.classList.remove('falsch'); feld.classList.add('juste');
+      rueck.className = 'feedback ok'; rueck.textContent = 'Lösung: ' + satz.replace('___', form);
+      loes.hidden = true; zaehlen();
+    } }, '💡 Lösung zeigen');
+    zustand[i].teile = { feld, rueck, loes };
+    return el('div', { class: 'q' },
+      el('div', { class: 'satz-luecke' }, (i + 1) + '. ' + teile[0], feld, teile[1], ' ', el('span', { class: 'verb' }, '(' + verb + ')')),
+      rueck, loes);
+  }));
+  function zaehlen() {
+    const r = zustand.filter(z => z.fertig).length;
+    zusammenfassung.textContent = r + ' von ' + LUECKEN.length + ' Lücken gelöst.';
+    if (r === LUECKEN.length) {
+      erledigt(nr, zustand.filter(z => z.fertig && !z.fehler && !z.gezeigt).length);
+      zusammenfassung.textContent += ' Super! 🎉';
+    }
+  }
+  function pruefen() {
+    LUECKEN.forEach(([satz, verb, form, hilfe], i) => {
+      const z = zustand[i], t = z.teile, eingabe = normal(t.feld.value);
+      if (z.fertig || !eingabe) return;   // leere Lücken zählen nicht als Versuch
+      if (eingabe === form) {
+        z.fertig = true;
+        t.feld.classList.remove('falsch'); t.feld.classList.add('juste'); t.feld.disabled = true;
+        t.rueck.className = 'feedback ok'; t.rueck.textContent = '✓ Richtig!';
+        t.loes.hidden = true;
+        Belohnung.gutschrift('s' + nr, satz, Belohnung.punkte(wert, z.fehler, false));
+      } else {
+        z.fehler++;
+        t.feld.classList.add('falsch');
+        t.rueck.className = 'feedback bad';
+        t.rueck.textContent = '✗ Noch nicht. Tipp: ' + hilfe;
+        if (z.fehler >= 2) t.loes.hidden = false;
+      }
+    });
+    zaehlen();
+  }
+  fuellen(
+    el('h2', null, titelOhneNr(nr)),
+    el('div', { class: 'merke' },
+      el('p', null, 'Schreibe das Verb in der richtigen Form. Zum Beispiel: ', el('b', null, 'liest'), '.'),
+      el('p', null, '① Wer? ② Welches Pronomen? ③ Welche Endung? Groß- und Kleinschreibung sind egal.'),
+      el('p', { class: 'uk' }, 'Напиши правильну форму дієслова. Хто? Який займенник? Яке закінчення?')),
+    liste,
+    el('div', { class: 'aktionen' },
+      el('button', { type: 'button', class: 'primary gross', onclick: pruefen }, 'Alle prüfen ✓'),
+      el('button', { type: 'button', onclick: () => { LUECKEN.forEach((x, i) => speicher.schreiben('l' + i, '')); gehe(nr); } }, '🔁 Noch einmal')),
+    zusammenfassung,
+    el('div', { class: 'aktionen' }, weiterKnopf('Nächste Station →'))
+  );
+}
+
+/* ---------- 6 · Lesetext ---------- */
+function lesetext() {
+  const nr = 6, ziel = el('div');
+  const ganzerText = LESETEXT.join(' ');
+  fuellen(
+    el('h2', null, 'Lesetext: Ein Samstag mit Daria'),
+    el('p', null, 'Lies den Text. Hör ihn auch an. Beantworte dann die Fragen.'),
+    el('p', { class: 'uk' }, 'Прочитай текст, послухай його і дай відповіді на запитання.'),
+    el('div', { class: 'merke lesetext' }, ...LESETEXT.map(t => el('p', null, t)),
+      el('div', { class: 'aktionen' }, hoerKnopf(ganzerText, 'Text anhören'),
+        VKL.kannSprechen ? el('button', { type: 'button', class: 'hoeren', onclick: () => speechSynthesis.cancel() }, '⏹ Stopp') : null)),
+    el('p', { class: 'uk', lang: 'uk' }, 'Слова: lange = довго · die Zeitung = газета · die Küche = кухня · am Nachmittag = після обіду · lieber = радше · zusammen = разом · am Abend = ввечері'),
+    ziel
+  );
+  starteQuiz(nr, ziel, LESEFRAGEN.map(([frage, antw]) => ({
+    frage: el('div', null, el('span', { class: 'satz' }, frage)),
+    antworten: antw.map(a => ({ text: a, wert: a })),
+    richtig: antw[0], loesung: antw[0]
+  })), true);
+}
+
+/* ---------- 7 · Sätze schreiben ---------- */
+function saetzeSchreiben() {
+  const nr = 7;
+  const fehler = SCHREIBEN.map(() => 0);
+  const teile = [];
+  const zusammenfassung = el('p', { class: 'zusammenfassung', 'aria-live': 'polite' });
+  const liste = el('div', null, ...SCHREIBEN.map(([wer, verb, form, beispiel], i) => {
+    const feld = el('textarea', { 'aria-label': 'Satz ' + (i + 1), placeholder: 'Mein Satz …' });
+    feld.value = speicher.lesen('w' + i, '');
+    feld.addEventListener('input', () => { speicher.schreiben('w' + i, feld.value); feld.classList.remove('falsch', 'juste'); });
+    const rueck = el('div', { class: 'feedback', 'aria-live': 'polite' });
+    const bsp = el('button', { type: 'button', class: 'loes', hidden: true, onclick: () => {
+      rueck.className = 'feedback ok'; rueck.textContent = 'Beispiel: ' + beispiel; bsp.hidden = true;
+    } }, '💡 Beispiel zeigen');
+    teile.push({ feld, rueck, bsp });
+    return el('div', { class: 'q' },
+      el('label', null, (i + 1) + '. Schreibe einen Satz mit „' + wer + '“ und „' + verb + '“.'),
+      feld, rueck, bsp);
+  }));
+  function pruefen() {
+    let gut = 0;
+    SCHREIBEN.forEach(([wer, verb, form], i) => {
+      const t = teile[i], text = t.feld.value.trim();
+      if (!text) return;
+      const woerter = text.toLowerCase().split(/[^a-zäöüß]+/);
+      if (woerter.indexOf(form) >= 0 && text.split(/\s+/).length >= 2) {
+        gut++;
+        t.feld.classList.remove('falsch'); t.feld.classList.add('juste');
+        t.rueck.className = 'feedback ok';
+        t.rueck.textContent = '✓ Die Verbform „' + form + '“ stimmt. Prüfe noch: Großschreibung am Anfang, Punkt am Ende.';
+        Belohnung.gutschrift('s' + nr, 'w' + i, Belohnung.punkte(1, fehler[i], false));
+      } else {
+        fehler[i]++;
+        t.feld.classList.add('falsch');
+        t.rueck.className = 'feedback bad';
+        t.rueck.textContent = '✗ Prüfe die Verbform: Wer ist „' + wer + '“? Welche Endung passt zu „' + verb + '“?';
+        if (fehler[i] >= 2) t.bsp.hidden = false;
+      }
+    });
+    zusammenfassung.textContent = gut + ' von ' + SCHREIBEN.length + ' Sätzen mit richtiger Verbform.';
+    if (gut === SCHREIBEN.length) erledigt(nr, gut);
+  }
+  fuellen(
+    el('h2', null, titelOhneNr(nr)),
+    el('div', { class: 'merke' },
+      el('p', null, 'Schreibe ', el('b', null, 'ganze Sätze'), '. Achte auf die Person und die Verbform.'),
+      el('p', null, 'Beispiel: ', el('b', null, 'Meine Oma trinkt gern Tee.')),
+      el('p', { class: 'uk' }, 'Напиши повні речення. Зверни увагу на особу та форму дієслова.')),
+    liste,
+    el('p', { class: 'hinweis-ton' }, 'Der Computer prüft nur die Verbform. Zeige deine Sätze deiner Lehrkraft oder lies sie laut vor.'),
+    el('div', { class: 'aktionen' },
+      el('button', { type: 'button', class: 'primary gross', onclick: pruefen }, 'Sätze prüfen ✓'),
+      weiterKnopf('Nächste Station →')),
+    zusammenfassung
+  );
+}
+
+/* ---------- 8 · Abschlusstest ---------- */
+function aufgabeAbschluss([frage, antw]) {
+  const luecke = frage.indexOf('___') >= 0;
+  return {
+    frage: el('div', null, el('span', { class: 'satz' }, frage)),
+    antworten: antw.map(a => ({ text: a, wert: a })),
+    richtig: antw[0],
+    loesung: luecke ? frage.replace('___', antw[0]) : frage.replace('?', antw[0])
+  };
+}
+
+/* ---------- Quiz-Stationen ---------- */
+function quizStation(nr, aufgaben, merke) {
+  const ziel = el('div');
+  fuellen(el('h2', null, titelOhneNr(nr)), merke, ziel);
+  starteQuiz(nr, ziel, aufgaben, false);
+}
+function starteQuiz(nr, ziel, aufgaben, imZiel) {
+  VKL.quiz(ziel, {
+    belohnung: { gruppe: 's' + nr, wert: sterne(nr) },
+    aufgaben: mischen(aufgaben),
+    ende: (punkte, anzahl) => {
+      erledigt(nr, punkte);
+      const letzte = nr === STATIONEN.length - 1;
+      if (letzte) setTimeout(() => Belohnung.bilanz(), 600);
+      VKL.ergebnis(imZiel ? ziel : app, punkte, anzahl, [
+        el('button', { type: 'button', onclick: () => gehe(nr) }, '🔁 Noch einmal'),
+        letzte ? el('button', { type: 'button', onclick: exportieren }, '💾 Ergebnisse als Datei speichern') : null,
+        letzte ? el('a', { class: 'knopf primary', href: '/#vkl' }, 'Zu allen Lernpfaden →') : weiterKnopf('Nächste Station →')
+      ].filter(Boolean));
+      if (letzte) app.append(el('div', { class: 'merke' },
+        el('h3', null, 'Geschafft! 🎉'),
+        el('p', null, 'Du hast alle Stationen geschafft. Schau dir schwierige Aufgaben noch einmal an.'),
+        el('p', { class: 'uk' }, 'Молодець! Повтори складні завдання ще раз.')));
+    }
+  });
+}
+
+/* Ergebnisse als Textdatei (ohne Namen) */
+function exportieren() {
+  let t = 'Deutsch A1.2 – Verben im Präsens: 12 neue Verben\n\n';
+  STATIONEN.forEach((s, i) => {
+    if (i < 2) return;
+    const p = speicher.lesen('s' + i, null);
+    t += s.titel + ': ' + (p === null ? 'noch nicht gemacht' : p + ' richtig beim ersten Versuch') + '\n';
+  });
+  t += '\nMeine Sätze:\n';
+  SCHREIBEN.forEach((x, i) => { t += (i + 1) + '. ' + (speicher.lesen('w' + i, '') || '–') + '\n'; });
+  const s = Belohnung.stand();
+  t += '\nBrezeln: ' + s.hat + ' von ' + s.max + '\n';
+  const blob = new Blob([t], { type: 'text/plain;charset=utf-8' }), url = URL.createObjectURL(blob);
+  const a = el('a', { href: url, download: 'Verben_A1-2_Ergebnis.txt' });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/* Brezeln sammeln (brand/belohnung.js): Wert = Sterne der Station */
+Belohnung.start({ art: 'brezel', name: 'vkl-a12-verben', gruppen: {
+  s2: VERBEN.length * 1, s3: PERSONEN.length * 1, s4: KONJ.length * 2, s5: LUECKEN.length * 2,
+  s6: LESEFRAGEN.length * 2, s7: SCHREIBEN.length * 1, s8: ABSCHLUSS.length * 3 } });
+
+gehe(0);
+</script>
+</body>
+</html>
