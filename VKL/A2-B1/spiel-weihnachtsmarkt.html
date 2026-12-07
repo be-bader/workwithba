@@ -465,9 +465,9 @@ const toutFini = () => nbFinies() === QUETES.length;
 const SCHNEEMANN = { id: 'schneemann', nom: 'Der Schneemann · Wörter mit Artikel', extra: true,
   apres: ['(Der Schneemann sieht wieder richtig fröhlich aus. Mit Karotte, Schal und Hut!) ⛄', 'Alex: Perfekt! So bleibt er bis Weihnachten stehen.'],
   taches: [
-    { typ: 'luecke', et: 2, qui: 'Alex', dit: 'So, die Karotte ist wieder dran! Weißt du, wie alles heißt?', bild: 'schneemann', artikel: true,
-      consigne: 'Wie heißen die Teile? Schreibe jedes Wort mit Artikel (der, die, das).',
-      lignes: [['<b>1</b> ', ['die Karotte', 'die Möhre'], ''], ['<b>2</b> ', ['der Hut'], ''], ['<b>3</b> ', ['der Schal'], ''], ['<b>4</b> ', ['der Schneemann'], '']],
+    { typ: 'paires', et: 2, qui: 'Alex', dit: 'So, die Karotte ist wieder dran! Weißt du, wie alles heißt?', bild: 'schneemann',
+      consigne: 'Wie heißen die Teile? Wähle für jede Nummer das richtige Wort.',
+      paires: [['Nummer 1', 'die Karotte'], ['Nummer 2', 'der Hut'], ['Nummer 3', 'der Schal'], ['Nummer 4', 'der Schneemann']], ablenker: ['die Mütze', 'die Handschuhe'],
       indice: 'Die Nase ist orange und man kann sie essen. Auf dem Kopf trägt er einen schwarzen … Um den Hals hat er einen … Und alles zusammen ist ein …' }
   ] };
 const GRUPPEN = { bonus: 2 };   // bonus: Rentier Flocke gefunden, Flocke auf der Eisbahn
@@ -687,7 +687,8 @@ const TYPEN = {
     };
   },
   paires(ziel, t) {
-    const defs = melanger(t.paires.map(p => p[1]).filter((d, i, a) => a.indexOf(d) === i));
+    if (t.bild === 'schneemann') ziel.append(schneemannBild());
+    const defs = melanger(t.paires.map(p => p[1]).concat(t.ablenker || []).filter((d, i, a) => a.indexOf(d) === i));
     const sel = t.paires.map(([mot, def]) => {
       const s = $('select', { 'aria-label': mot }, $('option', { value: '' }, '– wähle –'), ...defs.map(d => $('option', { value: d }, d)));
       s.richtig = def; s.addEventListener('change', () => s.classList.remove('faux'));
