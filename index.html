@@ -93,6 +93,8 @@
   section.rubrik .kachel { --blase: var(--karte); --rand2: transparent; transition: transform .15s; }
   section.rubrik .kachel .streifen { margin: 12px 16px 0; height: 4px; border-radius: 4px; background: var(--streifen); }
   section.rubrik .kachel.bald .streifen { background: light-dark(#d6dbe6, #3a4458); }
+  section.rubrik .kachel h4 { font-weight: 400; margin: 0; }
+  section.rubrik .kachel h4 + p { margin-top: .25rem; }
   section.rubrik .kachel:hover { transform: translate(-2px, -3px) rotate(-.4deg); }
   section.rubrik .kachel:hover > svg.umriss .l1 { stroke-width: 2.2; }
 
@@ -313,7 +315,7 @@ function bauen(filter) {
           const a = document.createElement('a');
           a.className = 'kachel' + (s.datei ? '' : ' bald');
           if (s.datei) a.href = `/${k.ordner}/${s.datei}`;
-          a.innerHTML = `<div class="streifen"></div><div class="inhalt"><h4>${s.titel}</h4><p>${s.text || ''}${s.datei ? '' : ` <em>${r.bald || '– bald verfügbar'}</em>`}</p></div>`;
+          a.innerHTML = `<div class="streifen"></div><div class="inhalt"><h4>${s.titel}</h4>${s.datei ? '' : `<p><em>${r.bald || '– bald verfügbar'}</em></p>`}</div>`;
           g.appendChild(a);
         }
         d.appendChild(g);

@@ -17,7 +17,7 @@ Aufbau: `README.md`.
 - Keine externen Dienste (keine Google Fonts, kein CDN, kein Tracking). Neue Dienste nur nach Ergänzung in `impressum.html`.
 - Im Fuß jeder Seite: `<p class="rechtl"><a href="/impressum">Impressum · Datenschutz</a></p>`.
 - Lernpfade im gleichen Look wie die Startseite (`brand/lernpfad.css`): dunkles Blaugrau mit Hintergrund-Blasen, Kopf als hellgelbe Sprechblase (Titel in Handschrift), Inhaltsflächen (`main > article`, `.panel`, `.navgroup`) als gezeichnete Sprechblasen in der Fachfarbe. Französisch in Blautönen (Standard in lernpfad.css), VKL in Magenta–Rot–Orange (vkl.css), Reli in Orange–Gold (`brand/reli.css`, Muster: `Reli/7/konfessionen.html` mit Puzzle). Reli Klasse 7: Schüler 12–13 Jahre; je Stunde ein Thema (Konfessionen: zuerst Überblick und Schisma 1054, Reformation erst in späteren Stunden). Farbleiste oben (`.tricolore`) im Verlauf des Fachs (`--streifen`). Merksätze (`.rule`) mit gelbem Akzent.
-- Startseite: drei große Kategorien in `RUBRIKEN` (VKL, Französisch, Reli). Reli in Orange (#d9661a, Verlauf Orange → Gold), Ordner `Reli/7` usw. Neuer Lernpfad: Eintrag in `KURSE` in `index.html` mit passender `rubrik`, README-Liste ergänzen.
+- Startseite: drei große Kategorien in `RUBRIKEN` (VKL, Französisch, Reli). Lernpfad-Kacheln zeigen nur den Titel (nicht fett, ohne Beschreibung; `text` in `KURSE` dient nur noch der Suche). Reli in Orange (#d9661a, Verlauf Orange → Gold), Ordner `Reli/7` usw. Neuer Lernpfad: Eintrag in `KURSE` in `index.html` mit passender `rubrik`, README-Liste ergänzen.
 
 ## Didaktik
 - Phasen: Einstieg/Wiederholen → Entdecken → Festhalten (Heftaufschrieb mit Musterlösung) → Üben (★/★★/★★★, Tipps, Lösungen).
