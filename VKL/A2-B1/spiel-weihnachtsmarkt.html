@@ -770,12 +770,12 @@ const BATIMENTS = [
 BATIMENTS.forEach(b => zone(b.x, b.y, b.x + b.w - 1, b.y + b.h - 1, 'B'));
 /* Marktbuden: 3 × 2 Kacheln, die Person steht davor */
 const BUDEN = [
-  { id: 'crepes', x: 4, y: 9, nom: 'CRÊPES', dach: '#be185d', ware: 'crepe' },
-  { id: 'wurst', x: 10, y: 9, nom: 'WURST & SUPPE', dach: '#e11d48', ware: 'wurst' },
-  { id: 'punsch', x: 26, y: 9, nom: 'PUNSCH & TEE', dach: '#f97316', ware: 'tasse' },
-  { id: 'muetzen', x: 32, y: 9, nom: 'MÜTZEN & SCHALS', dach: '#be185d', ware: 'muetze' },
-  { id: 'kerzen', x: 4, y: 15, nom: 'KERZEN', dach: '#f97316', ware: 'kerze' },
-  { id: 'lebkuchen', x: 32, y: 15, nom: 'LEBKUCHEN', dach: '#e11d48', ware: 'herz' }
+  { id: 'crepes', x: 4, y: 9, nom: 'CRÊPES', ware: 'crepe', form: 'markise', dach: '#ff5fa2', wand: '#fdf1f6', muster: 'streifen', theke: '#f6c1d8', deko: 'crepe', schild: '#be185d', schrift: '#ffffff', lichter: ['#fff3a0', '#ffffff'] },
+  { id: 'wurst', x: 10, y: 9, nom: 'WURST & SUPPE', ware: 'wurst', form: 'giebel', dach: '#4a2c1a', wand: '#7a4c26', muster: 'bretter', theke: '#5a3a22', deko: 'rauch', schild: '#1d1d1d', schrift: '#f97316', lichter: ['#ff8f6b', '#ffd98a'] },
+  { id: 'punsch', x: 26, y: 9, nom: 'PUNSCH & TEE', ware: 'tasse', form: 'bogen', dach: '#2f6b4f', wand: '#3f8a62', muster: 'quer', theke: '#24533d', deko: 'tasse', schild: '#fff7cc', schrift: '#2f6b4f', lichter: ['#ff6b6b', '#ffd98a', '#8fe3a0'] },
+  { id: 'muetzen', x: 32, y: 9, nom: 'MÜTZEN & SCHALS', ware: 'muetze', form: 'zelt', dach: '#2f5fd0', wand: '#c9dcf7', muster: 'streifen', theke: '#8fb0e6', deko: 'muetze', schild: '#2f5fd0', schrift: '#ffffff', lichter: ['#9fc8ff', '#ffffff', '#fbbf24'] },
+  { id: 'kerzen', x: 4, y: 15, nom: 'KERZEN', ware: 'kerze', form: 'flach', dach: '#7d5ba6', wand: '#f6e2a8', muster: 'balken', theke: '#c9a24a', deko: 'stern', schild: '#7d5ba6', schrift: '#fbbf24', lichter: ['#ffd98a', '#fff3d0'] },
+  { id: 'lebkuchen', x: 32, y: 15, nom: 'LEBKUCHEN', ware: 'herz', form: 'lebkuchen', dach: '#8a4a22', wand: '#b8743a', muster: 'lebkuchen', theke: '#8a4a22', deko: 'herz', schild: '#5a2e12', schrift: '#ffffff', lichter: ['#ff8fb3', '#8fe3a0', '#fbbf24', '#ffffff'] }
 ];
 BUDEN.forEach(b => zone(b.x, b.y, b.x + 2, b.y + 1, 'H'));
 const SOLIDE = new Set(['T', 'K', 'L', 'X', 'B', 'H', 'N', 'S', 'Z', 'f']);
@@ -884,7 +884,16 @@ function pave(px, py, x, y) {
     const x0 = Math.max(sx, px), x1 = Math.min(sx + 3, px + TS);
     if (x1 > x0) { R(x0, sy, x1 - x0, 3, t < .3 ? '#b0adb5' : t < .7 ? '#a8a5ae' : '#bab7bf'); R(x0, sy, x1 - x0, 1, t > .55 ? '#eef3fa' : '#c4c1c9'); }
   }
-  if (hash(x + 3, y) > .7) { R(px + 2, py + 9, 6, 3, '#e8eff8'); R(px + 3, py + 8, 4, 1, '#f3f6fb'); }
+  // überall liegt etwas Schnee: Flecken, Wehen und frische Flocken
+  const h1 = hash(x + 3, y), h2 = hash(x, y + 7), h3 = hash(x * 5, y * 3);
+  if (h1 > .35) { const a = (h1 * 9) | 0; R(px + a, py + 9, 7, 3, '#e8eff8'); R(px + a + 1, py + 8, 5, 1, '#f3f6fb'); R(px + a + 2, py + 12, 3, 1, '#dfe8f3'); }
+  if (h2 > .5) { const b = (h2 * 10) | 0; R(px + b, py + 2, 5, 2, '#eef3fa'); R(px + b + 1, py + 1, 3, 1, '#f7faff'); }
+  if (h3 > .6) R(px + ((h3 * 13) | 0), py + ((h3 * 31) % 14 | 0), 2, 1, '#ffffff');
+  // Schneewehen am Rand zum Schnee
+  if (carte[y - 1] && carte[y - 1][x] === '.') R(px, py, TS, 3, '#eef3fa');
+  if (carte[y + 1] && carte[y + 1][x] === '.') R(px, py + 13, TS, 3, '#eef3fa');
+  if (carte[y][x - 1] === '.') R(px, py, 3, TS, '#eef3fa');
+  if (carte[y][x + 1] === '.') R(px + 13, py, 3, TS, '#eef3fa');
 }
 function glace(px, py, x, y) {
   // Eisfläche mit Kratzern der Schlittschuhe und Glanz
@@ -926,7 +935,7 @@ function tuile(c, x, y, px, py) {
   }
   if (c === 'T') sapin(px, py);
   if (x === KAROTTE.x && y === KAROTTE.y && !etat.karotte) { R(px + 4, py + 8, 8, 2, '#f97316'); R(px + 4, py + 8, 3, 1, '#ffa34d'); R(px + 12, py + 8, 1, 1, '#f97316'); R(px + 2, py + 7, 2, 1, '#4f9a3f'); R(px + 1, py + 9, 2, 1, '#4f9a3f'); R(px + 3, py + 10, 10, 1, '#d5e0ee'); }
-  if (c === 'L') { R(px + 1, py - 3, 14, 12, 'rgb(255 214 120 / .16)'); R(px + 3, py - 1, 10, 8, 'rgb(255 214 120 / .14)'); R(px + 5, py + 14, 6, 2, '#2c3645'); R(px + 7, py + 4, 2, 11, '#2c3645'); R(px + 8, py + 4, 1, 11, '#4a5568'); R(px + 4, py, 8, 2, '#2c3645'); R(px + 5, py + 2, 6, 3, '#ffe680'); R(px + 6, py + 2, 2, 2, '#fffbe0'); R(px + 5, py + 5, 6, 1, '#2c3645'); R(px + 3, py - 1, 10, 1, '#f7faff'); }
+  if (c === 'L') { R(px + 1, py - 3, 14, 12, 'rgb(255 214 120 / .16)'); R(px + 3, py - 1, 10, 8, 'rgb(255 214 120 / .14)'); R(px + 5, py + 14, 6, 2, '#2c3645'); R(px + 7, py + 4, 2, 11, '#2c3645'); R(px + 8, py + 4, 1, 11, '#4a5568'); R(px + 4, py, 8, 2, '#2c3645'); R(px + 5, py + 2, 6, 3, '#ffe680'); R(px + 6, py + 2, 2, 2, '#fffbe0'); R(px + 5, py + 5, 6, 1, '#2c3645'); R(px + 3, py - 2, 10, 2, '#f7faff'); R(px + 3, py + 14, 10, 2, '#eef3fa'); R(px + 4, py + 13, 3, 1, '#f7faff'); }
   if (c === 'X') { R(px + 7, py + 8, 2, 8, '#6b4426'); R(px + 1, py + 2, 14, 8, '#6b4426'); R(px + 2, py + 3, 12, 6, '#be185d'); R(px + 3, py + 4, 10, 1, '#ffffff'); R(px + 3, py + 6, 7, 1, '#ffffff'); R(px + 1, py + 1, 14, 1, '#f7faff'); }
   if (c === 'K') { R(px + 1, py + 13, 14, 2, 'rgb(0 0 0 / .15)'); R(px + 1, py + 3, 14, 2, '#8a5a2f'); R(px + 1, py + 7, 14, 2, '#a86f3c'); R(px + 1, py + 6, 14, 1, '#f7faff'); R(px + 1, py + 9, 14, 1, '#6b4426'); R(px + 2, py + 10, 2, 4, '#3a3f4a'); R(px + 12, py + 10, 2, 4, '#3a3f4a'); }
   if (c === 'S') {   // Schneemann mit Hut und Schal; die Karottennase liegt am Anfang vor ihm im Schnee
@@ -986,18 +995,58 @@ function batiment(b, ox, oy) {
   for (let xx = px + 2, i = 0; xx < px + w - 2; xx += 4, i++) R(xx, py + toitH + 2 + (i % 2), 1, 1, ((temps / 12 | 0) + i) % 3 ? ['#ffd98a', '#ff6b6b', '#8fe3a0', '#9fc8ff'][i % 4] : '#5d6a7d');
 }
 function bude(b, ox, oy) {
-  // Holzbude mit verschneitem Dach, Theke, Schild und Waren
+  // Jede Bude sieht anders aus: Wand, Dachform, Farben, Deko oben drauf – und überall liegt Schnee
   const px = b.x * TS - ox, py = b.y * TS - oy, w = 48;
-  if (px > VW + 10 || px < -60 || py > VH + 20 || py < -40) return;
+  if (px > VW + 10 || px < -60 || py > VH + 20 || py < -50) return;
+  const S = '#f7faff', S2 = '#dfe8f3';
   R(px + 1, py + 31, w, 3, 'rgb(0 0 0 / .18)');
-  R(px + 1, py + 2, w - 2, 30, '#a86f3c');
-  for (let i = 4; i < w - 2; i += 5) R(px + i, py + 2, 1, 30, '#8a5a2f');
+  // Wände
+  R(px + 1, py + 2, w - 2, 30, b.wand);
+  if (b.muster === 'bretter') for (let i = 4; i < w - 2; i += 5) R(px + i, py + 2, 1, 30, 'rgb(0 0 0 / .18)');
+  if (b.muster === 'quer') for (let i = 6; i < 32; i += 4) R(px + 1, py + i, w - 2, 1, 'rgb(0 0 0 / .14)');
+  if (b.muster === 'streifen') for (let i = 1; i < w - 2; i += 8) R(px + i, py + 2, 4, 30, 'rgb(255 255 255 / .55)');
+  if (b.muster === 'balken') { R(px + 1, py + 2, 3, 30, '#6b4426'); R(px + w - 4, py + 2, 3, 30, '#6b4426'); R(px + 1, py + 25, w - 2, 2, '#6b4426'); }
+  if (b.muster === 'lebkuchen') { for (let i = 3; i < w - 3; i += 4) { R(px + i, py + 28, 2, 1, '#ffffff'); R(px + i + 1, py + 29, 1, 1, '#ffffff'); } [[4, 26], [w - 7, 26], [8, 29], [w - 11, 29]].forEach(([dx, dy], i) => R(px + dx, py + dy, 2, 2, ['#e11d48', '#2f6b4f', '#fbbf24', '#2f5fd0'][i])); }
   R(px + 4, py + 7, w - 8, 13, '#3a2418'); R(px + 4, py + 7, w - 8, 13, 'rgb(245 196 106 / .55)');    // Öffnung mit warmem Licht
+  if (b.muster === 'lebkuchen') { R(px + 3, py + 6, w - 6, 1, '#ffffff'); for (let i = 4; i < w - 4; i += 3) R(px + i, py + 20, 2, 1 + (i % 2), '#ffffff'); }
   // Dach
-  R(px - 3, py - 6, w + 6, 9, b.dach); for (let i = 0; i < w + 6; i += 6) R(px - 3 + i, py - 6, 3, 9, 'rgb(255 255 255 / .18)');
-  R(px - 4, py - 9, w + 8, 4, '#f7faff'); R(px - 3, py - 10, w + 6, 1, '#e8eff8'); R(px - 4, py + 2, w + 8, 1, 'rgb(0 0 0 / .2)');
-  for (let i = 0; i < w + 4; i += 7) R(px - 2 + i, py + 3, 1, 2 + (i % 3), '#e4f4ff');
-  for (let i = 0, xx = px - 2; xx < px + w + 2; xx += 4, i++) R(xx, py + 3, 1, 1, ((temps / 10 | 0) + i) % 3 ? ['#ffd98a', '#ff8f6b', '#fff3a0'][i % 3] : '#7a6852');
+  const d = b.dach, rx = px - 4, rw = w + 8;
+  if (b.form === 'giebel') {        // spitzes Satteldach mit Schnee auf den Schrägen
+    for (let r = 0; r < 16; r++) { const hw = Math.round(4 + r * 1.75); R(px + w / 2 - hw, py - 13 + r, hw * 2, 1, r % 3 ? d : 'rgb(0 0 0 / .25)'); R(px + w / 2 - hw, py - 13 + r, hw * 2, 1, r % 3 ? d : '#6b4426'); }
+    for (let r = 0; r < 16; r++) { const hw = Math.round(4 + r * 1.75); R(px + w / 2 - hw, py - 13 + r, 3, 1, S); R(px + w / 2 + hw - 3, py - 13 + r, 3, 1, S); }
+    R(px + w / 2 - 5, py - 14, 10, 3, S); R(rx, py + 2, rw, 1, S2);
+  } else if (b.form === 'markise') { // gestreifte Markise mit Bogenkante, oben dicke Schneeschicht
+    R(rx, py - 9, rw, 4, '#ffffff'); R(rx, py - 11, rw, 3, S);
+    for (let i = 0; i < rw; i += 6) { R(rx + i, py - 5, 6, 7, (i / 6) % 2 ? '#ffffff' : d); R(rx + i + 1, py + 2, 4, 2, (i / 6) % 2 ? '#ffffff' : d); }
+    R(rx, py - 5, rw, 1, 'rgb(0 0 0 / .12)');
+  } else if (b.form === 'flach') {   // flaches Dach mit hohem Schneeberg und Zapfen
+    R(rx, py - 6, rw, 8, d); R(rx, py - 2, rw, 1, 'rgb(0 0 0 / .15)');
+    R(rx - 1, py - 10, rw + 2, 5, S); R(rx + 6, py - 12, rw - 14, 2, S); R(rx + 14, py - 13, 18, 1, S);
+    for (let i = 0; i < rw; i += 5) R(rx + i, py + 2, 1, 2 + (i % 4), '#e4f4ff');
+  } else if (b.form === 'zelt') {    // Zeltdach mit Wimpelkante
+    for (let r = 0; r < 12; r++) { const hw = Math.round(8 + r * 2.4); R(px + w / 2 - hw, py - 10 + r, hw * 2, 1, (r >> 1) % 2 ? d : '#fbbf24'); }
+    for (let i = 0; i < rw; i += 6) { R(rx + i, py + 2, 5, 2, i % 12 ? '#fbbf24' : d); R(rx + i + 1, py + 4, 3, 1, i % 12 ? '#fbbf24' : d); R(rx + i + 2, py + 5, 1, 1, i % 12 ? '#fbbf24' : d); }
+    R(px + w / 2 - 9, py - 12, 18, 3, S); R(px + w / 2 - 20, py - 6, 10, 2, S); R(px + w / 2 + 12, py - 4, 9, 2, S); R(px + w / 2 - 1, py - 18, 2, 7, '#6b4426'); R(px + w / 2 + 1, py - 18, 6, 4, '#be185d');
+  } else if (b.form === 'lebkuchen') { // Lebkuchendach mit Zuckerguss-Wellen
+    R(rx, py - 9, rw, 11, '#8a4a22'); for (let i = 0; i < rw; i += 6) R(rx + i, py - 9, 3, 11, '#9e5a2a');
+    for (let i = 0; i < rw; i += 4) { R(rx + i, py + 1, 3, 1, '#ffffff'); R(rx + i + 1, py + 2 + (i % 8 ? 0 : 1), 1, 1, '#ffffff'); }
+    [[4, -6], [14, -4], [24, -7], [34, -4], [44, -6]].forEach(([dx, dy], i) => R(rx + dx, py + dy, 2, 2, ['#e11d48', '#ffffff', '#2f6b4f', '#fbbf24', '#ff8fb3'][i]));
+    R(rx - 1, py - 13, rw + 2, 4, S); R(rx + 8, py - 14, rw - 18, 1, S);
+  } else {                           // Bogendach
+    for (let r = 0; r < 10; r++) { const hw = Math.round(Math.sqrt(1 - Math.pow((9 - r) / 10, 2)) * (rw / 2)); R(px + w / 2 - hw, py - 8 + r, hw * 2, 1, d); }
+    for (let i = 0; i < 8; i++) { const hw = Math.round(Math.sqrt(1 - Math.pow((9 - i) / 10, 2)) * (rw / 2)); R(px + w / 2 - hw, py - 9 + i, Math.min(hw * 2, 8), 1, S); R(px + w / 2 + hw - 8, py - 9 + i, Math.min(hw * 2, 8), 1, S); }
+    R(px + w / 2 - 14, py - 10, 28, 3, S);
+  }
+  // Lichterkette unter dem Dach
+  for (let i = 0, xx = px - 2; xx < px + w + 2; xx += 4, i++) R(xx, py + 3 + (i % 2), 1, 1, ((temps / 10 | 0) + i) % 3 ? b.lichter[i % b.lichter.length] : '#7a6852');
+  // Deko oben auf dem Dach
+  const mx = px + w / 2, top = py - (b.form === 'giebel' ? 15 : b.form === 'zelt' ? 19 : 12);
+  if (b.deko === 'crepe') { R(mx - 7, top - 9, 14, 9, '#f2d08a'); R(mx - 5, top - 11, 10, 2, '#f2d08a'); R(mx - 3, top - 6, 2, 2, '#8a5a2f'); R(mx + 2, top - 4, 2, 2, '#5a3a22'); R(mx - 6, top - 12, 12, 2, S); }
+  if (b.deko === 'rauch') { R(px + 34, py - 12, 5, 8, '#5a5a62'); R(px + 34, py - 13, 5, 2, S); const k = (temps / 7 | 0) % 4; R(px + 35 + k, py - 17 - k, 3, 2, 'rgb(230 235 245 / .75)'); R(px + 33 + k, py - 22 - k, 4, 3, 'rgb(230 235 245 / .5)'); }
+  if (b.deko === 'tasse') { R(mx - 6, top - 10, 11, 10, '#e11d48'); R(mx + 5, top - 8, 3, 5, '#e11d48'); R(mx + 6, top - 7, 1, 3, b.wand); R(mx - 6, top - 4, 11, 1, '#ffffff'); R(mx - 6, top - 11, 11, 2, S); if ((temps / 12 | 0) % 2) R(mx - 2, top - 15, 2, 3, 'rgb(240 240 250 / .8)'); }
+  if (b.deko === 'muetze') { R(mx - 8, top - 8, 16, 8, '#2f5fd0'); R(mx - 8, top - 2, 16, 2, '#ffffff'); R(mx - 6, top - 6, 12, 1, '#ffffff'); R(mx - 3, top - 13, 6, 5, '#ffffff'); R(mx - 7, top - 9, 14, 1, S); }
+  if (b.deko === 'stern') { const c = (temps / 15 | 0) % 2 ? '#fbbf24' : '#ffe680'; R(mx - 1, top - 12, 3, 12, c); R(mx - 6, top - 7, 13, 3, c); R(mx - 3, top - 9, 7, 7, c); R(mx - 2, top - 13, 3, 1, S); }
+  if (b.deko === 'herz') { const hx = mx - 8, hy = top - 12; R(hx, hy, 7, 4, '#8a4a22'); R(hx + 9, hy, 7, 4, '#8a4a22'); R(hx, hy + 3, 16, 4, '#8a4a22'); R(hx + 2, hy + 7, 12, 2, '#8a4a22'); R(hx + 4, hy + 9, 8, 2, '#8a4a22'); R(hx + 6, hy + 11, 4, 1, '#8a4a22'); R(hx + 2, hy + 4, 12, 1, '#ff8fb3'); R(hx + 1, hy - 1, 5, 1, S); R(hx + 10, hy - 1, 5, 1, S); }
   // Waren in der Öffnung
   const W = px + 6, Y = py + 9;
   if (b.ware === 'crepe') for (let i = 0; i < 5; i++) { R(W + i * 7, Y + 4, 6, 4, '#f2d08a'); R(W + 1 + i * 7, Y + 3, 4, 1, '#f2d08a'); R(W + 2 + i * 7, Y + 5, 1, 1, '#8a5a2f'); R(W + 4 + i * 7, Y + 6, 1, 1, '#5a3a22'); }
@@ -1006,11 +1055,13 @@ function bude(b, ox, oy) {
   if (b.ware === 'muetze') for (let i = 0; i < 6; i++) { const c = ['#be185d', '#2f5fd0', '#fbbf24', '#2f6b4f', '#e11d48', '#f97316'][i]; if (i % 2) { R(W + i * 6, Y + 1, 3, 9, c); R(W + i * 6, Y + 3, 3, 1, '#ffffff'); R(W + i * 6, Y + 6, 3, 1, '#ffffff'); } else { R(W + i * 6, Y + 3, 5, 4, c); R(W + i * 6, Y + 6, 5, 1, '#ffffff'); R(W + 1 + i * 6, Y + 1, 2, 2, '#ffffff'); } }
   if (b.ware === 'kerze') for (let i = 0; i < 6; i++) { const hh = 3 + (i * 3) % 5; R(W + 1 + i * 6, Y + 9 - hh, 3, hh, ['#f7f1e0', '#e11d48', '#fbbf24'][i % 3]); R(W + 2 + i * 6, Y + 7 - hh - (((temps / 6) | 0) + i) % 2, 1, 2, '#ffb347'); R(W + 2 + i * 6, Y + 8 - hh, 1, 1, '#ffe680'); }
   if (b.ware === 'herz') for (let i = 0; i < 4; i++) { const hx = W + 1 + i * 9, hy = Y + 2 + (i % 2); R(hx, hy, 3, 2, '#8a4a22'); R(hx + 4, hy, 3, 2, '#8a4a22'); R(hx, hy + 2, 7, 2, '#8a4a22'); R(hx + 1, hy + 4, 5, 1, '#8a4a22'); R(hx + 2, hy + 5, 3, 1, '#8a4a22'); R(hx + 3, hy + 6, 1, 1, '#8a4a22'); R(hx + 1, hy + 2, 5, 1, ['#ff8fb3', '#ffffff', '#8fe3a0', '#fbbf24'][i]); R(hx + 3, hy - 3, 1, 3, '#e11d48'); }
-  // Theke
-  R(px + 2, py + 20, w - 4, 4, '#c99a5a'); R(px + 2, py + 20, w - 4, 1, '#f7faff'); R(px + 2, py + 24, w - 4, 1, '#6b4426');
+  // Theke mit Schnee
+  R(px + 2, py + 20, w - 4, 4, b.theke); R(px + 2, py + 20, w - 4, 1, S); R(px + 5, py + 19, 9, 1, S); R(px + 30, py + 19, 7, 1, S); R(px + 2, py + 24, w - 4, 1, 'rgb(0 0 0 / .25)');
+  // Schneehaufen an der Bude
+  R(px - 1, py + 29, 9, 3, S); R(px, py + 28, 6, 1, S); R(px + w - 9, py + 29, 10, 3, S); R(px + w - 6, py + 28, 5, 1, S);
   // Schild
-  cx.font = 'bold 5px sans-serif'; const tw = Math.min(w + 2, Math.ceil(cx.measureText(b.nom).width) + 6);
-  R(px + w / 2 - tw / 2, py - 4, tw, 7, '#2e1424'); cx.fillStyle = '#fbbf24'; cx.textAlign = 'center'; cx.fillText(b.nom, px + w / 2, py + 1.5, w);
+  cx.font = 'bold 5px sans-serif'; const tw = Math.min(w + 2, Math.ceil(cx.measureText(b.nom).width) + 6), sy = py + 25;
+  R(px + w / 2 - tw / 2, sy, tw, 7, b.schild); R(px + w / 2 - tw / 2, sy - 1, tw, 1, S); cx.fillStyle = b.schrift; cx.textAlign = 'center'; cx.fillText(b.nom, px + w / 2, sy + 5.5, w);
 }
 /* Großer Tannenbaum: Für jede gesammelte Lichterkette leuchten mehr Lichter */
 const KUGELN = [[-2, -6], [3, -9], [-5, -12], [5, -15], [0, -18], [-7, -19], [7, -21], [-3, -24], [2, -27], [-6, -29], [5, -31], [-1, -34], [3, -38], [-4, -40], [1, -44], [-2, -48], [2, -51], [0, -55],
