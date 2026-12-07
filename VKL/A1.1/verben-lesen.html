@@ -42,6 +42,7 @@
 
 <script>
 'use strict';
+VKL.ukAnklickbar();   // ukrainische Erklärungen (class="uk") zum Antippen und Anhören
 const { el, mischen, zufall, hoerKnopf } = VKL;
 
 /* [Grundform, Bild, Ukrainisch, ich-Form, du-Form, er/sie-Form] */
@@ -127,12 +128,13 @@ function start() {
       el('p', null, '🔊 Klicke auf „Anhören“.'),
       el('p', null, '🗣️ Sprich die Wörter laut nach.'),
       el('p', null, '✍️ Übe danach: ich – du – er/sie.'),
-      el('p', { class: 'uk' }, 'Подивись на малюнки, послухай, повтори вголос. Потім вправи: ich – du – er/sie.')),
+      el('p', { class: 'uk', 'data-sprechen': 'Подивись на малюнки, послухай, повтори вголос. Потім вправи: іх, ду, ер, зі.' }, 'Подивись на малюнки, послухай, повтори вголос. Потім вправи: ich – du – er/sie.')),
     el('p', null, 'Du kannst jede Übung wiederholen. Fehler sind erlaubt!'),
     el('p', null, '🔤 Lesen ist noch schwer? Übe zuerst ',
       el('a', { href: '/VKL/A1.1/buchstaben-lesen' }, 'Buchstaben lesen (sch, ch, ei …)'), '.'),
     VKL.kannSprechen ? null : el('p', { class: 'hinweis-ton' },
       'Hinweis: Dieser Browser kann nicht vorlesen. Lies die Wörter dann gemeinsam mit deiner Lehrkraft.'),
+    VKL.ukTipp(),
     Belohnung.hinweis({ uk: true }),
     el('div', { class: 'aktionen' }, weiterKnopf('Los geht’s! →'))
   );

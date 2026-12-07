@@ -128,6 +128,111 @@
     return V.el('span', { class: 'uk-hoeren' }, knopf, ' ', stopp, hinweis);
   };
 
+  // Ukrainischen Text für die Sprachausgabe aufbereiten: Wörter mit lateinischen Buchstaben
+  // (deutsche Beispiele) weglassen, weil die ukrainische Stimme sie falsch liest.
+  V.ukAusspracheText = function (t) {
+    return String(t)
+      .replace(/<[^>]*>/g, ' ')
+      .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}\u{20E3}]/gu, ' ')   // Emojis
+      .replace(/[A-Za-zÄÖÜäöüßÀ-ÿ'’\-]*[A-Za-zÄÖÜäöüßÀ-ÿ][A-Za-zÄÖÜäöüßÀ-ÿ'’\-]*/g, ' ')   // lateinische Wörter
+      .replace(/[„“"«»‚‘]\s*[„“"«»‚‘]/g, ' ')        // leere Anführungszeichen
+      .replace(/[\s()=→⇒·\/–—,:;<>-]*[\s()=→⇒·\/–—,:;<>-]/g, function (lauf) {   // Zeichenfolgen ohne Wort dazwischen
+        if (/:/.test(lauf)) return ': ';
+        if (/[,=→⇒·\/–—;()-]/.test(lauf)) return ', ';
+        return ' ';
+      })
+      .replace(/^[\s,.:;!?]+/, '')
+      .replace(/[\s,:;]+([.!?])/g, '$1')
+      .replace(/[\s,:;]+$/, '')
+      .replace(/\.(?=[!?])/g, '')
+      .replace(/\s+/g, ' ').trim();
+  };
+  // Ukrainische Erklärungen anklickbar machen (VKL A1.1): Wer auf einen Text mit class="uk" tippt
+  // (oder auf ein Element mit data-uk), hört ihn auf Ukrainisch. Nochmals tippen = Stopp.
+  // Eigene gesprochene Fassung: data-sprechen="…" (z. B. deutsche Wörter in kyrillischer Umschrift).
+  // Ohne ukrainische Stimme erscheint unten ein Hinweis.
+  var UK_SEL = '.uk, [data-uk]', ukAktiv = null, ukHinweisZeit = 0;
+  function ukZiel(start) {
+    var z = start && start.closest ? start.closest(UK_SEL) : null;
+    if (!z || z.closest('button, a, select, input, summary, label')) return null;
+    return z;
+  }
+  function ukAufhoeren() {
+    if (ukAktiv) ukAktiv.classList.remove('uk-spricht');
+    ukAktiv = null;
+  }
+  function ukHinweis() {
+    var h = document.getElementById('uk-hinweis');
+    if (!h) {
+      h = V.el('p', { id: 'uk-hinweis', class: 'uk-hinweis', role: 'status', 'aria-live': 'polite' });
+      document.body.appendChild(h);
+    }
+    h.textContent = 'Auf diesem Gerät gibt es vielleicht keine ukrainische Stimme. · На цьому пристрої, можливо, немає українського голосу.';
+    h.classList.add('zeigen');
+    clearTimeout(ukHinweisZeit);
+    ukHinweisZeit = setTimeout(function () { h.classList.remove('zeigen'); }, 6000);
+  }
+  V.ukVorlesen = function (z) {
+    if (!V.kannSprechen) { ukHinweis(); return; }
+    if (ukAktiv === z) { speechSynthesis.cancel(); ukAufhoeren(); return; }
+    var text = z.getAttribute('data-sprechen') || V.ukAusspracheText(z.textContent);
+    if (!text) return;
+    var st = V.stimmeFuer('uk-UA');
+    try {
+      speechSynthesis.cancel();
+      ukAufhoeren();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'uk-UA';
+      if (st) u.voice = st;
+      u.rate = 0.9;
+      u.onend = u.onerror = function () { if (ukAktiv === z) ukAufhoeren(); };
+      ukAktiv = z;
+      z.classList.add('uk-spricht');
+      speechSynthesis.speak(u);
+    } catch (e) { ukAufhoeren(); }
+    if (!st) ukHinweis();
+  };
+  function ukMarkieren(wurzel) {
+    var liste = wurzel.querySelectorAll ? wurzel.querySelectorAll(UK_SEL) : [];
+    var alle = [];
+    if (wurzel.matches && wurzel.matches(UK_SEL)) alle.push(wurzel);
+    for (var i = 0; i < liste.length; i++) alle.push(liste[i]);
+    alle.forEach(function (z) {
+      if (z.hasAttribute('data-uk-knopf') || !ukZiel(z)) return;
+      z.setAttribute('data-uk-knopf', '');
+      z.setAttribute('role', 'button');
+      z.setAttribute('tabindex', '0');
+      if (!z.getAttribute('lang')) z.setAttribute('lang', 'uk');
+      z.setAttribute('title', 'Натисни, щоб послухати українською');
+    });
+  }
+  V.ukAnklickbar = function () {
+    if (V.ukAn) return;
+    V.ukAn = true;
+    document.documentElement.classList.add('uk-anklickbar');
+    document.addEventListener('click', function (e) {
+      var z = ukZiel(e.target);
+      if (z) V.ukVorlesen(z);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var z = ukZiel(e.target);
+      if (z && z === e.target) { e.preventDefault(); V.ukVorlesen(z); }
+    });
+    function los() {
+      ukMarkieren(document.body);
+      if (window.MutationObserver) new MutationObserver(function (m) {
+        m.forEach(function (x) { for (var i = 0; i < x.addedNodes.length; i++) if (x.addedNodes[i].nodeType === 1) ukMarkieren(x.addedNodes[i]); });
+      }).observe(document.body, { childList: true, subtree: true });
+    }
+    if (document.body) los(); else document.addEventListener('DOMContentLoaded', los);
+  };
+
+  // Kurzer Hinweis für die Startseite eines Lernpfads (selbst auch anklickbar)
+  V.ukTipp = function () {
+    return V.el('p', { class: 'uk uk-tipp' }, 'Натисни на український текст – і його прочитають уголос українською.');
+  };
+
   // ---------- Hilfen ----------
   V.mischen = function (liste) {
     var a = liste.slice();

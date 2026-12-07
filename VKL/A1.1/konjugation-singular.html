@@ -52,6 +52,7 @@
 
 <script>
 'use strict';
+VKL.ukAnklickbar();   // ukrainische Erklärungen (class="uk") zum Antippen und Anhören
 const { el, mischen, zufall, hoerKnopf } = VKL;
 
 /* Die vier Verben: Formen für ich, du, er/sie/es; Stamm + Endung für die Endungs-Übung */
@@ -186,13 +187,13 @@ function start() {
       el('p', null, '🔊 Klicke auf „Anhören“ und sprich laut nach.'),
       el('p', null, '🔎 Entdecke die Endungen: ich geh', el('span', { class: 'endung' }, 'e'), ' – du geh', el('span', { class: 'endung' }, 'st'), ' – er geh', el('span', { class: 'endung' }, 't'), '.'),
       el('p', null, '✅ Übe danach mit großen Knöpfen.'),
-      el('p', { class: 'uk' }, 'Подивись на малюнки, послухай і повтори вголос. Знайди закінчення дієслів. Потім виконуй вправи.'),
-      VKL.hoerKnopfUk('Подивись на малюнки, послухай і повтори вголос. Знайди закінчення дієслів. Потім виконуй вправи.')),
+      el('p', { class: 'uk' }, 'Подивись на малюнки, послухай і повтори вголос. Знайди закінчення дієслів. Потім виконуй вправи.')),
     el('p', null, 'Du kannst jede Übung wiederholen. Fehler sind erlaubt!'),
     el('p', { class: 'uk' }, 'Кожну вправу можна повторити. Помилятися можна!'),
     el('p', null, '📚 Mehr Verben mit ich – du – er/sie: ', el('a', { href: '/VKL/A1.1/verben-lesen' }, 'Verben lesen'), '.'),
     VKL.kannSprechen ? null : el('p', { class: 'hinweis-ton' },
       'Hinweis: Dieser Browser kann nicht vorlesen. Lies die Wörter dann gemeinsam mit deiner Lehrkraft.'),
+    VKL.ukTipp(),
     Belohnung.hinweis({ uk: true }),
     el('div', { class: 'aktionen' }, weiterKnopf('Los geht’s! →'))
   );
@@ -240,8 +241,8 @@ function merkePersonen() {
     el('h3', null, 'Merke: der → er · die → sie · das → es'),
     el('div', { class: 'personen' }, ...[['👨', 'der Vater', 'er'], ['👩', 'die Mutter', 'sie'], ['🧒', 'das Kind', 'es']].map(([b, n, p]) =>
       el('div', null, el('span', { class: 'emoji', 'aria-hidden': 'true' }, b), n, el('b', null, '= ' + p), el('span', { class: 'uk' }, PRON[p][1])))),
-    el('p', { class: 'uk' }, 'der → er (він) · die → sie (вона) · das → es (воно). Das Mädchen = es!'),
-    VKL.hoerKnopfUk('Дер — ер, він. Ді — зі, вона. Дас — ес, воно. Дас медхен — це ес.'));
+    el('p', { class: 'uk', 'data-sprechen': 'Дер — ер, він. Ді — зі, вона. Дас — ес, воно. Дас медхен — це ес.' },
+      'der → er (він) · die → sie (вона) · das → es (воно). Das Mädchen = es!'));
 }
 function aufgabePerson([wer, bild, p]) {
   return {
@@ -268,8 +269,8 @@ function merkeEndungen() {
     el('h3', null, 'Achtung!'),
     el('p', null, 'arbeiten: du arbeit', el('span', { class: 'endung' }, 'est'), ' · er arbeit', el('span', { class: 'endung' }, 'et'), ' (mit e, sonst kann man es nicht sprechen)'),
     el('p', null, 'haben: du ha', el('span', { class: 'endung' }, 'st'), ' · er ha', el('span', { class: 'endung' }, 't'), ' (ohne b!)'),
-    el('p', { class: 'uk' }, 'ich → -e, du → -st, er/sie/es → -t. Увага: du arbeitest, er arbeitet (додаємо -e-). du hast, er hat (без b).'),
-    VKL.hoerKnopfUk('Після іх дієслово закінчується на е. Після ду — на ес-те. Після ер, зі, ес — на те. Увага: ду арбайтест, ер арбайтет. Ду гаст, ер гат — без бе.'),
+    el('p', { class: 'uk', 'data-sprechen': 'Після іх дієслово закінчується на е. Після ду — на ес-те. Після ер, зі, ес — на те. Увага: ду арбайтест, ер арбайтет. Ду гаст, ер гат — без бе.' },
+      'ich → -e, du → -st, er/sie/es → -t. Увага: du arbeitest, er arbeitet (додаємо -e-). du hast, er hat (без b).'),
     el('p', { class: 'heft' }, '📓 Schreib die vier Tabellen in dein Heft.'),
     el('p', { class: 'uk' }, 'Перепиши чотири таблиці у зошит.'));
 }
@@ -339,7 +340,7 @@ function geschichte() {
       el('div', { class: 'aktionen' }, hoerKnopf(ganzerText, 'Ganzen Text anhören'),
         VKL.kannSprechen ? el('button', { type: 'button', class: 'hoeren', onclick: () => speechSynthesis.cancel() }, '⏹ Stopp') : null)),
     el('details', null, el('summary', null, '🇺🇦 Переклад українською'),
-      el('div', { class: 'uk', lang: 'uk' }, ...LESETEXT.map(t => el('p', null, t[1])))),
+      el('div', { lang: 'uk' }, ...LESETEXT.map(t => el('p', { class: 'uk' }, t[1])))),
     ziel
   );
   VKL.quiz(ziel, {

@@ -14,8 +14,6 @@
   .uk-erklaerung { background: var(--zart); border: 2px solid var(--linie); border-radius: 14px; padding: 12px 16px; margin: 12px 0 16px; }
   .uk-erklaerung h3 { margin: 0 0 .4rem; color: var(--acc); }
   .uk-erklaerung p { margin: .3rem 0; font-size: 1.1rem; }
-  .uk-erklaerung .uk-hoeren { display: block; margin-top: .6rem; }
-  .uk-erklaerung .hoeren { font-size: 1.05rem; padding: 8px 14px; margin: 3px 4px 3px 0; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
   .chips span {
     font-size: 1.5rem; font-weight: 800; padding: 4px 14px; border-radius: 999px;
@@ -48,38 +46,39 @@
 
 <script>
 'use strict';
+VKL.ukAnklickbar();   // ukrainische Erklärungen (class="uk") zum Antippen und Anhören
 const { el, mischen, zufall, sprechen, hoerKnopf, markieren } = VKL;
 
 /* Buchstaben-Kombinationen: lg = Buchstaben, laut = Lesehilfe (Deutsch), uk = Lesehilfe (Ukrainisch),
    woerter = [Wort, Bild, Ukrainisch] */
 const GRUPPEN = [
-  { lg: 'ei', laut: 'ei klingt wie „ai“.', uk: 'ei читається як «ай».',
+  { lg: 'ei', laut: 'ei klingt wie „ai“.', uk: 'ei читається як «ай».', ukS: 'Ці букви читаються як «ай».',
     woerter: [['Ei', '🥚', 'яйце'], ['Eis', '🍦', 'морозиво'], ['drei', '3️⃣', 'три'], ['Bein', '🦵', 'нога']] },
-  { lg: 'ie', laut: 'ie ist ein langes i.', uk: 'ie читається як довге «і».',
+  { lg: 'ie', laut: 'ie ist ein langes i.', uk: 'ie читається як довге «і».', ukS: 'Ці букви читаються як довге «і».',
     woerter: [['Biene', '🐝', 'бджола'], ['vier', '4️⃣', 'чотири'], ['Brief', '✉️', 'лист'], ['spielen', '🧸', 'гратися']] },
-  { lg: 'au', laut: 'au klingt wie in „Haus“.', uk: 'au читається як «ау».',
+  { lg: 'au', laut: 'au klingt wie in „Haus“.', uk: 'au читається як «ау».', ukS: 'Ці букви читаються як «ау».',
     woerter: [['Haus', '🏠', 'будинок'], ['Maus', '🐭', 'миша'], ['Auto', '🚗', 'автомобіль'], ['Baum', '🌳', 'дерево']] },
-  { lg: 'eu', laut: 'eu klingt wie „oi“.', uk: 'eu читається як «ой».',
+  { lg: 'eu', laut: 'eu klingt wie „oi“.', uk: 'eu читається як «ой».', ukS: 'Ці букви читаються як «ой».',
     woerter: [['neun', '9️⃣', 'дев’ять'], ['Feuer', '🔥', 'вогонь'], ['Eule', '🦉', 'сова'], ['heute', '📅', 'сьогодні']] },
-  { lg: 'äu', laut: 'äu klingt wie eu: „oi“.', uk: 'äu читається як «ой» – так само, як eu.',
+  { lg: 'äu', laut: 'äu klingt wie eu: „oi“.', uk: 'äu читається як «ой» – так само, як eu.', ukS: 'Ці букви теж читаються як «ой».',
     woerter: [['Bäume', '🌳🌳', 'дерева'], ['Mäuse', '🐭🐭', 'миші'], ['Häuser', '🏠🏠', 'будинки'], ['träumen', '💤', 'бачити сни']] },
-  { lg: 'sch', laut: 'sch: drei Buchstaben – ein Laut.', uk: 'sch читається як «ш».',
+  { lg: 'sch', laut: 'sch: drei Buchstaben – ein Laut.', uk: 'sch читається як «ш».', ukS: 'Ці три букви читаються як «ш».',
     woerter: [['Schule', '🏫', 'школа'], ['Fisch', '🐟', 'риба'], ['Schuh', '👟', 'черевик'], ['Tasche', '👜', 'сумка']] },
-  { lg: 'ch', laut: 'ch klingt in „ich“ weich und in „Buch“ hart.', uk: 'ch після i, e – м’яке «хь» (ich). Після a, o, u – тверде «х» (Buch).',
+  { lg: 'ch', laut: 'ch klingt in „ich“ weich und in „Buch“ hart.', uk: 'ch після i, e – м’яке «хь» (ich). Після a, o, u – тверде «х» (Buch).', ukS: 'Після і та е ці букви звучать м’яко: «хь», як в «іх». Після а, о, у – твердо: «х», як у «бух».',
     woerter: [['ich', '🙋', 'я'], ['Milch', '🥛', 'молоко'], ['Licht', '💡', 'світло'], ['Buch', '📖', 'книга'], ['Koch', '👨‍🍳', 'кухар'], ['Nacht', '🌙', 'ніч']] },
-  { lg: 'pf', laut: 'pf: p und f schnell zusammen.', uk: 'pf читається як «пф» – разом і швидко.',
+  { lg: 'pf', laut: 'pf: p und f schnell zusammen.', uk: 'pf читається як «пф» – разом і швидко.', ukS: 'Ці букви читаються як «пф» – разом і швидко.',
     woerter: [['Apfel', '🍎', 'яблуко'], ['Pferd', '🐴', 'кінь'], ['Kopf', '🙂', 'голова'], ['Topf', '🍲', 'каструля']] },
-  { lg: 'sp', laut: 'sp am Wortanfang klingt wie „schp“.', uk: 'sp на початку слова читається як «шп».',
+  { lg: 'sp', laut: 'sp am Wortanfang klingt wie „schp“.', uk: 'sp на початку слова читається як «шп».', ukS: 'На початку слова ці букви читаються як «шп».',
     woerter: [['Spiel', '🎲', 'гра'], ['Sport', '⚽', 'спорт'], ['Spinne', '🕷️', 'павук'], ['Spiegel', '🪞', 'дзеркало']] },
-  { lg: 'st', laut: 'st am Wortanfang klingt wie „scht“.', uk: 'st на початку слова читається як «шт».',
+  { lg: 'st', laut: 'st am Wortanfang klingt wie „scht“.', uk: 'st на початку слова читається як «шт».', ukS: 'На початку слова ці букви читаються як «шт».',
     woerter: [['Stuhl', '🪑', 'стілець'], ['Stern', '⭐', 'зірка'], ['Stift', '✏️', 'олівець'], ['Stein', '🪨', 'камінь']] },
-  { lg: 'ck', laut: 'ck klingt wie k.', uk: 'ck читається як «к».',
+  { lg: 'ck', laut: 'ck klingt wie k.', uk: 'ck читається як «к».', ukS: 'Ці букви читаються як «к».',
     woerter: [['Jacke', '🧥', 'куртка'], ['Socke', '🧦', 'шкарпетка'], ['Rucksack', '🎒', 'рюкзак'], ['Brücke', '🌉', 'міст']] },
-  { lg: 'tz', laut: 'tz klingt wie „ts“.', uk: 'tz читається як «ц».',
+  { lg: 'tz', laut: 'tz klingt wie „ts“.', uk: 'tz читається як «ц».', ukS: 'Ці букви читаються як «ц».',
     woerter: [['Katze', '🐱', 'кішка'], ['Mütze', '🧢', 'шапка'], ['Blitz', '⚡', 'блискавка'], ['Spatz', '🐦', 'горобець']] },
-  { lg: 'ng', laut: 'ng ist ein Laut. Man hört kein g.', uk: 'ng – один звук, як «н» у носі. Звук «г» не чути.',
+  { lg: 'ng', laut: 'ng ist ein Laut. Man hört kein g.', uk: 'ng – один звук, як «н» у носі. Звук «г» не чути.', ukS: 'Ці букви – один звук, як «н» у носі. Звук «г» не чути.',
     woerter: [['Ring', '💍', 'каблучка'], ['Zunge', '👅', 'язик'], ['singen', '🎤', 'співати'], ['lang', '📏', 'довгий']] },
-  { lg: 'qu', laut: 'qu klingt wie „kw“.', uk: 'qu читається як «кв».',
+  { lg: 'qu', laut: 'qu klingt wie „kw“.', uk: 'qu читається як «кв».', ukS: 'Ці букви читаються як «кв».',
     woerter: [['Quadrat', '🟥', 'квадрат'], ['Aquarium', '🐠', 'акваріум'], ['quaken', '🐸', 'квакати'], ['Quiz', '❓', 'вікторина']] }
 ];
 const ALLE = GRUPPEN.flatMap(g => g.woerter.map(([wort, bild, uk]) => ({ wort, bild, uk, g })));
@@ -133,14 +132,13 @@ const UK_ERKLAERUNG = [
   'Після цього є вправи. Якщо відповідаєш правильно, отримуєш брецелі. Помилятися можна – просто спробуй ще раз!'
 ];
 // Gesprochene Fassung ohne lateinische Buchstaben (die ukrainische Stimme würde sie falsch lesen)
-const UK_GESPROCHEN = UK_ERKLAERUNG.join(' ').replace(/ Наприклад:[^.]*\./, '').replace('кнопку «Anhören»', 'кнопку з динаміком');
+const UK_GESPROCHEN = UK_ERKLAERUNG.map(t => t.replace(/ Наприклад:[^.]*\./, '').replace('кнопку «Anhören»', 'кнопку з динаміком'));
 function start() {
   fuellen(
     el('h2', null, 'Hallo! 👋 Heute lernst du Buchstaben lesen.'),
     el('div', { class: 'uk-erklaerung', lang: 'uk' },
       el('h3', null, '🇺🇦 Пояснення українською'),
-      ...UK_ERKLAERUNG.map(t => el('p', null, t)),
-      VKL.hoerKnopfUk(UK_GESPROCHEN)),
+      ...UK_ERKLAERUNG.map((t, i) => el('p', { 'data-uk': '', 'data-sprechen': UK_GESPROCHEN[i] }, t))),
     el('p', { class: 'gross-text' }, 'Im Deutschen gehören oft zwei oder drei Buchstaben zusammen.'),
     el('p', null, 'Sie klingen dann anders. Diese Buchstaben übst du heute:'),
     el('div', { class: 'chips', 'aria-label': 'Buchstaben-Kombinationen' }, ...GRUPPEN.map(g => el('span', null, g.lg))),
@@ -150,6 +148,7 @@ function start() {
       el('p', { class: 'uk' }, 'Подивись на малюнок. Прочитай слово. Послухай. Повтори вголос.')),
     VKL.kannSprechen ? null : el('p', { class: 'hinweis-ton' },
       'Hinweis: Dieser Browser kann nicht vorlesen. Lies die Wörter dann gemeinsam mit deiner Lehrkraft.'),
+    VKL.ukTipp(),
     Belohnung.hinweis({ uk: true }),
     el('div', { class: 'aktionen' }, weiterKnopf('Los geht’s! →'))
   );
@@ -174,7 +173,7 @@ function entdecken() {
     el('div', { class: 'merke' },
       el('h3', null, 'Merke'),
       el('p', null, g.laut),
-      el('p', { class: 'uk' }, g.uk)),
+      el('p', { class: 'uk', 'data-sprechen': g.ukS }, g.uk)),
     el('p', null, 'Lies zuerst selbst. Dann hör zu und sprich nach.'),
     karten,
     el('div', { class: 'aktionen' },

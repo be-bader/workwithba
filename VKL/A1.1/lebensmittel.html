@@ -93,6 +93,7 @@
 
 <script>
 'use strict';
+VKL.ukAnklickbar();   // ukrainische Erklärungen (class="uk") zum Antippen und Anhören
 const { el, mischen, zufall, hoerKnopf } = VKL;
 
 /* Wort, Artikel, Bild, Ukrainisch, typische falsche Schreibweisen, [Plural, Ukrainisch Plural] */
@@ -213,6 +214,7 @@ function start() {
     el('p', { class: 'uk' }, 'Кожну станцію можна повторити. Помилятися можна!'),
     VKL.kannSprechen ? null : el('p', { class: 'hinweis-ton' },
       'Hinweis: Dieser Browser kann nicht vorlesen. Lies die Wörter dann gemeinsam mit deiner Lehrkraft.'),
+    VKL.ukTipp(),
     Belohnung.hinweis({ uk: true }),
     el('div', { class: 'aktionen' }, weiterKnopf('Los geht’s! →'))
   );
@@ -272,7 +274,7 @@ function merkeMehrzahl() {
         el('td', null, w.bild + ' ', artikel(w)),
         el('td', null, w.bild + w.bild + w.bild + ' ', artikel(w, true)))))),
     el('p', null, 'Viele → immer ', el('span', { class: 'art die' }, 'die'), '.'),
-    el('p', { class: 'uk' }, 'один – багато. У множині завжди „die“.'));
+    el('p', { class: 'uk', 'data-sprechen': 'Один – багато. У множині завжди «ді».' }, 'один – багато. У множині завжди „die“.'));
 }
 function aufgabeEinsViele(w, viele) {
   return {
