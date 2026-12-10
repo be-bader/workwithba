@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Révision : les temps et les verbes importants · Classe 10 · workwithba</title>
+<meta name="description" content="Révision (classe 10) : présent, passé composé, imparfait, plus-que-parfait, futur simple, conditionnel présent et passé – et le sens des verbes les plus importants.">
+<script src="/brand/theme.js"></script>
+<script src="/brand/belohnung.js"></script>
+<script src="/brand/qr.js" defer></script>
+<script src="/brand/sprechblasen.js" defer></script>
+<style>
+  .zeile { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .zeile input { flex: 1 1 220px; width: auto; }
+  .q .frage { margin: 0 0 8px; font-weight: 550; }
+  .q .verbe { color: var(--leise); font-weight: 400; }
+  .q .de { color: var(--leise); font-weight: 400; font-style: italic; }
+  .choix { display: flex; flex-wrap: wrap; gap: 8px; }
+  .choix button { min-width: 7rem; }
+  .choix button.juste { background: light-dark(#e0f5e8, #163a28); border-color: light-dark(#22854c, #5fd49b); color: light-dark(#125b2d, #b9f0d0); opacity: 1; }
+  .choix button.faux { background: light-dark(#fdecea, #3d1c1f); border-color: var(--falsch); color: light-dark(#87261e, #ffb4b0); opacity: 1; }
+  .score { font-weight: 600; margin-top: 14px; }
+  .choix button.gewaehlt { background: var(--zart); border-color: var(--acc); border-width: 2px; font-weight: 600; }
+  .zeile input.falsch { border-color: var(--falsch); }
+  .zeile input.richtig { border-color: light-dark(#22854c, #5fd49b); }
+  .pruefen { margin: 18px 0 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .pruefen .feedback { margin: 0; }
+  .rule table { border-collapse: collapse; margin: 8px 0; width: 100%; }
+  .rule td, .rule th { padding: 4px 10px 4px 0; text-align: left; vertical-align: top; }
+  .rule tr + tr td { border-top: 1px solid var(--rand); }
+  .rule ul { margin: .3rem 0 .6rem; padding-left: 1.2rem; }
+  .rule p { margin: .4rem 0; }
+  .rule details { margin: .6rem 0; }
+  .rule summary { cursor: pointer; font-weight: 600; }
+  .luecke { display: inline-block; min-width: 4.5rem; border-bottom: 2px solid var(--acc); }
+  .zeitstrahl { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 10px 0 14px; font-size: .95rem; }
+  .zeitstrahl span { padding: 3px 9px; border-radius: 999px; border: 1px solid var(--acc); background: var(--zart); white-space: nowrap; }
+  .zeitstrahl i { font-style: normal; color: var(--leise); }
+  a.knopf.primary { display: inline-block; padding: .5rem 1.1rem; border-radius: 999px; background: var(--acc); color: var(--auf-acc); text-decoration: none; }
+  @media (max-width: 560px) {
+    .rule table, .rule tbody, .rule tr, .rule td, .rule th { display: block; }
+    .rule td, .rule th { padding: 0; }
+    .rule thead { display: none; }
+    .rule tr { margin-bottom: 8px; }
+    .rule tr + tr td { border-top: 0; }
+    .rule tr + tr td:first-child { border-top: 1px solid var(--rand); padding-top: 6px; }
+  }
+</style>
+<link rel="stylesheet" href="/brand/brand.css">
+<link rel="stylesheet" href="/brand/lernpfad.css">
+</head>
+<body>
+<div class="tricolore" aria-hidden="true"></div>
+<header class="kopf lp"><div class="wrap">
+  <p class="zurueck"><a href="/#franzoesisch">← Tous les parcours</a></p>
+  <small>FRANÇAIS · CLASSE 10 · RÉVISION · ENV. 45–60 MIN</small>
+  <h1>Les temps et les verbes importants</h1>
+  <p class="unter">Révision · présent · passé composé · imparfait · plus-que-parfait · futur simple · conditionnel présent et passé</p>
+</div></header>
+<main>
+  <nav id="nav" aria-label="Étapes"></nav>
+  <article id="app"></article>
+</main>
+<footer><div class="wrap">
+  <p>Ta progression est enregistrée uniquement dans ton navigateur.</p>
+  <p class="rechtl"><a href="/impressum" lang="de">Impressum · Datenschutz</a></p>
+</div></footer>
+<script>
+'use strict';
+const SPEICHER = 'wwb-fr10-zeiten-verben';
+const L = '<span class="luecke"></span>';
+
+/* ---------- Bausteine für Aufgaben ----------
+   tippen: { typ: 'tippen', frage, antwort: ['Lösung', 'auch richtig' …], fehler: { 'typischer Fehler': 'Rückmeldung' }, tipp, raison }
+   wahl:   { typ: 'wahl', frage, optionen: ['richtig', 'falsch', …], raison, indice } */
+/* Person + Verb: [Pronomen, Infinitiv, Lösung(en mit |), Tipp, {Fehler: Rückmeldung}] */
+const pv = ([pro, inf, loes, tipp, fehler]) => ({
+  typ: 'tippen', frage: pro + ' ' + L + ' <span class="verbe">(' + inf + ')</span>',
+  antwort: loes.split('|'), tipp, fehler: fehler || {}
+});
+/* Satz mit Lücke: [Satz mit ___, Lösung(en mit |), Tipp, {Fehler}, Begründung] */
+const sv = ([satz, loes, tipp, fehler, raison]) => ({
+  typ: 'tippen', frage: satz.replace('___', L), antwort: loes.split('|'), tipp, fehler: fehler || {}, raison: raison || ''
+});
+/* Auswahl: [Frage mit ___, richtig, falsch …, Begründung] – Begründung ist das letzte Element */
+const wa = arr => {
+  const raison = arr[arr.length - 1];
+  return { typ: 'wahl', frage: arr[0].replace('___', L), optionen: arr.slice(1, -1), raison, indice: 'Lis la phrase entière et cherche les mots-signaux.' };
+};
+const melanger = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ---------- 1 · Zeiten erkennen ---------- */
+const TEMPS = ['présent', 'passé composé', 'imparfait', 'plus-que-parfait', 'futur simple', 'conditionnel présent', 'conditionnel passé'];
+const FORMES = [
+  ['je ferai', 'futur simple'], ['tu faisais', 'imparfait'], ['il a fait', 'passé composé'], ['nous avions fait', 'plus-que-parfait'],
+  ['vous feriez', 'conditionnel présent'], ['ils auraient fait', 'conditionnel passé'], ['elle fait', 'présent'],
+  ['nous serons', 'futur simple'], ['j’étais allé', 'plus-que-parfait'], ['tu serais venue', 'conditionnel passé'],
+  ['on allait', 'imparfait'], ['elles sont parties', 'passé composé'], ['je voudrais', 'conditionnel présent'],
+  ['vous prenez', 'présent'], ['ils iront', 'futur simple'], ['tu avais', 'imparfait'], ['nous avons pu', 'passé composé'],
+  ['il aurait dû', 'conditionnel passé'], ['elle avait vu', 'plus-que-parfait'], ['ils viennent', 'présent']
+];
+const ERKLAERUNG = {
+  'présent': 'Präsens: nur das Verb, Präsens-Endung.',
+  'passé composé': 'avoir/être im Präsens + participe passé.',
+  'imparfait': 'Endungen -ais, -ais, -ait, -ions, -iez, -aient (ohne r davor).',
+  'plus-que-parfait': 'avoir/être im imparfait + participe passé.',
+  'futur simple': 'Futurstamm (mit r) + -ai, -as, -a, -ons, -ez, -ont.',
+  'conditionnel présent': 'Futurstamm (mit r) + Imparfait-Endungen -ais, -ait, -ions …',
+  'conditionnel passé': 'avoir/être im conditionnel présent + participe passé.'
+};
+const reconnaitre = () => FORMES.map(([f, tps]) => ({
+  typ: 'wahl', frage: 'Quel temps ? <b lang="fr">' + f + '</b>',
+  optionen: [tps].concat(melanger(TEMPS.filter(x => x !== tps)).slice(0, 3)),
+  raison: tps + ' – ' + ERKLAERUNG[tps], indice: 'Schau auf Hilfsverb und Endung.'
+}));
+
+/* ---------- 2 · Bedeutung der wichtigsten Verben ---------- */
+/* [Infinitiv, Bedeutung, Beispiel (frz. – dt.)] */
+const VERBES = [
+  ['être', 'sein', 'Je suis en classe 10. – Ich bin in Klasse 10.'],
+  ['avoir', 'haben', 'J’ai seize ans. – Ich bin 16 (Jahre alt).'],
+  ['aller', 'gehen, fahren', 'Je vais à Paris en train. – Ich fahre mit dem Zug nach Paris.'],
+  ['faire', 'machen, tun', 'Il fait ses devoirs. – Er macht seine Hausaufgaben.'],
+  ['venir', 'kommen', 'Tu viens avec nous ? – Kommst du mit uns?'],
+  ['prendre', 'nehmen', 'Je prends le bus. – Ich nehme den Bus.'],
+  ['pouvoir', 'können (möglich sein), dürfen', 'Je peux t’aider. – Ich kann dir helfen.'],
+  ['vouloir', 'wollen', 'Elle veut partir. – Sie will gehen.'],
+  ['devoir', 'müssen, sollen', 'Tu dois rentrer à 22 h. – Du musst um 22 Uhr heimkommen.'],
+  ['savoir', 'wissen; können (gelernt haben)', 'Je sais nager. – Ich kann schwimmen.'],
+  ['connaître', 'kennen', 'Tu connais Léa ? – Kennst du Léa?'],
+  ['voir', 'sehen', 'On voit la mer. – Man sieht das Meer.'],
+  ['dire', 'sagen', 'Qu’est-ce que tu dis ? – Was sagst du?'],
+  ['mettre', 'legen, stellen; anziehen', 'Je mets mon manteau. – Ich ziehe meinen Mantel an.'],
+  ['partir', 'weggehen, abfahren', 'Le train part à 8 h. – Der Zug fährt um 8 Uhr ab.'],
+  ['sortir', 'hinausgehen, ausgehen', 'Ce soir, on sort. – Heute Abend gehen wir aus.'],
+  ['croire', 'glauben', 'Je crois que oui. – Ich glaube schon.'],
+  ['recevoir', 'bekommen, erhalten', 'J’ai reçu un message. – Ich habe eine Nachricht bekommen.'],
+  ['boire', 'trinken', 'Il boit un chocolat chaud. – Er trinkt eine heiße Schokolade.'],
+  ['lire', 'lesen', 'Elle lit un roman. – Sie liest einen Roman.'],
+  ['écrire', 'schreiben', 'J’écris une lettre. – Ich schreibe einen Brief.'],
+  ['ouvrir', 'öffnen', 'Ouvre la fenêtre ! – Mach das Fenster auf!'],
+  ['vivre', 'leben', 'Ils vivent à Lyon. – Sie leben in Lyon.'],
+  ['devenir', 'werden', 'Je veux devenir médecin. – Ich will Arzt/Ärztin werden.'],
+  ['rendre', 'zurückgeben', 'Rends-moi mon stylo ! – Gib mir meinen Stift zurück!'],
+  ['attendre', 'warten (auf)', 'J’attends le bus. – Ich warte auf den Bus.'],
+  ['entendre', 'hören', 'Tu entends ce bruit ? – Hörst du dieses Geräusch?'],
+  ['envoyer', 'schicken', 'Envoie-moi une photo ! – Schick mir ein Foto!'],
+  ['offrir', 'schenken', 'Je t’offre un café. – Ich lade dich auf einen Kaffee ein.'],
+  ['suivre', 'folgen', 'Suivez-moi ! – Folgt mir!'],
+  ['rire', 'lachen', 'On a beaucoup ri. – Wir haben viel gelacht.'],
+  ['courir', 'rennen, laufen', 'Il court vite. – Er rennt schnell.'],
+  ['quitter', 'verlassen', 'Elle quitte la maison à 7 h. – Sie verlässt das Haus um 7 Uhr.'],
+  ['tenir', 'halten', 'Tiens mon sac ! – Halt meine Tasche!']
+];
+/* Deutsch → Französisch: [deutsch, Lösung(en)] */
+const VERBES_DE = [
+  ['wissen', 'savoir'], ['kennen', 'connaître'], ['nehmen', 'prendre'], ['kommen', 'venir'], ['sehen', 'voir'],
+  ['sagen', 'dire'], ['glauben', 'croire'], ['bekommen, erhalten', 'recevoir|obtenir'], ['trinken', 'boire'],
+  ['lesen', 'lire'], ['schreiben', 'écrire'], ['öffnen', 'ouvrir'], ['werden', 'devenir'], ['zurückgeben', 'rendre'],
+  ['warten', 'attendre'], ['schicken', 'envoyer'], ['schenken', 'offrir'], ['verlassen', 'quitter'], ['wollen', 'vouloir'],
+  ['müssen, sollen', 'devoir'], ['machen, tun', 'faire'], ['legen, stellen', 'mettre|poser']
+];
+const sens = () => {
+  const bedeutungen = VERBES.map(v => v[1]);
+  const wahl = VERBES.map(([inf, de, bsp]) => ({
+    typ: 'wahl', frage: 'Que veut dire <b lang="fr">' + inf + '</b> ?',
+    optionen: [de].concat(melanger(bedeutungen.filter(x => x !== de)).slice(0, 3)),
+    raison: bsp, indice: 'Denk an einen Satz mit diesem Verb.'
+  }));
+  const tippen = VERBES_DE.map(([de, fr]) => {
+    const a = fr.split('|')[0];
+    return { typ: 'tippen', frage: 'Comment dit-on <i lang="de">' + de + '</i> en français ? (infinitif) ' + L,
+      antwort: fr.split('|'), tipp: 'Das Verb beginnt mit „' + a[0] + '“ und hat ' + a.length + ' Buchstaben.', fehler: {} };
+  });
+  /* 6 Auswahl + 4 zum Eintippen */
+  return melanger(wahl).slice(0, 6).concat(melanger(tippen).slice(0, 4));
+};
+
+/* ---------- 3 · Das passende Verb im Satz ---------- */
+const CONTEXTE = [
+  ['Tu ___ où est la gare ? <span class="de">(Weißt du …?)</span>', 'sais', 'connais', 'vois', 'savoir + Nebensatz (où, si, que …) = wissen. connaître steht mit einem Nomen: Je connais la gare.'],
+  ['Je ___ bien ce quartier. <span class="de">(Ich kenne …)</span>', 'connais', 'sais', 'vois', 'connaître + Nomen (Person, Ort) = kennen.'],
+  ['Elle ___ nager depuis l’âge de cinq ans. <span class="de">(Sie kann schwimmen.)</span>', 'sait', 'peut', 'connaît', 'savoir + Infinitiv = etwas können, weil man es gelernt hat.'],
+  ['Désolé, je ne ___ pas venir, je suis malade. <span class="de">(Ich kann nicht …)</span>', 'peux', 'sais', 'dois', 'pouvoir = können, weil es möglich ist (oder: dürfen).'],
+  ['Le train ___ à huit heures. <span class="de">(fährt ab)</span>', 'part', 'sort', 'quitte', 'partir = weggehen, abfahren (ohne Objekt).'],
+  ['Ce soir, on ___ avec des copains. <span class="de">(gehen aus)</span>', 'sort', 'part', 'quitte', 'sortir = (hin)ausgehen, ausgehen.'],
+  ['Il ___ la maison à sept heures. <span class="de">(verlässt)</span>', 'quitte', 'part', 'sort', 'quitter + Objekt = etwas/jemanden verlassen.'],
+  ['Nous ___ arriver, on est encore fatigués. <span class="de">(Wir sind gerade angekommen.)</span>', 'venons d’', 'allons', 'avons', 'venir de + Infinitiv = gerade etwas getan haben.'],
+  ['Demain, je ___ voir ma tante. <span class="de">(Ich werde … besuchen.)</span>', 'vais', 'viens de', 'suis', 'aller + Infinitiv = futur composé (nahe Zukunft).'],
+  ['Tu ___ faire tes devoirs avant de sortir. <span class="de">(Du musst …)</span>', 'dois', 'veux', 'sais', 'devoir = müssen, sollen.'],
+  ['J’___ un cadeau de ma grand-mère. <span class="de">(Ich habe … bekommen.)</span>', 'ai reçu', 'ai rendu', 'ai offert', 'recevoir = bekommen, erhalten. rendre = zurückgeben, offrir = schenken.'],
+  ['Elle ___ la table pour le dîner. <span class="de">(Sie deckt den Tisch.)</span>', 'met', 'fait', 'prend', 'mettre la table = den Tisch decken. mettre = legen, stellen, anziehen.'],
+  ['Il ___ beau aujourd’hui. <span class="de">(Es ist schönes Wetter.)</span>', 'fait', 'est', 'a', 'Wetter mit faire: il fait beau, il fait froid.'],
+  ['Tu ___ froid ? Prends mon pull ! <span class="de">(Ist dir kalt?)</span>', 'as', 'es', 'fais', 'avoir froid / faim / soif / peur – im Deutschen oft „sein“.'],
+  ['Ce film me ___ beaucoup. <span class="de">(gefällt mir)</span>', 'plaît', 'aime', 'plais', 'plaire à qn = jemandem gefallen: Ça me plaît.'],
+  ['Mon frère ___ médecin l’année dernière. <span class="de">(ist … geworden)</span>', 'est devenu', 'est venu', 'a rendu', 'devenir = werden (passé composé mit être).']
+].map(wa);
+
+/* ---------- 4 · Présent ---------- */
+const PRESENT = [
+  ['nous', 'faire', 'faisons', 'faire: je fais, tu fais, il fait, nous faisons, vous faites, ils font'],
+  ['vous', 'faire', 'faites', 'faire: … nous faisons, vous faites, ils font', { 'faisez': '✗ Typischer Fehler! Es heißt vous faites (wie vous êtes, vous dites).' }],
+  ['ils', 'faire', 'font', 'faire: … ils font (wie ils vont, ils sont, ils ont)', { 'faisent': '✗ Typischer Fehler! Es heißt ils font.' }],
+  ['ils', 'aller', 'vont', 'aller: je vais, tu vas, il va, nous allons, vous allez, ils vont', { 'allent': '✗ aller ist unregelmäßig: ils vont.' }],
+  ['vous', 'dire', 'dites', 'dire: … nous disons, vous dites, ils disent', { 'disez': '✗ Typischer Fehler! Es heißt vous dites.' }],
+  ['tu', 'pouvoir', 'peux', 'pouvoir: je peux, tu peux, il peut, nous pouvons, vous pouvez, ils peuvent'],
+  ['elle', 'vouloir', 'veut', 'vouloir: je veux, tu veux, il veut, nous voulons, vous voulez, ils veulent'],
+  ['ils', 'prendre', 'prennent', 'prendre: je prends … nous prenons, vous prenez, ils prennent (nn!)', { 'prenent': '✗ Fast! ils prennent mit zwei n.', 'prendent': '✗ prendre: ils prennent.' }],
+  ['je', 'venir', 'viens', 'venir: je viens, tu viens, il vient, nous venons, vous venez, ils viennent'],
+  ['ils', 'venir', 'viennent', 'venir: … ils viennent (nn!)', { 'vienent': '✗ Fast! ils viennent mit zwei n.', 'venent': '✗ venir: ils viennent.' }],
+  ['ils', 'devoir', 'doivent', 'devoir: je dois, tu dois, il doit, nous devons, vous devez, ils doivent'],
+  ['tu', 'savoir', 'sais', 'savoir: je sais, tu sais, il sait, nous savons, vous savez, ils savent'],
+  ['nous', 'voir', 'voyons', 'voir: je vois … nous voyons, vous voyez, ils voient'],
+  ['vous', 'être', 'êtes', 'être: je suis, tu es, il est, nous sommes, vous êtes, ils sont'],
+  ['ils', 'avoir', 'ont', 'avoir: j’ai, tu as, il a, nous avons, vous avez, ils ont'],
+  ['nous', 'manger', 'mangeons', 'Bei -ger bleibt das e vor -ons: nous mangeons.', { 'mangons': '✗ Achtung: nous mangeons – das e bleibt, damit man „sch“ spricht.' }],
+  ['tu', 'acheter', 'achètes', 'acheter: j’achète, tu achètes … nous achetons', { 'achetes': '✗ Presque ! tu achètes – mit accent grave.' }],
+  ['ils', 'boire', 'boivent', 'boire: je bois … nous buvons, vous buvez, ils boivent'],
+  ['je', 'mettre', 'mets', 'mettre: je mets, tu mets, il met, nous mettons …'],
+  ['vous', 'connaître', 'connaissez', 'connaître: je connais … nous connaissons, vous connaissez']
+].map(pv);
+
+/* ---------- 5 · Passé composé ---------- */
+const PC_AUX = '✗ Falsches Hilfsverb? Bewegung/Zustandsänderung (aller, venir, partir, rester …) und reflexive Verben → être, sonst avoir.';
+const PASSE_COMPOSE = [
+  ['j’', 'faire', 'ai fait', 'avoir + participe: faire → fait', { 'ai faisé': '✗ Das participe von faire ist unregelmäßig: fait.' }],
+  ['elle', 'aller', 'est allée', 'aller → être; bei être richtet sich das participe nach dem Subjekt.', { 'a allé': PC_AUX, 'a allée': PC_AUX }],
+  ['nous', 'prendre', 'avons pris', 'prendre → participe pris', { 'avons prendu': '✗ Das participe von prendre ist pris.', 'avons prit': '✗ Fast! pris mit s.' }],
+  ['ils', 'venir', 'sont venus', 'venir → être; ils → -s'],
+  ['tu', 'voir', 'as vu', 'voir → participe vu', { 'as voi': '✗ Das participe von voir ist vu.' }],
+  ['vous', 'être', 'avez été', 'être bildet das passé composé mit avoir: été'],
+  ['elles', 'partir', 'sont parties', 'partir → être; elles → -es'],
+  ['il', 'avoir', 'a eu', 'avoir → participe eu', { 'a avu': '✗ Das participe von avoir ist eu.' }],
+  ['je', 'pouvoir', 'ai pu', 'pouvoir → participe pu'],
+  ['on', 'devoir', 'a dû', 'devoir → participe dû (mit accent circonflexe)'],
+  ['tu', 'mettre', 'as mis', 'mettre → participe mis', { 'as mettu': '✗ Das participe von mettre ist mis.' }],
+  ['ils', 'dire', 'ont dit', 'dire → participe dit'],
+  ['j’', 'lire', 'ai lu', 'lire → participe lu'],
+  ['il', 'écrire', 'a écrit', 'écrire → participe écrit'],
+  ['elle', 'recevoir', 'a reçu', 'recevoir → participe reçu'],
+  ['ils', 'vouloir', 'ont voulu', 'vouloir → participe voulu'],
+  ['elle', 'rester', 'est restée', 'rester → être (Haus des être!); elle → -e', { 'a resté': PC_AUX, 'a restée': PC_AUX }],
+  ['il', 'boire', 'a bu', 'boire → participe bu'],
+  ['elle', 'se lever', 's’est levée', 'reflexive Verben → être: je me suis levé(e), elle s’est levée'],
+  ['nous', 'ouvrir', 'avons ouvert', 'ouvrir → participe ouvert']
+].map(pv);
+
+/* ---------- 6 · Imparfait ---------- */
+const IMPARFAIT = [
+  ['nous', 'faire', 'faisions', 'nous faisons → fais- + ions'],
+  ['j’', 'être', 'étais', 'être ist die einzige Ausnahme: Stamm ét-'],
+  ['ils', 'avoir', 'avaient', 'nous avons → av- + aient'],
+  ['tu', 'aller', 'allais', 'nous allons → all- + ais'],
+  ['elle', 'prendre', 'prenait', 'nous prenons → pren- + ait'],
+  ['vous', 'dire', 'disiez', 'nous disons → dis- + iez'],
+  ['on', 'pouvoir', 'pouvait', 'nous pouvons → pouv- + ait'],
+  ['ils', 'vouloir', 'voulaient', 'nous voulons → voul- + aient'],
+  ['je', 'manger', 'mangeais', 'nous mangeons → mange- + ais', { 'mangais': '✗ Presque ! je mangeais – das e bleibt vor a.' }],
+  ['nous', 'manger', 'mangions', 'vor i braucht man kein e: nous mangions', { 'mangeions': '✗ Vor i steht kein e: nous mangions.' }],
+  ['tu', 'voir', 'voyais', 'nous voyons → voy- + ais'],
+  ['elles', 'venir', 'venaient', 'nous venons → ven- + aient'],
+  ['je', 'savoir', 'savais', 'nous savons → sav- + ais'],
+  ['vous', 'être', 'étiez', 'être: ét- + iez'],
+  ['il', 'falloir', 'fallait', 'il faut → il fallait'],
+  ['nous', 'boire', 'buvions', 'nous buvons → buv- + ions'],
+  ['tu', 'lire', 'lisais', 'nous lisons → lis- + ais'],
+  ['il', 'commencer', 'commençait', 'nous commençons → commenç- + ait']
+].map(pv);
+
+/* ---------- 7 · Passé composé oder imparfait ---------- */
+const PC_IMP = [
+  ['Quand j’étais petit, j’___ souvent chez ma grand-mère.', 'allais', 'suis allé', 'Gewohnheit in der Vergangenheit (souvent) → imparfait.'],
+  ['Hier, je ___ au cinéma avec Léa.', 'suis allé', 'allais', 'Einmalige, abgeschlossene Handlung (hier) → passé composé.'],
+  ['Il ___ beau quand nous sommes partis.', 'faisait', 'a fait', 'Hintergrund, Beschreibung (Wetter) → imparfait.'],
+  ['Je regardais la télé quand le téléphone ___.', 'a sonné', 'sonnait', 'Neue Handlung tritt ein, während etwas anderes läuft → passé composé.'],
+  ['Pendant les vacances, nous ___ tous les jours à la plage.', 'allions', 'sommes allés', 'Wiederholung (tous les jours) → imparfait.'],
+  ['Soudain, elle ___ un bruit bizarre.', 'a entendu', 'entendait', 'Plötzliches Ereignis (soudain) → passé composé.'],
+  ['Le samedi, mon père ___ toujours des croissants.', 'achetait', 'a acheté', 'Gewohnheit (le samedi, toujours) → imparfait.'],
+  ['L’année dernière, ils ___ trois fois à Paris.', 'sont allés', 'allaient', 'Genaue Anzahl (trois fois), abgeschlossen → passé composé.'],
+  ['Elle ___ fatiguée, alors elle est rentrée.', 'était', 'a été', 'Zustand, Gefühl → imparfait.'],
+  ['D’abord, il ___ son petit-déjeuner, puis il est parti.', 'a pris', 'prenait', 'Handlungskette (d’abord … puis) → passé composé.'],
+  ['La maison ___ grande et il y ___ un beau jardin.', 'était … avait', 'a été … a eu', 'Beschreibung → imparfait.'],
+  ['Un jour, nous ___ un chien dans la rue.', 'avons trouvé', 'trouvions', 'Einmaliges Ereignis (un jour) → passé composé.']
+].map(wa);
+
+/* ---------- 8 · Plus-que-parfait ---------- */
+const PQP_TIPP = 'plus-que-parfait = avoir/être im imparfait (avais, étais …) + participe passé.';
+const PQP = [
+  ['Quand nous sommes arrivés à la gare, le train ___. <span class="verbe">(partir)</span>', 'était parti', PQP_TIPP + ' partir → être.', { 'avait parti': '✗ partir bildet die zusammengesetzten Zeiten mit être: était parti.' }, 'Der Zug war schon vorher abgefahren.'],
+  ['Elle était triste parce qu’elle ___ son portable. <span class="verbe">(perdre)</span>', 'avait perdu', PQP_TIPP, {}, 'Erst verloren, dann traurig.'],
+  ['Il m’a raconté qu’il ___ à Paris l’été d’avant. <span class="verbe">(aller)</span>', 'était allé', PQP_TIPP + ' aller → être.', { 'avait allé': '✗ aller → être: il était allé.' }],
+  ['J’ai mangé le gâteau que ma mère ___. <span class="verbe">(faire)</span>', 'avait fait', PQP_TIPP, {}, 'Erst gebacken, dann gegessen.'],
+  ['Quand je l’ai appelée, elle ___. <span class="verbe">(sortir)</span>', 'était sortie', PQP_TIPP + ' sortir → être; elle → -e.'],
+  ['Nous ___ nos devoirs avant le match. <span class="verbe">(finir)</span>', 'avions fini', PQP_TIPP],
+  ['Vous ___ ce film avant ? <span class="verbe">(voir)</span>', 'aviez vu', PQP_TIPP],
+  ['Je ___ malade la semaine d’avant. <span class="verbe">(être)</span>', 'avais été', PQP_TIPP + ' être → avoir: j’avais été.'],
+  ['Ils ont eu une mauvaise note parce qu’ils ___ . <span class="verbe">(ne pas réviser)</span>', 'n’avaient pas révisé', PQP_TIPP + ' Verneinung um das Hilfsverb: n’avaient pas …'],
+  ['Les filles ___ avant nous. <span class="verbe">(arriver)</span>', 'étaient arrivées', PQP_TIPP + ' arriver → être; les filles → -es.']
+].map(sv);
+
+/* ---------- 9 · Futur simple ---------- */
+const FUTUR = [
+  ['je', 'être', 'serai', 'être → Stamm ser-', { 'etrai': '✗ être hat den Futurstamm ser-: je serai.' }],
+  ['tu', 'avoir', 'auras', 'avoir → Stamm aur-', { 'avoiras': '✗ avoir hat den Futurstamm aur-.' }],
+  ['il', 'aller', 'ira', 'aller → Stamm ir-', { 'allera': '✗ Typischer Fehler! aller hat den Futurstamm ir-: il ira.' }],
+  ['nous', 'faire', 'ferons', 'faire → Stamm fer-', { 'fairons': '✗ faire hat den Futurstamm fer-.' }],
+  ['vous', 'venir', 'viendrez', 'venir → Stamm viendr-', { 'venirez': '✗ venir hat den Futurstamm viendr-.' }],
+  ['ils', 'pouvoir', 'pourront', 'pouvoir → Stamm pourr- (zwei r)', { 'pouront': '✗ Fast! pourr- mit zwei r.', 'pouvoiront': '✗ pouvoir hat den Futurstamm pourr-.' }],
+  ['je', 'voir', 'verrai', 'voir → Stamm verr-', { 'voirai': '✗ voir hat den Futurstamm verr-.' }],
+  ['elle', 'vouloir', 'voudra', 'vouloir → Stamm voudr-'],
+  ['nous', 'devoir', 'devrons', 'devoir → Stamm devr-'],
+  ['tu', 'savoir', 'sauras', 'savoir → Stamm saur-'],
+  ['il', 'falloir', 'faudra', 'il faut → il faudra'],
+  ['ils', 'prendre', 'prendront', 'Verben auf -re: e weg + Endung: prendr- + ont', { 'prenderont': '✗ Bei -re fällt nur das e weg: prendront.' }],
+  ['je', 'parler', 'parlerai', 'regelmäßig: Infinitiv + -ai'],
+  ['vous', 'finir', 'finirez', 'regelmäßig: Infinitiv + -ez'],
+  ['elles', 'envoyer', 'enverront', 'envoyer → Stamm enverr-'],
+  ['tu', 'acheter', 'achèteras', 'acheter → achèter- (accent grave)'],
+  ['je', 'recevoir', 'recevrai', 'recevoir → Stamm recevr-'],
+  ['on', 'mettre', 'mettra', 'mettre → e weg: mettr- + a']
+].map(pv);
+
+/* ---------- 10 · Conditionnel présent und passé ---------- */
+const COND = [
+  ['je', 'vouloir', 'voudrais', 'Futurstamm voudr- + Imparfait-Endung -ais', { 'voudrai': '✗ Das ist futur simple. Conditionnel: voudr- + -ais.' }],
+  ['tu', 'pouvoir', 'pourrais', 'pourr- + -ais', { 'pourras': '✗ Das ist futur simple. Conditionnel: pourr- + -ais.' }],
+  ['il', 'falloir', 'faudrait', 'faudr- + -ait'],
+  ['nous', 'aimer', 'aimerions', 'aimer- + -ions', { 'aimerons': '✗ Das ist futur simple. Conditionnel: aimer- + -ions.' }],
+  ['vous', 'devoir', 'devriez', 'devr- + -iez', { 'devrez': '✗ Das ist futur simple. Conditionnel: devr- + -iez.' }],
+  ['ils', 'être', 'seraient', 'ser- + -aient', { 'seront': '✗ Das ist futur simple. Conditionnel: ser- + -aient.' }],
+  ['elle', 'avoir', 'aurait', 'aur- + -ait', { 'aura': '✗ Das ist futur simple. Conditionnel: aur- + -ait.' }],
+  ['j’', 'aller', 'irais', 'ir- + -ais'],
+  ['on', 'faire', 'ferait', 'fer- + -ait'],
+  ['tu', 'venir', 'viendrais', 'viendr- + -ais']
+].map(pv).concat([
+  ['À ta place, je ___ plus tôt. <span class="verbe">(partir · conditionnel passé)</span>', 'serais parti|serais partie', 'conditionnel passé = avoir/être im conditionnel présent + participe passé. partir → être.'],
+  ['Si j’avais su, je ___ . <span class="verbe">(venir · conditionnel passé)</span>', 'serais venu|serais venue', 'venir → être: je serais venu(e).'],
+  ['Si tu avais révisé, tu ___ une meilleure note. <span class="verbe">(avoir)</span>', 'aurais eu', 'si + plus-que-parfait → conditionnel passé: aurais + participe.', { 'aurais': '✗ Nach si + plus-que-parfait brauchst du das conditionnel passé: aurais eu.', 'aurait eu': '✗ tu → aurais.' }],
+  ['Nous ___ t’aider, mais nous n’avions pas le temps. <span class="verbe">(vouloir · conditionnel passé)</span>', 'aurions voulu', 'aurions + participe von vouloir'],
+  ['Elle ___ ce film si elle avait eu le temps. <span class="verbe">(voir)</span>', 'aurait vu', 'si + plus-que-parfait → conditionnel passé', { 'verrait': '✗ Hier passt das conditionnel passé (si + plus-que-parfait).' }],
+  ['Vous ___ me le dire ! <span class="verbe">(devoir · conditionnel passé)</span>', 'auriez dû', 'auriez + dû (Vorwurf: Ihr hättet … sollen)'],
+  ['Si j’avais le temps, je ___ plus de sport. <span class="verbe">(faire)</span>', 'ferais', 'si + imparfait → conditionnel présent', { 'ferai': '✗ si + imparfait → conditionnel présent (nicht futur): ferais.' }],
+  ['Si nous gagnions au loto, nous ___ le tour du monde. <span class="verbe">(faire)</span>', 'ferions', 'si + imparfait → conditionnel présent: fer- + -ions', { 'ferons': '✗ si + imparfait → conditionnel présent: ferions.' }]
+].map(sv));
+
+/* ---------- 12 · Test final ---------- */
+const TEST = [
+  ['Si j’avais le temps, je ___ plus de sport.', 'ferais', 'ferai', 'aurais fait', 'si + imparfait → conditionnel présent.'],
+  ['Si tu viens demain, nous ___ au cinéma.', 'irons', 'irions', 'allions', 'si + présent → futur simple.'],
+  ['Si elle avait révisé, elle ___ le contrôle.', 'aurait réussi', 'réussirait', 'avait réussi', 'si + plus-que-parfait → conditionnel passé.'],
+  ['Demain, il ___ beau.', 'fera', 'ferait', 'faisait', 'Zukunft (demain) → futur simple.'],
+  ['Quand j’avais dix ans, je ___ au foot tous les mercredis.', 'jouais', 'ai joué', 'jouerais', 'Gewohnheit in der Vergangenheit → imparfait.'],
+  ['Hier soir, nous ___ une pizza.', 'avons mangé', 'mangions', 'mangerions', 'Einmalige Handlung (hier soir) → passé composé.'],
+  ['Quand je suis arrivée, la fête ___ déjà ___ .', 'avait … commencé', 'aura … commencé', 'aurait … commencé', 'Vorvergangenheit → plus-que-parfait.'],
+  ['Je ___ un café, s’il vous plaît.', 'voudrais', 'voudrai', 'voulu', 'Höfliche Bitte → conditionnel présent.'],
+  ['Elle ___ à Lyon depuis trois ans.', 'habite', 'a habité', 'habitera', 'depuis + andauernde Handlung → présent.'],
+  ['Ils ___ déjà partis quand tu as appelé.', 'étaient', 'avaient', 'sont', 'partir → être; plus-que-parfait: étaient partis.'],
+  ['À ta place, je ___ ce message.', 'n’aurais pas envoyé', 'n’enverrai pas', 'n’avais pas envoyé', 'Rat/Bedauern über die Vergangenheit → conditionnel passé.'],
+  ['Tu ___ te reposer un peu, tu as l’air fatigué.', 'devrais', 'devras', 'devais', 'Ratschlag → conditionnel présent: tu devrais.'],
+  ['Le week-end prochain, je ___ voir mes grands-parents.', 'vais aller', 'allais', 'suis allé', 'Nahe Zukunft → futur composé (aller + Infinitiv).'],
+  ['Il pleuvait quand nous ___ de la maison.', 'sommes sortis', 'sortions', 'sortirons', 'Neue Handlung vor dem Hintergrund → passé composé.']
+].map(wa);
+
+/* ---------- Merksätze (auf Deutsch) ---------- */
+const UEBERSICHT = `<p><b>Die Zeiten auf einen Blick</b></p>
+<div class="zeitstrahl" aria-label="Zeitstrahl"><span>plus-que-parfait</span><i>→</i><span>passé composé / imparfait</span><i>→</i><span>présent</span><i>→</i><span>futur simple</span></div>
+<table><thead><tr><th>Zeit</th><th>Bildung</th><th>Beispiel (faire)</th></tr></thead><tbody>
+<tr><td><b>présent</b></td><td>Stamm + Endung (-e, -es, -e, -ons, -ez, -ent bzw. -s, -s, -t …)</td><td lang="fr">je fais</td></tr>
+<tr><td><b>passé composé</b></td><td>avoir/être im Präsens + participe passé</td><td lang="fr">j’ai fait</td></tr>
+<tr><td><b>imparfait</b></td><td>Stamm der nous-Form + -ais, -ais, -ait, -ions, -iez, -aient</td><td lang="fr">je faisais</td></tr>
+<tr><td><b>plus-que-parfait</b></td><td>avoir/être im imparfait + participe passé</td><td lang="fr">j’avais fait</td></tr>
+<tr><td><b>futur simple</b></td><td>Infinitiv bzw. Futurstamm + -ai, -as, -a, -ons, -ez, -ont</td><td lang="fr">je ferai</td></tr>
+<tr><td><b>conditionnel présent</b></td><td>Futurstamm + Imparfait-Endungen -ais, -ais, -ait …</td><td lang="fr">je ferais</td></tr>
+<tr><td><b>conditionnel passé</b></td><td>avoir/être im conditionnel présent + participe passé</td><td lang="fr">j’aurais fait</td></tr>
+</tbody></table>
+<p>Merke: Futur und Conditionnel haben <b>denselben Stamm</b> (mit r). Der Unterschied liegt in der Endung: je fer<b>ai</b> (werde machen) – je fer<b>ais</b> (würde machen).</p>`;
+
+const R_VERBES = `<table><tbody>
+<tr><td><b>savoir</b> / <b>connaître</b></td><td>savoir = wissen (+ Nebensatz), können (gelernt): <i lang="fr">Je sais nager.</i> – connaître = kennen (+ Nomen): <i lang="fr">Je connais Paris.</i></td></tr>
+<tr><td><b>pouvoir</b> / <b>savoir</b></td><td>pouvoir = können, weil es möglich ist, oder dürfen: <i lang="fr">Je ne peux pas venir.</i></td></tr>
+<tr><td><b>devoir</b> / <b>il faut</b></td><td>devoir = müssen, sollen (mit Person): <i lang="fr">Tu dois partir.</i> – il faut = man muss (unpersönlich).</td></tr>
+<tr><td><b>partir</b> / <b>sortir</b> / <b>quitter</b></td><td>partir = weggehen, abfahren · sortir = hinaus-, ausgehen · quitter + Objekt = verlassen: <i lang="fr">Je quitte la maison.</i></td></tr>
+<tr><td><b>venir de</b> + Inf.</td><td>gerade etwas getan haben: <i lang="fr">Je viens de manger.</i> = Ich habe gerade gegessen.</td></tr>
+<tr><td><b>aller</b> + Inf.</td><td>nahe Zukunft (futur composé): <i lang="fr">Je vais manger.</i></td></tr>
+<tr><td><b>avoir</b></td><td>avoir 16 ans, avoir faim / soif / froid / peur – im Deutschen meist „sein“.</td></tr>
+<tr><td><b>faire</b></td><td>il fait beau / froid (Wetter), faire du sport, faire les courses</td></tr>
+<tr><td><b>mettre</b></td><td>legen, stellen, anziehen; mettre la table = den Tisch decken</td></tr>
+<tr><td><b>prendre</b></td><td>nehmen; auch essen/trinken (prendre un café) und Verkehrsmittel (prendre le bus)</td></tr>
+<tr><td><b>rendre</b> / <b>offrir</b> / <b>recevoir</b></td><td>zurückgeben / schenken / bekommen</td></tr>
+</tbody></table>`;
+
+const R_PRESENT = `<p><b>Regelmäßige Verben</b></p>
+<table><tbody>
+<tr><td>-er (parler)</td><td>-e, -es, -e, -ons, -ez, -ent</td></tr>
+<tr><td>-ir (finir)</td><td>-is, -is, -it, -issons, -issez, -issent</td></tr>
+<tr><td>-re (vendre)</td><td>-s, -s, –, -ons, -ez, -ent</td></tr></tbody></table>
+<p><b>Wichtige unregelmäßige Verben</b></p>
+<table><tbody>
+<tr><td><b>être</b></td><td lang="fr">suis, es, est, sommes, êtes, sont</td></tr>
+<tr><td><b>avoir</b></td><td lang="fr">ai, as, a, avons, avez, ont</td></tr>
+<tr><td><b>aller</b></td><td lang="fr">vais, vas, va, allons, allez, vont</td></tr>
+<tr><td><b>faire</b></td><td lang="fr">fais, fais, fait, faisons, faites, font</td></tr>
+<tr><td><b>venir</b></td><td lang="fr">viens, viens, vient, venons, venez, viennent</td></tr>
+<tr><td><b>prendre</b></td><td lang="fr">prends, prends, prend, prenons, prenez, prennent</td></tr>
+<tr><td><b>pouvoir</b></td><td lang="fr">peux, peux, peut, pouvons, pouvez, peuvent</td></tr>
+<tr><td><b>vouloir</b></td><td lang="fr">veux, veux, veut, voulons, voulez, veulent</td></tr>
+<tr><td><b>devoir</b></td><td lang="fr">dois, dois, doit, devons, devez, doivent</td></tr>
+<tr><td><b>savoir</b></td><td lang="fr">sais, sais, sait, savons, savez, savent</td></tr>
+<tr><td><b>dire</b></td><td lang="fr">dis, dis, dit, disons, dites, disent</td></tr>
+<tr><td><b>voir</b></td><td lang="fr">vois, vois, voit, voyons, voyez, voient</td></tr>
+</tbody></table>
+<p>Achtung: nous mang<b>e</b>ons, nous commen<b>ç</b>ons, j’ach<b>è</b>te, j’appe<b>ll</b>e. Aussprache: ils viennent [vjɛn], ils prennent [pʁɛn] – das -ent am Ende ist stumm.</p>`;
+
+const R_PC = `<p><b>passé composé = avoir oder être (im Präsens) + participe passé</b></p>
+<p>-er → <b>-é</b> (parlé) · -ir → <b>-i</b> (fini) · -re → <b>-u</b> (vendu)</p>
+<p><b>Mit être:</b> Verben der Bewegung bzw. Zustandsänderung („Haus des être“): aller, venir, arriver, partir, entrer, sortir, monter, descendre, naître, mourir, rester, tomber, rentrer, retourner, devenir, revenir – und <b>alle reflexiven Verben</b> (se lever …). Dann richtet sich das participe nach dem Subjekt: elle est allé<b>e</b>, ils sont venu<b>s</b>, elles sont parti<b>es</b>.</p>
+<p><b>Unregelmäßige participes:</b></p>
+<table><tbody>
+<tr><td lang="fr">être → été · avoir → eu · faire → fait</td></tr>
+<tr><td lang="fr">prendre → pris · mettre → mis · dire → dit · écrire → écrit</td></tr>
+<tr><td lang="fr">voir → vu · venir → venu · lire → lu · boire → bu · recevoir → reçu</td></tr>
+<tr><td lang="fr">pouvoir → pu · vouloir → voulu · devoir → dû · savoir → su</td></tr>
+<tr><td lang="fr">ouvrir → ouvert · offrir → offert · naître → né · vivre → vécu · connaître → connu</td></tr>
+</tbody></table>`;
+
+const R_IMP = `<p><b>imparfait = Stamm der nous-Form im Präsens + -ais, -ais, -ait, -ions, -iez, -aient</b></p>
+<p>nous <b>fais</b>ons → je fais<b>ais</b> · nous <b>pren</b>ons → il pren<b>ait</b> · nous <b>buv</b>ons → vous buv<b>iez</b></p>
+<p>Einzige Ausnahme: <b>être</b> → j’<b>ét</b>ais, nous étions.</p>
+<p>Achtung: je mang<b>e</b>ais, aber nous mangions · il commen<b>ç</b>ait, aber nous commencions.</p>`;
+
+const R_PC_IMP = `<table><thead><tr><th>imparfait</th><th>passé composé</th></tr></thead><tbody>
+<tr><td>Hintergrund, Beschreibung, Zustand, Gefühl (Wetter, Aussehen, Alter)</td><td>Vordergrund: was passiert ist</td></tr>
+<tr><td>Gewohnheit, Wiederholung</td><td>einmalige, abgeschlossene Handlung</td></tr>
+<tr><td>Handlung, die gerade lief (… als …)</td><td>neue Handlung, die eintritt; Handlungskette</td></tr>
+<tr><td lang="fr">souvent, toujours, d’habitude, tous les jours, le lundi, à cette époque</td><td lang="fr">hier, soudain, tout à coup, un jour, d’abord … puis, trois fois</td></tr>
+</tbody></table>
+<p>Beispiel: <i lang="fr">Je <b>dormais</b> (Hintergrund) quand le téléphone <b>a sonné</b> (neue Handlung).</i></p>`;
+
+const R_PQP = `<p><b>plus-que-parfait = avoir/être im imparfait + participe passé</b></p>
+<p lang="fr">j’avais fait · tu étais parti(e) · il avait vu · nous avions fini · vous étiez venu(e)s · ils avaient pris</p>
+<p>Gebrauch: Etwas war <b>vor</b> einer anderen Handlung in der Vergangenheit schon passiert (Vorvergangenheit, wie das deutsche Plusquamperfekt „hatte gemacht / war gegangen“).</p>
+<p><i lang="fr">Quand je suis arrivé, le film <b>avait</b> déjà <b>commencé</b>.</i> – Als ich ankam, hatte der Film schon angefangen.</p>
+<p>Hilfsverb und Angleichung wie beim passé composé.</p>`;
+
+const R_FUTUR = `<p><b>futur simple = Infinitiv + -ai, -as, -a, -ons, -ez, -ont</b> (bei -re fällt das e weg: prendre → je prendr<b>ai</b>)</p>
+<p><b>Unregelmäßige Futurstämme</b> (immer mit r am Ende):</p>
+<table><tbody>
+<tr><td lang="fr">être → <b>ser</b>- · avoir → <b>aur</b>- · aller → <b>ir</b>- · faire → <b>fer</b>-</td></tr>
+<tr><td lang="fr">venir → <b>viendr</b>- · pouvoir → <b>pourr</b>- · vouloir → <b>voudr</b>- · devoir → <b>devr</b>-</td></tr>
+<tr><td lang="fr">savoir → <b>saur</b>- · voir → <b>verr</b>- · envoyer → <b>enverr</b>- · recevoir → <b>recevr</b>-</td></tr>
+<tr><td lang="fr">courir → <b>courr</b>- · il faut → il <b>faudr</b>a · acheter → <b>achèter</b>- · appeler → <b>appeller</b>-</td></tr>
+</tbody></table>
+<p>Gebrauch: Zukunft, Pläne, Vorhersagen (demain, la semaine prochaine, dans deux ans). Nahe Zukunft oft mit <i lang="fr">aller + Infinitiv</i>: je vais partir.</p>`;
+
+const R_COND = `<p><b>conditionnel présent = Futurstamm + Imparfait-Endungen -ais, -ais, -ait, -ions, -iez, -aient</b></p>
+<p lang="fr">je voudr<b>ais</b> · tu pourr<b>ais</b> · il ser<b>ait</b> · nous fer<b>ions</b> · vous devr<b>iez</b> · ils aur<b>aient</b></p>
+<p>Gebrauch: Höflichkeit (<i lang="fr">Je voudrais …</i>), Wunsch, Ratschlag (<i lang="fr">Tu devrais …</i>), Vermutung.</p>
+<p><b>conditionnel passé = avoir/être im conditionnel présent + participe passé</b></p>
+<p lang="fr">j’aurais fait · tu serais venu(e) · nous aurions voulu · vous auriez dû</p>
+<p>Gebrauch: was hätte passieren können (Bedauern, Vorwurf): <i lang="fr">Tu aurais dû me le dire.</i> – Du hättest es mir sagen sollen.</p>
+<p><b>Bedingungssätze mit si</b></p>
+<table><tbody>
+<tr><td>si + <b>présent</b></td><td>→ <b>futur simple</b></td><td lang="fr">Si tu viens, on ira au cinéma.</td></tr>
+<tr><td>si + <b>imparfait</b></td><td>→ <b>conditionnel présent</b></td><td lang="fr">Si j’avais le temps, je viendrais.</td></tr>
+<tr><td>si + <b>plus-que-parfait</b></td><td>→ <b>conditionnel passé</b></td><td lang="fr">Si j’avais su, je serais venu(e).</td></tr>
+</tbody></table>
+<p>Nach <b>si</b> steht nie futur oder conditionnel!</p>`;
+
+const R_CAHIER = `<p><b>Dein Heftaufschrieb</b></p>
+<ol>
+<li>Zeichne einen Zeitstrahl und trage die sieben Zeiten ein.</li>
+<li>Lege eine Tabelle an mit den Spalten <b>Zeit – Bildung – Wann benutze ich sie? – Signalwörter – Beispiel</b>.</li>
+<li>Schreibe als Beispiel jeweils die Form von <i lang="fr">aller</i> mit <i lang="fr">elle</i> auf.</li>
+<li>Schreibe die drei Regeln für die si-Sätze ab.</li>
+</ol>
+<p>Vergleiche erst danach mit der Musterlösung.</p>
+<details><summary>Musterlösung anzeigen</summary>
+<table><thead><tr><th>Zeit</th><th>Bildung</th><th>Wann?</th><th>Signalwörter</th><th>Beispiel</th></tr></thead><tbody>
+<tr><td><b>présent</b></td><td>Stamm + Präsens-Endung</td><td>Gegenwart, Gewohnheit, mit depuis</td><td lang="fr">maintenant, aujourd’hui, depuis</td><td lang="fr">elle va</td></tr>
+<tr><td><b>passé composé</b></td><td>avoir/être (Präsens) + participe</td><td>einmalige, abgeschlossene Handlung; neue Handlung; Handlungskette</td><td lang="fr">hier, soudain, un jour, d’abord … puis</td><td lang="fr">elle est allée</td></tr>
+<tr><td><b>imparfait</b></td><td>nous-Stamm + -ais, -ais, -ait, -ions, -iez, -aient</td><td>Beschreibung, Zustand, Gewohnheit, Hintergrund</td><td lang="fr">souvent, toujours, d’habitude, tous les jours</td><td lang="fr">elle allait</td></tr>
+<tr><td><b>plus-que-parfait</b></td><td>avoir/être (imparfait) + participe</td><td>Vorvergangenheit</td><td lang="fr">déjà, avant, la veille</td><td lang="fr">elle était allée</td></tr>
+<tr><td><b>futur simple</b></td><td>Futurstamm + -ai, -as, -a, -ons, -ez, -ont</td><td>Zukunft, Pläne, si + présent → futur</td><td lang="fr">demain, la semaine prochaine, dans deux ans</td><td lang="fr">elle ira</td></tr>
+<tr><td><b>conditionnel présent</b></td><td>Futurstamm + Imparfait-Endungen</td><td>Höflichkeit, Wunsch, Rat; si + imparfait</td><td lang="fr">à ta place, si …</td><td lang="fr">elle irait</td></tr>
+<tr><td><b>conditionnel passé</b></td><td>avoir/être (conditionnel) + participe</td><td>Bedauern, Vorwurf; si + plus-que-parfait</td><td lang="fr">si j’avais su …</td><td lang="fr">elle serait allée</td></tr>
+</tbody></table>
+<p><b>si-Sätze:</b> si + présent → futur · si + imparfait → conditionnel présent · si + plus-que-parfait → conditionnel passé</p>
+</details>`;
+
+const ETAPES = [
+  { titre: '1 · Vue d’ensemble', temps: '3 min', regleOuverte: true, regle: UEBERSICHT,
+    intro: 'Dans ce parcours, tu révises les sept temps les plus importants et le sens des verbes que tu utilises tout le temps. Lis d’abord la vue d’ensemble (en allemand). Tu peux toujours ouvrir l’aide grammaticale dans les étapes suivantes.' },
+  { titre: '2 · Reconnaître les temps ★', wert: 1, temps: '3 min', nombre: 8, items: reconnaitre, regle: UEBERSICHT,
+    intro: 'Quel temps est-ce ? Choisis.' },
+  { titre: '3 · Le sens des verbes ★', wert: 1, temps: '4 min', nombre: 10, items: sens, regle: R_VERBES,
+    intro: 'Que veut dire le verbe ? Choisis la traduction ou écris l’infinitif en français.' },
+  { titre: '4 · Le bon verbe ★★', wert: 2, temps: '4 min', nombre: 8, items: () => CONTEXTE, regle: R_VERBES,
+    intro: 'Quel verbe va dans la phrase ? L’aide en allemand entre parenthèses t’aide.' },
+  { titre: '5 · Le présent ★', wert: 1, temps: '4 min', nombre: 8, items: () => PRESENT, regle: R_PRESENT,
+    intro: 'Écris la forme du présent. Tu peux écrire seulement le verbe (par ex. <i>faisons</i>).' },
+  { titre: '6 · Le passé composé ★★', wert: 2, temps: '5 min', nombre: 8, items: () => PASSE_COMPOSE, regle: R_PC,
+    intro: 'Écris l’auxiliaire et le participe passé (par ex. <i>ai fait</i>). Attention à l’accord avec <i>être</i> !' },
+  { titre: '7 · L’imparfait ★', wert: 1, temps: '4 min', nombre: 8, items: () => IMPARFAIT, regle: R_IMP,
+    intro: 'Écris la forme de l’imparfait.' },
+  { titre: '8 · Passé composé ou imparfait ? ★★', wert: 2, temps: '4 min', nombre: 8, items: () => PC_IMP, regle: R_PC_IMP,
+    intro: 'Choisis le bon temps. Cherche les mots-signaux.' },
+  { titre: '9 · Le plus-que-parfait ★★', wert: 2, temps: '4 min', nombre: 6, items: () => PQP, regle: R_PQP,
+    intro: 'Écris le verbe au plus-que-parfait (auxiliaire + participe).' },
+  { titre: '10 · Le futur simple ★★', wert: 2, temps: '4 min', nombre: 8, items: () => FUTUR, regle: R_FUTUR,
+    intro: 'Écris la forme du futur simple. Attention aux radicaux irréguliers !' },
+  { titre: '11 · Le conditionnel ★★★', wert: 3, temps: '6 min', nombre: 8, items: () => COND, regle: R_COND,
+    intro: 'Conditionnel présent et passé – et les phrases avec <i>si</i>. Écris la forme qui manque.' },
+  { titre: '12 · Mon cahier', temps: '10 min', regleOuverte: true, regle: R_CAHIER,
+    intro: 'Maintenant, tu fixes l’essentiel dans ton cahier.' },
+  { titre: '13 · Test final', wert: 3, temps: '5 min', nombre: 10, items: () => TEST,
+    intro: 'Tous les temps mélangés : choisis la bonne forme. Bonne chance !' }
+];
+
+/* ---------- Ablauf ----------
+   Prüfung über Werte (nie über Positionen); Reihenfolge der Antworten wird gemischt.
+   Baguettes (brand/belohnung.js): Wert der Station (wert) je Aufgabe; nach einem Fehler die Hälfte, mit Lösung 0.
+   Klasse 10: ç = c, alle Apostrophe gleich, Accents zählen; Groß-/Kleinschreibung und Satzzeichen am Ende egal. */
+const $ = (tag, attr, ...kinder) => {
+  const e = document.createElement(tag);
+  for (const [k, w] of Object.entries(attr || {})) {
+    if (w === null || w === undefined || w === false) continue;
+    if (k === 'class') e.className = w; else if (k === 'html') e.innerHTML = w;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), w); else e.setAttribute(k, w === true ? '' : w);
+  }
+  for (const k of kinder) if (k !== null && k !== undefined && k !== false) e.append(k instanceof Node ? k : document.createTextNode(String(k)));
+  return e;
+};
+const norm = s => s.normalize('NFC').toLowerCase().trim().replace(/ç/g, 'c').replace(/[’‘`´ʼʹ′]/g, "'")
+  .replace(/[.!?…]+$/, '').replace(/\s+/g, ' ').replace(/\s*'\s*/g, "'").trim();
+const ohneAkzent = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
+/* „nous faisons“ eingetippt? Nur die Verbform zählt. */
+const ohnePronom = s => s.replace(/^(que |qu')/, '').replace(/^(je |j'|tu |il |elle |on |nous |vous |ils |elles )/, '');
+/* Angleichung: letztes Wort ohne -e/-s am Ende vergleichen */
+const ohneAccord = s => s.replace(/(e?s?)$/, '');
+
+let speicher = {};
+try { speicher = JSON.parse(localStorage.getItem(SPEICHER) || '{}') || {}; } catch (e) { speicher = {}; }
+const merken = () => { try { localStorage.setItem(SPEICHER, JSON.stringify(speicher)); } catch (e) {} };
+
+const app = document.getElementById('app'), nav = document.getElementById('nav');
+let etape = 0;
+function navZeigen() {
+  nav.replaceChildren($('div', { class: 'navgroup' }, ...ETAPES.map((s, i) => $('button', {
+    type: 'button', class: i === etape ? 'active' : null, 'aria-current': i === etape ? 'step' : null, onclick: () => aller(i)
+  }, s.titre, speicher['e' + i] ? ' ✓' : ''))));
+}
+function aller(i) { etape = i; navZeigen(); afficher(ETAPES[i], i); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+function afficher(s, i) {
+  const items = s.items ? melanger(s.items()).slice(0, s.nombre || 99) : [];
+  let reussi = 0, faits = 0;
+  const score = $('p', { class: 'score', 'aria-live': 'polite' });
+  const majScore = () => {
+    score.textContent = items.length ? reussi + ' / ' + items.length + ' correct(s) du premier coup' + (faits === items.length ? (reussi >= .8 * items.length ? ' – bravo, étape terminée ! 🎉' : ' – étape terminée. Recommence avec « Nouvelles questions » pour t’entraîner encore.') : '') : '';
+    if (items.length && faits === items.length) { speicher['e' + i] = Math.max(speicher['e' + i] || 0, reussi) || 0.5; merken(); navZeigen(); }
+  };
+  const termine = (premier, fehler, loesung, cle) => {
+    faits++; if (premier) reussi++;
+    if (s.wert) Belohnung.gutschrift('e' + i, cle, Belohnung.punkte(s.wert, fehler, loesung));
+    majScore();
+    if (faits === items.length) { pruefen.disabled = true; if (i === ETAPES.length - 1) setTimeout(() => Belohnung.bilanz(), 700); }
+  };
+  const aufgaben = items.map((q, k) => q.typ === 'wahl' ? itemWahl(q, k, termine) : itemTippen(q, k, termine));
+  /* Ein Knopf prüft alle Lücken der Étape; leere Lücken zählen nicht als Versuch */
+  const pruefErgebnis = $('p', { class: 'feedback', 'aria-live': 'polite' });
+  const pruefen = $('button', { type: 'button', class: 'primary' }, 'Tout vérifier');
+  pruefen.addEventListener('click', () => {
+    let leer = 0;
+    aufgaben.forEach(a => { if (a.pruefen() === 'leer') leer++; });
+    const offen = aufgaben.filter(a => !a.fertig()).length;
+    pruefErgebnis.className = 'feedback ' + (offen ? 'bad' : 'ok');
+    pruefErgebnis.textContent = offen
+      ? (aufgaben.length - offen) + ' / ' + aufgaben.length + ' correct(s)' + (leer ? ' · ' + leer + ' sans réponse' : '') + ' – corrige ce qui est en rouge et vérifie encore une fois.'
+      : 'Tout est correct !';
+    const erste = aufgaben.find(a => !a.fertig());
+    if (erste) erste.fokus();
+  });
+  const naechstes = k => { const n = aufgaben.slice(k + 1).find(a => !a.fertig()); if (n) n.fokus(); else pruefen.focus(); };
+  aufgaben.forEach((a, k) => a.weiter = () => naechstes(k));
+  const suivant = i < ETAPES.length - 1
+    ? $('button', { type: 'button', class: items.length ? null : 'primary', onclick: () => aller(i + 1) }, 'Étape suivante →')
+    : $('a', { class: 'knopf primary', href: '/#franzoesisch' }, 'Tous les parcours →');
+  const contenu = [
+    $('span', { class: 'tag' }, 'Étape ' + (i + 1) + ' / ' + ETAPES.length + (s.temps ? ' · ' + s.temps : '')),
+    $('h2', null, s.titre.replace(/^\d+ · /, '')),
+    s.intro ? $('p', { html: s.intro }) : null,
+    i === 0 ? Belohnung.hinweis() : null,
+    s.regle ? (s.regleOuverte ? $('div', { class: 'rule', lang: 'de', html: s.regle })
+      : $('details', { lang: 'de' }, $('summary', { lang: 'fr' }, 'Aide grammaticale (en allemand)'), $('div', { class: 'rule', html: s.regle }))) : null,
+    ...aufgaben.map(a => a.el),
+    items.length ? $('div', { class: 'pruefen' }, pruefen, pruefErgebnis) : null,
+    items.length ? score : null,
+    $('div', { class: 'actions' },
+      items.length ? $('button', { type: 'button', onclick: () => aller(i) }, '🔁 Nouvelles questions') : null, suivant)
+  ];
+  app.replaceChildren(...contenu.filter(Boolean));
+  if (!items.length) { speicher['e' + i] = 1; merken(); navZeigen(); }
+  majScore();
+}
+
+function itemTippen(q, k, termine) {
+  let essais = 0, fini = false;
+  const id = 'q' + k;
+  const champ = $('input', { id, type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', lang: 'fr', placeholder: 'Ta réponse' });
+  const retour = $('p', { class: 'feedback', 'aria-live': 'polite' });
+  const solution = $('button', { type: 'button', hidden: true }, 'Voir la solution');
+  const fermer = (premier, texte, loesung) => {
+    fini = true; champ.disabled = true; solution.hidden = true;
+    champ.classList.remove('falsch'); champ.classList.add('richtig');
+    retour.className = 'feedback ok'; retour.textContent = texte;
+    termine(premier, essais - (premier ? 1 : loesung ? 0 : 1), loesung, q.frage);
+  };
+  const fehlerText = {};
+  Object.keys(q.fehler || {}).forEach(f => { fehlerText[norm(f)] = q.fehler[f]; });
+  champ.addEventListener('input', () => { champ.classList.remove('falsch'); });
+  champ.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); obj.weiter(); } });
+  solution.addEventListener('click', () => { champ.value = q.antwort[0]; fermer(false, 'Solution : ' + q.antwort.join(' / ') + '. ' + (q.raison || ''), true); retour.className = 'feedback'; });
+  const obj = {
+    el: $('div', { class: 'q' }, $('label', { for: id, html: q.frage }), $('div', { class: 'zeile' }, champ, solution), retour),
+    fertig: () => fini,
+    fokus: () => champ.focus(),
+    pruefen: () => {
+      if (fini) return 'ok';
+      const brut = norm(champ.value);
+      if (!brut) { retour.className = 'feedback'; retour.textContent = ''; return 'leer'; }
+      const v = ohnePronom(brut);
+      const loes = q.antwort.map(norm);
+      essais++;
+      if (loes.some(a => a === v || a === brut)) { fermer(essais === 1, '✓ Correct ! ' + (q.raison || '')); return 'ok'; }
+      champ.classList.add('falsch');
+      retour.className = 'feedback bad';
+      const w = v.split(' '), letzt = w[w.length - 1];
+      if (fehlerText[v] || fehlerText[brut]) retour.textContent = fehlerText[v] || fehlerText[brut];
+      else if (loes.some(a => ohneAkzent(a) === ohneAkzent(v))) retour.textContent = '✗ Presque ! Vérifie les accents.';
+      else if (loes.some(a => a.indexOf(' ') > 0 && a.split(' ').length === w.length && ohneAccord(a) === ohneAccord(v)))
+        retour.textContent = '✗ Presque ! Pense à l’accord du participe passé (mit être: Angleichung an das Subjekt).';
+      else if (loes.some(a => { const b = a.split(' '); return b.length > 1 && b.length === w.length && b[b.length - 1] === letzt && b[0] !== w[0]; }))
+        retour.textContent = '✗ Le participe est juste, mais pas l’auxiliaire. Tipp: ' + q.tipp;
+      else retour.textContent = '✗ Pas encore. Tipp: ' + q.tipp;
+      if (essais >= 2) solution.hidden = false;
+      return 'faux';
+    }
+  };
+  return obj;
+}
+
+function itemWahl(q, k, termine) {
+  let fehler = 0, fini = false, gewaehlt = null;
+  const retour = $('p', { class: 'feedback', 'aria-live': 'polite' });
+  const choix = $('div', { class: 'choix', role: 'group' });
+  const knoepfe = melanger(q.optionen).map(o => {
+    const b = $('button', { type: 'button', lang: 'fr', 'aria-pressed': 'false' }, o);
+    b.addEventListener('click', () => {
+      if (fini || b.disabled) return;
+      gewaehlt = o;
+      knoepfe.forEach(x => { x.classList.toggle('gewaehlt', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      retour.className = 'feedback'; retour.textContent = '';
+      obj.weiter();
+    });
+    choix.append(b);
+    return b;
+  });
+  const obj = {
+    el: $('div', { class: 'q' }, $('p', { class: 'frage', html: q.frage }), choix, retour),
+    fertig: () => fini,
+    fokus: () => { const b = knoepfe.find(x => !x.disabled); if (b) b.focus(); },
+    pruefen: () => {
+      if (fini) return 'ok';
+      if (gewaehlt === null) { retour.className = 'feedback'; retour.textContent = ''; return 'leer'; }
+      const b = knoepfe.find(x => x.textContent === gewaehlt);
+      if (gewaehlt === q.optionen[0]) {
+        fini = true; b.classList.remove('gewaehlt'); b.classList.add('juste'); knoepfe.forEach(x => x.disabled = true);
+        retour.className = 'feedback ok'; retour.textContent = (fehler ? '✓ Oui, maintenant c’est juste. ' : '✓ Correct ! ') + (q.raison || '');
+        termine(!fehler, fehler, false, q.frage);
+        return 'ok';
+      }
+      fehler++; b.classList.remove('gewaehlt'); b.classList.add('faux'); b.disabled = true; gewaehlt = null;
+      retour.className = 'feedback bad'; retour.textContent = '✗ Non. ' + (q.indice || 'Regarde bien la phrase.');
+      return 'faux';
+    }
+  };
+  return obj;
+}
+
+Belohnung.start({ art: 'baguette', name: SPEICHER.replace(/^wwb-/, ''),
+  gruppen: Object.fromEntries(ETAPES.map((s, i) => ['e' + i, (s.wert || 0) * (s.nombre || 0)]).filter(([, m]) => m > 0)) });
+aller(0);
+</script>
+</body>
+</html>
