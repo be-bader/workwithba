@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Einstufungstest Deutsch: Was kann ich schon? · VKL · workwithba</title>
+<meta name="description" content="Einstufungstest Deutsch für die Vorbereitungsklasse: Wortschatz, Lesen, Hören, Verben, Artikel und Kasus, Satzbau – gestaffelt von A1.1 bis B1, mit Auswertung für die Lehrkraft (Niveau je Bereich, Lücken, passende Lernpfade).">
+<script src="/brand/theme.js"></script>
+<script src="/brand/qr.js" defer></script>
+<script src="/brand/sprechblasen.js" defer></script>
+<script src="/brand/belohnung.js"></script>
+<script src="/brand/vkl.js"></script>
+<style>
+  .bereiche { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 12px 0; }
+  .bereiche div { padding: 10px 12px; border-radius: 12px; background: var(--flaeche); border: 2px solid var(--linie); text-align: center; }
+  .bereiche b { display: block; font-size: 1.05rem; }
+  .bereiche .emoji { font-size: 2rem; display: block; }
+  .lehrkraft { border-left-color: var(--sonne); }
+  .lehrkraft h3 { color: var(--text); }
+  .weiss-nicht { font-size: 1rem; margin-top: 10px; }
+  .loesung-hinweis { font-weight: 400; color: var(--text); }
+  .lesebox { font-size: 1.15rem; line-height: 1.7; background: var(--flaeche); border: 2px solid var(--linie); border-radius: 14px; padding: 12px 16px; margin: 0 0 14px; }
+  .lesebox p { margin: .3rem 0; }
+  .hoerbox { text-align: center; margin: 6px 0 10px; }
+  .hoerbox .hoeren { font-size: 1.3rem; padding: 12px 24px; }
+  .tippen { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: center; margin: 6px 0; }
+  .tippen input { font-size: 1.4rem; padding: 8px 12px; width: 12em; max-width: 100%; text-align: center; }
+  .frage .klein { display: block; text-align: center; font-size: 1.05rem; color: var(--leise); }
+  /* Satzteile ordnen */
+  .ablage { min-height: 66px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px;
+    border: 2px dashed var(--acc); border-radius: 14px; background: var(--flaeche); margin: 10px 0; }
+  .ablage .leer { color: var(--leise); }
+  .vorrat { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; min-height: 50px; justify-content: center; }
+  .baustein { font: inherit; font-size: 1.2rem; min-height: 48px; padding: .45rem .9rem; border-radius: 12px;
+    border: 2px solid var(--linie); background: var(--flaeche); color: var(--text); cursor: pointer; }
+  .baustein:hover:not(:disabled) { border-color: var(--acc); }
+  .baustein:disabled { cursor: default; }
+  /* Auswertung */
+  .niveau-gross { font-size: clamp(2.2rem, 8vw, 3.2rem); font-weight: 800; color: var(--acc); margin: .2rem 0; }
+  .tabelle-scroll { overflow-x: auto; }
+  table.matrix { border-collapse: collapse; width: 100%; min-width: 520px; margin: 10px 0; font-size: 1rem; }
+  table.matrix th, table.matrix td { border: 1px solid var(--linie); padding: 8px 6px; text-align: center; }
+  table.matrix th:first-child, table.matrix td:first-child { text-align: left; }
+  table.matrix td.gut { background: #dcfce7; color: #14532d; font-weight: 700; }
+  table.matrix td.mittel { background: #fef3c7; color: #78350f; font-weight: 700; }
+  table.matrix td.schwach { background: #fee2e2; color: #7f1d1d; font-weight: 700; }
+  table.matrix td.offen { color: var(--leise); }
+  table.matrix td.stufe { font-weight: 800; color: var(--acc); }
+  .legende { font-size: .9rem; color: var(--leise); }
+  .legende span { display: inline-block; padding: 0 .4em; border-radius: 4px; margin-right: .2em; }
+  .luecken h4 { margin: 1rem 0 .3rem; }
+  .luecken ul { margin: .2rem 0 .6rem; padding-left: 1.3em; }
+  .luecken li { margin: .25rem 0; }
+  .luecken .stufe-tag { display: inline-block; font-size: .8rem; font-weight: 700; padding: 0 .45em; border-radius: 6px; background: var(--zart); color: var(--acc); margin-right: .35em; }
+  .luecken .gegeben { color: var(--leise); }
+  .heft-aufgaben { font-size: 1.15rem; line-height: 1.6; padding-left: 1.6em; }
+  .heft-aufgaben li { margin: .6rem 0; }
+  .zusammenfassung { font-weight: 700; font-size: 1.15rem; }
+  .empfehlung li { margin: .35rem 0; }
+  .gespraech li { margin: .3rem 0; }
+  @media print {
+    .stationen, .aktionen, footer, .belohnung, .kopf .zurueck { display: none !important; }
+    table.matrix td.gut, table.matrix td.mittel, table.matrix td.schwach { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+<link rel="stylesheet" href="/brand/brand.css">
+<link rel="stylesheet" href="/brand/lernpfad.css">
+<link rel="stylesheet" href="/brand/vkl.css">
+</head>
+<body>
+<div class="tricolore" aria-hidden="true"></div>
+<header class="kopf lp"><div class="wrap">
+  <p class="zurueck"><a href="/#vkl">← Alle Lernpfade</a></p>
+  <small>DEUTSCH · VKL · EINSTUFUNG A1.1 BIS B1 · CA. 45–60 MIN</small>
+  <h1>Was kann ich schon? Einstufungstest Deutsch</h1>
+  <p class="unter">Wortschatz · Lesen · Hören · Verben · Artikel · Satzbau</p>
+</div></header>
+
+<main>
+  <nav class="stationen" id="stationen" aria-label="Stationen"></nav>
+  <article id="app"></article>
+</main>
+
+<footer><div class="wrap">
+  <p>Die Antworten werden nur in diesem Browser gespeichert. Es werden keine Namen abgefragt.</p>
+  <p class="rechtl"><a href="/impressum">Impressum · Datenschutz</a></p>
+</div></footer>
+
+<script>
+'use strict';
+VKL.ukAnklickbar();
+const { el, mischen, hoerKnopf } = VKL;
+
+/* ================================================================
+   Aufgaben
+   Jede Aufgabe: { f: Frage, a: [richtig, falsch …], z: was geprüft wird (für die Lücken-Liste) }
+   Zusätzlich je nach Typ:
+     typ 'tippen': a = erlaubte Lösungen (Groß-/Kleinschreibung egal)
+     typ 'ordnen': t = Satzteile, a = richtige Sätze
+     bild: Emoji über der Frage · hoeren: Text, der vorgelesen wird (nicht angezeigt)
+     bildAntwort: Antworten sind Emojis (große Knöpfe)
+   Stufen: A1.1 → A1.2 → A2 → B1. Ein Block ist erreicht ab 60 % richtig.
+   Abbruch-Regel: Unter 50 % in einem Block werden die höheren Stufen dieses Bereichs übersprungen.
+   Beispielpersonen frei erfunden.
+   ================================================================ */
+const STUFEN = ['A1.1', 'A1.2', 'A2', 'B1'];
+const WERT = { 'A1.1': 1, 'A1.2': 1, 'A2': 2, 'B1': 3 };   // Brezeln je richtiger Antwort
+
+const LESETEXTE = {
+  ole: ['Hallo! Ich heiße Ole. Ich bin 13 Jahre alt und wohne in Nagold.',
+    'Ich habe eine Schwester. Sie heißt Lina.',
+    'Mein Hobby ist Basketball. Ich spiele jeden Dienstag im Verein.',
+    'Ich esse gern Nudeln, aber ich mag keinen Fisch.'],
+  ausflug: ['Liebe Eltern,',
+    'am Freitag, dem 15. März, macht die Klasse 7b einen Ausflug in den Wildpark. Wir treffen uns um 8:15 Uhr am Bahnhof.',
+    'Die Kinder brauchen feste Schuhe, eine Regenjacke und ein Vesper. Im Wildpark gibt es kein Mittagessen. Wir sind um ca. 16 Uhr zurück.',
+    'Der Eintritt kostet 6 Euro. Bitte geben Sie das Geld bis Mittwoch der Klassenlehrerin.',
+    'Viele Grüße, Frau Keller'],
+  selin: ['Seit einem halben Jahr mache ich eine Ausbildung als Mechatronikerin. Am Anfang war es nicht leicht: Ich musste sehr früh aufstehen und in der Berufsschule viel Theorie lernen.',
+    'Inzwischen macht mir die Arbeit aber großen Spaß, weil ich jeden Tag etwas Neues ausprobieren kann.',
+    'Meine Eltern wollten eigentlich, dass ich Abitur mache und studiere. Heute sind sie stolz auf mich, denn ich verdiene schon eigenes Geld und habe gute Chancen, nach der Ausbildung von meiner Firma übernommen zu werden.',
+    '– Selin, 18 Jahre']
+};
+
+const BEREICHE = [
+  { id: 'w', titel: 'Wortschatz', emoji: '📚',
+    auftrag: 'Welches Wort passt? Tippe auf die richtige Antwort.', auftragUk: 'Яке слово підходить? Натисни на правильну відповідь.',
+    bloecke: {
+      'A1.1': [
+        { bild: '🍎', f: 'Was ist das?', a: ['der Apfel', 'die Banane', 'das Brot', 'der Käse'], z: 'Essen' },
+        { bild: '✏️', f: 'Was ist das?', a: ['der Bleistift', 'das Heft', 'das Buch', 'die Tasche'], z: 'Schule' },
+        { bild: '👵', f: 'Wer ist das?', a: ['die Oma', 'die Mutter', 'die Schwester', 'das Baby'], z: 'Familie' },
+        { bild: '✋', f: 'Was ist das?', a: ['die Hand', 'der Fuß', 'der Kopf', 'das Auge'], z: 'Körper' },
+        { bild: '🔴', f: 'Welche Farbe ist das?', a: ['rot', 'blau', 'grün', 'gelb'], z: 'Farben' },
+        { bild: '7️⃣', f: 'Welche Zahl ist das?', a: ['sieben', 'siebzehn', 'siebzig', 'sechs'], z: 'Zahlen' },
+        { bild: '👟', f: 'Was ist das?', a: ['der Schuh', 'die Hose', 'die Jacke', 'die Mütze'], z: 'Kleidung' },
+        { bild: '🐕', f: 'Was ist das?', a: ['der Hund', 'die Katze', 'das Pferd', 'die Maus'], z: 'Tiere' },
+        { bild: '🛏️', f: 'Was ist das?', a: ['das Bett', 'der Tisch', 'der Stuhl', 'das Fenster'], z: 'Wohnung' },
+        { bild: '🚌', f: 'Was ist das?', a: ['der Bus', 'das Auto', 'der Zug', 'das Fahrrad'], z: 'Verkehr' },
+        { bild: '😴', f: 'Was macht er?', a: ['schlafen', 'essen', 'trinken', 'laufen'], z: 'Alltagsverben' },
+        { bild: '☀️', f: 'Was ist das?', a: ['die Sonne', 'der Regen', 'der Schnee', 'der Mond'], z: 'Wetter' }
+      ],
+      'A1.2': [
+        { f: 'Das Gegenteil von „groß“ ist …', a: ['klein', 'lang', 'alt', 'schön'], z: 'Adjektive (Gegenteile)' },
+        { f: 'Der Tag nach Montag ist …', a: ['Dienstag', 'Mittwoch', 'Sonntag', 'Donnerstag'], z: 'Wochentage' },
+        { bild: '🕢', f: 'Es ist 7:30 Uhr. Man sagt: Es ist …', a: ['halb acht', 'halb sieben', 'Viertel nach sieben', 'sieben Uhr'], z: 'Uhrzeit (halb)' },
+        { f: 'Ich habe Hunger. Ich möchte etwas …', a: ['essen', 'trinken', 'schlafen', 'lesen'], z: 'Alltagsverben' },
+        { f: 'Ich bin krank. Ich gehe zum …', a: ['Arzt', 'Bäcker', 'Friseur', 'Lehrer'], z: 'Alltag (Orte und Personen)' },
+        { f: 'Welches Wort passt nicht?', a: ['Gabel', 'Hose', 'Jacke', 'Pullover'], z: 'Wortfelder (Kleidung)' },
+        { f: 'Der Bruder von meiner Mutter ist mein …', a: ['Onkel', 'Opa', 'Cousin', 'Vater'], z: 'Familie' },
+        { f: 'Wir schreiben mit dem Kuli in das …', a: ['Heft', 'Lineal', 'Radiergummi', 'Fenster'], z: 'Schule' },
+        { f: 'Was kostet das? – Das kostet drei …', a: ['Euro', 'Uhr', 'Meter', 'Jahre'], z: 'Einkaufen' },
+        { f: 'Im Winter ist es oft …', a: ['kalt', 'heiß', 'warm', 'sonnig und heiß'], z: 'Wetter und Jahreszeiten' }
+      ],
+      'A2': [
+        { f: 'Ich kann nicht mit dem Fahrrad fahren. Es ist …', a: ['kaputt', 'pünktlich', 'gesund', 'fertig'], z: 'Alltag (Adjektive)' },
+        { f: 'Der Zug kommt nicht pünktlich. Er hat 20 Minuten …', a: ['Verspätung', 'Pause', 'Termin', 'Ausflug'], z: 'Verkehr' },
+        { f: 'Ich habe beim Zahnarzt um 10 Uhr einen …', a: ['Termin', 'Kalender', 'Moment', 'Wecker'], z: 'Termine' },
+        { f: 'Für die Wohnung bezahlen wir jeden Monat 600 Euro …', a: ['Miete', 'Rechnung', 'Kasse', 'Steuer'], z: 'Wohnen' },
+        { f: 'Welches Wort passt nicht?', a: ['Pause', 'Mathe', 'Biologie', 'Erdkunde'], z: 'Schule (Fächer)' },
+        { f: 'Meine Tante arbeitet im Krankenhaus. Sie ist …', a: ['Krankenpflegerin', 'Verkäuferin', 'Polizistin', 'Köchin'], z: 'Berufe' },
+        { f: 'Nach der Schule … ich meine Hausaufgaben.', a: ['mache', 'tue', 'arbeite', 'baue'], z: 'feste Verbindungen (Hausaufgaben machen)' },
+        { f: 'Der Lehrer … uns die Aufgabe.', a: ['erklärt', 'erzählt', 'erlaubt', 'erinnert'], z: 'ähnliche Verben unterscheiden' }
+      ],
+      'B1': [
+        { f: '„beginnen“ bedeutet dasselbe wie …', a: ['anfangen', 'aufhören', 'aufpassen', 'anrufen'], z: 'Synonyme' },
+        { f: 'Er hat die Prüfung bestanden. Das heißt: …', a: ['Er hat sie geschafft.', 'Er hat sie nicht geschafft.', 'Er hat sie abgesagt.', 'Er hat sie verschoben.'], z: 'Bedeutung im Kontext' },
+        { f: 'frei → die …', a: ['Freiheit', 'Freiung', 'Freikeit', 'Freischaft'], z: 'Wortbildung (-heit, -keit, -ung)' },
+        { f: 'Sie hat sich um eine Ausbildungsstelle …', a: ['beworben', 'beworfen', 'bewundert', 'besorgt'], z: 'Ausbildung und Beruf' },
+        { f: '„Ich drücke dir die Daumen!“ bedeutet: …', a: ['Ich wünsche dir Glück.', 'Ich tue dir weh.', 'Ich gebe dir die Hand.', 'Ich bin wütend auf dich.'], z: 'Redewendungen' },
+        { f: 'Das Gegenteil von „freiwillig“ ist …', a: ['verpflichtend', 'freundlich', 'langsam', 'gemeinsam'], z: 'Gegenteile (abstrakt)' },
+        { f: 'Ich bin nicht sicher, aber ich … , dass der Bus heute später kommt.', a: ['vermute', 'verbiete', 'erinnere', 'entschuldige'], z: 'Meinung und Vermutung' },
+        { f: 'Wegen eines Unfalls ist die Straße …', a: ['gesperrt', 'gespart', 'gestört', 'gestrichen'], z: 'ähnlich klingende Wörter' }
+      ]
+    } },
+
+  { id: 'l', titel: 'Lesen', emoji: '📖',
+    auftrag: 'Lies genau. Tippe auf die richtige Antwort.', auftragUk: 'Уважно прочитай. Натисни на правильну відповідь.',
+    bloecke: {
+      'A1.1': [
+        { f: 'Das Mädchen trinkt Milch.', bildAntwort: true, a: ['👧🥛', '👦🥛', '👧🍞', '👵☕'], z: 'Satz mit Bild verbinden' },
+        { f: 'Der Hund schläft.', bildAntwort: true, a: ['🐕💤', '🐈💤', '🐕⚽', '🐟💧'], z: 'Satz mit Bild verbinden' },
+        { f: 'Ich fahre mit dem Bus in die Schule.', bildAntwort: true, a: ['🚌🏫', '🚲🏫', '🚌🏠', '🚶🛒'], z: 'Satz mit Bild verbinden' },
+        { f: 'Es regnet. Ich nehme den Regenschirm.', bildAntwort: true, a: ['🌧️☂️', '☀️🕶️', '❄️🧤', '🌧️👟'], z: 'Satz mit Bild verbinden' }
+      ],
+      'A1.2': [
+        { text: 'ole', f: 'Wie alt ist Ole?', a: ['13 Jahre', '3 Jahre', '30 Jahre', '12 Jahre'], z: 'kurzer Text: Zahlen' },
+        { text: 'ole', f: 'Wer ist Lina?', a: ['Oles Schwester', 'Oles Mutter', 'Oles Freundin', 'Oles Lehrerin'], z: 'kurzer Text: Personen' },
+        { text: 'ole', f: 'Wann spielt Ole Basketball?', a: ['am Dienstag', 'am Montag', 'jeden Tag', 'am Wochenende'], z: 'kurzer Text: Zeitangaben' },
+        { text: 'ole', f: 'Was isst Ole nicht gern?', a: ['Fisch', 'Nudeln', 'Pizza', 'Brot'], z: 'kurzer Text: Verneinung verstehen' }
+      ],
+      'A2': [
+        { text: 'ausflug', f: 'Wo treffen sich die Schülerinnen und Schüler?', a: ['am Bahnhof', 'an der Schule', 'im Wildpark', 'am Rathaus'], z: 'Elternbrief: Einzelinformation' },
+        { text: 'ausflug', f: 'Was müssen die Kinder mitbringen?', a: ['Essen und eine Regenjacke', 'Geld für das Mittagessen', 'ein Fahrrad', 'Badesachen'], z: 'Elternbrief: Einzelinformation' },
+        { text: 'ausflug', f: 'Bis wann muss man den Eintritt bezahlen?', a: ['bis Mittwoch', 'bis Freitag', 'bis 16 Uhr', 'im Wildpark'], z: 'Elternbrief: Termine' },
+        { text: 'ausflug', f: 'Was ist richtig?', a: ['Im Wildpark gibt es kein Mittagessen.', 'Der Ausflug ist am Mittwoch.', 'Der Eintritt ist kostenlos.', 'Die Klasse fährt um 16 Uhr los.'], z: 'Elternbrief: richtig/falsch' }
+      ],
+      'B1': [
+        { text: 'selin', f: 'Wie findet Selin ihre Ausbildung heute?', a: ['Sie macht ihr Spaß.', 'Sie ist zu schwer.', 'Sie ist langweilig.', 'Sie will aufhören.'], z: 'Erfahrungsbericht: Hauptaussage' },
+        { text: 'selin', f: 'Was war am Anfang schwierig?', a: ['früh aufstehen und viel Theorie', 'die Kolleginnen und Kollegen', 'das wenige Geld', 'der lange Weg zur Firma'], z: 'Erfahrungsbericht: Details' },
+        { text: 'selin', f: 'Was wollten die Eltern zuerst?', a: ['dass Selin studiert', 'dass Selin Mechatronikerin wird', 'dass Selin Geld verdient', 'dass Selin umzieht'], z: 'Erfahrungsbericht: Meinungen unterscheiden' },
+        { text: 'selin', f: '„übernommen werden“ bedeutet hier: …', a: ['nach der Ausbildung in der Firma bleiben können', 'eine Prüfung wiederholen', 'eine neue Ausbildung beginnen', 'die Firma verlassen'], z: 'Wortbedeutung aus dem Kontext' }
+      ]
+    } },
+
+  { id: 'h', titel: 'Hören', emoji: '👂', hoeren: true,
+    auftrag: 'Hör gut zu. Du kannst noch einmal hören. Tippe dann auf die richtige Antwort.', auftragUk: 'Уважно послухай. Можна послухати ще раз. Потім натисни на правильну відповідь.',
+    bloecke: {
+      'A1.1': [
+        { hoeren: 'der Ball', f: 'Was hörst du?', bildAntwort: true, a: ['⚽', '🍎', '🐕', '🏠'], z: 'Wort hören: Dinge' },
+        { hoeren: 'die Katze', f: 'Was hörst du?', bildAntwort: true, a: ['🐈', '🐕', '🐟', '🐦'], z: 'Wort hören: Tiere' },
+        { hoeren: 'trinken', f: 'Was hörst du?', bildAntwort: true, a: ['🥤', '🍽️', '😴', '🚶'], z: 'Wort hören: Verben' },
+        { hoeren: 'achtzehn', f: 'Welche Zahl hörst du?', a: ['18', '8', '80', '13'], z: 'Zahlen hören' },
+        { hoeren: 'Ich heiße Mia. Ich bin zwölf Jahre alt.', f: 'Wie alt ist Mia?', a: ['12', '2', '20', '11'], z: 'kurzer Satz: Zahl verstehen' }
+      ],
+      'A1.2': [
+        { hoeren: 'Wir treffen uns um Viertel nach drei.', f: 'Wann treffen sie sich?', a: ['15:15 Uhr', '14:45 Uhr', '15:45 Uhr', '15:30 Uhr'], z: 'Uhrzeit hören (Viertel nach)' },
+        { hoeren: 'Die Jacke kostet vierundfünfzig Euro.', f: 'Wie viel kostet die Jacke?', a: ['54 €', '45 €', '64 €', '44 €'], z: 'Preise hören (Zahlendreher)' },
+        { hoeren: 'Am Montag habe ich Sport. Am Dienstag habe ich Musik.', f: 'Wann hat die Person Musik?', a: ['am Dienstag', 'am Montag', 'am Mittwoch', 'am Donnerstag'], z: 'Wochentage hören' },
+        { hoeren: 'Kannst du mir bitte das Wasser geben? Ich habe Durst.', f: 'Was möchte die Person?', a: ['Wasser', 'Milch', 'Brot', 'einen Apfel'], z: 'Bitte verstehen' }
+      ],
+      'A2': [
+        { hoeren: 'Achtung an Gleis vier. Der Regionalexpress nach Stuttgart fährt heute etwa zehn Minuten später ab.', f: 'Was ist richtig?', a: ['Der Zug fährt später ab.', 'Der Zug fällt aus.', 'Der Zug fährt von Gleis zehn.', 'Der Zug fährt nach Nagold.'], z: 'Durchsage verstehen' },
+        { hoeren: 'Hallo Frau Weber, hier ist Jonas. Ich bin krank und kann heute leider nicht in die Schule kommen. Ich habe Fieber.', f: 'Warum kommt Jonas nicht?', a: ['Er ist krank.', 'Er hat verschlafen.', 'Der Bus kommt nicht.', 'Er hat Ferien.'], z: 'Nachricht auf dem Telefon' },
+        { hoeren: 'Mein Bruder ist größer als ich, aber meine Schwester ist am größten.', f: 'Wer ist am größten?', a: ['die Schwester', 'der Bruder', 'die Person, die spricht', 'alle gleich'], z: 'Vergleiche verstehen' },
+        { hoeren: 'Ich wollte eigentlich ins Kino gehen, aber es hat stark geregnet. Deshalb bin ich zu Hause geblieben.', f: 'Wo war die Person?', a: ['zu Hause', 'im Kino', 'im Park', 'bei Freunden'], z: 'Gegensatz (aber, deshalb)' }
+      ],
+      'B1': [
+        { hoeren: 'Viele Jugendliche wissen nach der Schule nicht genau, welchen Beruf sie lernen wollen. Deshalb ist ein Praktikum sinnvoll: Man lernt den Arbeitsalltag kennen und merkt, ob einem die Arbeit Spaß macht.', f: 'Warum ist ein Praktikum sinnvoll?', a: ['Man kann einen Beruf ausprobieren.', 'Man verdient viel Geld.', 'Man muss nicht mehr zur Schule.', 'Man bekommt sofort eine Ausbildung.'], z: 'längerer Text: Hauptaussage' },
+        { hoeren: 'Eigentlich hatte ich keine Lust auf die Party. Aber weil meine beste Freundin Geburtstag hatte, bin ich doch hingegangen. Und am Ende war es richtig schön.', f: 'Wie war die Party für die Person?', a: ['Am Ende schön, obwohl sie zuerst keine Lust hatte.', 'Die ganze Zeit langweilig.', 'Sie war nicht auf der Party.', 'Sie hatte selbst Geburtstag.'], z: 'Meinung und Gefühl verstehen' },
+        { hoeren: 'Wenn ich mehr Zeit hätte, würde ich ein Instrument lernen.', f: 'Was ist richtig?', a: ['Die Person hat zu wenig Zeit.', 'Die Person lernt schon ein Instrument.', 'Die Person hat sehr viel Zeit.', 'Die Person mag keine Musik.'], z: 'Konjunktiv II verstehen (Wunsch)' }
+      ]
+    } },
+
+  { id: 'k', titel: 'Verben', emoji: '🏃',
+    auftrag: 'Welche Verbform passt? Manchmal schreibst du die Form selbst.', auftragUk: 'Яка форма дієслова підходить? Іноді ти пишеш форму сам/сама.',
+    bloecke: {
+      'A1.1': [
+        { f: 'Ich ___ Tee.', a: ['trinke', 'trinkst', 'trinkt'], z: 'ich → -e' },
+        { f: 'Du ___ nach Hause.', a: ['gehst', 'gehe', 'geht'], z: 'du → -st' },
+        { f: 'Er ___ Fußball.', a: ['spielt', 'spiele', 'spielst'], z: 'er/sie/es → -t' },
+        { f: 'Ich ___ Lena.', a: ['heiße', 'heißt', 'heißen'], z: 'heißen (ich)' },
+        { f: 'Du ___ müde.', a: ['bist', 'bin', 'ist'], z: 'sein (ich, du, er)' },
+        { f: 'Anna ___ einen Hund.', a: ['hat', 'habe', 'hast'], z: 'haben (ich, du, er)' }
+      ],
+      'A1.2': [
+        { typ: 'tippen', f: 'Wir ___ in Nagold.', verb: 'wohnen', a: ['wohnen'], z: 'wir → -en' },
+        { typ: 'tippen', f: 'Ihr ___ aus der Ukraine.', verb: 'kommen', a: ['kommt'], z: 'ihr → -t' },
+        { typ: 'tippen', f: 'Du ___ mit dem Bus.', verb: 'fahren', a: ['fährst', 'faehrst'], z: 'Vokalwechsel a → ä (du fährst)' },
+        { typ: 'tippen', f: 'Er ___ einen Apfel.', verb: 'essen', a: ['isst'], z: 'Vokalwechsel e → i (er isst)' },
+        { f: 'Ich ___ gut schwimmen.', a: ['kann', 'könne', 'kannst', 'können'], z: 'Modalverb können (ich kann)' },
+        { f: 'Die Kinder ___ Hunger.', a: ['haben', 'hat', 'habt', 'habe'], z: 'haben (Plural)' },
+        { typ: 'tippen', f: '___ du heute Zeit?', verb: 'haben', a: ['hast'], z: 'haben (du hast)' },
+        { f: 'Wir ___ heute sehr müde.', a: ['sind', 'seid', 'ist', 'sein'], z: 'sein (Plural)' }
+      ],
+      'A2': [
+        { f: 'Gestern ___ ich Pizza gegessen.', a: ['habe', 'bin', 'hatte', 'war'], z: 'Perfekt mit haben' },
+        { f: 'Wir ___ nach Berlin gefahren.', a: ['sind', 'haben', 'hatten', 'werden'], z: 'Perfekt mit sein (Bewegung)' },
+        { typ: 'tippen', f: 'Ich habe meine Hausaufgaben ___ .', verb: 'machen', a: ['gemacht'], z: 'Partizip II regelmäßig (gemacht)' },
+        { f: 'Wir haben den Bus ___ .', a: ['verpasst', 'geverpasst', 'verpassen', 'verpasste'], z: 'Partizip II ohne ge- (verpasst)' },
+        { f: 'Der Film ___ um 8 Uhr an.', a: ['fängt', 'anfängt', 'fangt', 'angefangen'], z: 'trennbare Verben (fängt … an)' },
+        { f: 'Gestern ___ ich krank.', a: ['war', 'bin', 'habe', 'wäre'], z: 'Präteritum von sein (war)' },
+        { typ: 'tippen', f: 'Ich habe das Buch ___ .', verb: 'lesen', a: ['gelesen'], z: 'Partizip II unregelmäßig (gelesen)' }
+      ],
+      'B1': [
+        { f: 'Als ich klein war, ___ ich jeden Tag Fahrrad.', a: ['fuhr', 'fahre', 'fährt', 'gefahren'], z: 'Präteritum unregelmäßig (fuhr)' },
+        { f: 'Wenn ich reich wäre, ___ ich eine Weltreise machen.', a: ['würde', 'werde', 'wurde', 'wird'], z: 'Konjunktiv II (würde)' },
+        { f: 'Das Haus ___ 1950 gebaut.', a: ['wurde', 'würde', 'hat', 'habe'], z: 'Passiv Präteritum (wurde gebaut)' },
+        { f: 'Nachdem er gegessen ___, ging er schlafen.', a: ['hatte', 'hat', 'habe', 'wird'], z: 'Plusquamperfekt (hatte gegessen)' },
+        { f: 'Du bist so müde. Du ___ früher ins Bett gehen!', a: ['solltest', 'würdest', 'hättest', 'wärst'], z: 'Ratschlag mit sollte' },
+        { f: 'Die Aufgaben müssen bis morgen ___ werden.', a: ['erledigt', 'erledigen', 'geerledigt', 'erledigte'], z: 'Passiv mit Modalverb' }
+      ]
+    } },
+
+  { id: 'a', titel: 'Artikel & Kasus', emoji: '🔤',
+    auftrag: 'Welches Wort passt in die Lücke?', auftragUk: 'Яке слово підходить у пропуск?',
+    bloecke: {
+      'A1.1': [
+        { bild: '👨', f: '___ Mann', a: ['der', 'die', 'das'], z: 'Artikel der/die/das (Personen)' },
+        { bild: '👩', f: '___ Frau', a: ['die', 'der', 'das'], z: 'Artikel der/die/das (Personen)' },
+        { bild: '🧒', f: '___ Kind', a: ['das', 'der', 'die'], z: 'Artikel der/die/das (Personen)' },
+        { bild: '🍎', f: 'Das ist ___ Apfel.', a: ['ein', 'eine'], z: 'ein / eine' },
+        { bild: '📚', f: 'ein Buch – zwei ___', a: ['Bücher', 'Buchs', 'Buche', 'Buchen'], z: 'Plural (Buch → Bücher)' }
+      ],
+      'A1.2': [
+        { f: 'Ich habe ___ Bruder.', a: ['einen', 'ein', 'eine', 'einem'], z: 'Akkusativ maskulin (einen)' },
+        { f: 'Ich kaufe ___ Banane.', a: ['eine', 'einen', 'ein', 'einer'], z: 'Akkusativ feminin (eine)' },
+        { f: 'Ich sehe ___ Hund.', a: ['den', 'der', 'dem', 'des'], z: 'Akkusativ maskulin (den)' },
+        { f: 'Das ist ___ Mutter. (ich)', a: ['meine', 'mein', 'meinen', 'meiner'], z: 'Possessivartikel (meine)' },
+        { f: 'Ich habe heute ___ Zeit.', a: ['keine', 'kein', 'nicht', 'keinen'], z: 'Verneinung mit kein-' },
+        { f: 'der Stuhl – die ___', a: ['Stühle', 'Stuhle', 'Stühlen', 'Stuhls'], z: 'Plural (Umlaut)' }
+      ],
+      'A2': [
+        { f: 'Ich gebe ___ Lehrerin das Heft.', a: ['der', 'die', 'den', 'dem'], z: 'Dativ feminin (der)' },
+        { f: 'Ich fahre mit ___ Bus.', a: ['dem', 'den', 'der', 'das'], z: 'mit + Dativ' },
+        { f: 'Ich helfe ___ Freund.', a: ['meinem', 'meinen', 'mein', 'meiner'], z: 'Verben mit Dativ (helfen)' },
+        { f: 'Das Buch liegt auf ___ Tisch. (Wo?)', a: ['dem', 'den', 'der', 'das'], z: 'Wechselpräposition: Wo? → Dativ' },
+        { f: 'Ich lege das Buch auf ___ Tisch. (Wohin?)', a: ['den', 'dem', 'der', 'das'], z: 'Wechselpräposition: Wohin? → Akkusativ' },
+        { f: 'Kannst du ___ bitte helfen?', a: ['mir', 'mich', 'ich', 'mein'], z: 'Personalpronomen im Dativ (mir)' }
+      ],
+      'B1': [
+        { f: 'Ich trage heute einen ___ Pullover.', a: ['warmen', 'warme', 'warmer', 'warmes'], z: 'Adjektivendung Akkusativ' },
+        { f: 'Das ist das Auto ___ Lehrers.', a: ['des', 'dem', 'den', 'der'], z: 'Genitiv (des Lehrers)' },
+        { f: 'Trotz ___ Regens gehen wir spazieren.', a: ['des', 'dem', 'den', 'die'], z: 'Präposition mit Genitiv (trotz)' },
+        { f: 'Mit ___ neuen Handy mache ich schöne Fotos.', a: ['meinem', 'meinen', 'mein', 'meines'], z: 'Dativ mit Adjektiv' },
+        { f: 'Der Mann, ___ ich geholfen habe, ist mein Nachbar.', a: ['dem', 'den', 'der', 'die'], z: 'Relativpronomen im Dativ' },
+        { f: 'Ich interessiere mich ___ Musik.', a: ['für', 'an', 'auf', 'über'], z: 'Verben mit Präposition' }
+      ]
+    } },
+
+  { id: 's', titel: 'Satzbau', emoji: '🧩',
+    auftrag: 'Bilde einen Satz. Tippe die Wörter in der richtigen Reihenfolge an.', auftragUk: 'Склади речення. Натискай на слова в правильному порядку.',
+    bloecke: {
+      'A1.1': [
+        { typ: 'ordnen', t: ['heiße', 'Ich', 'Mia.'], a: ['Ich heiße Mia'], z: 'Aussagesatz: Verb auf Platz 2' },
+        { typ: 'ordnen', t: ['Fußball.', 'spielt', 'Er'], a: ['Er spielt Fußball'], z: 'Aussagesatz: Verb auf Platz 2' },
+        { typ: 'ordnen', t: ['du?', 'Wie', 'heißt'], a: ['Wie heißt du'], z: 'W-Frage' }
+      ],
+      'A1.2': [
+        { typ: 'ordnen', t: ['gehe', 'ins Kino.', 'ich', 'Heute'], a: ['Heute gehe ich ins Kino'], z: 'Zeitangabe vorn: Verb bleibt auf Platz 2' },
+        { typ: 'ordnen', t: ['aus der Ukraine?', 'du', 'Kommst'], a: ['Kommst du aus der Ukraine'], z: 'Ja/Nein-Frage: Verb vorn' },
+        { typ: 'ordnen', t: ['schwimmen.', 'kann', 'gut', 'Ich'], a: ['Ich kann gut schwimmen'], z: 'Modalverb: Infinitiv am Ende' },
+        { typ: 'ordnen', t: ['du?', 'Wo', 'wohnst'], a: ['Wo wohnst du'], z: 'W-Frage' }
+      ],
+      'A2': [
+        { typ: 'ordnen', t: ['gespielt.', 'habe', 'gestern', 'Fußball', 'Ich'], a: ['Ich habe gestern Fußball gespielt'], z: 'Perfekt: Satzklammer' },
+        { typ: 'ordnen', t: ['weil', 'krank bin.', 'komme nicht,', 'ich', 'Ich'], a: ['Ich komme nicht, weil ich krank bin'], z: 'Nebensatz mit weil: Verb am Ende' },
+        { typ: 'ordnen', t: ['dass', 'regnet.', 'es', 'glaube,', 'morgen', 'Ich'], a: ['Ich glaube, dass es morgen regnet'], z: 'Nebensatz mit dass' },
+        { typ: 'ordnen', t: ['an.', 'um 8 Uhr', 'fängt', 'Der Unterricht'], a: ['Der Unterricht fängt um 8 Uhr an'], z: 'trennbare Verben: Satzklammer' }
+      ],
+      'B1': [
+        { typ: 'ordnen', t: ['müde bin.', 'obwohl', 'gehe zur Schule,', 'ich', 'Ich'], a: ['Ich gehe zur Schule, obwohl ich müde bin'], z: 'Nebensatz mit obwohl' },
+        { typ: 'ordnen', t: ['der', 'neben mir', 'wohnt.', 'Das ist der Junge,'], a: ['Das ist der Junge, der neben mir wohnt'], z: 'Relativsatz' },
+        { typ: 'ordnen', t: ['zu lernen.', 'mehr Deutsch', 'Ich versuche,'], a: ['Ich versuche, mehr Deutsch zu lernen'], z: 'Infinitiv mit zu' },
+        { typ: 'ordnen', t: ['würde', 'Zeit hätte,', 'ich dich besuchen.', 'ich', 'Wenn'], a: ['Wenn ich Zeit hätte, würde ich dich besuchen'], z: 'Nebensatz vorn: Verb-Verb in der Mitte' }
+      ]
+    } }
+];
+
+/* Passende Lernpfade auf workwithba je Bereich und Stufe (zum Zuweisen) */
+const LERNPFADE = {
+  w: { 'A1.1': [['Lebensmittel: hören, schreiben, sprechen', '/VKL/A1.1/lebensmittel']],
+       'A1.2': [['Verben im Präsens: 12 neue Verben', '/VKL/A1.2/verben-praesens']],
+       'A2': [['Lichterzauber auf dem Weihnachtsmarkt (Spiel)', '/VKL/A2-B1/spiel-weihnachtsmarkt']],
+       'B1': [['Wort-Challenge: Synonyme, Ausbildung, Berufe', '/VKL/A2-B1/wort-challenge']] },
+  l: { 'A1.1': [['Buchstaben lesen: sch, ch, ei, eu …', '/VKL/A1.1/buchstaben-lesen'], ['Verben lesen: ich – du – er/sie', '/VKL/A1.1/verben-lesen']],
+       'A1.2': [['Verben im Präsens: 12 neue Verben (Lesetext)', '/VKL/A1.2/verben-praesens']],
+       'A2': [], 'B1': [['Wort-Challenge: Synonyme, Ausbildung, Berufe', '/VKL/A2-B1/wort-challenge']] },
+  h: { 'A1.1': [['Lebensmittel: hören, schreiben, sprechen', '/VKL/A1.1/lebensmittel']], 'A1.2': [], 'A2': [], 'B1': [] },
+  k: { 'A1.1': [['Verben: ich – du – er/sie/es', '/VKL/A1.1/konjugation-singular'], ['Verben lesen: ich – du – er/sie', '/VKL/A1.1/verben-lesen']],
+       'A1.2': [['Verben im Präsens: 12 neue Verben', '/VKL/A1.2/verben-praesens']],
+       'A2': [], 'B1': [] },
+  a: { 'A1.1': [], 'A1.2': [], 'A2': [], 'B1': [] },
+  s: { 'A1.1': [], 'A1.2': [['Satzbau: Das Verb auf Platz 2', '/VKL/A2-B1/satzbau']],
+       'A2': [['Satzbau: Das Verb auf Platz 2', '/VKL/A2-B1/satzbau']], 'B1': [['Satzbau: Das Verb auf Platz 2 (Nebensätze)', '/VKL/A2-B1/satzbau']] }
+};
+
+/* Gesprächsleitfaden Sprechen (wird nicht automatisch geprüft) */
+const GESPRAECH = {
+  'A1.1': ['Wie heißt du?', 'Wie alt bist du?', 'Woher kommst du?', 'Was ist das? (auf Gegenstände im Raum zeigen)'],
+  'A1.2': ['Erzähl von deiner Familie.', 'Was machst du gern in deiner Freizeit?', 'Wie kommst du zur Schule?', 'Was isst du gern?'],
+  'A2': ['Was hast du am Wochenende gemacht?', 'Beschreib deinen Schulweg / deine Wohnung.', 'Was war in deiner alten Schule anders?'],
+  'B1': ['Was möchtest du später beruflich machen? Warum?', 'Was findest du gut, was schwierig in Deutschland?', 'Erzähl von einem Erlebnis, das dir wichtig ist.']
+};
+const SCHREIBPROBE = [
+  ['A1', 'Schreibe 5 Sätze über dich: Name, Alter, Land, Familie, Hobby.', 'Напиши 5 речень про себе: ім’я, вік, країна, сім’я, хобі.'],
+  ['A2', 'Was hast du am letzten Wochenende gemacht? Schreibe 5–6 Sätze.', 'Що ти робив/робила минулих вихідних? Напиши 5–6 речень.'],
+  ['B1', 'Welchen Beruf möchtest du später lernen? Warum? Schreibe 6–8 Sätze (mit weil, dass, wenn).', 'Яку професію ти хочеш здобути? Чому? Напиши 6–8 речень.']
+];
+
+/* ================================================================ Ablauf ================================================================ */
+BEREICHE.forEach(b => STUFEN.forEach(st => (b.bloecke[st] || []).forEach((x, i) => {
+  x.id = b.id + '-' + st + '-' + i; x.stufe = st; x.bereich = b.id;
+})));
+
+const speicher = VKL.speicher('vkl-einstufung');
+let antworten = speicher.lesen('antworten', {});          // id → { r: richtig?, g: gegebene Antwort, w: weiß nicht }
+let uebersprungen = speicher.lesen('uebersprungen', {});  // bereich → Stufe, ab der übersprungen wurde
+const app = document.getElementById('app');
+const fuellen = (...teile) => app.replaceChildren(...teile.filter(t => t !== null && t !== undefined && t !== false));
+const normal = s => String(s).toLowerCase().replace(/[.,!?;:„“"]/g, ' ').replace(/\s+/g, ' ').trim();
+
+const STATIONEN = [{ titel: 'Start', zeigen: start }]
+  .concat(BEREICHE.map((b, i) => ({ titel: (i + 1) + ' · ' + b.titel, bereich: b, zeigen: () => bereichZeigen(b) })))
+  .concat([{ titel: '📓 Schreibprobe', zeigen: schreibprobe }, { titel: '📊 Auswertung', zeigen: auswertung }]);
+let station = 0;
+
+function speichern() { speicher.schreiben('antworten', antworten); speicher.schreiben('uebersprungen', uebersprungen); }
+function aufgabenVon(b) { let l = []; STUFEN.forEach(st => { l = l.concat(b.bloecke[st] || []); }); return l; }
+function bereichFertig(b) {
+  if (b.hoeren && !VKL.kannSprechen) return true;
+  return STUFEN.every(st => blockStatus(b, st) !== 'offen');
+}
+function blockStatus(b, st) {   // 'fertig' | 'uebersprungen' | 'offen'
+  const ab = uebersprungen[b.id];
+  if (ab && STUFEN.indexOf(st) >= STUFEN.indexOf(ab)) return 'uebersprungen';
+  return (b.bloecke[st] || []).every(x => antworten[x.id]) ? 'fertig' : 'offen';
+}
+function blockErgebnis(b, st) {
+  const l = b.bloecke[st] || [];
+  const r = l.filter(x => antworten[x.id] && antworten[x.id].r).length;
+  return { richtig: r, anzahl: l.length, anteil: l.length ? r / l.length : 0 };
+}
+
+function navZeigen() {
+  document.getElementById('stationen').replaceChildren(...STATIONEN.map((s, i) => {
+    const fertig = s.bereich ? bereichFertig(s.bereich) : (s.zeigen === schreibprobe && speicher.lesen('schreibprobe', false));
+    return el('button', { type: 'button', class: i === station ? 'active' : '', 'aria-current': i === station ? 'step' : null,
+      onclick: () => gehe(i) }, s.titel, fertig ? el('span', { class: 'haken', 'aria-label': ' erledigt' }, ' ✓') : null);
+  }));
+}
+function gehe(i) {
+  station = i;
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  navZeigen();
+  STATIONEN[i].zeigen();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function naechsteOffene() {
+  for (let i = 1; i <= BEREICHE.length; i++) if (!bereichFertig(BEREICHE[i - 1])) return i;
+  return STATIONEN.length - 2;   // Schreibprobe
+}
+function weiterKnopf(text) {
+  return el('button', { type: 'button', class: 'primary gross', onclick: () => gehe(naechsteOffene()) }, text || 'Weiter →');
+}
+
+/* ---------- Start ---------- */
+function start() {
+  const begonnen = Object.keys(antworten).length > 0;
+  fuellen(
+    el('h2', null, 'Hallo! 👋'),
+    el('p', { class: 'gross-text' }, 'Was kannst du schon auf Deutsch? Das finden wir heute heraus.'),
+    el('p', { class: 'uk' }, 'Що ти вже вмієш німецькою? Сьогодні ми це з’ясуємо.'),
+    el('div', { class: 'bereiche' }, ...BEREICHE.map(b => el('div', null, el('span', { class: 'emoji', 'aria-hidden': 'true' }, b.emoji), el('b', null, b.titel)))),
+    el('div', { class: 'merke' },
+      el('h3', null, 'So geht es'),
+      el('p', null, '🟢 Die Aufgaben werden langsam schwerer. Das ist normal!'),
+      el('p', null, '🤔 Du weißt es nicht? Dann tippe auf „Ich weiß es nicht“. Bitte nicht raten!'),
+      el('p', null, '☝️ Jede Aufgabe gibt es nur einmal. Du kannst Pausen machen – deine Antworten bleiben gespeichert.'),
+      el('p', null, '🔊 Für „Hören“ brauchst du Ton (oder Kopfhörer).'),
+      el('p', { class: 'uk' }, 'Завдання поступово стають складнішими – це нормально! Не знаєш відповіді? Натисни «Ich weiß es nicht». Будь ласка, не вгадуй! Кожне завдання – тільки один раз. Для «Hören» потрібен звук або навушники.')),
+    VKL.ukTipp(),
+    Belohnung.hinweis({ uk: true }),
+    el('div', { class: 'merke lehrkraft' },
+      el('h3', null, '👩‍🏫 Für die Lehrkraft'),
+      el('p', null, 'Sechs Bereiche, jeweils gestaffelt A1.1 → A1.2 → A2 → B1. Ein Niveau gilt als erreicht ab 60 % richtig. Liegt ein Block unter 50 %, werden die höheren Stufen dieses Bereichs übersprungen, damit niemand überfordert wird.'),
+      el('p', null, 'Die Auswertung (letzte Station) zeigt das Niveau je Bereich, die konkreten Lücken und passende Lernpfade. Sprechen und Schreiben werden nicht automatisch geprüft: dafür gibt es eine Schreibprobe fürs Heft und einen kurzen Gesprächsleitfaden.'),
+      el('p', null, 'Auf einem geteilten Gerät vor dem nächsten Schüler „Alles zurücksetzen“ in der Auswertung tippen.')),
+    el('div', { class: 'aktionen' }, weiterKnopf(begonnen ? 'Weitermachen →' : 'Los geht’s! →'))
+  );
+}
+
+/* ---------- Bereich: Aufgaben nacheinander, jede nur einmal ---------- */
+function bereichZeigen(b) {
+  const nr = BEREICHE.indexOf(b) + 1;
+  const kopf = [el('h2', null, b.emoji + ' ' + b.titel),
+    el('div', { class: 'merke' }, el('p', null, b.auftrag), el('p', { class: 'uk' }, b.auftragUk))];
+  if (b.hoeren && !VKL.kannSprechen) {
+    fuellen(...kopf, el('p', { class: 'rueck nein' }, 'Auf diesem Gerät gibt es kein Vorlesen. Dieser Bereich wird übersprungen.'),
+      el('div', { class: 'aktionen' }, weiterKnopf('Nächster Bereich →')));
+    return;
+  }
+  const ziel = el('div');
+  fuellen(...kopf, ziel);
+  aufgabeZeigen(b, ziel, nr);
+}
+function offeneAufgabe(b) {
+  for (const st of STUFEN) {
+    if (blockStatus(b, st) === 'uebersprungen') return null;
+    const x = (b.bloecke[st] || []).find(a => !antworten[a.id]);
+    if (x) return x;
+  }
+  return null;
+}
+function nachBlockPruefen(b, st) {
+  if (blockStatus(b, st) !== 'fertig') return;
+  const i = STUFEN.indexOf(st);
+  if (blockErgebnis(b, st).anteil < 0.5 && i < STUFEN.length - 1) uebersprungen[b.id] = STUFEN[i + 1];
+}
+function bereichEnde(b, ziel) {
+  const nr = BEREICHE.indexOf(b) + 1;
+  navZeigen();
+  ziel.replaceChildren(
+    el('h2', null, 'Danke! Dieser Bereich ist fertig. 🎉'),
+    el('p', { class: 'gross-text' }, b.titel + ' ✓'),
+    el('p', { class: 'uk' }, 'Дякуємо! Цю частину завершено.'),
+    el('div', { class: 'aktionen' },
+      weiterKnopf(naechsteOffene() <= BEREICHE.length ? 'Nächster Bereich →' : 'Zur Schreibprobe →'),
+      el('button', { type: 'button', onclick: () => gehe(STATIONEN.length - 1) }, '📊 Zur Auswertung')));
+}
+function aufgabeZeigen(b, ziel, nr) {
+  const a = offeneAufgabe(b);
+  if (!a) { bereichEnde(b, ziel); return; }
+  const alle = aufgabenVon(b).filter(x => blockStatus(b, x.stufe) !== 'uebersprungen');
+  const erledigt = alle.filter(x => antworten[x.id]).length;
+  const typ = a.typ || 'wahl';
+  let fertig = false;
+
+  const kopf = el('div', { class: 'quizkopf' },
+    el('span', { class: 'tag' }, b.titel + ' · Aufgabe ' + (erledigt + 1) + ' von ' + alle.length),
+    el('span', { class: 'tag' }, 'Teil ' + (STUFEN.indexOf(a.stufe) + 1) + ' von ' + STUFEN.length));
+  const balken = el('div', { class: 'balken', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': alle.length, 'aria-valuenow': erledigt },
+    el('div', { style: 'width:' + (100 * erledigt / alle.length) + '%' }));
+  const frage = el('div', { class: 'frage' });
+  if (a.text) frage.append(el('div', { class: 'lesebox' }, ...LESETEXTE[a.text].map(t => el('p', null, t))));
+  if (a.hoeren) frage.append(el('div', { class: 'hoerbox' }, el('button', { type: 'button', class: 'hoeren', onclick: () => VKL.sprechen(a.hoeren, 0.8) }, '🔊 Anhören')));
+  if (a.bild) frage.append(el('span', { class: 'emoji-gross', 'aria-hidden': 'true' }, a.bild));
+  if (typ !== 'ordnen') frage.append(el('span', { class: 'satz' }, a.f));
+  if (a.verb) frage.append(el('span', { class: 'klein' }, 'Verb: ', el('b', null, a.verb)));
+  const rueck = el('p', { class: 'rueck', 'aria-live': 'polite' });
+  const weiter = el('button', { type: 'button', class: 'primary gross', hidden: true, onclick: () => { aufgabeZeigen(b, ziel, nr); window.scrollTo({ top: ziel.offsetTop - 20, behavior: 'smooth' }); } }, 'Weiter →');
+  const eingabe = el('div');
+
+  function fertigMachen(richtig, gegeben, weissNicht) {
+    if (fertig) return;
+    fertig = true;
+    antworten[a.id] = { r: richtig, g: gegeben, w: weissNicht || false };
+    speichern();
+    Belohnung.gutschrift(b.id, a.id, richtig ? WERT[a.stufe] : 0);
+    nachBlockPruefen(b, a.stufe);
+    eingabe.querySelectorAll('button, input').forEach(k => { k.disabled = true; });
+    weissKnopf.disabled = true;
+    const loesung = a.a[0];
+    if (richtig) { rueck.className = 'rueck ok'; rueck.textContent = '✓ Richtig!'; }
+    else {
+      rueck.className = 'rueck';
+      rueck.replaceChildren(el('span', { class: 'loesung-hinweis' }, weissNicht ? 'Kein Problem! ' : 'Danke! ', 'Richtig ist: '), el('b', null, typ === 'ordnen' ? loesung + '.' : loesung));
+    }
+    weiter.hidden = false;
+    weiter.focus();
+  }
+
+  if (typ === 'wahl') {
+    const wahl = el('div', { class: 'wahl' + (a.bildAntwort ? ' bilder' : '') });
+    mischen(a.a).forEach(t => {
+      const k = el('button', { type: 'button', class: 'antwort' + (a.bildAntwort ? ' bild' : '') }, t);
+      k.addEventListener('click', () => {
+        if (fertig) return;
+        const ok = t === a.a[0];
+        k.classList.add(ok ? 'richtig' : 'falsch');
+        if (!ok) wahl.querySelectorAll('button').forEach(x => { if (x.textContent === a.a[0]) x.classList.add('richtig'); });
+        fertigMachen(ok, t);
+      });
+      wahl.append(k);
+    });
+    eingabe.append(wahl);
+  } else if (typ === 'tippen') {
+    const feld = el('input', { type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': 'Verbform eintippen' });
+    const pruefen = () => {
+      const w = normal(feld.value);
+      if (!w || fertig) return;   // leere Eingabe zählt nicht
+      const ok = a.a.some(x => normal(x) === w);
+      feld.classList.add(ok ? 'juste' : 'falsch');
+      fertigMachen(ok, feld.value.trim());
+    };
+    feld.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); pruefen(); } });
+    eingabe.append(el('div', { class: 'tippen' }, feld, el('button', { type: 'button', class: 'primary gross', onclick: pruefen }, 'Prüfen ✓')));
+    setTimeout(() => feld.focus(), 50);
+  } else if (typ === 'ordnen') {
+    const ablage = el('div', { class: 'ablage', 'aria-label': 'Dein Satz' });
+    const vorrat = el('div', { class: 'vorrat' });
+    const gewaehlt = [];
+    const malen = () => {
+      ablage.replaceChildren(...(gewaehlt.length ? gewaehlt.map(k => k) : [el('span', { class: 'leer' }, 'Tippe die Wörter unten an …')]));
+    };
+    mischen(a.t).forEach(t => {
+      const k = el('button', { type: 'button', class: 'baustein' }, t);
+      k.addEventListener('click', () => {
+        if (fertig) return;
+        const i = gewaehlt.indexOf(k);
+        if (i >= 0) { gewaehlt.splice(i, 1); vorrat.append(k); } else { gewaehlt.push(k); }
+        malen();
+      });
+      vorrat.append(k);
+    });
+    malen();
+    const pruefen = () => {
+      if (fertig || gewaehlt.length < a.t.length) {
+        if (!fertig) { rueck.className = 'rueck'; rueck.textContent = 'Benutze alle Wörter.'; }
+        return;
+      }
+      const satz = gewaehlt.map(k => k.textContent).join(' ');
+      const ok = a.a.some(x => normal(x) === normal(satz));
+      fertigMachen(ok, satz);
+    };
+    eingabe.append(ablage, vorrat, el('div', { class: 'aktionen' }, el('button', { type: 'button', class: 'primary gross', onclick: pruefen }, 'Prüfen ✓')));
+  }
+  const weissKnopf = el('button', { type: 'button', class: 'weiss-nicht', onclick: () => fertigMachen(false, '', true) }, '🤔 Ich weiß es nicht');
+
+  ziel.replaceChildren(kopf, balken, frage, eingabe, el('div', { class: 'aktionen' }, weissKnopf), rueck, el('div', { class: 'aktionen' }, weiter));
+  if (a.hoeren) setTimeout(() => VKL.sprechen(a.hoeren, 0.8), 300);
+}
+
+/* ---------- Schreibprobe (Heft, Kontrolle durch die Lehrkraft) ---------- */
+function schreibprobe() {
+  const bestaetigt = el('p', { class: 'zusammenfassung', 'aria-live': 'polite' }, speicher.lesen('schreibprobe', false) ? '✓ Erledigt.' : '');
+  fuellen(
+    el('h2', null, '📓 Schreibprobe ins Heft'),
+    el('div', { class: 'merke heft' },
+      el('p', null, 'Schreibe in dein Heft. Fang mit Aufgabe 1 an. Wenn es gut geht, mach weiter mit 2 und 3.'),
+      el('p', { class: 'uk' }, 'Пиши у свій зошит. Почни із завдання 1. Якщо виходить добре, роби далі 2 і 3.')),
+    el('ol', { class: 'heft-aufgaben' }, ...SCHREIBPROBE.map(([st, de, uk]) => el('li', null, el('b', null, de), ' ', el('span', { class: 'tag' }, st), el('br'), el('span', { class: 'uk' }, uk)))),
+    el('div', { class: 'merke lehrkraft' },
+      el('h3', null, '👩‍🏫 Worauf achten?'),
+      el('p', null, 'A1: Verb auf Platz 2, ich-Form richtig, einfache Wörter richtig geschrieben, Nomen groß.'),
+      el('p', null, 'A2: Perfekt mit haben/sein und Partizip am Ende, Zeitangaben (am Samstag, dann, danach), Satzanfänge abwechseln.'),
+      el('p', null, 'B1: Nebensätze mit Verb am Ende, Begründungen, zusammenhängender Text, Wortschatz Beruf.')),
+    el('div', { class: 'aktionen' },
+      el('button', { type: 'button', class: 'primary gross', onclick: () => { speicher.schreiben('schreibprobe', true); bestaetigt.textContent = '✓ Erledigt.'; navZeigen(); } }, '📓 Ich habe mein Heft abgegeben ✓'),
+      el('button', { type: 'button', onclick: () => gehe(STATIONEN.length - 1) }, '📊 Zur Auswertung')),
+    bestaetigt
+  );
+}
+
+/* ---------- Auswertung ---------- */
+function bereichNiveau(b) {   // höchste Stufe, bis zu der alle Blöcke ≥ 60 % haben
+  if (b.hoeren && !VKL.kannSprechen && !aufgabenVon(b).some(x => antworten[x.id])) return { stufe: null, text: 'nicht getestet' };
+  let erreicht = -1;
+  for (let i = 0; i < STUFEN.length; i++) {
+    if (blockStatus(b, STUFEN[i]) !== 'fertig') break;
+    if (blockErgebnis(b, STUFEN[i]).anteil >= 0.6) erreicht = i; else break;
+  }
+  const offen = STUFEN.some(st => blockStatus(b, st) === 'offen');
+  if (erreicht < 0) return offen ? { stufe: -1, text: 'noch offen', offen } : { stufe: -1, text: 'unter A1.1', offen };
+  return { stufe: erreicht, text: STUFEN[erreicht], offen };
+}
+function gesamtNiveau(liste) {
+  const werte = liste.filter(n => n.stufe !== null && n.text !== 'noch offen').map(n => n.stufe).sort((x, y) => x - y);
+  if (!werte.length) return null;
+  const median = werte[Math.floor((werte.length - 1) / 2)];   // unterer Median
+  return { median, min: werte[0], max: werte[werte.length - 1] };
+}
+function zelle(b, st) {
+  const s = blockStatus(b, st);
+  if (s === 'uebersprungen') return el('td', { class: 'offen', title: 'übersprungen (vorherige Stufe unter 50 %)' }, '–');
+  const e = blockErgebnis(b, st);
+  const beantwortet = (b.bloecke[st] || []).filter(x => antworten[x.id]).length;
+  if (!beantwortet) return el('td', { class: 'offen' }, '·');
+  const kl = s !== 'fertig' ? 'offen' : e.anteil >= 0.8 ? 'gut' : e.anteil >= 0.6 ? 'mittel' : 'schwach';
+  return el('td', { class: kl }, e.richtig + '/' + e.anzahl + (s !== 'fertig' ? ' …' : ''));
+}
+function lueckenVon(b, niv) {
+  // Lücken bis eine Stufe über dem erreichten Niveau sind die nächsten Lernziele
+  const grenze = Math.min(STUFEN.length - 1, (niv.stufe === null ? -1 : niv.stufe) + 1);
+  return aufgabenVon(b).filter(x => antworten[x.id] && !antworten[x.id].r && STUFEN.indexOf(x.stufe) <= grenze);
+}
+function lueckeText(x) {
+  const an = antworten[x.id];
+  const frage = x.typ === 'ordnen' ? '' : (x.f + (x.hoeren ? ' (gehört: „' + x.hoeren + '“)' : ''));
+  return { ziel: x.z, frage, richtig: x.a[0], gegeben: an.w ? 'weiß nicht' : (an.g || '–') };
+}
+
+function auswertung() {
+  const niveaus = BEREICHE.map(bereichNiveau);
+  const gesamt = gesamtNiveau(niveaus);
+  const beantwortet = Object.keys(antworten).length;
+  const offen = BEREICHE.filter(b => !bereichFertig(b));
+
+  const tabelle = el('div', { class: 'tabelle-scroll' }, el('table', { class: 'matrix' },
+    el('thead', null, el('tr', null, el('th', null, 'Bereich'), ...STUFEN.map(st => el('th', null, st)), el('th', null, 'Niveau'))),
+    el('tbody', null, ...BEREICHE.map((b, i) => el('tr', null,
+      el('td', null, b.emoji + ' ' + b.titel), ...STUFEN.map(st => zelle(b, st)),
+      el('td', { class: 'stufe' }, niveaus[i].text + (niveaus[i].offen && niveaus[i].text !== 'noch offen' ? ' (unvollständig)' : '')))))));
+
+  const luecken = el('div', { class: 'luecken' });
+  BEREICHE.forEach((b, i) => {
+    const l = lueckenVon(b, niveaus[i]);
+    if (!l.length) return;
+    // gleiche Lernziele zusammenfassen
+    const gruppen = [];
+    l.forEach(x => {
+      const g = gruppen.find(y => y.z === x.z && y.stufe === x.stufe);
+      if (g) g.items.push(x); else gruppen.push({ z: x.z, stufe: x.stufe, items: [x] });
+    });
+    luecken.append(el('h4', null, b.emoji + ' ' + b.titel),
+      el('ul', null, ...gruppen.map(g => el('li', null,
+        el('span', { class: 'stufe-tag' }, g.stufe), el('b', null, g.z), ' – ',
+        ...g.items.map((x, j) => {
+          const t = lueckeText(x);
+          return el('span', null, j ? ' · ' : '', t.frage ? t.frage + ' → ' : '', el('b', null, t.richtig), el('span', { class: 'gegeben' }, ' (Antwort: ' + t.gegeben + ')'));
+        })))));
+  });
+  if (!luecken.childNodes.length) luecken.append(el('p', null, beantwortet ? 'Keine Lücken bis zur nächsten Stufe gefunden. 👍' : 'Noch keine Antworten.'));
+
+  const empfehlungen = el('ul', { class: 'empfehlung' });
+  BEREICHE.forEach((b, i) => {
+    const n = niveaus[i];
+    if (n.stufe === null || n.text === 'noch offen') return;
+    const naechste = STUFEN[Math.min(STUFEN.length - 1, n.stufe + 1)];
+    const l = lueckenVon(b, n);
+    const ziel = l.length ? l.map(x => x.stufe).sort((x, y) => STUFEN.indexOf(x) - STUFEN.indexOf(y))[0] : naechste;
+    let pfade = (LERNPFADE[b.id][ziel] || []).concat(LERNPFADE[b.id][naechste] || []);
+    pfade = pfade.filter((p, k) => pfade.findIndex(q => q[1] === p[1]) === k);
+    empfehlungen.append(el('li', null, el('b', null, b.titel + ': '), 'weiter mit Niveau ' + naechste + (n.stufe >= STUFEN.length - 1 ? ' (B1 sicher – vertiefen)' : '') + '. ',
+      pfade.length ? el('span', null, 'Passend: ', ...pfade.map((p, k) => el('span', null, k ? ', ' : '', el('a', { href: p[1] }, p[0])))) : el('span', { class: 'gegeben' }, 'Noch kein passender Lernpfad – im Unterricht üben.')));
+  });
+
+  const gStufe = gesamt ? STUFEN[gesamt.median] || 'unter A1.1' : null;
+  const gText = !gesamt ? '–' : gesamt.median < 0 ? 'unter A1.1' : gStufe;
+  const zurueck = el('button', { type: 'button', onclick: () => {
+    if (zurueck.dataset.sicher) {
+      antworten = {}; uebersprungen = {}; speicher.loeschen(); Belohnung.loeschen(); gehe(0);
+    } else { zurueck.dataset.sicher = '1'; zurueck.textContent = '⚠️ Wirklich alles löschen? Nochmal tippen'; }
+  } }, '🗑️ Alles zurücksetzen (neuer Schüler)');
+
+  fuellen(
+    el('h2', null, '📊 Auswertung'),
+    offen.length ? el('p', { class: 'rueck nein' }, 'Noch nicht fertig: ' + offen.map(b => b.titel).join(', ') + '. Die Auswertung ist vorläufig.') : null,
+    el('div', { class: 'merke' },
+      el('h3', null, 'Gesamtniveau (Orientierung)'),
+      el('p', { class: 'niveau-gross' }, gText),
+      gesamt && gesamt.min !== gesamt.max ? el('p', null, 'Spannweite über die Bereiche: ' + (gesamt.min < 0 ? 'unter A1.1' : STUFEN[gesamt.min]) + ' bis ' + STUFEN[Math.max(0, gesamt.max)] + '. Unterschiede zwischen den Bereichen zeigen, wo gezielt geübt werden sollte.') : null,
+      el('p', { class: 'legende' }, 'Gesamtniveau = mittlerer Wert der Bereiche. Ein Niveau gilt als erreicht, wenn es und alle darunter mit mindestens 60 % gelöst wurden.')),
+    el('h3', null, 'Niveau je Bereich'),
+    tabelle,
+    el('p', { class: 'legende' },
+      el('span', { style: 'background:#dcfce7;color:#14532d' }, 'ab 80 %'), ' sicher · ',
+      el('span', { style: 'background:#fef3c7;color:#78350f' }, '60–79 %'), ' erreicht mit Lücken · ',
+      el('span', { style: 'background:#fee2e2;color:#7f1d1d' }, 'unter 60 %'), ' nicht erreicht · – übersprungen (Stufe davor unter 50 %)'),
+    el('h3', null, '🔍 Lücken (bis eine Stufe über dem erreichten Niveau)'),
+    luecken,
+    el('h3', null, '🧭 Nächste Schritte und passende Lernpfade'),
+    empfehlungen.childNodes.length ? empfehlungen : el('p', null, 'Erst nach den ersten Bereichen möglich.'),
+    el('div', { class: 'merke lehrkraft' },
+      el('h3', null, '🗣️ Sprechen: kurzer Gesprächsleitfaden (2–5 Minuten)'),
+      el('p', null, 'Beginne auf der Stufe des Gesamtniveaus und geh eine Stufe höher, solange das Gespräch gut läuft.'),
+      el('ul', { class: 'gespraech' }, ...STUFEN.map(st => el('li', null, el('span', { class: 'tag' }, st), ' ', GESPRAECH[st].join(' · '))))),
+    el('p', null, '📓 Schreibprobe: ' + (speicher.lesen('schreibprobe', false) ? 'im Heft abgegeben – bitte dort ansehen.' : 'noch nicht gemacht.')),
+    el('div', { class: 'aktionen' },
+      el('button', { type: 'button', class: 'primary', onclick: exportieren }, '💾 Auswertung als Datei speichern'),
+      el('button', { type: 'button', onclick: () => window.print() }, '🖨️ Drucken'),
+      offen.length ? weiterKnopf('Test fortsetzen →') : null,
+      zurueck)
+  );
+  if (!offen.length && beantwortet) setTimeout(() => Belohnung.bilanz(), 600);
+}
+
+/* Auswertung als Textdatei (ohne Namen) */
+function exportieren() {
+  const niveaus = BEREICHE.map(bereichNiveau), gesamt = gesamtNiveau(niveaus);
+  const d = new Date();
+  let t = 'Einstufungstest Deutsch (VKL) – Auswertung vom ' + d.toLocaleDateString('de-DE') + '\n\n';
+  t += 'Gesamtniveau (Orientierung): ' + (!gesamt ? '–' : gesamt.median < 0 ? 'unter A1.1' : STUFEN[gesamt.median]) + '\n\n';
+  t += 'Bereich'.padEnd(18) + STUFEN.map(s => s.padEnd(8)).join('') + 'Niveau\n';
+  BEREICHE.forEach((b, i) => {
+    t += b.titel.padEnd(18) + STUFEN.map(st => {
+      const s = blockStatus(b, st);
+      if (s === 'uebersprungen') return '–'.padEnd(8);
+      const e = blockErgebnis(b, st), n = (b.bloecke[st] || []).filter(x => antworten[x.id]).length;
+      return (n ? e.richtig + '/' + e.anzahl : '·').padEnd(8);
+    }).join('') + niveaus[i].text + '\n';
+  });
+  t += '\nLücken:\n';
+  BEREICHE.forEach((b, i) => {
+    const l = lueckenVon(b, niveaus[i]);
+    if (!l.length) return;
+    t += '\n' + b.titel + '\n';
+    l.forEach(x => { const lt = lueckeText(x); t += '  [' + x.stufe + '] ' + lt.ziel + ': ' + (lt.frage ? lt.frage + ' → ' : '') + lt.richtig + ' (Antwort: ' + lt.gegeben + ')\n'; });
+  });
+  t += '\nSchreibprobe: ' + (speicher.lesen('schreibprobe', false) ? 'im Heft' : 'nicht gemacht') + '\n';
+  const blob = new Blob([t], { type: 'text/plain;charset=utf-8' }), url = URL.createObjectURL(blob);
+  const a = el('a', { href: url, download: 'Einstufung_Deutsch_Auswertung.txt' });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/* Brezeln: je richtiger Antwort nach Stufe (A1.1/A1.2 = 1, A2 = 2, B1 = 3) */
+const gruppen = {};
+BEREICHE.forEach(b => { gruppen[b.id] = aufgabenVon(b).reduce((s, x) => s + WERT[x.stufe], 0); });
+Belohnung.start({ art: 'brezel', name: 'vkl-einstufung', gruppen });
+
+gehe(0);
+</script>
+</body>
+</html>
