@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ne … que (= nur) · Classe 10 · workwithba</title>
+<meta name="description" content="Französisch Klasse 10: die Einschränkung ne … que (= nur) – Bedeutung, Stellung im Satz (présent, passé composé, Infinitiv, Pronomen), Heftaufschrieb und Übungen.">
+<script src="/brand/theme.js"></script>
+<script src="/brand/belohnung.js"></script>
+<script src="/brand/qr.js" defer></script>
+<script src="/brand/sprechblasen.js" defer></script>
+<style>
+  .zeile { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .zeile input { flex: 1 1 220px; width: auto; }
+  .q .frage { margin: 0 0 8px; font-weight: 550; }
+  .q .verbe { color: var(--leise); font-weight: 400; }
+  .q .de { color: var(--leise); font-weight: 400; font-style: italic; }
+  .choix { display: flex; flex-wrap: wrap; gap: 8px; }
+  .choix button { min-width: 7rem; text-align: left; }
+  .choix button.juste { background: light-dark(#e0f5e8, #163a28); border-color: light-dark(#22854c, #5fd49b); color: light-dark(#125b2d, #b9f0d0); opacity: 1; }
+  .choix button.gewaehlt { background: var(--zart); border-color: var(--acc); border-width: 2px; font-weight: 600; }
+  .score { font-weight: 600; margin-top: 14px; }
+  .zeile input.richtig { border-color: light-dark(#22854c, #5fd49b); }
+  .pruefen { margin: 18px 0 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .pruefen .feedback { margin: 0; }
+  details, .rule, .heft { white-space: normal; }
+  .rule table { border-collapse: collapse; margin: 8px 0; }
+  .rule td, .rule th { padding: 3px 12px 3px 0; text-align: left; vertical-align: top; }
+  .rule ul, .heft ul, .heft ol { margin: .3rem 0 .6rem; padding-left: 1.3rem; }
+  .rule p, .heft p { margin: .4rem 0; }
+  .luecke { display: inline-block; min-width: 4.5rem; border-bottom: 2px solid var(--acc); }
+  .texte { background: var(--zart); border-radius: 14px; padding: 14px 18px; margin: 14px 0; line-height: 1.6; }
+  .texte h3 { margin: 0 0 .4rem; }
+  .texte p { margin: .35rem 0; }
+  .ne, .que { font-weight: 700; color: var(--acc); }
+  .heft { background: light-dark(#fffdf3, #2c2a20); border: 2px dashed var(--gelb); border-radius: 14px; padding: 14px 18px; margin: 14px 0; }
+  .heft h3 { margin: 0 0 .4rem; }
+  .heft .bsp { padding-left: 1rem; }
+  /* Satz bauen */
+  .bau-satz { min-height: 3rem; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px; border: 2px dashed var(--linie); border-radius: 12px; background: var(--flaeche); margin-bottom: 8px; }
+  .bau-satz:empty::before { content: 'Tippe die Wörter in der richtigen Reihenfolge an.'; color: var(--leise); font-size: .9rem; }
+  .bau-pool { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+  .bau-pool button, .bau-satz button { padding: .35rem .8rem; border-radius: 999px; font-weight: 500; }
+  .bau-satz.falsch { border-color: var(--falsch); border-style: solid; }
+  .bau-satz.richtig { border-color: light-dark(#22854c, #5fd49b); border-style: solid; }
+  a.knopf.primary { display: inline-block; padding: .5rem 1.1rem; border-radius: 999px; background: var(--acc); color: var(--auf-acc); text-decoration: none; }
+  @media (max-width: 560px) { .rule table, .rule tbody, .rule tr, .rule td { display: block; } .rule td { padding: 0; } .rule tr { margin-bottom: 6px; } }
+</style>
+<link rel="stylesheet" href="/brand/brand.css">
+<link rel="stylesheet" href="/brand/lernpfad.css">
+</head>
+<body>
+<div class="tricolore" aria-hidden="true"></div>
+<header class="kopf lp"><div class="wrap">
+  <p class="zurueck"><a href="/#franzoesisch">← Tous les parcours</a></p>
+  <small>FRANÇAIS · CLASSE 10 · GRAMMAIRE · ENV. 35–40 MIN</small>
+  <h1>ne … que (= nur)</h1>
+  <p class="unter">Bedeutung entdecken · Stellung im Satz · Heftaufschrieb · üben</p>
+</div></header>
+<main>
+  <nav id="nav" aria-label="Étapes"></nav>
+  <article id="app"></article>
+</main>
+<footer><div class="wrap">
+  <p>Ta progression est enregistrée uniquement dans ton navigateur.</p>
+  <p class="rechtl"><a href="/impressum" lang="de">Impressum · Datenschutz</a></p>
+</div></footer>
+<script>
+const SPEICHER = 'wwb-fr10-ne-que';
+const NQ = s => s.replace(/\[(.+?)\]/g, '<span class="ne">$1</span>').replace(/\{(.+?)\}/g, '<span class="que">$1</span>');
+
+/* ---------- 1 · Einstieg: Lesetext ---------- */
+const TEXTE = `<h3>Samedi au marché</h3>
+<p>Samedi matin, Théo va au marché avec sa sœur Inès. Il [n’]a {que} 8 euros dans sa poche. Inès, elle, n’a pas d’argent : elle a oublié son porte-monnaie.</p>
+<p>Au stand de fruits, Théo [n’]achète {que} des fraises, parce qu’il n’aime pas les pommes. Inès ne mange jamais de fraises. Elle [ne] boit {que} du jus d’orange.</p>
+<p>Le marché [ne] ferme {qu’}à 13 heures, alors ils ont le temps. À midi, Théo n’a plus d’argent – mais il a encore des fraises !</p>`;
+const ENTDECKEN = [
+  ['Hat Théo Geld dabei?', 'Ja, aber nur 8 Euro.', 'Nein, er hat kein Geld.', 'Nein, nicht einmal 8 Euro.'],
+  ['Was kauft Théo?', 'Nur Erdbeeren.', 'Keine Erdbeeren.', 'Erdbeeren und Äpfel.'],
+  ['Was trinkt Inès?', 'Nur Orangensaft.', 'Keinen Orangensaft.', 'Nie Orangensaft.'],
+  ['Wann schließt der Markt?', 'Erst um 13 Uhr.', 'Nicht um 13 Uhr.', 'Schon um 12 Uhr.'],
+  ['Was fällt dir an „Il <b>n’</b>a <b>que</b> 8 euros“ auf?', 'Es sieht aus wie eine Verneinung, bedeutet aber „nur“.', 'Es ist eine Verneinung wie ne … pas.', '„que“ bedeutet hier „dass“.']
+].map(([frage, ...optionen]) => ({ typ: 'wahl', frage, optionen, deutsch: true, indice: 'Lies die Stelle im Text noch einmal genau.',
+  raison: '' }));
+
+/* ---------- 2 · Bedeutung ★ ---------- */
+const BEDEUTUNG = [
+  ['Je n’ai qu’un frère.', 'Ich habe nur einen Bruder.', 'Ich habe keinen Bruder.', 'Ich habe keinen Bruder mehr.'],
+  ['Je n’ai pas de frère.', 'Ich habe keinen Bruder.', 'Ich habe nur einen Bruder.'],
+  ['Elle ne regarde que des séries.', 'Sie schaut nur Serien.', 'Sie schaut keine Serien.', 'Sie schaut nie Serien.'],
+  ['Elle ne regarde jamais de séries.', 'Sie schaut nie Serien.', 'Sie schaut nur Serien.'],
+  ['Nous ne parlons que français à la maison.', 'Wir sprechen zu Hause nur Französisch.', 'Wir sprechen zu Hause kein Französisch.', 'Wir sprechen zu Hause nicht mehr Französisch.'],
+  ['Le bus ne part qu’à 8 heures.', 'Der Bus fährt erst um 8 Uhr.', 'Der Bus fährt nicht um 8 Uhr.', 'Der Bus fährt nicht mehr um 8 Uhr.'],
+  ['Tu n’as mangé que la moitié.', 'Du hast nur die Hälfte gegessen.', 'Du hast die Hälfte nicht gegessen.', 'Du hast nie die Hälfte gegessen.'],
+  ['Il n’y a que deux élèves dans la salle.', 'Es sind nur zwei Schüler im Raum.', 'Es sind keine Schüler im Raum.', 'Es sind nicht mehr zwei Schüler im Raum.'],
+  ['Je ne bois plus de coca.', 'Ich trinke keine Cola mehr.', 'Ich trinke nur Cola.', 'Ich trinke keine Cola.'],
+  ['On ne se voit que le week-end.', 'Wir sehen uns nur am Wochenende.', 'Wir sehen uns am Wochenende nicht.', 'Wir sehen uns nie am Wochenende.']
+].map(([fr, ...optionen]) => ({ typ: 'wahl', frage: '<span lang="fr">' + fr + '</span>', optionen, deutsch: true,
+  indice: 'ne … pas = nicht/kein · ne … plus = nicht mehr · ne … jamais = nie · ne … que = nur (bei Uhrzeiten oft „erst“).',
+  raison: '' }));
+
+/* ---------- 3 · Merksatz (Lücken, feste Reihenfolge) ---------- */
+const REGEL = [
+  ['① <b>ne … que</b> bedeutet auf Deutsch <span class="luecke"></span> (= seulement).', ['nur'], 'Denk an Théo: Il n’a que 8 euros.'],
+  ['② <b>ne … que</b> ist <span class="luecke"></span> Verneinung: Théo hat ja Geld, nur wenig.', ['keine'], 'Ein Wort: Es ist … Verneinung.'],
+  ['③ <b>ne</b> steht wie bei ne … pas vor dem <span class="luecke"></span> Verb.', ['konjugierten', 'konjugierte', 'konjugiertem', 'gebeugten', 'konjugierten verb'], 'Gemeint ist das Verb mit Personalendung (je mange, tu as …).'],
+  ['④ <b>que</b> steht direkt <span class="luecke"></span> dem Satzteil, der eingeschränkt wird (nur was? nur wann? nur mit wem?).', ['vor'], 'Il ne boit QUE du jus. – que steht vor du jus.'],
+  ['⑤ Vor einem Vokal wird que zu <span class="luecke"></span> (Beispiel: Il n’a … un frère).', ["qu'"], 'Wie bei ne → n’. Apostroph nicht vergessen.'],
+  ['⑥ Der Artikel bleibt: Il ne mange pas <i>de</i> légumes. Aber: Il ne mange que <span class="luecke"></span> légumes.', ['des'], 'Es gibt ja Gemüse – also kein „de“ wie bei der Verneinung.'],
+  ['⑦ Im passé composé steht ne vor dem Hilfsverb und que meist nach dem <span class="luecke"></span>: Je n’ai mangé qu’une pomme.', ['participe', 'participe passé', 'partizip', 'partizip perfekt', 'partizip ii', 'partizip 2'], 'mangé, vu, fait … – wie heißt diese Verbform?']
+].map(([frage, antwort, tipp]) => ({ typ: 'tippen', frage, antwort, tipp, deutsch: true }));
+
+/* ---------- 5 · Satz bauen ★ ---------- */
+const BAUEN = [
+  ['Er trinkt nur Wasser.', ['Il', 'ne', 'boit', 'que', 'de l’eau'], ['pas']],
+  ['Ich habe nur eine Schwester.', ['Je', 'n’ai', 'qu’une', 'sœur'], []],
+  ['Wir essen nur Gemüse.', ['Nous', 'ne', 'mangeons', 'que', 'des', 'légumes'], ['de']],
+  ['Sie liest nur Mangas.', ['Elle', 'ne', 'lit', 'que', 'des', 'mangas'], ['pas']],
+  ['Du arbeitest nur samstags.', ['Tu', 'ne', 'travailles', 'que', 'le', 'samedi'], []],
+  ['Der Unterricht beginnt erst um 9 Uhr.', ['Le', 'cours', 'ne', 'commence', 'qu’à', '9 heures'], ['pas']],
+  ['Mein Bruder trägt nur Schwarz.', ['Mon', 'frère', 'ne', 'porte', 'que', 'du', 'noir'], []],
+  ['Sie gehen nur mit ihren Freunden aus.', ['Ils', 'ne', 'sortent', 'qu’avec', 'leurs', 'amis'], ['pas']]
+].map(([de, woerter, extra]) => ({ typ: 'bauen', frage: de, woerter, extra }));
+
+/* ---------- 6 · Umformen ★★ ---------- */
+const S = (fr, antwort, tipp) => ({ typ: 'tippen', satz: true, frage: fr, antwort: [].concat(antwort), tipp });
+const UMFORMEN = [
+  S('Je bois <u>seulement</u> du thé.', 'Je ne bois que du thé.', 'ne vor bois, que vor du thé.'),
+  S('Elle a <u>seulement</u> 15 ans.', ['Elle n’a que 15 ans.', 'Elle n’a que quinze ans.'], 'Vor a (Vokal) wird ne zu n’.'),
+  S('Nous avons <u>seulement</u> une heure de pause.', 'Nous n’avons qu’une heure de pause.', 'Vor Vokal: n’ und qu’.'),
+  S('Il mange <u>seulement</u> des pâtes.', 'Il ne mange que des pâtes.', 'Der Artikel des bleibt!'),
+  S('Tu écoutes <u>seulement</u> du rap.', 'Tu n’écoutes que du rap.', 'écoutes beginnt mit Vokal → n’.'),
+  S('Mes parents regardent <u>seulement</u> les infos.', 'Mes parents ne regardent que les infos.', 'Das Subjekt bleibt vorne, ne vor regardent.'),
+  S('On joue au foot <u>seulement</u> le mercredi.', 'On ne joue au foot que le mercredi.', 'Eingeschränkt wird „le mercredi“ – que steht direkt davor.'),
+  S('Le musée ouvre <u>seulement</u> à 14 heures.', ['Le musée n’ouvre qu’à 14 heures.', 'Le musée n’ouvre qu’à 14 h', 'Le musée n’ouvre qu’à 14h'], 'que vor à 14 heures → qu’à.'),
+  S('J’achète <u>seulement</u> des fruits bio.', 'Je n’achète que des fruits bio.', 'Aus J’achète wird Je n’achète.'),
+  S('Elle parle <u>seulement</u> avec Lucas.', 'Elle ne parle qu’avec Lucas.', 'que vor avec Lucas → qu’avec.')
+];
+
+/* ---------- 7 · Pour les pros ★★★ ---------- */
+const PROS = [
+  S('J’ai vu <u>seulement</u> deux films. <span class="verbe">(passé composé)</span>', 'Je n’ai vu que deux films.', 'ne vor das Hilfsverb ai, que vor deux films.'),
+  S('Elle a acheté <u>seulement</u> un T-shirt. <span class="verbe">(passé composé)</span>', ['Elle n’a acheté qu’un T-shirt.', 'Elle n’a acheté qu’un tee-shirt.', 'Elle n’a acheté qu’un tshirt.'], 'n’ vor a, qu’ vor un T-shirt.'),
+  S('Nous sommes restés <u>seulement</u> deux jours. <span class="verbe">(passé composé)</span>', 'Nous ne sommes restés que deux jours.', 'ne vor sommes, que nach restés.'),
+  S('Ils sont arrivés <u>seulement</u> à minuit. <span class="verbe">(= erst um Mitternacht)</span>', 'Ils ne sont arrivés qu’à minuit.', 'que vor à minuit → qu’à.'),
+  S('Je veux manger <u>seulement</u> une salade. <span class="verbe">(Verb + Infinitiv)</span>', 'Je ne veux manger qu’une salade.', 'ne vor das konjugierte Verb veux, que vor une salade.'),
+  S('Tu peux prendre <u>seulement</u> un gâteau. <span class="verbe">(Verb + Infinitiv)</span>', 'Tu ne peux prendre qu’un gâteau.', 'ne vor peux, qu’ vor un gâteau.'),
+  S('Je le vois <u>seulement</u> le dimanche. <span class="verbe">(Pronomen)</span>', 'Je ne le vois que le dimanche.', 'ne steht vor dem Pronomen le.'),
+  S('Il en a <u>seulement</u> deux. <span class="verbe">(Pronomen)</span>', 'Il n’en a que deux.', 'ne vor en → n’en.'),
+  S('Elle lui écrit <u>seulement</u> en français. <span class="verbe">(Pronomen)</span>', 'Elle ne lui écrit qu’en français.', 'ne vor lui, qu’ vor en français.'),
+  S('Je l’ai rencontré <u>seulement</u> hier. <span class="verbe">(= erst gestern)</span>', 'Je ne l’ai rencontré qu’hier.', 'ne vor l’ai, qu’ vor hier (stummes h).')
+];
+
+/* ---------- 9 · Test final ---------- */
+const TEST = [
+  ['Ich habe nur zehn Euro.', 'Je n’ai que dix euros.', 'Je n’ai pas dix euros.', 'Je ne que ai dix euros.'],
+  ['Sie isst nur Obst.', 'Elle ne mange que des fruits.', 'Elle ne mange que de fruits.', 'Elle ne mange pas que des fruits.'],
+  ['Wir haben nur einen Film gesehen.', 'Nous n’avons vu qu’un film.', 'Nous n’avons qu’un film vu.', 'Nous ne que avons vu un film.'],
+  ['Ich will nur schlafen.', 'Je ne veux que dormir.', 'Je ne veux dormir que.', 'Je veux ne pas dormir.'],
+  ['Ich sehe ihn nur montags.', 'Je ne le vois que le lundi.', 'Je le ne vois que le lundi.', 'Je ne le vois pas le lundi.'],
+  ['Er hat nur zwei davon.', 'Il n’en a que deux.', 'Il n’a que deux en.', 'Il en n’a que deux.'],
+  ['Der Zug kommt erst um 22 Uhr an.', 'Le train n’arrive qu’à 22 heures.', 'Le train n’arrive pas à 22 heures.', 'Le train n’arrive à 22 heures que.'],
+  ['Ich habe gestern nur Äpfel gegessen (keine Birnen).', 'Hier, je n’ai mangé que des pommes.', 'Je n’ai mangé des pommes qu’hier.', 'Hier, je n’ai pas mangé de pommes.'],
+  ['Ich habe erst gestern Äpfel gegessen (nicht früher).', 'Je n’ai mangé des pommes qu’hier.', 'Hier, je n’ai mangé que des pommes.', 'Je n’ai pas mangé de pommes hier.'],
+  ['Nur Paul kommt.', 'Il n’y a que Paul qui vient.', 'Paul ne vient que.', 'Ne que Paul vient.']
+].map(([de, ...optionen]) => ({ typ: 'wahl', frage: 'Wie sagt man: <i>„' + de + '“</i>', optionen,
+  indice: 'ne vor das konjugierte Verb (und vor Pronomen), que direkt vor das, was eingeschränkt wird. Der Artikel bleibt.',
+  raison: '' }));
+TEST[9].indice = 'Das Subjekt kann man mit ne … que nicht einschränken. Man umschreibt: il n’y a que … qui …';
+
+/* ---------- Heftaufschrieb ---------- */
+const MUSTER = `<h3>ne … que = nur</h3>
+<p><b>1. Bedeutung:</b> ne … que <b>schränkt ein</b> (= seulement), es ist <b>keine Verneinung</b>.</p>
+<p class="bsp">Je n’ai que 8 euros. – Ich habe nur 8 Euro. <br>(aber: Je n’ai pas d’argent. – Ich habe kein Geld.)</p>
+<p class="bsp">Bei Zeitangaben oft „erst“: Le magasin n’ouvre qu’à 10 heures. – Der Laden öffnet erst um 10 Uhr.</p>
+<p><b>2. Stellung:</b> <b>ne</b> vor das konjugierte Verb (und vor Objektpronomen), <b>que</b> direkt vor das, was eingeschränkt wird.</p>
+<ul>
+<li>présent: Elle <b>ne</b> boit <b>que</b> de l’eau.</li>
+<li>passé composé: Il <b>n’</b>a vu <b>que</b> deux films.</li>
+<li>Verb + Infinitiv: Je <b>ne</b> veux manger <b>que</b> des pâtes.</li>
+<li>mit Pronomen: Je <b>ne</b> le vois <b>que</b> le samedi. – Il <b>n’</b>en a <b>que</b> deux.</li>
+</ul>
+<p>Wo que steht, verändert den Sinn: Je n’ai mangé <b>que des pommes</b> hier. (nur Äpfel) – Je n’ai mangé des pommes <b>qu’hier</b>. (erst gestern)</p>
+<p><b>3. Der Artikel bleibt:</b> Il ne mange que <b>des</b> légumes. (nicht: <s>de</s> légumes)</p>
+<p><b>4. Vor Vokal und stummem h:</b> n’ und qu’: Je n’ai qu’une heure.</p>
+<p><b>Achtung:</b> Das Subjekt kann man mit ne … que nicht einschränken: Nur Paul kommt. → Il n’y a que Paul qui vient. / Seul Paul vient.</p>
+<p><b>Gesprochen</b> fällt ne oft weg (J’ai que 8 euros). Im Schriftlichen schreibst du immer ne.</p>`;
+
+const ETAPES = [
+  { titre: '1 · Découvrir', wert: 1, temps: '5 min', nombre: 5, ordre: true, items: () => ENTDECKEN, texte: NQ(TEXTE),
+    intro: 'Lies den kurzen Text. Die blauen Wörter gehören zusammen. Beantworte dann die Fragen: Was bedeuten diese Sätze?' },
+  { titre: '2 · Bedeutung ★', wert: 1, temps: '4 min', nombre: 7, items: () => BEDEUTUNG,
+    intro: 'Nicht alles mit <i>ne</i> ist eine Verneinung. Wähle jeweils die richtige Übersetzung.',
+    regle: '<p><b>ne … pas</b> = nicht / kein · <b>ne … plus</b> = nicht mehr · <b>ne … jamais</b> = nie · <b>ne … que</b> = nur (bei Zeitangaben oft „erst“).</p>' },
+  { titre: '3 · La règle', wert: 1, temps: '5 min', nombre: 7, ordre: true, items: () => REGEL,
+    intro: 'Vervollständige den Merksatz. Die Beispiele aus den Stationen 1 und 2 helfen dir. Prüfe am Ende alles mit <i>Tout vérifier</i>.' },
+  { titre: '4 · Heftaufschrieb', temps: '8 min',
+    intro: 'Halte die Regel jetzt in deinem Heft fest. Schreibe die Überschrift <b>„ne … que = nur“</b> und arbeite diese Aufträge ab:',
+    heft: `<ol>
+<li><b>Bedeutung:</b> Was bedeutet ne … que? Schreibe einen Beispielsatz und einen Gegensatz mit ne … pas – jeweils mit deutscher Übersetzung.</li>
+<li><b>Stellung:</b> Wo stehen ne und que? Schreibe die Regel in einem Satz auf.</li>
+<li>Schreibe je ein Beispiel für <b>présent</b>, <b>passé composé</b>, <b>Verb + Infinitiv</b> und einen Satz <b>mit Pronomen</b> (le, la, lui, en …). Markiere ne und que farbig.</li>
+<li><b>Artikel</b> und <b>Apostroph:</b> Was musst du beachten? Je ein Beispiel.</li>
+</ol>
+<p>Vergleiche danach mit der Musterlösung und ergänze, was dir fehlt – in einer anderen Farbe.</p>`,
+    muster: MUSTER },
+  { titre: '5 · Construire ★', wert: 1, temps: '4 min', nombre: 6, items: () => BAUEN,
+    intro: 'Bau den französischen Satz: Tippe die Wörter in der richtigen Reihenfolge an. Achtung: Manchmal ist ein Wort zu viel. Ein Wort im Satz antippen = zurücklegen.',
+    regle: '<p><b>ne</b> vor das konjugierte Verb, <b>que</b> direkt vor das, was eingeschränkt wird. Kein <i>pas</i>! Der Artikel (des, du, de l’) bleibt.</p>' },
+  { titre: '6 · Transformer ★★', wert: 2, temps: '5 min', nombre: 6, items: () => UMFORMEN,
+    intro: 'Schreibe den Satz neu mit <b>ne … que</b> statt <i>seulement</i>. Schreibe den ganzen Satz.',
+    regle: '<p><i>seulement</i> fällt weg. <b>ne</b> (n’) vor das konjugierte Verb, <b>que</b> (qu’) direkt vor das, was eingeschränkt wird. Der Artikel bleibt: Il ne mange que <b>des</b> pâtes.</p>' },
+  { titre: '7 · Pour les pros ★★★', wert: 3, temps: '6 min', nombre: 6, items: () => PROS,
+    intro: 'Jetzt mit passé composé, Verb + Infinitiv und Pronomen. Schreibe den ganzen Satz mit <b>ne … que</b>.',
+    regle: `<table><tbody>
+<tr><td><b>passé composé</b></td><td>Je <b>n’</b>ai vu <b>que</b> deux films. – ne vor das Hilfsverb, que meist nach dem participe.</td></tr>
+<tr><td><b>Verb + Infinitiv</b></td><td>Je <b>ne</b> veux manger <b>qu’</b>une salade. – ne vor das konjugierte Verb.</td></tr>
+<tr><td><b>Pronomen</b></td><td>Je <b>ne</b> le vois <b>que</b> le dimanche. – ne vor das Pronomen.</td></tr>
+<tr><td><b>Zeitangabe</b></td><td>Ils <b>ne</b> sont arrivés <b>qu’</b>à minuit. – que vor die Zeitangabe („erst“).</td></tr>
+</tbody></table>` },
+  { titre: '8 · À toi !', temps: '6 min',
+    intro: 'Jetzt bist du dran. Schreibe <b>fünf eigene Sätze</b> über dich ins Heft (oder sprich sie mit deinem Banknachbarn):',
+    heft: `<ol>
+<li>einen Satz im <b>présent</b> (Essen, Hobbys, Musik …),</li>
+<li>einen Satz im <b>passé composé</b> (letztes Wochenende, Ferien …),</li>
+<li>einen Satz mit <b>vouloir / pouvoir / devoir + Infinitiv</b>,</li>
+<li>einen Satz mit einem <b>Pronomen</b> (le, la, les, lui, en …),</li>
+<li>einen Satz mit einer <b>Zeitangabe</b>, bei dem ne … que „erst“ bedeutet.</li>
+</ol>
+<p>Lies deine Sätze deinem Partner vor. Er oder sie übersetzt ins Deutsche – stimmt die Bedeutung „nur“ bzw. „erst“?</p>`,
+    muster: `<h3>Beispiele</h3><ul>
+<li>Le matin, je ne bois que du thé.</li>
+<li>Pendant les vacances, je n’ai lu qu’un livre.</li>
+<li>Ce soir, je ne veux regarder qu’un épisode.</li>
+<li>Ma cousine habite à Lyon, je ne la vois qu’à Noël.</li>
+<li>Le samedi, je ne me lève qu’à 11 heures.</li></ul>`, musterTitel: 'Beispielsätze anzeigen' },
+  { titre: '9 · Test final', wert: 2, temps: '4 min', nombre: 8, items: () => TEST,
+    intro: 'Wähle den richtigen französischen Satz. Viel Erfolg!' }
+];
+
+'use strict';
+/* ---------- Ablauf (nach dem Muster der Subjonctif-Lernpfade) ----------
+   Aufgaben:
+   { typ: 'tippen', frage, antwort: ['…'], tipp, satz: true (ganzer Satz → Fehlerhinweise zu ne … que) }
+   { typ: 'wahl',   frage, optionen: ['richtig', 'falsch', …], indice }
+   { typ: 'bauen',  frage (deutsch), woerter: [richtige Reihenfolge], extra: [Ablenker] }
+   Prüfung über Werte (nie über Positionen); Reihenfolge der Antworten wird gemischt.
+   Baguettes (brand/belohnung.js): Wert der Station je Aufgabe; nach einem Fehler die Hälfte, mit Lösung 0.
+   Klasse 10: ç = c, alle Apostrophe gleich, Accents zählen; Groß-/Kleinschreibung und Satzzeichen am Ende egal. */
+const $ = (tag, attr, ...kinder) => {
+  const e = document.createElement(tag);
+  for (const [k, w] of Object.entries(attr || {})) {
+    if (w === null || w === undefined || w === false) continue;
+    if (k === 'class') e.className = w; else if (k === 'html') e.innerHTML = w;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), w); else e.setAttribute(k, w === true ? '' : w);
+  }
+  for (const k of kinder) if (k !== null && k !== undefined && k !== false) e.append(k instanceof Node ? k : document.createTextNode(String(k)));
+  return e;
+};
+const melanger = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const norm = s => s.normalize('NFC').toLowerCase().trim().replace(/ç/g, 'c').replace(/[’‘`´ʼʹ′]/g, "'")
+  .replace(/[.!?…]+$/, '').replace(/\s+/g, ' ').replace(/\s*'\s*/g, "'").replace(/\s*,\s*/g, ', ').replace(/\s*-\s*/g, '-').trim();
+const ohneAkzent = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
+const ohneHtml = s => s.replace(/<[^>]+>/g, '');
+
+/* Typische Fehler bei ganzen Sätzen mit ne … que (Rückmeldung auf Deutsch) */
+function satzHinweis(v, loesung) {
+  const l = norm(loesung);
+  if (/\bseulement\b/.test(v)) return '„seulement“ fällt weg – ne … que ersetzt es.';
+  if (/\bpas\b/.test(v) && !/\bpas\b/.test(l)) return 'ne … que braucht kein „pas“.';
+  if (!/(^|[\s'])(ne |n')/.test(v)) return 'Es fehlt „ne“ (vor Vokal: n’).';
+  if (!/\bqu(e |')/.test(v)) return 'Es fehlt „que“ (vor Vokal: qu’).';
+  if (/\b(ne|que) [aeiouyéèêâîôh]/.test(v)) return 'Vor Vokal oder stummem h: n’ und qu’ (z. B. n’ai, qu’une, qu’à).';
+  if (/\bque de [^l]/.test(v) && !/\bque de [^l]/.test(l)) return 'Der Artikel bleibt nach ne … que: des, du, de l’, de la – nicht „de“.';
+  return null;
+}
+
+let speicher = {};
+try { speicher = JSON.parse(localStorage.getItem(SPEICHER) || '{}') || {}; } catch (e) { speicher = {}; }
+const merken = () => { try { localStorage.setItem(SPEICHER, JSON.stringify(speicher)); } catch (e) {} };
+
+const app = document.getElementById('app'), nav = document.getElementById('nav');
+let etape = 0;
+function navZeigen() {
+  nav.replaceChildren($('div', { class: 'navgroup' }, ...ETAPES.map((s, i) => $('button', {
+    type: 'button', class: i === etape ? 'active' : null, 'aria-current': i === etape ? 'step' : null, onclick: () => aller(i)
+  }, s.titre, speicher['e' + i] ? ' ✓' : ''))));
+}
+function aller(i) { etape = i; navZeigen(); afficher(ETAPES[i], i); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+function afficher(s, i) {
+  const roh = s.items ? s.items() : [];
+  const items = (s.ordre ? roh : melanger(roh)).slice(0, s.nombre || 99);
+  let reussi = 0, faits = 0;
+  const score = $('p', { class: 'score', 'aria-live': 'polite' });
+  const majScore = () => {
+    score.textContent = items.length ? reussi + ' / ' + items.length + ' correct(s) du premier coup' + (faits === items.length ? (reussi >= .8 * items.length ? ' – bravo, étape terminée ! 🎉' : ' – étape terminée. Recommence avec « Nouvelles questions » pour t’entraîner encore.') : '') : '';
+    if (items.length && faits === items.length) { speicher['e' + i] = Math.max(speicher['e' + i] || 0, reussi) || 0.5; merken(); navZeigen(); }
+  };
+  const termine = (premier, fehler, loesung, cle) => {
+    faits++; if (premier) reussi++;
+    if (s.wert) Belohnung.gutschrift('e' + i, cle, Belohnung.punkte(s.wert, fehler, loesung));
+    majScore();
+    if (faits === items.length) { pruefen.disabled = true; if (i === ETAPES.length - 1) setTimeout(() => Belohnung.bilanz(), 700); }
+  };
+  const aufgaben = items.map((q, k) => q.typ === 'wahl' ? itemWahl(q, k, termine) : q.typ === 'bauen' ? itemBauen(q, k, termine) : itemTippen(q, k, termine));
+  /* Ein Knopf prüft alle Aufgaben der Étape; leere zählen nicht als Versuch */
+  const pruefErgebnis = $('p', { class: 'feedback', 'aria-live': 'polite' });
+  const pruefen = $('button', { type: 'button', class: 'primary' }, 'Tout vérifier');
+  pruefen.addEventListener('click', () => {
+    let leer = 0;
+    aufgaben.forEach(a => { if (a.pruefen() === 'leer') leer++; });
+    const offen = aufgaben.filter(a => !a.fertig()).length;
+    pruefErgebnis.className = 'feedback ' + (offen ? 'bad' : 'ok');
+    pruefErgebnis.textContent = offen
+      ? (aufgaben.length - offen) + ' / ' + aufgaben.length + ' richtig' + (leer ? ' · ' + leer + ' ohne Antwort' : '') + ' – verbessere, was rot ist, und prüfe noch einmal.'
+      : 'Alles richtig !';
+    const erste = aufgaben.find(a => !a.fertig());
+    if (erste) erste.fokus();
+  });
+  const naechstes = k => { const n = aufgaben.slice(k + 1).find(a => !a.fertig()); if (n) n.fokus(); else pruefen.focus(); };
+  aufgaben.forEach((a, k) => a.weiter = () => naechstes(k));
+  const suivant = i < ETAPES.length - 1
+    ? $('button', { type: 'button', class: items.length ? null : 'primary', onclick: () => aller(i + 1) }, 'Étape suivante →')
+    : $('a', { class: 'knopf primary', href: '/#franzoesisch' }, 'Tous les parcours →');
+  const contenu = [
+    $('span', { class: 'tag' }, 'Étape ' + (i + 1) + ' / ' + ETAPES.length + (s.temps ? ' · ' + s.temps : '')),
+    $('h2', null, s.titre.replace(/^\d+ · /, '')),
+    s.intro ? $('p', { lang: 'de', html: s.intro }) : null,
+    i === 0 ? Belohnung.hinweis() : null,
+    s.texte ? $('div', { class: 'texte', lang: 'fr', html: s.texte }) : null,
+    s.regle ? $('details', { lang: 'de' }, $('summary', null, 'Hilfe zur Grammatik'), $('div', { class: 'rule', html: s.regle })) : null,
+    s.heft ? $('div', { class: 'heft', lang: 'de', html: s.heft }) : null,
+    s.muster ? $('details', { lang: 'de' }, $('summary', null, s.musterTitel || 'Musterlösung anzeigen'), $('div', { class: 'rule', html: s.muster })) : null,
+    ...aufgaben.map(a => a.el),
+    items.length ? $('div', { class: 'pruefen' }, pruefen, pruefErgebnis) : null,
+    items.length ? score : null,
+    $('div', { class: 'actions' },
+      items.length && !s.ordre ? $('button', { type: 'button', onclick: () => aller(i) }, '🔁 Nouvelles questions') : null,
+      items.length && s.ordre ? $('button', { type: 'button', onclick: () => aller(i) }, '🔁 Recommencer') : null, suivant)
+  ];
+  app.replaceChildren(...contenu.filter(Boolean));
+  if (!items.length) { speicher['e' + i] = 1; merken(); navZeigen(); }
+  majScore();
+}
+
+function itemTippen(q, k, termine) {
+  let essais = 0, fini = false;
+  const id = 'q' + k;
+  const champ = $('input', { id, type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', lang: q.deutsch ? 'de' : 'fr', placeholder: q.satz ? 'Ganzer Satz mit ne … que' : 'Deine Antwort' });
+  const retour = $('p', { class: 'feedback', 'aria-live': 'polite' });
+  const solution = $('button', { type: 'button', hidden: true }, 'Voir la solution');
+  const fermer = (premier, texte, loesung) => {
+    fini = true; champ.disabled = true; solution.hidden = true;
+    champ.classList.remove('falsch'); champ.classList.add('richtig');
+    retour.className = 'feedback ok'; retour.textContent = texte;
+    termine(premier, essais - (premier ? 1 : loesung ? 0 : 1), loesung, ohneHtml(q.frage));
+  };
+  champ.addEventListener('input', () => { champ.classList.remove('falsch'); });
+  champ.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); obj.weiter(); } });
+  solution.addEventListener('click', () => { champ.value = q.antwort[0]; fermer(false, 'Lösung: ' + q.antwort[0], true); retour.className = 'feedback'; });
+  const obj = {
+    el: $('div', { class: 'q', lang: q.deutsch ? 'de' : 'fr' }, $('label', { for: id, html: q.frage }), $('div', { class: 'zeile' }, champ, solution), retour),
+    fertig: () => fini,
+    fokus: () => champ.focus(),
+    pruefen: () => {
+      if (fini) return 'ok';
+      const v = norm(champ.value);
+      if (!v) { retour.className = 'feedback'; retour.textContent = ''; return 'leer'; }
+      essais++;
+      if (q.antwort.some(a => norm(a) === v)) { fermer(essais === 1, '✓ Richtig!' + (q.satz ? ' ' + q.antwort[0] : '')); return 'ok'; }
+      champ.classList.add('falsch');
+      retour.className = 'feedback bad'; retour.lang = 'de';
+      if (q.antwort.some(a => ohneAkzent(norm(a)) === ohneAkzent(v))) retour.textContent = '✗ Fast! Prüfe die Accents.';
+      else retour.textContent = '✗ Noch nicht. ' + ((q.satz && satzHinweis(v, q.antwort[0])) || 'Tipp: ' + q.tipp);
+      if (essais >= 2) solution.hidden = false;
+      return 'faux';
+    }
+  };
+  return obj;
+}
+
+function itemWahl(q, k, termine) {
+  let fehler = 0, fini = false, gewaehlt = null;
+  const retour = $('p', { class: 'feedback', 'aria-live': 'polite', lang: 'de' });
+  const choix = $('div', { class: 'choix', role: 'group' });
+  const knoepfe = melanger(q.optionen).map(o => {
+    const b = $('button', { type: 'button', lang: q.deutsch ? 'de' : 'fr', 'aria-pressed': 'false' }, o);
+    b.addEventListener('click', () => {
+      if (fini || b.disabled) return;
+      gewaehlt = o;
+      knoepfe.forEach(x => { x.classList.toggle('gewaehlt', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      retour.className = 'feedback'; retour.textContent = '';
+      obj.weiter();
+    });
+    choix.append(b);
+    return b;
+  });
+  const obj = {
+    el: $('div', { class: 'q', lang: 'de' }, $('p', { class: 'frage', html: q.frage }), choix, retour),
+    fertig: () => fini,
+    fokus: () => { const b = knoepfe.find(x => !x.disabled); if (b) b.focus(); },
+    pruefen: () => {
+      if (fini) return 'ok';
+      if (gewaehlt === null) { retour.className = 'feedback'; retour.textContent = ''; return 'leer'; }
+      const b = knoepfe.find(x => x.textContent === gewaehlt);
+      if (gewaehlt === q.optionen[0]) {
+        fini = true; b.classList.remove('gewaehlt'); b.classList.add('juste'); knoepfe.forEach(x => x.disabled = true);
+        retour.className = 'feedback ok'; retour.textContent = fehler ? '✓ Jetzt stimmt es.' : '✓ Richtig!';
+        termine(!fehler, fehler, false, ohneHtml(q.frage));
+        return 'ok';
+      }
+      fehler++; b.classList.remove('gewaehlt'); b.classList.add('faux'); b.disabled = true; gewaehlt = null;
+      retour.className = 'feedback bad'; retour.textContent = '✗ Nein. ' + (q.indice || '');
+      return 'faux';
+    }
+  };
+  return obj;
+}
+
+/* Satz bauen: Wörter antippen; geprüft wird der entstandene Satz (Wert), nicht die Positionen der Knöpfe */
+function itemBauen(q, k, termine) {
+  let fehler = 0, fini = false, geloest = false;
+  const loesung = q.woerter.join(' ');
+  const satz = $('div', { class: 'bau-satz', lang: 'fr', 'aria-label': 'Dein Satz' });
+  const pool = $('div', { class: 'bau-pool', lang: 'fr' });
+  const retour = $('p', { class: 'feedback', 'aria-live': 'polite', lang: 'de' });
+  const solution = $('button', { type: 'button', hidden: true }, 'Voir la solution');
+  const knoepfe = melanger(q.woerter.concat(q.extra || [])).map(w => {
+    const b = $('button', { type: 'button' }, w);
+    b.addEventListener('click', () => {
+      if (fini) return;
+      (b.parentNode === pool ? satz : pool).append(b);
+      satz.classList.remove('falsch'); retour.textContent = ''; retour.className = 'feedback';
+    });
+    pool.append(b);
+    return b;
+  });
+  const aktuell = () => Array.prototype.map.call(satz.children, b => b.textContent).join(' ');
+  const fermer = (texte) => {
+    fini = true; knoepfe.forEach(b => b.disabled = true); solution.hidden = true;
+    satz.classList.remove('falsch'); satz.classList.add('richtig');
+    retour.className = 'feedback ok'; retour.textContent = texte;
+    termine(!fehler && !geloest, fehler, geloest, q.frage);
+  };
+  solution.addEventListener('click', () => {
+    geloest = true;
+    knoepfe.forEach(b => pool.append(b));
+    const ordnung = q.woerter.map(w => knoepfe.find(x => x.textContent === w));
+    ordnung.forEach(b => satz.append(b));
+    fermer('Lösung: ' + loesung); retour.className = 'feedback';
+  });
+  const obj = {
+    el: $('div', { class: 'q' }, $('p', { class: 'frage' }, q.frage), satz, pool, solution, retour),
+    fertig: () => fini,
+    fokus: () => { const b = pool.querySelector('button'); if (b) b.focus(); },
+    pruefen: () => {
+      if (fini) return 'ok';
+      if (!satz.children.length) { retour.className = 'feedback'; retour.textContent = ''; return 'leer'; }
+      const v = norm(aktuell());
+      if (v === norm(loesung)) { fermer(fehler ? '✓ Jetzt stimmt es.' : '✓ Richtig!'); return 'ok'; }
+      fehler++;
+      satz.classList.add('falsch');
+      retour.className = 'feedback bad';
+      const extra = (q.extra || []).find(w => Array.prototype.some.call(satz.children, b => b.textContent === w));
+      if (extra) retour.textContent = '✗ „' + extra + '“ gehört nicht in den Satz.';
+      else if (satz.children.length < q.woerter.length) retour.textContent = '✗ Es fehlen noch Wörter.';
+      else retour.textContent = '✗ Achte auf die Stellung: ne vor das Verb, que direkt vor das, was eingeschränkt wird.';
+      if (fehler >= 2) solution.hidden = false;
+      return 'faux';
+    }
+  };
+  return obj;
+}
+
+Belohnung.start({ art: 'baguette', name: SPEICHER.replace(/^wwb-/, ''),
+  gruppen: Object.fromEntries(ETAPES.map((s, i) => ['e' + i, (s.wert || 0) * (s.nombre || 0)]).filter(([, m]) => m > 0)) });
+aller(0);
+</script>
+</body>
+</html>
