@@ -88,7 +88,6 @@
 
 <script>
 'use strict';
-VKL.ukAnklickbar();
 const { el, mischen, hoerKnopf } = VKL;
 
 /* ================================================================
@@ -124,7 +123,7 @@ const LESETEXTE = {
 
 const BEREICHE = [
   { id: 'w', titel: 'Wortschatz', emoji: '📚',
-    auftrag: 'Welches Wort passt? Tippe auf die richtige Antwort.', auftragUk: 'Яке слово підходить? Натисни на правильну відповідь.',
+    auftrag: 'Welches Wort passt? Tippe auf die richtige Antwort.',
     bloecke: {
       'A1.1': [
         { bild: '🍎', f: 'Was ist das?', a: ['der Apfel', 'die Banane', 'das Brot', 'der Käse'], z: 'Essen' },
@@ -175,7 +174,7 @@ const BEREICHE = [
     } },
 
   { id: 'l', titel: 'Lesen', emoji: '📖',
-    auftrag: 'Lies genau. Tippe auf die richtige Antwort.', auftragUk: 'Уважно прочитай. Натисни на правильну відповідь.',
+    auftrag: 'Lies genau. Tippe auf die richtige Antwort.',
     bloecke: {
       'A1.1': [
         { f: 'Das Mädchen trinkt Milch.', bildAntwort: true, a: ['👧🥛', '👦🥛', '👧🍞', '👵☕'], z: 'Satz mit Bild verbinden' },
@@ -204,7 +203,7 @@ const BEREICHE = [
     } },
 
   { id: 'h', titel: 'Hören', emoji: '👂', hoeren: true,
-    auftrag: 'Hör gut zu. Du kannst noch einmal hören. Tippe dann auf die richtige Antwort.', auftragUk: 'Уважно послухай. Можна послухати ще раз. Потім натисни на правильну відповідь.',
+    auftrag: 'Hör gut zu. Du kannst noch einmal hören. Tippe dann auf die richtige Antwort.',
     bloecke: {
       'A1.1': [
         { hoeren: 'der Ball', f: 'Was hörst du?', bildAntwort: true, a: ['⚽', '🍎', '🐕', '🏠'], z: 'Wort hören: Dinge' },
@@ -233,7 +232,7 @@ const BEREICHE = [
     } },
 
   { id: 'k', titel: 'Verben', emoji: '🏃',
-    auftrag: 'Welche Verbform passt? Manchmal schreibst du die Form selbst.', auftragUk: 'Яка форма дієслова підходить? Іноді ти пишеш форму сам/сама.',
+    auftrag: 'Welche Verbform passt? Manchmal schreibst du die Form selbst.',
     bloecke: {
       'A1.1': [
         { f: 'Ich ___ Tee.', a: ['trinke', 'trinkst', 'trinkt'], z: 'ich → -e' },
@@ -245,7 +244,7 @@ const BEREICHE = [
       ],
       'A1.2': [
         { typ: 'tippen', f: 'Wir ___ in Nagold.', verb: 'wohnen', a: ['wohnen'], z: 'wir → -en' },
-        { typ: 'tippen', f: 'Ihr ___ aus der Ukraine.', verb: 'kommen', a: ['kommt'], z: 'ihr → -t' },
+        { typ: 'tippen', f: 'Ihr ___ aus Berlin.', verb: 'kommen', a: ['kommt'], z: 'ihr → -t' },
         { typ: 'tippen', f: 'Du ___ mit dem Bus.', verb: 'fahren', a: ['fährst', 'faehrst'], z: 'Vokalwechsel a → ä (du fährst)' },
         { typ: 'tippen', f: 'Er ___ einen Apfel.', verb: 'essen', a: ['isst'], z: 'Vokalwechsel e → i (er isst)' },
         { f: 'Ich ___ gut schwimmen.', a: ['kann', 'könne', 'kannst', 'können'], z: 'Modalverb können (ich kann)' },
@@ -273,7 +272,7 @@ const BEREICHE = [
     } },
 
   { id: 'a', titel: 'Artikel & Kasus', emoji: '🔤',
-    auftrag: 'Welches Wort passt in die Lücke?', auftragUk: 'Яке слово підходить у пропуск?',
+    auftrag: 'Welches Wort passt in die Lücke?',
     bloecke: {
       'A1.1': [
         { bild: '👨', f: '___ Mann', a: ['der', 'die', 'das'], z: 'Artikel der/die/das (Personen)' },
@@ -309,7 +308,7 @@ const BEREICHE = [
     } },
 
   { id: 's', titel: 'Satzbau', emoji: '🧩',
-    auftrag: 'Bilde einen Satz. Tippe die Wörter in der richtigen Reihenfolge an.', auftragUk: 'Склади речення. Натискай на слова в правильному порядку.',
+    auftrag: 'Bilde einen Satz. Tippe die Wörter in der richtigen Reihenfolge an.',
     bloecke: {
       'A1.1': [
         { typ: 'ordnen', t: ['heiße', 'Ich', 'Mia.'], a: ['Ich heiße Mia'], z: 'Aussagesatz: Verb auf Platz 2' },
@@ -318,7 +317,7 @@ const BEREICHE = [
       ],
       'A1.2': [
         { typ: 'ordnen', t: ['gehe', 'ins Kino.', 'ich', 'Heute'], a: ['Heute gehe ich ins Kino'], z: 'Zeitangabe vorn: Verb bleibt auf Platz 2' },
-        { typ: 'ordnen', t: ['aus der Ukraine?', 'du', 'Kommst'], a: ['Kommst du aus der Ukraine'], z: 'Ja/Nein-Frage: Verb vorn' },
+        { typ: 'ordnen', t: ['aus Berlin?', 'du', 'Kommst'], a: ['Kommst du aus Berlin'], z: 'Ja/Nein-Frage: Verb vorn' },
         { typ: 'ordnen', t: ['schwimmen.', 'kann', 'gut', 'Ich'], a: ['Ich kann gut schwimmen'], z: 'Modalverb: Infinitiv am Ende' },
         { typ: 'ordnen', t: ['du?', 'Wo', 'wohnst'], a: ['Wo wohnst du'], z: 'W-Frage' }
       ],
@@ -363,9 +362,9 @@ const GESPRAECH = {
   'B1': ['Was möchtest du später beruflich machen? Warum?', 'Was findest du gut, was schwierig in Deutschland?', 'Erzähl von einem Erlebnis, das dir wichtig ist.']
 };
 const SCHREIBPROBE = [
-  ['A1', 'Schreibe 5 Sätze über dich: Name, Alter, Land, Familie, Hobby.', 'Напиши 5 речень про себе: ім’я, вік, країна, сім’я, хобі.'],
-  ['A2', 'Was hast du am letzten Wochenende gemacht? Schreibe 5–6 Sätze.', 'Що ти робив/робила минулих вихідних? Напиши 5–6 речень.'],
-  ['B1', 'Welchen Beruf möchtest du später lernen? Warum? Schreibe 6–8 Sätze (mit weil, dass, wenn).', 'Яку професію ти хочеш здобути? Чому? Напиши 6–8 речень.']
+  ['A1', 'Schreibe 5 Sätze über dich: Name, Alter, Land, Familie, Hobby.'],
+  ['A2', 'Was hast du am letzten Wochenende gemacht? Schreibe 5–6 Sätze.'],
+  ['B1', 'Welchen Beruf möchtest du später lernen? Warum? Schreibe 6–8 Sätze (mit weil, dass, wenn).']
 ];
 
 /* ================================================================ Ablauf ================================================================ */
@@ -430,17 +429,14 @@ function start() {
   fuellen(
     el('h2', null, 'Hallo! 👋'),
     el('p', { class: 'gross-text' }, 'Was kannst du schon auf Deutsch? Das finden wir heute heraus.'),
-    el('p', { class: 'uk' }, 'Що ти вже вмієш німецькою? Сьогодні ми це з’ясуємо.'),
     el('div', { class: 'bereiche' }, ...BEREICHE.map(b => el('div', null, el('span', { class: 'emoji', 'aria-hidden': 'true' }, b.emoji), el('b', null, b.titel)))),
     el('div', { class: 'merke' },
       el('h3', null, 'So geht es'),
       el('p', null, '🟢 Die Aufgaben werden langsam schwerer. Das ist normal!'),
       el('p', null, '🤔 Du weißt es nicht? Dann tippe auf „Ich weiß es nicht“. Bitte nicht raten!'),
       el('p', null, '☝️ Jede Aufgabe gibt es nur einmal. Du kannst Pausen machen – deine Antworten bleiben gespeichert.'),
-      el('p', null, '🔊 Für „Hören“ brauchst du Ton (oder Kopfhörer).'),
-      el('p', { class: 'uk' }, 'Завдання поступово стають складнішими – це нормально! Не знаєш відповіді? Натисни «Ich weiß es nicht». Будь ласка, не вгадуй! Кожне завдання – тільки один раз. Для «Hören» потрібен звук або навушники.')),
-    VKL.ukTipp(),
-    Belohnung.hinweis({ uk: true }),
+      el('p', null, '🔊 Für „Hören“ brauchst du Ton (oder Kopfhörer).')),
+    Belohnung.hinweis(),
     el('div', { class: 'merke lehrkraft' },
       el('h3', null, '👩‍🏫 Für die Lehrkraft'),
       el('p', null, 'Sechs Bereiche, jeweils gestaffelt A1.1 → A1.2 → A2 → B1. Ein Niveau gilt als erreicht ab 60 % richtig. Liegt ein Block unter 50 %, werden die höheren Stufen dieses Bereichs übersprungen, damit niemand überfordert wird.'),
@@ -454,7 +450,7 @@ function start() {
 function bereichZeigen(b) {
   const nr = BEREICHE.indexOf(b) + 1;
   const kopf = [el('h2', null, b.emoji + ' ' + b.titel),
-    el('div', { class: 'merke' }, el('p', null, b.auftrag), el('p', { class: 'uk' }, b.auftragUk))];
+    el('div', { class: 'merke' }, el('p', null, b.auftrag))];
   if (b.hoeren && !VKL.kannSprechen) {
     fuellen(...kopf, el('p', { class: 'rueck nein' }, 'Auf diesem Gerät gibt es kein Vorlesen. Dieser Bereich wird übersprungen.'),
       el('div', { class: 'aktionen' }, weiterKnopf('Nächster Bereich →')));
@@ -483,7 +479,6 @@ function bereichEnde(b, ziel) {
   ziel.replaceChildren(
     el('h2', null, 'Danke! Dieser Bereich ist fertig. 🎉'),
     el('p', { class: 'gross-text' }, b.titel + ' ✓'),
-    el('p', { class: 'uk' }, 'Дякуємо! Цю частину завершено.'),
     el('div', { class: 'aktionen' },
       weiterKnopf(naechsteOffene() <= BEREICHE.length ? 'Nächster Bereich →' : 'Zur Schreibprobe →'),
       el('button', { type: 'button', onclick: () => gehe(STATIONEN.length - 1) }, '📊 Zur Auswertung')));
@@ -597,9 +592,8 @@ function schreibprobe() {
   fuellen(
     el('h2', null, '📓 Schreibprobe ins Heft'),
     el('div', { class: 'merke heft' },
-      el('p', null, 'Schreibe in dein Heft. Fang mit Aufgabe 1 an. Wenn es gut geht, mach weiter mit 2 und 3.'),
-      el('p', { class: 'uk' }, 'Пиши у свій зошит. Почни із завдання 1. Якщо виходить добре, роби далі 2 і 3.')),
-    el('ol', { class: 'heft-aufgaben' }, ...SCHREIBPROBE.map(([st, de, uk]) => el('li', null, el('b', null, de), ' ', el('span', { class: 'tag' }, st), el('br'), el('span', { class: 'uk' }, uk)))),
+      el('p', null, 'Schreibe in dein Heft. Fang mit Aufgabe 1 an. Wenn es gut geht, mach weiter mit 2 und 3.')),
+    el('ol', { class: 'heft-aufgaben' }, ...SCHREIBPROBE.map(([st, de]) => el('li', null, el('b', null, de), ' ', el('span', { class: 'tag' }, st)))),
     el('div', { class: 'merke lehrkraft' },
       el('h3', null, '👩‍🏫 Worauf achten?'),
       el('p', null, 'A1: Verb auf Platz 2, ich-Form richtig, einfache Wörter richtig geschrieben, Nomen groß.'),
