@@ -393,12 +393,48 @@ const QUETES = [
         opts: ['cyberharcèlement', 'journalisme', 'podcast'], pourquoi: 'Des attaques répétées sur Internet → le cyberharcèlement.', indice: 'Des attaques sur Internet, encore et encore …' }
     ] },
   // Brian und Emir streiten im Park; mit „arrêter“ im Präsens hören sie auf
-  { id: 'garcons', nom: 'Brian et Emir · Le verbe arrêter', theme: 'Présent : arrêter', pnj: 'brian', pnjNom: 'Brian', principale: false,
+  { id: 'garcons', nom: 'Brian et Emir · Le verbe arrêter', theme: 'Présent : arrêter', pnj: 'brian', pnjNom: 'Brian', principale: false, libre: true,
     avant: ['Brian : C’est MON ballon ! ⚽', 'Emir : N’importe quoi ! C’est le mien, tu me l’as donné hier !', 'Brian : Pas du tout ! Rends-le-moi ! 😠', 'Kim : Hé, les gars … Il faut qu’ils arrêtent de se disputer. Je vais leur parler.'],
     apres: ['Brian : … Bon, d’accord. On arrête. 😅', 'Emir : Le ballon, on peut jouer avec ensemble, non ? ⚽', 'Brian : Bonne idée ! Merci, Kim. On est de nouveau potes ! 🤝'],
     taches: [
       { typ: 'mc', et: 1, qui: 'Kim', dit: 'Brian, Emir … quand est-ce que vous ___ de vous disputer ?', consigne: 'Conjugue « arrêter » au présent.',
         opts: ['arrêtez', 'arrêtes', 'arrêtent'], pourquoi: 'Kim parle aux deux garçons : vous → -ez. Vous arrêtez.', indice: 'Kim parle à Brian et Emir ensemble : vous …' }
+    ] },
+  // Extra: Blumen für Lara (Blumennamen) → Lara trägt danach einen Blumenkranz
+  { id: 'fleurs', nom: 'Des fleurs pour Lara', theme: 'Vocabulaire : les fleurs', pnj: 'fleurs', pnjNom: 'Kim', principale: false, libre: true,
+    avant: ['Quelles jolies fleurs ! 🌸', 'Kim : Je voudrais faire un bouquet pour Lara, la licorne. Mais comment s’appellent ces fleurs en français ?'],
+    apres: ['Kim : Et voilà un beau bouquet ! 💐', 'Kim : Avec les plus belles fleurs, je fais une couronne pour Lara. 🦄🌸', '(Lara porte maintenant une couronne de fleurs !)'],
+    taches: [
+      { typ: 'paires', et: 2, qui: 'Kim', dit: 'Quelle fleur, c’est ?', consigne: 'Associe chaque fleur à son nom (avec l’article).',
+        paires: [['la rose', '🌹 rouge, avec des épines'], ['le tournesol', '🌻 très grand et jaune, il suit le soleil'], ['la marguerite', '🌼 blanche avec un cœur jaune'], ['la tulipe', '🌷 elle vient souvent des Pays-Bas'], ['le coquelicot', 'rouge, il pousse dans les champs de blé']],
+        indice: 'tourner + soleil → … · Le coquelicot pousse dans les champs.' },
+      { typ: 'mc', et: 1, qui: 'Kim', dit: 'Pour la couronne de Lara, je prends ___ marguerites et une rose.', consigne: 'Choisis le bon mot.',
+        opts: ['des', 'du', 'de la'], pourquoi: 'Pluriel → des marguerites.', indice: 'marguerites, c’est au pluriel …' }
+    ] },
+  // Extra: Madame Morel sucht ihre Katze Minou (imparfait / passé composé)
+  { id: 'minou', nom: 'Où est Minou ?', theme: 'Imparfait et passé composé', pnj: 'morel', principale: false, libre: true,
+    avant: ['Oh là là, mon petit Minou a disparu ! 😿', 'Les voisins l’ont vu, mais ils racontent tout en désordre … Tu m’aides à comprendre où il est ?'],
+    apres: ['Merci ! Alors Minou était devant la boulangerie … Il adore les croissants de Madame Dupain !', 'Tu peux aller le chercher là-bas ? Je ne marche plus très vite … 🙏'],
+    taches: [
+      { typ: 'mc', et: 1, qui: 'Madame Morel', dit: 'Hier soir, Minou ___ tranquillement sur mon canapé.', consigne: 'Imparfait ou passé composé ?',
+        opts: ['dormait', 'a dormi', 'dormira'], pourquoi: 'Beschreibung / Hintergrund (was gerade war) → imparfait : il dormait.', indice: 'On décrit une situation …' },
+      { typ: 'luecke', et: 2, qui: 'Madame Morel', dit: 'Voilà ce que les voisins ont vu ce matin. Complète !', consigne: 'Imparfait ou passé composé ?',
+        lignes: [['Ce matin, il ', ['faisait'], ' beau et la fenêtre ', ['était'], ' ouverte. <span class="verbe">(faire, être)</span>'],
+                 ['Tout à coup, Minou ', ['a sauté'], ' par la fenêtre ! <span class="verbe">(sauter)</span>'],
+                 ['Le boulanger l’', ['a vu'], ' devant sa boutique. <span class="verbe">(voir)</span>']],
+        indice: 'Hintergrund (Wetter, Zustand) → imparfait · plötzliche Handlung (tout à coup) → passé composé.' }
+    ] },
+  // Extra: Straßenmusiker – spielt erst, wenn man seinen Liedvers ergänzt; danach tanzen alle
+  { id: 'musicien', nom: 'La chanson du musicien', theme: 'Présent : les verbes en -er', pnj: 'musicien', principale: false, libre: true,
+    avant: ['Bonjour ! Je suis Hugo, musicien. 🎸', 'J’ai oublié les paroles de ma chanson … Sans les paroles, je ne joue pas ! Tu m’aides ?'],
+    apres: ['Super, je me souviens de tout ! Allez, tout le monde danse ! 🎶', '♪ Ce soir, nous chantons sur la plage … ♪'],
+    taches: [
+      { typ: 'mc', et: 1, qui: 'Hugo', dit: '♪ Quand le soleil se couche, je ___ ma guitare … ♪', consigne: 'Choisis la bonne forme du présent.',
+        opts: ['prends', 'prend', 'prenons'], pourquoi: 'je → prends (mit -s).', indice: 'je … : la forme finit par -s.' },
+      { typ: 'luecke', et: 2, qui: 'Hugo', dit: 'Et le refrain ! Complète avec le présent.', consigne: 'Écris le verbe au présent.',
+        lignes: [['♪ Ce soir, nous ', ['chantons'], ' sur la plage ♪ <span class="verbe">(chanter)</span>'],
+                 ['♪ Et vous, vous ', ['dansez'], ' jusqu’au matin ♪ <span class="verbe">(danser)</span>']],
+        indice: 'nous → -ons · vous → -ez.' }
     ] }
 ];
 
@@ -413,7 +449,7 @@ const tid = (q, k) => q.id + '-' + k;
 const queteFinie = q => q.taches.every((_, k) => etat.fait[tid(q, k)]);
 const Q = id => QUETES.find(q => q.id === id);
 const PRINC = QUETES.filter(q => q.principale);
-const disponible = q => q.principale ? PRINC.indexOf(q) === 0 || queteFinie(PRINC[PRINC.indexOf(q) - 1]) : q.id === 'garcons' || queteFinie(PRINC[0]);   // Brian und Emir von Anfang an
+const disponible = q => q.principale ? PRINC.indexOf(q) === 0 || queteFinie(PRINC[PRINC.indexOf(q) - 1]) : q.libre || queteFinie(PRINC[0]);   // Extras (libre) von Anfang an
 const prochaine = () => PRINC.find(q => !queteFinie(q));
 
 Belohnung.start({ art: 'baguette', name: 'fr10-jeu-port-mignon',
@@ -438,7 +474,7 @@ const $ = (tag, attr, ...kinder) => {
    Quête-Fenster: Aufgaben nacheinander
    ========================================================= */
 const fen = document.getElementById('fenetre'), inhalt = document.getElementById('qfInhalt');
-const VISAGE = { 'M. Le Goff': '🧑‍✈️', 'Lucas': '🧢', 'Nathan': '😅', 'Léa': '👧', 'Madame Dupain': '👩‍🍳', 'Kim': '🙂', 'M. Benali': '👨🏽', 'Théo': '🧑‍🔧', 'Inès': '👩🏾‍🎤', 'Inès (à la radio)': '🎙️', 'Papi Jean': '👴', 'Zoé': '🛹' };
+const VISAGE = { 'M. Le Goff': '🧑‍✈️', 'Lucas': '🧢', 'Nathan': '😅', 'Léa': '👧', 'Madame Dupain': '👩‍🍳', 'Kim': '🙂', 'M. Benali': '👨🏽', 'Théo': '🧑‍🔧', 'Inès': '👩🏾‍🎤', 'Inès (à la radio)': '🎙️', 'Papi Jean': '👴', 'Zoé': '🛹', 'Madame Morel': '👵', 'Hugo': '🎸' };
 let queteOuverte = null;
 document.getElementById('qfFermer').onclick = () => fen.close();
 fen.addEventListener('close', () => { queteOuverte = null; majQuete(); document.getElementById('cadre').focus(); });
@@ -514,7 +550,7 @@ function victoireQuete(q) {
     $('div', { class: 'gros', 'aria-hidden': 'true' }, q.principale ? '⭐' : '🎁'),
     $('h3', null, q.principale ? 'Étape réussie !' : 'Quête secondaire réussie !'),
     $('p', null, 'Tu as maintenant ' + d.hat + ' baguettes sur ' + d.max + '.'),
-    $('button', { type: 'button', class: 'primary', onclick: () => { fen.close(); dialogue(q.pnjNom || nomPnj(q.pnj), q.apres, () => { if (q.id === 'phare') finale(); }, true); } }, 'Retour au jeu →')));
+    $('button', { type: 'button', class: 'primary', onclick: () => { fen.close(); if (q.id === 'musicien') danse = 420; dialogue(q.pnjNom || nomPnj(q.pnj), q.apres, () => { if (q.id === 'phare') finale(); }, true); } }, 'Retour au jeu →')));
 }
 
 /* ---------- Aufgabentypen: rendern + prüfen + lösen ---------- */
@@ -712,6 +748,8 @@ const LOOK = {
   nathan: { peau: '#c58c5c', cheveux: '#1d1410', haut: '#f2b700', bas: '#3a3f4a', detail: '#2c3645' },
   brian: { peau: '#f2c9a0', cheveux: '#c0662a', haut: '#1f8a7a', bas: '#2c3645', detail: '#ffffff' },
   emir: { peau: '#c58c5c', cheveux: '#1d1410', haut: '#e1000f', bas: '#3a3f4a', detail: '#ffffff', casquette: '#2c3645' },
+  morel: { peau: '#efc4a0', cheveux: '#e6e6e6', haut: '#8a4f9a', bas: '#4a4f5a', detail: '#ffffff', chignon: 1 },
+  musicien: { peau: '#e3b48c', cheveux: '#3a2a1a', haut: '#2f3f6b', bas: '#2c3645', detail: '#ffd600', beret: '#e1000f' },
   pecheur: { peau: '#e3b48c', cheveux: '#8a8a8a', haut: '#ffd600', bas: '#2f4f6f', detail: '#2c3645', casquette: '#2f4f6f' }
 };
 const PNJ = [
@@ -737,7 +775,11 @@ const PNJ = [
   { id: 'emir', nom: 'Emir', look: 'emir', ou: () => [11, 21] },
   // Einhorn Lara: steht bei der Querstraße; nach dem Streicheln läuft es mit und zieht immer Glitzer hinter sich her
   { id: 'lara', nom: 'Lara', licorne: true, ou: () => etat.lara ? null : [22, 18] },
-  { id: 'minou', nom: 'Minou', chat: true, ou: () => [17, 10], parle: () => ['Miaou ! 🐱', '(C’est Minou, le chat de la voisine de Léa. Il adore les croissants de Madame Dupain.)'] }
+  { id: 'fleurs', nom: 'Kim', parterre: true, ou: () => [24, 18] },
+  { id: 'morel', nom: 'Madame Morel', look: 'morel', ou: () => [18, 7] },
+  { id: 'musicien', nom: 'Hugo', look: 'musicien', ou: () => [21, 15] },
+  // Minou: verschwunden, bis man Madame Morel geholfen hat; dann vor der Boulangerie, danach wieder bei ihr
+  { id: 'minou', nom: 'Minou', chat: true, ou: () => etat.minouRendu ? [17, 7] : queteFinie(Q('minou')) ? [17, 10] : null, parle: () => ['Miaou ! 🐱', '(C’est Minou, le chat de la voisine de Léa. Il adore les croissants de Madame Dupain.)'] }
 ];
 const nomPnj = id => (PNJ.find(p => p.id === id) || {}).nom || '';
 const queteDe = id => QUETES.find(q => q.pnj === id);
@@ -764,7 +806,7 @@ const laraSuit = () => !!etat.lara;
 function posLara() { const n = 14 * (1 + (suiveur() ? 1 : 0) + (chienSuit() ? 1 : 0)); return spur.length > n ? spur[spur.length - n - 1] : [moi.x - (moi.dir === 'gauche' ? -(n + 4) : n + 4), moi.y + 2, moi.dir]; }
 const CROISSANTS = 3;
 const croissantsDispo = () => queteFinie(Q('boulangerie')) ? Math.max(0, CROISSANTS - (etat.croissants || 0)) : 0;
-let joieLara = 0, glitzer = [];
+let joieLara = 0, glitzer = [], danse = 0;
 function posSuiveur() { return spur.length > 14 ? spur[spur.length - 15] : [moi.x - (moi.dir === 'gauche' ? -12 : 12), moi.y + 2, moi.dir]; }
 function bloque(px, py) {
   // Fußbereich 10 × 6 px
@@ -1012,7 +1054,7 @@ function chien(px, py, dir, pas) {
 /* Einhorn Lara (pink, Regenbogenmähne, goldenes Horn); wx/wy = Weltposition für die Glitzerspur */
 function licorne(px, py, dir, pas, wx, wy) {
   const g = dir === 'gauche', lauf = pas ? Math.floor(pas / 9) % 2 : 0;
-  const saut = joieLara > 0 ? Math.round(Math.abs(Math.sin(joieLara / 6)) * 5) : 0;
+  const saut = joieLara > 0 ? Math.round(Math.abs(Math.sin(joieLara / 6)) * 5) : danse > 0 ? Math.round(Math.abs(Math.sin(temps / 4)) * 3) : 0;
   const X = (x, wd) => g ? px + 16 - x - wd : px + x;
   const ROSE = '#ff8fc8', CLAIR = '#ffc6e3', FONCE = '#e06aa8';
   R(px + 1, py + 13, 15, 2, 'rgb(0 0 0 / .2)');
@@ -1036,6 +1078,10 @@ function licorne(px, py, dir, pas, wx, wy) {
   R(X(14, 1), py - 3, 1, 1, '#ffd600'); R(X(15, 1), py - 5, 1, 2, '#ffd600'); R(X(15, 1), py - 5 + (temps >> 4) % 2, 1, 1, '#fff7cc');
   // Regenbogenmähne am Hals
   R(X(11, 1), py - 2, 1, 2, '#ff5fa2'); R(X(10, 1), py, 1, 2, '#ffd600'); R(X(10, 1), py + 2, 1, 2, '#7fd3ff'); R(X(10, 1), py + 4, 1, 1, '#b57bff');
+  // Blumenkranz (nach „Des fleurs pour Lara“)
+  if (queteFinie(Q('fleurs'))) { R(X(11, 1), py - 2, 1, 1, '#ffd600'); R(X(12, 1), py - 3, 1, 1, '#e1000f'); R(X(13, 1), py - 3, 1, 1, '#ffffff'); R(X(13, 1), py - 2, 1, 1, '#ffd600'); R(X(14, 1), py - 2, 1, 1, '#e1000f'); R(X(11, 1), py - 1, 1, 1, '#4f9a3f'); }
+  // Glitzerregen beim Tanzen
+  if (danse > 0 && bild % 2 === 0) glitzer.push({ x: wx - 8 + Math.random() * 32, y: wy - 24, vx: 0, vy: .35 + Math.random() * .3, v: 60, c: ['#ffffff', '#ffd600', '#ff8fc8', '#b57bff', '#7fd3ff'][Math.random() * 5 | 0] });
   // Glitzer hinter sich her (immer ein bisschen, beim Laufen mehr)
   if (Math.random() < (pas ? 0.55 : 0.18)) {
     const hx = (g ? wx + 16 : wx) + (Math.random() * 4 - 2), hy = wy + 4 + Math.random() * 8;
@@ -1051,6 +1097,7 @@ function dessinerGlitzer(ox, oy) {
   if (glitzer.length > 120) glitzer.splice(0, glitzer.length - 120);
   glitzer.forEach(e => {
     const x = Math.round(e.x - ox), y = Math.round(e.y - oy);
+    if (e.note) { R(x + 2, y, 1, 4, '#2c3645'); R(x, y + 3, 3, 2, '#2c3645'); R(x + 3, y, 2, 1, '#2c3645'); R(x + 4, y + 1, 1, 1, '#2c3645'); return; }
     if (e.coeur) { R(x, y, 2, 2, '#ff4f8b'); R(x + 3, y, 2, 2, '#ff4f8b'); R(x, y + 1, 5, 2, '#ff4f8b'); R(x + 1, y + 3, 3, 1, '#ff4f8b'); R(x + 2, y + 4, 1, 1, '#ff4f8b'); return; }
     if (e.v > 35 && (bild + (e.x | 0)) % 20 < 10) { R(x - 1, y, 3, 1, e.c); R(x, y - 1, 1, 3, e.c); }   // funkelndes Kreuz
     else R(x, y, 1, 1, e.c);
@@ -1067,6 +1114,29 @@ function streit(px, py, gauche) {
     R(bx, by, 11, 7, '#ffffff'); R(bx + 1, by - 1, 9, 1, '#ffffff'); R(bx + 1, by + 7, 9, 1, '#ffffff'); R(bx + (gauche ? 8 : 2), by + 8, 2, 2, '#ffffff');
     R(bx + 2, by + 2, 2, 3, '#e1000f'); R(bx + 5, by + 1, 1, 4, '#2c3645'); R(bx + 5, by + 6, 1, 1, '#2c3645'); R(bx + 7, by + 2, 2, 2, '#f2b700'); R(bx + 7, by + 4, 1, 1, '#f2b700');
   }
+}
+/* Beet mit Rose, Margerite und Sonnenblume (Extra „Des fleurs pour Lara“) */
+function parterre(px, py) {
+  const cueilli = queteFinie(Q('fleurs')), w = Math.round(Math.sin(temps / 20));
+  R(px - 2, py + 12, 16, 3, '#7a5a3a'); R(px - 1, py + 12, 14, 1, '#93704a');                       // Erde
+  // Sonnenblume (groß)
+  R(px + 9, py + 1, 1, 11, '#3f8a3a'); R(px + 10, py + 6, 2, 1, '#4f9a3f');
+  R(px + 7 + w, py - 3, 6, 6, '#ffd600'); R(px + 6 + w, py - 1, 8, 2, '#ffd600'); R(px + 9 + w, py - 1, 2, 2, '#7a4c26');
+  if (!cueilli) {
+    // Rose
+    R(px + 2, py + 5, 1, 7, '#3f8a3a'); R(px + 1, py + 2, 4, 3, '#e1000f'); R(px + 2, py + 2, 1, 1, '#ff6b6b'); R(px + 3, py + 8, 1, 1, '#4f9a3f');
+    // Margerite
+    R(px + 5, py + 7, 1, 5, '#3f8a3a'); R(px + 4, py + 5, 3, 3, '#ffffff'); R(px + 3, py + 6, 5, 1, '#ffffff'); R(px + 5, py + 6, 1, 1, '#ffd600');
+  } else { R(px + 2, py + 9, 1, 3, '#3f8a3a'); R(px + 5, py + 10, 1, 2, '#3f8a3a'); }
+}
+/* Musiker Hugo mit Gitarre; spielt (Noten), sobald sein Lied wieder vollständig ist */
+function musicien(px, py) {
+  const joue = queteFinie(Q('musicien'));
+  personne(px, py, LOOK.musicien, 'bas', 0);
+  const s = joue && (temps >> 3) % 2;
+  R(px + 2, py + 8, 6, 4, '#b0703a'); R(px + 3, py + 7, 4, 1, '#c98a4a'); R(px + 4, py + 9, 2, 2, '#3a2a1a');   // Gitarrenkorpus
+  R(px + 8, py + 7 - s, 4, 1, '#5b3a1a'); R(px + 12, py + 6 - s, 1, 2, '#2c3645');                        // Hals
+  if (joue && bild % 40 === 0) glitzer.push({ x: camX + px + 8, y: camY + py - 2, vx: .15 + Math.random() * .2, vy: -.3, v: 70, note: 1 });
 }
 function chat(px, py, avecMicro) {
   const b = (temps >> 4) % 2;
@@ -1103,16 +1173,23 @@ function dessiner() {
   if (suiveur()) { const f = posSuiveur(); liste.push({ suit: true, x: f[0], y: f[1], dir: f[2] }); }
   if (chienSuit()) { const f = posChien(); liste.push({ chienSuit: true, x: f[0], y: f[1] + 4, dir: f[2] }); }
   if (laraSuit()) { const f = posLara(); liste.push({ laraSuit: true, x: f[0], y: f[1], dir: f[2] }); }
+  if (danse > 0) danse -= TEMPO;
   liste.sort((a, b) => a.y - b.y).forEach(o => {
-    const px = Math.round(o.x - ox), py = Math.round(o.y - oy);
+    const px = Math.round(o.x - ox);
+    // Nach dem Lied des Musikers tanzen alle Figuren (hüpfen versetzt)
+    const hops = danse > 0 && !(o.p && o.p.parterre) ? Math.round(Math.abs(Math.sin(temps / 4 + o.x / 23)) * 3) : 0;
+    const py = Math.round(o.y - oy) - hops;
     if (o.moi) { personne(px, py, LOOK.moi, moi.dir, moi.pas); return; }
     if (o.suit) { personne(px, py, LOOK.lea, o.dir, moi.pas); return; }
     if (o.chienSuit) { if (baignade) chienMer(ox, oy); else chien(px, py, o.dir, moi.pas); return; }
     if (o.laraSuit) { licorne(px - 2, py + 1, o.dir === 'gauche' ? 'gauche' : 'droite', moi.pas, o.x - 2, o.y + 1); return; }
     if (o.p.chien) { chien(px, py + 4, 'bas', 0); return; }
-    if (o.p.licorne) { licorne(px - 2, py + 1, 'gauche', 0, o.x - 2, o.y + 1); return; }
+    if (o.p.parterre) parterre(px, py);
+    else if (o.p.licorne) { licorne(px - 2, py + 1, 'gauche', 0, o.x - 2, o.y + 1); return; }
     if (o.p.id === 'brian' || o.p.id === 'emir') { streit(px, py, o.p.id === 'brian'); }
-    else if (o.p.chat) chat(px - 2, py, false); else personne(px, py, LOOK[o.p.look], 'bas', 0);
+    else if (o.p.chat) chat(px - 2, py, false);
+    else if (o.p.id === 'musicien') musicien(px, py);
+    else if (!o.p.parterre) personne(px, py, LOOK[o.p.look], 'bas', 0);
     const q = queteDe(o.p.id);
     if ((q && !queteFinie(q) && disponible(q)) || (o.p.id === 'lea' && !queteFinie(Q('kiosque')))) marqueur(px, py, !q || q.principale ? '!' : '?', !q || q.principale ? '#2350c8' : '#f2b700');
   });
@@ -1192,6 +1269,12 @@ function parler(p) {
       : ['On forme une super équipe, toi et moi ! Regarde, le feu d’artifice va commencer … 🎆']);
     return;
   }
+  if (p.id === 'minou' && queteFinie(Q('minou')) && !etat.minouRendu) {
+    dialogue('Minou', ['Miaou ! 🐱', 'Kim : Te voilà, Minou ! Tu as encore volé un croissant, hein ? 🥐', '(Tu prends Minou dans tes bras et tu le ramènes chez Madame Morel.)', 'Madame Morel : Minou ! Mon petit chat ! Merci, Kim, tu es un héros ! 😻'],
+      () => { etat.minouRendu = true; sauver(); }, true);
+    return;
+  }
+  if (p.id === 'minou' && etat.minouRendu) { dialogue('Minou', ['Ronron … 😺', '(Minou est content d’être à la maison.)']); return; }
   if (p.id === 'emir') p = PNJ.find(x => x.id === 'brian');   // beide gehören zur selben Nebenquest
   const q = queteDe(p.id);
   if (p.parle && !q) { dialogue(p.nom, p.parle()); return; }
@@ -1203,6 +1286,8 @@ function parler(p) {
       : ['Bonjour ! Tu ne serais pas Kim, le correspondant de Léa ?', 'Elle te cherche partout ! Va d’abord demander au chef de gare, et reviens après !']);
     return;
   }
+  if (q.id === 'musicien' && queteFinie(q)) { danse = 420; dialogue(p.nom, ['Encore une fois ? Avec plaisir ! 🎸', '♪ Ce soir, nous chantons sur la plage, et vous, vous dansez jusqu’au matin … ♪']); return; }
+  if (q.id === 'minou' && queteFinie(q)) { dialogue(p.nom, etat.minouRendu ? ['Mon petit Minou est de retour ! Merci mille fois, Kim ! 😻', 'Tiens, prends ces bonbons pour toi et Léa. 🍬'] : q.apres); return; }
   if (queteFinie(q)) { dialogue(p.nom, q.apres); return; }
   dialogue(p.nom, q.avant, () => ouvrirQuete(q));
 }
