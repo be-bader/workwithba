@@ -807,6 +807,9 @@ function posLara() { const n = 14 * (1 + (suiveur() ? 1 : 0) + (chienSuit() ? 1 
 const CROISSANTS = 3;
 const croissantsDispo = () => queteFinie(Q('boulangerie')) ? Math.max(0, CROISSANTS - (etat.croissants || 0)) : 0;
 let joieLara = 0, glitzer = [], danse = 0;
+/* Lara fliegt eine Runde über dem Meer, sobald Kim mit ihr an den Strand kommt (wieder, wenn man den Strand verlassen hat) */
+let vol = null, volArme = true;
+const VOL_DAUER = 260;
 function posSuiveur() { return spur.length > 14 ? spur[spur.length - 15] : [moi.x - (moi.dir === 'gauche' ? -12 : 12), moi.y + 2, moi.dir]; }
 function bloque(px, py) {
   // Fußbereich 10 × 6 px
@@ -835,6 +838,9 @@ function bouger() {
   moi.pas += 1;
   // Biscotte läuft mit und Kim steht direkt am Wasser → einmal ins Meer springen
   if (chienSuit() && !etat.baignade && Math.floor((moi.y + 15) / TS) >= 24) { baignade = { t: 0, x: posChien()[0], y: posChien()[1] + 4 }; touches.clear(); moi.pas = 0; }
+  const plage = Math.floor((moi.y + 15) / TS) >= 23;
+  if (laraSuit() && plage && volArme && !vol) { vol = { t: 0 }; volArme = false; }
+  if (!plage) volArme = true;
   if (moi.x !== vorher[0] || moi.y !== vorher[1]) { spur.push([moi.x, moi.y, moi.dir]); if (spur.length > 60) spur.shift(); }
   if (moi.pas % 30 === 0) { etat.x = Math.round(moi.x); etat.y = Math.round(moi.y); sauver(); }
 }
@@ -1052,13 +1058,14 @@ function chien(px, py, dir, pas) {
   R(X(-1, 2), py + 2 + w, 2, 3, '#c08a4a'); R(X(-2, 1), py + 1 + w * 2, 1, 2, '#c08a4a');  // wedelnder Schwanz
 }
 /* Einhorn Lara (pink, Regenbogenmähne, goldenes Horn); wx/wy = Weltposition für die Glitzerspur */
-function licorne(px, py, dir, pas, wx, wy) {
+function licorne(px, py, dir, pas, wx, wy, hoch) {
+  hoch = hoch || 0;
   const g = dir === 'gauche', lauf = pas ? Math.floor(pas / 9) % 2 : 0;
   const saut = joieLara > 0 ? Math.round(Math.abs(Math.sin(joieLara / 6)) * 5) : danse > 0 ? Math.round(Math.abs(Math.sin(temps / 4)) * 3) : 0;
   const X = (x, wd) => g ? px + 16 - x - wd : px + x;
   const ROSE = '#ff8fc8', CLAIR = '#ffc6e3', FONCE = '#e06aa8';
   R(px + 1, py + 13, 15, 2, 'rgb(0 0 0 / .2)');
-  py -= saut;
+  py -= saut + hoch; wy -= hoch;
   const b = pas ? lauf : ((temps >> 5) % 2);                                                // leichtes Atmen
   // Schweif in Regenbogenfarben
   R(X(0, 2), py + 4, 2, 2, '#ff5fa2'); R(X(-1, 2), py + 6, 2, 2, '#b57bff'); R(X(0, 2), py + 8 + b, 2, 2, '#7fd3ff');
@@ -1078,6 +1085,8 @@ function licorne(px, py, dir, pas, wx, wy) {
   R(X(14, 1), py - 3, 1, 1, '#ffd600'); R(X(15, 1), py - 5, 1, 2, '#ffd600'); R(X(15, 1), py - 5 + (temps >> 4) % 2, 1, 1, '#fff7cc');
   // Regenbogenmähne am Hals
   R(X(11, 1), py - 2, 1, 2, '#ff5fa2'); R(X(10, 1), py, 1, 2, '#ffd600'); R(X(10, 1), py + 2, 1, 2, '#7fd3ff'); R(X(10, 1), py + 4, 1, 1, '#b57bff');
+  // Flügel beim Fliegen (flattern)
+  if (hoch > 0) { const f = (temps >> 2) % 2; R(X(5, 5), py + 1 - f * 2, 5, 2, '#ffffff'); R(X(6, 3), py - 1 - f * 3, 3, 2, '#ffffff'); R(X(7, 2), py - 2 - f * 4, 2, 1, '#e4f4ff'); }
   // Blumenkranz (nach „Des fleurs pour Lara“)
   if (queteFinie(Q('fleurs'))) { R(X(11, 1), py - 2, 1, 1, '#ffd600'); R(X(12, 1), py - 3, 1, 1, '#e1000f'); R(X(13, 1), py - 3, 1, 1, '#ffffff'); R(X(13, 1), py - 2, 1, 1, '#ffd600'); R(X(14, 1), py - 2, 1, 1, '#e1000f'); R(X(11, 1), py - 1, 1, 1, '#4f9a3f'); }
   // Glitzerregen beim Tanzen
@@ -1182,7 +1191,14 @@ function dessiner() {
     if (o.moi) { personne(px, py, LOOK.moi, moi.dir, moi.pas); return; }
     if (o.suit) { personne(px, py, LOOK.lea, o.dir, moi.pas); return; }
     if (o.chienSuit) { if (baignade) chienMer(ox, oy); else chien(px, py, o.dir, moi.pas); return; }
-    if (o.laraSuit) { licorne(px - 2, py + 1, o.dir === 'gauche' ? 'gauche' : 'droite', moi.pas, o.x - 2, o.y + 1); return; }
+    if (o.laraSuit) {
+      if (vol) {   // Runde über dem Meer: Ellipse nach unten (übers Wasser) und zurück, dabei hoch in der Luft
+        const k = vol.t / VOL_DAUER, a = k * Math.PI * 2, dx = Math.sin(a) * 56, dy = (1 - Math.cos(a)) * 32, h = Math.round(Math.sin(k * Math.PI) * 22);
+        licorne(px - 2 + Math.round(dx), py + 1 + Math.round(dy), Math.cos(a) >= 0 ? 'droite' : 'gauche', 1, o.x - 2 + dx, o.y + 1 + dy, h);
+        if ((vol.t += TEMPO) >= VOL_DAUER) { vol = null; joieLara = 50; }
+      } else licorne(px - 2, py + 1, o.dir === 'gauche' ? 'gauche' : 'droite', moi.pas, o.x - 2, o.y + 1);
+      return;
+    }
     if (o.p.chien) { chien(px, py + 4, 'bas', 0); return; }
     if (o.p.parterre) parterre(px, py);
     else if (o.p.licorne) { licorne(px - 2, py + 1, 'gauche', 0, o.x - 2, o.y + 1); return; }
