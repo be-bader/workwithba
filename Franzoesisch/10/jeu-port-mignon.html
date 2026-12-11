@@ -42,6 +42,9 @@
   @media (pointer: coarse), (max-width: 760px) { .pave { display: flex; } }
   body.tactile .pave { display: flex; }
   .pave button { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  .pave .croix { touch-action: none; -webkit-touch-callout: none; }
+  .pave .croix > * { pointer-events: none; }   /* die ganze Fläche des Kreuzes zählt, nicht nur die Knöpfe */
+  .pave button.gedrueckt { filter: brightness(1.35); transform: scale(.92); }
   .tactile-seul, .quete-plein { display: none; }
   body.tactile .tactile-seul { display: inline; }
   body.tactile .clavier-seul { display: none; }
@@ -1340,12 +1343,44 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('keyup', e => { if (KEYS[e.code]) touches.delete(KEYS[e.code]); });
 window.addEventListener('blur', () => touches.clear());
-document.querySelectorAll('.pave [data-dir]').forEach(b => {
-  const d = b.dataset.dir;
-  b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); touches.add(d); });
-  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => b.addEventListener(ev, () => touches.delete(d)));
-});
-document.getElementById('boutonA').addEventListener('click', () => interagir());
+/* Steuerkreuz als eine Fläche: Richtung nach Lage des Daumens (rutschen und schräg laufen geht, nichts klemmt).
+   Pointer-Events, auf alten iPads (iOS 12) Touch-Events. */
+const croix = document.querySelector('.pave .croix'), boutonA = document.getElementById('boutonA');
+const RICHT = ['haut', 'bas', 'gauche', 'droite'], doigts = new Map();
+function croixRichtung(x, y) {
+  const r = croix.getBoundingClientRect(), dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height / 2);
+  const tot = r.width * 0.12, ds = [];
+  if (Math.abs(dx) > tot && Math.abs(dx) >= Math.abs(dy) * 0.5) ds.push(dx < 0 ? 'gauche' : 'droite');
+  if (Math.abs(dy) > tot && Math.abs(dy) >= Math.abs(dx) * 0.5) ds.push(dy < 0 ? 'haut' : 'bas');
+  return ds.join(' ');
+}
+function croixNeu() {
+  RICHT.forEach(d => touches.delete(d));
+  doigts.forEach(ds => ds.split(' ').forEach(d => { if (d) touches.add(d); }));
+  croix.querySelectorAll('[data-dir]').forEach(b => b.classList.toggle('gedrueckt', touches.has(b.dataset.dir)));
+}
+function doigtSetzen(id, x, y, neu) {
+  const ds = croixRichtung(x, y);
+  if (!neu && doigts.get(id) === ds) return;   // nur bei Richtungswechsel (sonst läuft man nach einem Gespräch weiter)
+  doigts.set(id, ds); croixNeu();
+}
+function doigtWeg(id) { if (doigts.delete(id)) croixNeu(); }
+let aZeit = 0;
+function aDruck(e) { e.preventDefault(); aZeit = Date.now(); boutonA.classList.add('gedrueckt'); setTimeout(() => boutonA.classList.remove('gedrueckt'), 150); interagir(); }
+if (window.PointerEvent) {
+  croix.addEventListener('pointerdown', e => { e.preventDefault(); try { croix.setPointerCapture(e.pointerId); } catch (x) {} doigtSetzen(e.pointerId, e.clientX, e.clientY, true); });
+  croix.addEventListener('pointermove', e => { if (doigts.has(e.pointerId)) { e.preventDefault(); doigtSetzen(e.pointerId, e.clientX, e.clientY); } });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => croix.addEventListener(ev, e => doigtWeg(e.pointerId)));
+  boutonA.addEventListener('pointerdown', aDruck);
+} else {
+  croix.addEventListener('touchstart', e => { e.preventDefault(); [].forEach.call(e.changedTouches, t => doigtSetzen(t.identifier, t.clientX, t.clientY, true)); }, { passive: false });
+  croix.addEventListener('touchmove', e => { e.preventDefault(); [].forEach.call(e.changedTouches, t => doigtSetzen(t.identifier, t.clientX, t.clientY)); }, { passive: false });
+  ['touchend', 'touchcancel'].forEach(ev => croix.addEventListener(ev, e => [].forEach.call(e.changedTouches, t => doigtWeg(t.identifier))));
+  boutonA.addEventListener('touchstart', aDruck, { passive: false });
+}
+window.addEventListener('blur', () => { doigts.clear(); croixNeu(); });
+// Tastatur (Enter/Leertaste auf dem fokussierten Knopf) weiter über click, aber nicht doppelt nach einem Antippen
+boutonA.addEventListener('click', () => { if (Date.now() - aZeit > 600) interagir(); });
 cv.addEventListener('click', () => { cadre.focus(); if (bulleOffen) bulleOffen.weiter(); });
 /* Passwortschutz (nur eine Hürde im Unterricht, keine echte Sicherheit): gespeichert wird nur der Hash */
 const MDP_HASH = '00a289c3224e6187ea9c46e6f10da2a5863e2208a3fe1f3115590262f7742bf3';

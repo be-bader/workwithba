@@ -167,3 +167,6 @@ footer .rechtl a { color: var(--auf-grund-leise); }
   article, .panel { padding: 18px 16px; }
   header.kopf.lp > .wrap { width: calc(100% - 1.6rem); padding: 1.1rem 1.1rem 1.1rem; }
 }
+
+/* Handy/Tablet: kein Doppeltipp-Zoom auf Bedienelementen – schnelle Tipps gehen sonst verloren */
+button, a, select, input, label, summary, [role="button"] { touch-action: manipulation; }
