@@ -265,7 +265,7 @@ const QUETES = [
     ] },
   { id: 'boulangerie', nom: 'La boulangerie · Les pronoms', theme: 'Pronoms (le, la, lui, leur, en, y)', pnj: 'dupain', principale: true,
     avant: ['Bonjour ! Ah, c’est toi, Kim, le correspondant allemand de Léa ? Tout le quartier en parle !', 'Léa ? Oui, elle est passée ce matin, toute stressée … Viens, je te raconte, mais réponds-moi avec des pronoms, hein ! 😉'],
-    apres: ['Léa voulait acheter un chargeur pour son portable. Elle est allée au kiosque de Monsieur Benali, au bout de la rue.', 'Tiens, prends un croissant pour elle ! 🥐'],
+    apres: ['Léa voulait acheter un chargeur pour son portable. Elle est allée au kiosque de Monsieur Benali, au bout de la rue.', 'Tiens, prends un croissant pour elle ! 🥐', 'Et voilà encore trois croissants pour toi … ou pour un ami qui a faim ! 🥐🥐🥐'],
     taches: [
       { typ: 'mc', et: 1, qui: 'Madame Dupain', dit: 'Tu veux des pains au chocolat ?', consigne: 'Réponds avec un pronom.',
         opts: ['Oui, j’en veux deux, s’il vous plaît.', 'Oui, je les veux deux, s’il vous plaît.', 'Oui, j’y veux deux, s’il vous plaît.'],
@@ -720,6 +720,8 @@ const PNJ = [
       ? ['On a trop hâte d’allumer le feu d’artifice ce soir ! 🎆'] : ['Euh … salut ! On … on ne fait rien du tout ! 😅'] },
   // Hund Biscotte: sitzt im Park; nach dem Streicheln läuft er mit
   { id: 'chien', nom: 'Biscotte', chien: true, ou: () => etat.chien ? null : [6, 18] },
+  // Einhorn Lara: steht bei der Querstraße; nach dem Streicheln läuft es mit und zieht immer Glitzer hinter sich her
+  { id: 'lara', nom: 'Lara', licorne: true, ou: () => etat.lara ? null : [22, 18] },
   { id: 'minou', nom: 'Minou', chat: true, ou: () => [17, 10], parle: () => ['Miaou ! 🐱', '(C’est Minou, le chat de la voisine de Léa. Il adore les croissants de Madame Dupain.)'] }
 ];
 const nomPnj = id => (PNJ.find(p => p.id === id) || {}).nom || '';
@@ -742,6 +744,12 @@ const spur = [];
 const chienSuit = () => !!etat.chien;
 function posChien() { const n = suiveur() ? 28 : 14; return spur.length > n ? spur[spur.length - n - 1] : [moi.x - (moi.dir === 'gauche' ? -14 : 14), moi.y + 4, moi.dir]; }
 const suiveur = () => queteFinie(Q('kiosque'));
+/* Einhorn Lara: läuft als Letzte in der Reihe; Croissants (3) gibt es nach der Boulangerie */
+const laraSuit = () => !!etat.lara;
+function posLara() { const n = 14 * (1 + (suiveur() ? 1 : 0) + (chienSuit() ? 1 : 0)); return spur.length > n ? spur[spur.length - n - 1] : [moi.x - (moi.dir === 'gauche' ? -(n + 4) : n + 4), moi.y + 2, moi.dir]; }
+const CROISSANTS = 3;
+const croissantsDispo = () => queteFinie(Q('boulangerie')) ? Math.max(0, CROISSANTS - (etat.croissants || 0)) : 0;
+let joieLara = 0, glitzer = [];
 function posSuiveur() { return spur.length > 14 ? spur[spur.length - 15] : [moi.x - (moi.dir === 'gauche' ? -12 : 12), moi.y + 2, moi.dir]; }
 function bloque(px, py) {
   // Fußbereich 10 × 6 px
@@ -986,6 +994,53 @@ function chien(px, py, dir, pas) {
   R(X(10, 1), py + 1, 1, 1, '#2c3645'); R(X(9, 3), py + 5, 3, 1, '#e1000f');               // Auge, Halsband
   R(X(-1, 2), py + 2 + w, 2, 3, '#c08a4a'); R(X(-2, 1), py + 1 + w * 2, 1, 2, '#c08a4a');  // wedelnder Schwanz
 }
+/* Einhorn Lara (pink, Regenbogenmähne, goldenes Horn); wx/wy = Weltposition für die Glitzerspur */
+function licorne(px, py, dir, pas, wx, wy) {
+  const g = dir === 'gauche', lauf = pas ? Math.floor(pas / 9) % 2 : 0;
+  const saut = joieLara > 0 ? Math.round(Math.abs(Math.sin(joieLara / 6)) * 5) : 0;
+  const X = (x, wd) => g ? px + 16 - x - wd : px + x;
+  const ROSE = '#ff8fc8', CLAIR = '#ffc6e3', FONCE = '#e06aa8';
+  R(px + 1, py + 13, 15, 2, 'rgb(0 0 0 / .2)');
+  py -= saut;
+  const b = pas ? lauf : ((temps >> 5) % 2);                                                // leichtes Atmen
+  // Schweif in Regenbogenfarben
+  R(X(0, 2), py + 4, 2, 2, '#ff5fa2'); R(X(-1, 2), py + 6, 2, 2, '#b57bff'); R(X(0, 2), py + 8 + b, 2, 2, '#7fd3ff');
+  // Beine (hinten/vorne) mit Hufen
+  R(X(3, 2), py + 9, 2, 4 - lauf, ROSE); R(X(5, 2), py + 9, 2, 3 + lauf, FONCE);
+  R(X(10, 2), py + 9, 2, 3 + lauf, FONCE); R(X(12, 2), py + 9, 2, 4 - lauf, ROSE);
+  R(X(3, 2), py + 13 - lauf, 2, 1, '#b05a8a'); R(X(12, 2), py + 13 - lauf, 2, 1, '#b05a8a');
+  // Körper mit hellem Bauch und Glanz
+  R(X(2, 12), py + 4, 12, 6, ROSE); R(X(4, 8), py + 8, 8, 2, CLAIR); R(X(4, 4), py + 4, 4, 1, '#ffe0f0');
+  // Hals und Kopf
+  R(X(11, 3), py + 1, 3, 5, ROSE); R(X(12, 4), py - 2, 4, 4, ROSE); R(X(15, 2), py, 2, 3, CLAIR);
+  R(X(16, 1), py + 1, 1, 1, FONCE);                                                          // Nüster
+  R(X(14, 1), py - 1, 1, 1, '#2c3645');
+  R(X(13, 1), py + 1, 1, 1, '#ff5fa2');                                                      // Bäckchen
+  R(X(12, 1), py - 3, 1, 1, ROSE);                                                           // Ohr
+  // Goldenes Horn (glitzert)
+  R(X(14, 1), py - 3, 1, 1, '#ffd600'); R(X(15, 1), py - 5, 1, 2, '#ffd600'); R(X(15, 1), py - 5 + (temps >> 4) % 2, 1, 1, '#fff7cc');
+  // Regenbogenmähne am Hals
+  R(X(11, 1), py - 2, 1, 2, '#ff5fa2'); R(X(10, 1), py, 1, 2, '#ffd600'); R(X(10, 1), py + 2, 1, 2, '#7fd3ff'); R(X(10, 1), py + 4, 1, 1, '#b57bff');
+  // Glitzer hinter sich her (immer ein bisschen, beim Laufen mehr)
+  if (Math.random() < (pas ? 0.55 : 0.18)) {
+    const hx = (g ? wx + 16 : wx) + (Math.random() * 4 - 2), hy = wy + 4 + Math.random() * 8;
+    glitzer.push({ x: hx, y: hy, vx: (Math.random() - .5) * .2, vy: -.05 - Math.random() * .12, v: 40 + Math.random() * 30, c: ['#ffffff', '#ffd600', '#ff8fc8', '#b57bff', '#7fd3ff'][Math.random() * 5 | 0] });
+  }
+  if (joieLara > 0) {
+    if (bild % 12 === 0) glitzer.push({ x: wx + 6 + Math.random() * 6, y: wy - 6, vx: (Math.random() - .5) * .3, vy: -.35, v: 60, coeur: 1 });
+    joieLara -= TEMPO;
+  }
+}
+function dessinerGlitzer(ox, oy) {
+  glitzer = glitzer.filter(e => (e.x += e.vx, e.y += e.vy, (e.v -= TEMPO) > 0));
+  if (glitzer.length > 120) glitzer.splice(0, glitzer.length - 120);
+  glitzer.forEach(e => {
+    const x = Math.round(e.x - ox), y = Math.round(e.y - oy);
+    if (e.coeur) { R(x, y, 2, 2, '#ff4f8b'); R(x + 3, y, 2, 2, '#ff4f8b'); R(x, y + 1, 5, 2, '#ff4f8b'); R(x + 1, y + 3, 3, 1, '#ff4f8b'); R(x + 2, y + 4, 1, 1, '#ff4f8b'); return; }
+    if (e.v > 35 && (bild + (e.x | 0)) % 20 < 10) { R(x - 1, y, 3, 1, e.c); R(x, y - 1, 1, 3, e.c); }   // funkelndes Kreuz
+    else R(x, y, 1, 1, e.c);
+  });
+}
 function chat(px, py, avecMicro) {
   const b = (temps >> 4) % 2;
   R(px + 1, py + 13, 13, 2, 'rgb(0 0 0 / .2)');
@@ -1020,16 +1075,20 @@ function dessiner() {
   liste.push({ moi: true, x: moi.x, y: moi.y });
   if (suiveur()) { const f = posSuiveur(); liste.push({ suit: true, x: f[0], y: f[1], dir: f[2] }); }
   if (chienSuit()) { const f = posChien(); liste.push({ chienSuit: true, x: f[0], y: f[1] + 4, dir: f[2] }); }
+  if (laraSuit()) { const f = posLara(); liste.push({ laraSuit: true, x: f[0], y: f[1], dir: f[2] }); }
   liste.sort((a, b) => a.y - b.y).forEach(o => {
     const px = Math.round(o.x - ox), py = Math.round(o.y - oy);
     if (o.moi) { personne(px, py, LOOK.moi, moi.dir, moi.pas); return; }
     if (o.suit) { personne(px, py, LOOK.lea, o.dir, moi.pas); return; }
     if (o.chienSuit) { if (baignade) chienMer(ox, oy); else chien(px, py, o.dir, moi.pas); return; }
+    if (o.laraSuit) { licorne(px - 2, py + 1, o.dir === 'gauche' ? 'gauche' : 'droite', moi.pas, o.x - 2, o.y + 1); return; }
     if (o.p.chien) { chien(px, py + 4, 'bas', 0); return; }
+    if (o.p.licorne) { licorne(px - 2, py + 1, 'gauche', 0, o.x - 2, o.y + 1); return; }
     if (o.p.chat) chat(px - 2, py, false); else personne(px, py, LOOK[o.p.look], 'bas', 0);
     const q = queteDe(o.p.id);
     if ((q && !queteFinie(q) && disponible(q)) || (o.p.id === 'lea' && !queteFinie(Q('kiosque')))) marqueur(px, py, !q || q.principale ? '!' : '?', !q || q.principale ? '#2350c8' : '#f2b700');
   });
+  dessinerGlitzer(ox, oy);
   if (finaleAn) feuxArtifice(); else if (etincelles.length) { etincelles = etincelles.filter(e => (e.x += e.vx, e.y += e.vy, e.vy += .08, --e.v > 0)); etincelles.forEach(e => R(e.x, e.y, 2, 2, e.c)); }
 }
 let etincelles = [];
@@ -1066,6 +1125,7 @@ function interagir() {
   let best = null, bd = 22;
   PNJ.forEach(p => { const o = p.ou(); if (!o) return; const d = Math.hypot(o[0] * TS + 8 - px, o[1] * TS + 10 - py); if (d < bd) { bd = d; best = p; } });
   if (!best && chienSuit()) { const f = posChien(); if (Math.hypot(f[0] + 6 - cx0, f[1] + 12 - cy0) < 22) best = PNJ.find(p => p.id === 'chien'); }
+  if (!best && laraSuit()) { const f = posLara(); if (Math.hypot(f[0] + 6 - cx0, f[1] + 10 - cy0) < 24) best = PNJ.find(p => p.id === 'lara'); }
   if (!best && suiveur()) { const f = posSuiveur(); if (Math.hypot(f[0] + 6 - cx0, f[1] + 10 - cy0) < 26) best = PNJ.find(p => p.id === 'lea'); }
   if (best) { parler(best); return; }
   const tx = Math.floor(px / TS), ty = Math.floor(py / TS);
@@ -1078,6 +1138,23 @@ function parler(p) {
     if (!etat.chien) dialogue('Biscotte', ['Ouaf ! 🐶', 'Kim : Oh, un petit chien ! Je peux te caresser ? … 🤚', '(Biscotte remue la queue et lèche ta main. 🐾)', '(Biscotte te suit maintenant partout !)'],
       () => { etat.chien = true; sauver(); }, true);
     else dialogue('Biscotte', [['Ouaf ouaf ! 🐶', '(Biscotte veut encore des caresses.)', '(Biscotte renifle un croissant … 🥐)'][bild % 3]]);
+    return;
+  }
+  if (p.id === 'lara') {
+    if (!etat.lara) { dialogue('Lara', ['Hiii ! ✨🦄', 'Kim : Oh, une licorne rose ! Elle est trop belle … Je peux te caresser ? 🤚', '(Lara ferme les yeux et secoue sa crinière arc-en-ciel. Des paillettes volent partout ! ✨)', 'Kim : Tu t’appelles comment ? … Lara ? C’est joli !', '(Lara te suit maintenant partout !)'],
+      () => { etat.lara = true; sauver(); joieLara = 60; }, true); return; }
+    const reste = croissantsDispo();
+    if (reste > 0) {
+      dialogue('Lara', ['Kim : Tiens, Lara, un croissant de Madame Dupain, rien que pour toi ! 🥐', '(Lara le mange en une seule bouchée et fait des bonds de joie ! 💖✨)',
+        reste - 1 > 0 ? 'Kim : Il me reste encore ' + (reste - 1) + (reste - 1 > 1 ? ' croissants.' : ' croissant.') : 'Kim : Oh, c’était mon dernier croissant ! 🥐'],
+        null);
+      etat.croissants = (etat.croissants || 0) + 1; sauver(); joieLara = 120;
+      for (let i = 0; i < 16; i++) { const f = posLara(), a = i / 16 * Math.PI * 2; glitzer.push({ x: f[0] + 8, y: f[1] + 4, vx: Math.cos(a) * .8, vy: Math.sin(a) * .8 - .3, v: 45, c: ['#ffd600', '#ff8fc8', '#ffffff', '#b57bff'][i % 4] }); }
+      return;
+    }
+    joieLara = 30;
+    if (!queteFinie(Q('boulangerie'))) dialogue('Lara', ['Hiii ! 🦄', '(Lara regarde la boulangerie avec de grands yeux … Elle a faim !)', 'Kim : Tu veux un croissant ? Madame Dupain en a sûrement. Mais je dois d’abord l’aider. 🥐']);
+    else dialogue('Lara', [['Hiii ! ✨🦄 (Lara frotte sa tête contre ton bras.)', '(Lara est rassasiée et très heureuse. Merci pour les croissants ! 💖)', '(Tu caresses Lara. Sa crinière brille de toutes les couleurs ! 🌈)'][bild % 3]]);
     return;
   }
   if (p.id === 'lea') {
