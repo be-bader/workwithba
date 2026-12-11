@@ -216,6 +216,8 @@
           <li><b>passé composé</b>: einmalige Handlung (Hier, j’ai vu Minou.) · <b>imparfait</b>: Beschreibung, Gewohnheit, Hintergrund (Il dormait quand …)</li>
           <li><b>futur simple</b>: je parlerai, tu viendras · <b>conditionnel</b>: je voudrais, si j’avais …, j’appellerais</li>
         </ul>
+        <h3>Präsens der Verben auf -er (arrêter)</h3>
+        <ul><li>j’arrête, tu arrêtes, il/elle arrête, nous arrêtons, vous <b>arrêtez</b>, ils/elles arrêtent · arrêter <b>de</b> faire qc = aufhören, etw. zu tun</li></ul>
       </div>
     </details>
   </article>
@@ -389,6 +391,14 @@ const QUETES = [
         indice: 'Mettre une vidéo en ligne → … · Vue par des millions de personnes → …' },
       { typ: 'mc', et: 2, qui: 'Zoé', dit: 'Les commentaires méchants sous mes vidéos, tous les jours … c’est du ___.', consigne: 'Choisis le bon mot.',
         opts: ['cyberharcèlement', 'journalisme', 'podcast'], pourquoi: 'Des attaques répétées sur Internet → le cyberharcèlement.', indice: 'Des attaques sur Internet, encore et encore …' }
+    ] },
+  // Brian und Emir streiten im Park; mit „arrêter“ im Präsens hören sie auf
+  { id: 'garcons', nom: 'Brian et Emir · Le verbe arrêter', theme: 'Présent : arrêter', pnj: 'brian', pnjNom: 'Brian', principale: false,
+    avant: ['Brian : C’est MON ballon ! ⚽', 'Emir : N’importe quoi ! C’est le mien, tu me l’as donné hier !', 'Brian : Pas du tout ! Rends-le-moi ! 😠', 'Kim : Hé, les gars … Il faut qu’ils arrêtent de se disputer. Je vais leur parler.'],
+    apres: ['Brian : … Bon, d’accord. On arrête. 😅', 'Emir : Le ballon, on peut jouer avec ensemble, non ? ⚽', 'Brian : Bonne idée ! Merci, Kim. On est de nouveau potes ! 🤝'],
+    taches: [
+      { typ: 'mc', et: 1, qui: 'Kim', dit: 'Brian, Emir … quand est-ce que vous ___ de vous disputer ?', consigne: 'Conjugue « arrêter » au présent.',
+        opts: ['arrêtez', 'arrêtes', 'arrêtent'], pourquoi: 'Kim parle aux deux garçons : vous → -ez. Vous arrêtez.', indice: 'Kim parle à Brian et Emir ensemble : vous …' }
     ] }
 ];
 
@@ -403,7 +413,7 @@ const tid = (q, k) => q.id + '-' + k;
 const queteFinie = q => q.taches.every((_, k) => etat.fait[tid(q, k)]);
 const Q = id => QUETES.find(q => q.id === id);
 const PRINC = QUETES.filter(q => q.principale);
-const disponible = q => q.principale ? PRINC.indexOf(q) === 0 || queteFinie(PRINC[PRINC.indexOf(q) - 1]) : queteFinie(PRINC[0]);
+const disponible = q => q.principale ? PRINC.indexOf(q) === 0 || queteFinie(PRINC[PRINC.indexOf(q) - 1]) : q.id === 'garcons' || queteFinie(PRINC[0]);   // Brian und Emir von Anfang an
 const prochaine = () => PRINC.find(q => !queteFinie(q));
 
 Belohnung.start({ art: 'baguette', name: 'fr10-jeu-port-mignon',
@@ -700,6 +710,8 @@ const LOOK = {
   chef: { peau: '#efc4a0', cheveux: '#5b4636', haut: '#2f3f6b', bas: '#2c3645', detail: '#ffd600', casquette: '#2f3f6b' },
   lucas: { peau: '#f2c9a0', cheveux: '#2b1d14', haut: '#3f8f4a', bas: '#2c3645', detail: '#ffffff', casquette: '#e1000f' },
   nathan: { peau: '#c58c5c', cheveux: '#1d1410', haut: '#f2b700', bas: '#3a3f4a', detail: '#2c3645' },
+  brian: { peau: '#f2c9a0', cheveux: '#c0662a', haut: '#1f8a7a', bas: '#2c3645', detail: '#ffffff' },
+  emir: { peau: '#c58c5c', cheveux: '#1d1410', haut: '#e1000f', bas: '#3a3f4a', detail: '#ffffff', casquette: '#2c3645' },
   pecheur: { peau: '#e3b48c', cheveux: '#8a8a8a', haut: '#ffd600', bas: '#2f4f6f', detail: '#2c3645', casquette: '#2f4f6f' }
 };
 const PNJ = [
@@ -720,6 +732,9 @@ const PNJ = [
       ? ['On a trop hâte d’allumer le feu d’artifice ce soir ! 🎆'] : ['Euh … salut ! On … on ne fait rien du tout ! 😅'] },
   // Hund Biscotte: sitzt im Park; nach dem Streicheln läuft er mit
   { id: 'chien', nom: 'Biscotte', chien: true, ou: () => etat.chien ? null : [6, 18] },
+  // Brian und Emir: streiten im Park, bis man „arrêter“ richtig konjugiert (Nebenquest „garcons“)
+  { id: 'brian', nom: 'Brian', look: 'brian', ou: () => [10, 21] },
+  { id: 'emir', nom: 'Emir', look: 'emir', ou: () => [11, 21] },
   // Einhorn Lara: steht bei der Querstraße; nach dem Streicheln läuft es mit und zieht immer Glitzer hinter sich her
   { id: 'lara', nom: 'Lara', licorne: true, ou: () => etat.lara ? null : [22, 18] },
   { id: 'minou', nom: 'Minou', chat: true, ou: () => [17, 10], parle: () => ['Miaou ! 🐱', '(C’est Minou, le chat de la voisine de Léa. Il adore les croissants de Madame Dupain.)'] }
@@ -1041,6 +1056,18 @@ function dessinerGlitzer(ox, oy) {
     else R(x, y, 1, 1, e.c);
   });
 }
+/* Brian und Emir: zugewandt, hüpfen abwechselnd und schimpfen (Fluch-Wölkchen), bis die Nebenquest geschafft ist */
+function streit(px, py, gauche) {
+  const L = LOOK[gauche ? 'brian' : 'emir'];
+  if (queteFinie(Q('garcons'))) { personne(px, py, L, 'bas', 0); if (gauche && (temps >> 5) % 2) { R(px + 12, py - 6, 1, 4, '#2c3645'); R(px + 10, py - 3, 3, 2, '#2c3645'); } return; }
+  const tour = ((temps >> 5) % 2 === 0) === gauche, saut = tour ? Math.round(Math.abs(Math.sin(temps / 3))) * 2 : 0;
+  personne(px + (tour ? (gauche ? 1 : -1) : 0), py - saut, L, gauche ? 'droite' : 'gauche', 0);
+  if (tour) {
+    const bx = px + (gauche ? -4 : 6), by = py - 12;
+    R(bx, by, 11, 7, '#ffffff'); R(bx + 1, by - 1, 9, 1, '#ffffff'); R(bx + 1, by + 7, 9, 1, '#ffffff'); R(bx + (gauche ? 8 : 2), by + 8, 2, 2, '#ffffff');
+    R(bx + 2, by + 2, 2, 3, '#e1000f'); R(bx + 5, by + 1, 1, 4, '#2c3645'); R(bx + 5, by + 6, 1, 1, '#2c3645'); R(bx + 7, by + 2, 2, 2, '#f2b700'); R(bx + 7, by + 4, 1, 1, '#f2b700');
+  }
+}
 function chat(px, py, avecMicro) {
   const b = (temps >> 4) % 2;
   R(px + 1, py + 13, 13, 2, 'rgb(0 0 0 / .2)');
@@ -1084,7 +1111,8 @@ function dessiner() {
     if (o.laraSuit) { licorne(px - 2, py + 1, o.dir === 'gauche' ? 'gauche' : 'droite', moi.pas, o.x - 2, o.y + 1); return; }
     if (o.p.chien) { chien(px, py + 4, 'bas', 0); return; }
     if (o.p.licorne) { licorne(px - 2, py + 1, 'gauche', 0, o.x - 2, o.y + 1); return; }
-    if (o.p.chat) chat(px - 2, py, false); else personne(px, py, LOOK[o.p.look], 'bas', 0);
+    if (o.p.id === 'brian' || o.p.id === 'emir') { streit(px, py, o.p.id === 'brian'); }
+    else if (o.p.chat) chat(px - 2, py, false); else personne(px, py, LOOK[o.p.look], 'bas', 0);
     const q = queteDe(o.p.id);
     if ((q && !queteFinie(q) && disponible(q)) || (o.p.id === 'lea' && !queteFinie(Q('kiosque')))) marqueur(px, py, !q || q.principale ? '!' : '?', !q || q.principale ? '#2350c8' : '#f2b700');
   });
@@ -1164,6 +1192,7 @@ function parler(p) {
       : ['On forme une super équipe, toi et moi ! Regarde, le feu d’artifice va commencer … 🎆']);
     return;
   }
+  if (p.id === 'emir') p = PNJ.find(x => x.id === 'brian');   // beide gehören zur selben Nebenquest
   const q = queteDe(p.id);
   if (p.parle && !q) { dialogue(p.nom, p.parle()); return; }
   if (!q) return;
