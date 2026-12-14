@@ -162,14 +162,15 @@ const LUECKEN = [
   ['Wir ___ unsere Hausaufgaben ___.', 'machen', ['haben', 'gemacht'], 'wir → haben · ge + mach + t']
 ];
 
-/* Station 7: Satz bauen – Satzteile (klein, Nomen groß) und alle richtigen Reihenfolgen */
+/* Station 7: Satz bauen – Satzteile (klein, Nomen groß) und die üblichen Reihenfolgen.
+   Jede Reihenfolge mit haben auf Platz 2 und Partizip am Ende zählt als richtig, außer bei streng: true. */
 const BAUEN = [
   { teile: ['ich', 'habe', 'Fußball', 'gespielt'], ok: ['ich habe fußball gespielt'] },
   { teile: ['wir', 'haben', 'Pizza', 'gekauft'], ok: ['wir haben pizza gekauft'] },
   { teile: ['meine Mutter', 'hat', 'gestern', 'gekocht'], ok: ['meine mutter hat gestern gekocht', 'gestern hat meine mutter gekocht'] },
   { teile: ['du', 'hast', 'Musik', 'gehört'], ok: ['du hast musik gehört'] },
   { teile: ['gestern', 'habe', 'ich', 'Deutsch', 'gelernt'], ok: ['gestern habe ich deutsch gelernt', 'ich habe gestern deutsch gelernt'] },
-  { teile: ['die Kinder', 'haben', 'viel', 'gelacht'], ok: ['die kinder haben viel gelacht'] },
+  { teile: ['die Kinder', 'haben', 'viel', 'gelacht'], ok: ['die kinder haben viel gelacht'], streng: true },
   { teile: ['am Samstag', 'haben', 'wir', 'getanzt'], ok: ['am samstag haben wir getanzt', 'wir haben am samstag getanzt'] },
   { teile: ['Leon', 'hat', 'ein Bild', 'gemalt'], ok: ['leon hat ein bild gemalt'] }
 ];
@@ -608,7 +609,7 @@ function bauenStation() {
       const hab = folge.findIndex(b => HABEN_FORMEN.indexOf(b.t) >= 0);
       const letztes = folge[folge.length - 1].t;
       // Richtig ist jede Reihenfolge mit haben auf Platz 2 und dem Partizip am Ende (z. B. auch „Pizza haben wir gekauft.“)
-      if (a.ok.indexOf(satz) >= 0 || (hab === 1 && /^ge.+t$/.test(letztes))) {
+      if (a.ok.indexOf(satz) >= 0 || (!a.streng && hab === 1 && /^ge.+t$/.test(letztes))) {
         if (!fehler) punkte++;
         Belohnung.gutschrift('s' + nr, a.ok[0], Belohnung.punkte(wert, fehler, gezeigt));
         geschafft((fehler ? '✓ Jetzt stimmt es! ' : '✓ Richtig! Super! ') + satzVon(folge) +
