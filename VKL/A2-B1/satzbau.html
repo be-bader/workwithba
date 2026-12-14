@@ -118,46 +118,47 @@ const E_NEBEN = [
 /* ---------- Üben: Satzteile ordnen ----------
    hs = Hauptsatz in einer richtigen Reihenfolge, ns = Nebensatz (falls vorhanden),
    ns: 'hinten' | 'vorne' | 'beide' (wo der Nebensatz stehen darf), art: 'aussage' | 'ja' | 'w',
-   vorfeld: erlaubte Satzteile auf Position 1 (sonst jeder). Mustersatz: Subjekt vor den anderen Satzteilen. */
+   vorfeld: erlaubte Satzteile auf Position 1 (sonst jeder). Mustersatz: Subjekt vor den anderen Satzteilen.
+   tausch: Subjekte von Haupt- und Nebensatz dürfen die Plätze tauschen (Leon … er / er … Leon). */
 const U_HAUPT = [
   { hs: ['=Milan', '*trainiert', 'dreimal pro Woche', 'im Verein'] },
   { hs: ['=ich', '*zocke', 'nach den Hausaufgaben', 'mit meinem Cousin'] },
   { hs: ['=unser Trainer', '*pfeift', 'beim Training', 'sehr laut'] },
-  { hs: ['=Arda', '*fährt', 'jeden Morgen', 'mit dem Skateboard', 'zur Schule'] },
-  { hs: ['=es', '*gibt', 'heute', 'in der Mensa', 'Pizza'] },
+  { hs: ['=Arda', '*fährt', 'mit dem Skateboard', 'zur Schule'] },
+  { hs: ['=es', '*gibt', 'heute', 'Pizza'] },
   { hs: ['=mein Bruder', '*schaut', 'jeden Abend', 'Basketball-Videos'] },
   { hs: ['=wir', '*fliegen', 'in den Ferien', 'zu meinen Großeltern'] },
-  { hs: ['=der Akku von meinem Handy', '*hält', 'nur noch zwei Stunden'] }
+  { hs: ['=mein Handy-Akku', '*hält', 'nur zwei Stunden'] }
 ];
 const U_KLAMMER = [
-  { hs: ['=Bohdan', '*will', 'heute Abend', 'ins Fitnessstudio', '+gehen'] },
-  { hs: ['=wir', '*haben', 'gestern', '3:1', '+gewonnen'] },
+  { hs: ['=Bohdan', '*will', 'ins Fitnessstudio', '+gehen'] },
+  { hs: ['=wir', '*haben', 'gestern', '+gewonnen'] },
   { hs: ['=das Spiel', '*fängt', 'um 18 Uhr', '+an'] },
-  { hs: ['=Jonas', '*muss', 'vor dem Spiel', 'sein Handy', '+aufladen'] },
-  { hs: ['=ich', '*kann', 'am Wochenende', 'leider', '+nicht mitkommen'] },
-  { hs: ['=Dima', '*hat', 'im Turnier', 'drei Tore', '+geschossen'] },
-  { hs: ['=der Bus', '*kommt', 'heute', 'zehn Minuten zu spät', '+an'] },
-  { hs: ['=du', '*darfst', 'im Unterricht', 'dein Handy', '+nicht benutzen'] },
-  { hs: ['=Karim', '*ist', 'am Sonntag', 'mit dem Fahrrad', 'zum Badesee', '+gefahren'] }
+  { hs: ['=Jonas', '*muss', 'sein Handy', '+aufladen'] },
+  { hs: ['=ich', '*kann', 'am Wochenende', '+nicht mitkommen'] },
+  { hs: ['=Dima', '*hat', 'drei Tore', '+geschossen'] },
+  { hs: ['=der Bus', '*kommt', 'zu spät', '+an'] },
+  { hs: ['=du', '*darfst', 'dein Handy', '+nicht benutzen'] },
+  { hs: ['=Karim', '*ist', 'zum Badesee', '+gefahren'] }
 ];
 const U_FRAGEN = [
-  { art: 'ja', hs: ['*spielst', '=du', 'heute', 'mit uns', 'Basketball'] },
+  { art: 'ja', hs: ['*spielst', '=du', 'heute', 'Basketball'] },
   { art: 'w', hs: ['wann', '*beginnt', '=das Training'] },
   { art: 'w', hs: ['=wer', '*hat', 'das Tor', '+geschossen'] },
-  { art: 'ja', hs: ['*kommst', '=du', 'morgen', 'zum Spiel', '+mit'] },
-  { art: 'w', hs: ['wie lange', '*darfst', '=du', 'am Abend', '+zocken'] },
-  { art: 'w', hs: ['warum', '*bist', '=du', 'heute', 'so müde'] },
-  { art: 'ja', hs: ['*hast', '=du', 'die Hausaufgaben', 'schon', '+gemacht'] }
+  { art: 'ja', hs: ['*kommst', '=du', 'morgen', '+mit'] },
+  { art: 'w', hs: ['wie lange', '*darfst', '=du', '+zocken'] },
+  { art: 'w', hs: ['warum', '*bist', '=du', 'so müde'] },
+  { art: 'ja', hs: ['*hast', '=du', 'die Hausaufgaben', '+gemacht'] }
 ];
 const U_NEBEN = [
-  { hs: ['=ich', '*bleibe', 'heute', 'zu Hause'], ns: ['^weil', '=mein Knie', '~wehtut'], wo: 'beide' },
+  { hs: ['=ich', '*bleibe', 'zu Hause'], ns: ['^weil', '=mein Knie', '~wehtut'], wo: 'beide' },
   { hs: ['=Emir', '*sagt'], ns: ['^dass', '=das neue Spiel', 'richtig gut', '~ist'], wo: 'hinten' },
   { hs: ['=das Training', '*fällt', '+aus'], ns: ['^wenn', '=es', '~regnet'], wo: 'beide' },
   { hs: ['=wir', '*spielen', 'draußen'], ns: ['^obwohl', '=es', 'sehr kalt', '~ist'], wo: 'beide' },
   { hs: ['=ich', '*brauche', 'ein neues Handy'], ns: ['^weil', '=mein Display', 'kaputt', '~ist'], wo: 'beide' },
-  { hs: ['=Leon', '*hofft'], ns: ['^dass', '=er', 'am Samstag', '~spielen darf'], wo: 'hinten' },
-  { hs: ['=meine Mutter', '*wird', 'sauer'], ns: ['^wenn', '=ich', 'zu spät', 'nach Hause', '~komme'], wo: 'beide', vorfeld: ['meine Mutter'] },
-  { hs: ['=Arda', '*macht', 'ein Praktikum', 'in einer Autowerkstatt'], ns: ['^weil', '=er', 'später', 'Kfz-Mechatroniker', '~werden will'], wo: 'beide' }
+  { hs: ['=Leon', '*hofft'], ns: ['^dass', '=er', 'am Samstag', '~spielen darf'], wo: 'hinten', tausch: true },
+  { hs: ['=meine Mutter', '*wird', 'sauer'], ns: ['^wenn', '=ich', 'zu spät', '~komme'], wo: 'beide', vorfeld: ['meine Mutter'] },
+  { hs: ['=Arda', '*macht', 'ein Praktikum'], ns: ['^weil', '=er', 'Mechatroniker', '~werden will'], wo: 'beide', tausch: true }
 ];
 
 /* ---------- Abschlusstest: Welcher Satz ist richtig? (erste Antwort = richtig) ---------- */
@@ -451,7 +452,21 @@ function aufgabeBauen(roh) {
   let id = 0;
   hs.forEach(b => { b.id = id++; b.teil = 'hs'; });
   if (ns) ns.forEach(b => { b.id = id++; b.teil = 'ns'; });
-  return { hs, ns, art: roh.art || 'aussage', wo: roh.wo || 'hinten', vorfeld: roh.vorfeld || null, alle: hs.concat(ns || []) };
+  return { hs, ns, art: roh.art || 'aussage', wo: roh.wo || 'hinten', vorfeld: roh.vorfeld || null, tausch: !!roh.tausch, alle: hs.concat(ns || []) };
+}
+/* Prüft alle grammatisch richtigen Lesarten. Bei „tausch“ zusätzlich mit vertauschten Subjekten
+   (z. B. „Er hofft, dass Leon …“): Die Aufgabe wird mit getauschten Texten gespiegelt.
+   Liefert { a, folge, hinweis } der passenden Lesart (richtig bevorzugt). */
+function pruefeAlle(a, folge) {
+  const erst = { a, folge, hinweis: pruefeFolge(a, folge) };
+  if (!erst.hinweis || erst.hinweis.anders === true || !a.tausch) return erst;
+  const s1 = a.hs.find(b => b.rolle === '='), s2 = a.ns.find(b => b.rolle === '=');
+  const t1 = Object.assign({}, s1, { text: s2.text }), t2 = Object.assign({}, s2, { text: s1.text });
+  const tauschen = b => b === s1 ? t1 : b === s2 ? t2 : b;
+  const a2 = Object.assign({}, a, { hs: a.hs.map(tauschen), ns: a.ns.map(tauschen), alle: a.alle.map(tauschen) });
+  const folge2 = folge.map(b => b === s1 ? t2 : b === s2 ? t1 : b);
+  const zweit = { a: a2, folge: folge2, hinweis: pruefeFolge(a2, folge2) };
+  return (!zweit.hinweis || zweit.hinweis.anders === true) ? zweit : erst;
 }
 /* Satz aus der Reihenfolge der Bausteine bilden (Komma zwischen Haupt- und Nebensatz, Satzzeichen am Ende) */
 function satzText(a, folge) {
@@ -535,7 +550,7 @@ function ordnenStation(nr, daten, auftrag) {
     const a = aufgaben[k];
     let folge = [], fehler = 0, fertig = false, loesungGesehen = false;
     let vorrat = mischen(a.alle);
-    for (let n = 0; n < 8 && (pruefeFolge(a, vorrat) === null || pruefeFolge(a, vorrat).anders); n++) vorrat = mischen(a.alle); // nicht schon gelöst anzeigen
+    for (let n = 0; n < 8 && (pruefeAlle(a, vorrat).hinweis === null || pruefeAlle(a, vorrat).hinweis.anders); n++) vorrat = mischen(a.alle); // nicht schon gelöst anzeigen
     const ablage = el('div', { class: 'ablage', 'aria-label': 'Dein Satz' });
     const kasten = el('div', { class: 'vorrat', 'aria-label': 'Satzteile' });
     const rueck = el('p', { class: 'rueck', 'aria-live': 'polite' });
@@ -556,15 +571,15 @@ function ordnenStation(nr, daten, auftrag) {
     const weiter = el('button', { type: 'button', class: 'primary gross', hidden: true, onclick: () => { k++; zeige(); } },
       k === aufgaben.length - 1 ? 'Fertig ✓' : 'Weiter →');
     pruefen.addEventListener('click', () => {
-      const hinweis = pruefeFolge(a, folge);
+      const lesart = pruefeAlle(a, folge), hinweis = lesart.hinweis;
       if (hinweis === null || hinweis.anders) {
         fertig = true; if (!fehler) punkte++;
         Belohnung.gutschrift('s' + nr, musterloesung(a), Belohnung.punkte(sterne(nr), fehler, loesungGesehen));
         ablage.classList.add('ok');
         rueck.className = 'rueck ok';
-        rueck.textContent = (fehler ? '✓ Jetzt stimmt es! ' : '✓ Richtig! ') + satzText(a, folge) +
-          (hinweis && hinweis.anders ? ' – Die Verben stehen richtig. Üblicher klingt: ' + musterNah(a, folge) : '');
-        VKL.sprechen(satzText(a, folge), .85);
+        rueck.textContent = (fehler ? '✓ Jetzt stimmt es! ' : '✓ Richtig! ') + satzText(lesart.a, lesart.folge) +
+          (hinweis && hinweis.anders ? ' – Die Verben stehen richtig. Üblicher klingt: ' + musterNah(lesart.a, lesart.folge) : '');
+        VKL.sprechen(satzText(lesart.a, lesart.folge), .85);
         weiter.hidden = false; loesungKnopf.hidden = true; malen(); weiter.focus();
       } else {
         fehler++;
