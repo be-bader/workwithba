@@ -51,6 +51,7 @@
       .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}\u{20E3}]/gu, ' ')   // Emojis
       .replace(/_{2,}/g, ' … ')
       .replace(/\s*(=|→|⇒|->)\s*/g, ': ')
+      .replace(/\s*↔\s*/g, ', ')
       .replace(/\s*\/\s*/g, ' oder ')
       .replace(/\s+[–—-]\s+/g, ', ')
       .replace(/[„“"«»]/g, '')
