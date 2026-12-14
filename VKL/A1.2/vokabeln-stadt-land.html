@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wörter: Stadt und Land · VKL A1.2 · workwithba</title>
+<meta name="description" content="Deutsch lernen (A1.2): Wortschatz „Stadt und Land“ wiederholen – Wörter hören, Bedeutung (Englisch), der/die/das, Gegenteile, Wörter schreiben, Lückensätze und Abschlusstest (ca. 20 min).">
+<script src="/brand/theme.js"></script>
+<script src="/brand/qr.js" defer></script>
+<script src="/brand/sprechblasen.js" defer></script>
+<script src="/brand/belohnung.js"></script>
+<script src="/brand/vkl.js"></script>
+<style>
+  .en { color: var(--leise); font-size: .95em; }
+  .karte .en { display: block; margin-bottom: .3rem; }
+  .karte .wort.lang { font-size: 1.3rem; }
+  .karte .beispiel { display: block; font-size: 1.05rem; margin: .3rem 0 .2rem; }
+  .karte .knoepfe { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-top: .4rem; }
+  .karte .hoeren { font-size: .95rem; padding: 6px 12px; }
+  .gruppe-titel { margin: 1.2rem 0 .2rem; }
+  .artikel-farben b { padding: 0 .25em; border-radius: 6px; }
+  .q { margin: 12px 0; }
+  .q .zeile { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 1.2rem; }
+  .q .zeile .emoji { font-size: 2.2rem; line-height: 1; }
+  .q .zeile .en { font-size: 1.1rem; }
+  .q .zeile input { width: 12em; max-width: 100%; padding: 6px 10px; font-size: 1.15rem; }
+  .q .loes { font-size: .95rem; padding: 4px 12px; margin-top: 6px; }
+  .q .hoeren { font-size: .95rem; padding: 4px 10px; }
+  .zusammenfassung { font-weight: 700; font-size: 1.15rem; }
+  .frage .en-gross { font-size: 1.6rem; font-weight: 600; text-align: center; display: block; }
+  @media (max-width: 600px) {
+    .q .zeile { font-size: 1.1rem; } .q .zeile input { width: 100%; }
+    #app .karten { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    #app .karte { padding: 10px 6px; }
+    #app .karte .emoji { font-size: 2.4rem; }
+    #app .karte .wort { font-size: 1.1rem; overflow-wrap: anywhere; }
+    .karte .beispiel { font-size: .95rem; }
+    .karte .hoeren { font-size: .85rem; padding: 5px 8px; }
+  }
+</style>
+<link rel="stylesheet" href="/brand/brand.css">
+<link rel="stylesheet" href="/brand/lernpfad.css">
+<link rel="stylesheet" href="/brand/vkl.css">
+</head>
+<body>
+<div class="tricolore" aria-hidden="true"></div>
+<header class="kopf lp"><div class="wrap">
+  <p class="zurueck"><a href="/#vkl">← Alle Lernpfade</a></p>
+  <small>DEUTSCH · VKL · A1.2 · CA. 20 MIN</small>
+  <h1>Wörter: Stadt und Land</h1>
+  <p class="unter">die Stadt · das Dorf · der Bus · wohnen · laut ↔ ruhig … wiederholen</p>
+</div></header>
+
+<main>
+  <nav class="stationen" id="stationen" aria-label="Stationen"></nav>
+  <article id="app"></article>
+</main>
+
+<footer><div class="wrap">
+  <p>Dein Lernfortschritt wird nur in deinem Browser gespeichert.</p>
+  <p class="rechtl"><a href="/impressum">Impressum · Datenschutz</a></p>
+</div></footer>
+
+<script>
+'use strict';
+const { el, mischen, hoerKnopf } = VKL;
+
+/* ---------- Daten (Wortliste der Lehrkraft „Vokabeln: Stadt und Land“) ---------- */
+/* Übersetzung nur dort, wo eine Aufgabe sie braucht – auf Englisch. */
+const NOMEN = [
+  { art: 'die', wort: 'Stadt',      en: 'the city / the town',   bild: '🏙️', satz: 'Ich wohne in der Stadt.' },
+  { art: 'das', wort: 'Land',       en: 'the countryside',       bild: '🌾', satz: 'Meine Oma wohnt auf dem Land.' },
+  { art: 'das', wort: 'Dorf',       en: 'the village',           bild: '🏘️', satz: 'Das Dorf ist klein.' },
+  { art: 'das', wort: 'Haus',       en: 'the house',             bild: '🏠', satz: 'Das Haus hat einen Garten.' },
+  { art: 'die', wort: 'Wohnung',    en: 'the flat / the apartment', bild: '🏢', satz: 'Die Wohnung hat drei Zimmer.' },
+  { art: 'das', wort: 'Zimmer',     en: 'the room',              bild: '🛏️', satz: 'Mein Zimmer ist klein.' },
+  { art: 'das', wort: 'Zuhause',    en: 'the home',              bild: '🏡', satz: 'Mein Zuhause ist in der Stadt.' },
+  { art: 'der', wort: 'Garten',     en: 'the garden',            bild: '🌷', satz: 'Im Garten spielen die Kinder.' },
+  { art: 'die', wort: 'Straße',     en: 'the street / the road', bild: '🛣️', satz: 'Die Straße ist sehr laut.' },
+  { art: 'der', wort: 'Bus',        en: 'the bus',               bild: '🚌', satz: 'Ich fahre mit dem Bus.' },
+  { art: 'der', wort: 'Zug',        en: 'the train',             bild: '🚆', satz: 'Der Zug kommt um acht Uhr.' },
+  { art: 'das', wort: 'Auto',       en: 'the car',               bild: '🚗', satz: 'Mein Vater hat ein Auto.' },
+  { art: 'das', wort: 'Fahrrad',    en: 'the bike / the bicycle', bild: '🚲', satz: 'Ich fahre gern Fahrrad.' },
+  { art: 'der', wort: 'Bahnhof',    en: 'the train station',     bild: '🚉', satz: 'Der Bahnhof ist im Zentrum.' },
+  { art: 'der', wort: 'Supermarkt', en: 'the supermarket',       bild: '🛒', satz: 'Ich kaufe Brot im Supermarkt.' },
+  { art: 'die', wort: 'Schule',     en: 'the school',            bild: '🏫', satz: 'Die Schule ist neben dem Park.' },
+  { art: 'der', wort: 'Park',       en: 'the park',              bild: '⛲', satz: 'Wir gehen in den Park.' },
+  { art: 'der', wort: 'Bauernhof',  en: 'the farm',              bild: '🚜', satz: 'Auf dem Bauernhof gibt es Kühe.' },
+  { art: 'das', wort: 'Tier',       en: 'the animal',            bild: '🐾', satz: 'Mein Lieblingstier ist der Hund.' },
+  { art: 'der', wort: 'Wald',       en: 'the forest / the woods', bild: '🌲', satz: 'Im Wald ist es ruhig.' },
+  { art: 'der', wort: 'Baum',       en: 'the tree',              bild: '🌳', satz: 'Der Baum ist sehr alt.' },
+  { art: 'der', wort: 'Nachbar',    en: 'the neighbour',         bild: '👋', satz: 'Mein Nachbar ist nett.', zusatz: 'die Nachbarin' }
+];
+NOMEN.forEach(n => { n.de = n.art + ' ' + n.wort; n.karte = n.de + (n.zusatz ? ' / ' + n.zusatz : ''); n.typ = 'n'; });
+const VERBEN = [
+  { de: 'wohnen',          en: 'to live',                      bild: '🛋️', satz: 'Wo wohnst du?' },
+  { de: 'fahren',          en: 'to go (by bus, car, bike …)',  bild: '🚦', satz: 'Wir fahren in die Stadt.' },
+  { de: 'den Bus nehmen',  en: 'to take the bus',              bild: '🚏', satz: 'Ich nehme den Bus zur Schule.' },
+  { de: 'einkaufen gehen', en: 'to go shopping',               bild: '🛍️', satz: 'Am Samstag gehe ich einkaufen.' },
+  { de: 'kaufen',          en: 'to buy',                       bild: '💶', satz: 'Mama kauft Äpfel.' },
+  { de: 'besuchen',        en: 'to visit',                     bild: '👵', satz: 'Am Sonntag besuche ich meine Oma.' }
+];
+VERBEN.forEach(v => { v.karte = v.de; v.typ = 'v'; });
+const ADJEKTIVE = [
+  { de: 'groß',     en: 'big',              bild: '🐘', gegen: 'klein' },
+  { de: 'klein',    en: 'small / little',   bild: '🐭', gegen: 'groß' },
+  { de: 'laut',     en: 'loud / noisy',     bild: '📢', gegen: 'ruhig' },
+  { de: 'ruhig',    en: 'quiet / calm',     bild: '🤫', gegen: 'laut' },
+  { de: 'alt',      en: 'old',              bild: '🏚️', gegen: 'neu' },
+  { de: 'neu',      en: 'new',              bild: '✨', gegen: 'alt' },
+  { de: 'schön',    en: 'beautiful / nice', bild: '🌸', gegen: 'hässlich' },
+  { de: 'hässlich', en: 'ugly',             bild: '👹', gegen: 'schön' }
+];
+ADJEKTIVE.forEach(a => { a.karte = a.de; a.typ = 'a'; });
+const PAARE = [
+  ['groß', 'klein', 'Die Stadt ist groß, das Dorf ist klein.'],
+  ['laut', 'ruhig', 'Die Stadt ist laut, das Land ist ruhig.'],
+  ['alt', 'neu', 'Unser Haus ist neu.'],
+  ['schön', 'hässlich', 'Das Land ist schön.']
+];
+const ALLE = NOMEN.concat(VERBEN, ADJEKTIVE);
+
+/* Lückensätze (aus den Beispielsätzen der Wortliste): [Satz mit ___, richtig, falsch, falsch] */
+const LUECKENSAETZE = [
+  ['Ich wohne in der ___.', 'Stadt', 'Bus', 'Baum'],
+  ['Meine Oma wohnt auf dem ___.', 'Land', 'Schule', 'Straße'],
+  ['Die ___ hat drei Zimmer.', 'Wohnung', 'Garten', 'Zug'],
+  ['Im ___ spielen die Kinder.', 'Garten', 'Schule', 'Straße'],
+  ['Ich fahre mit dem ___.', 'Bus', 'Schule', 'Wohnung'],
+  ['Der ___ kommt um acht Uhr.', 'Zug', 'Auto', 'Straße'],
+  ['Mein Vater hat ein ___.', 'Auto', 'Bahnhof', 'Schule'],
+  ['Ich fahre gern ___.', 'Fahrrad', 'Zimmer', 'Baum'],
+  ['Ich kaufe Brot im ___.', 'Supermarkt', 'Schule', 'Straße'],
+  ['Auf dem ___ gibt es Kühe.', 'Bauernhof', 'Schule', 'Wohnung'],
+  ['Im ___ ist es ruhig.', 'Wald', 'Straße', 'Stadt'],
+  ['Der ___ ist sehr alt.', 'Baum', 'Schule', 'Auto'],
+  ['Mein ___ ist nett.', 'Nachbar', 'Straße', 'Zimmer'],
+  ['Wo ___ du?', 'wohnst', 'kaufen', 'nehmen'],
+  ['Ich ___ den Bus zur Schule.', 'nehme', 'wohne', 'besuche'],
+  ['Am Samstag gehe ich ___.', 'einkaufen', 'besuchen', 'wohnen'],
+  ['Mama ___ Äpfel.', 'kauft', 'wohnt', 'fährt'],
+  ['Am Sonntag ___ ich meine Oma.', 'besuche', 'wohne', 'fahre'],
+  ['Wir ___ in die Stadt.', 'fahren', 'kaufen', 'wohnen']
+];
+/* Nomen zum Schreiben (ohne „Nachbar/Nachbarin“) */
+const SCHREIB_POOL = NOMEN.filter(n => !n.zusatz);
+const ANZ_SCHREIBEN = 10;
+
+const STATIONEN = [
+  { titel: 'Start', zeigen: start },
+  { titel: '1 · Wörter ansehen und hören', zeigen: woerter },
+  { titel: '2 · Was heißt das? ★', zeigen: () => quizStation(2, mischen(ALLE).slice(0, 12).map(aufgabeBedeutung), merkeBedeutung()) },
+  { titel: '3 · der, die oder das? ★★', zeigen: () => quizStation(3, mischen(NOMEN).slice(0, 12).map(aufgabeArtikel), merkeArtikel()) },
+  { titel: '4 · Gegenteile ★', zeigen: () => quizStation(4, ADJEKTIVE.map(aufgabeGegenteil), merkeGegenteile()) },
+  { titel: '5 · Hören ★', zeigen: () => quizStation(5, mischen(ALLE).slice(0, 8).map(aufgabeHoeren), merkeHoeren()) },
+  { titel: '6 · Wörter schreiben ★★', zeigen: schreiben },
+  { titel: '7 · Lückensätze ★★', zeigen: () => quizStation(7, mischen(LUECKENSAETZE).slice(0, 10).map(aufgabeLuecke), merkeLuecken()) },
+  { titel: '8 · Abschlusstest ★★★', zeigen: () => quizStation(8, abschlussAufgaben()) }
+];
+const speicher = VKL.speicher('vkl-a12-stadt-land');
+const app = document.getElementById('app');
+const fuellen = (...teile) => app.replaceChildren(...teile.filter(t => t !== null && t !== undefined && t !== false));
+let station = 0;
+
+function navZeigen() {
+  document.getElementById('stationen').replaceChildren(...STATIONEN.map((s, i) => {
+    const fertig = i > 0 && speicher.lesen('s' + i, null) !== null;
+    return el('button', { type: 'button', class: i === station ? 'active' : '', 'aria-current': i === station ? 'step' : null,
+      onclick: () => gehe(i) }, s.titel, fertig ? el('span', { class: 'haken', 'aria-label': ' erledigt' }, ' ✓') : null);
+  }));
+}
+function gehe(i) {
+  station = i;
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  navZeigen();
+  STATIONEN[i].zeigen();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function erledigt(i, punkte) {
+  const alt = speicher.lesen('s' + i, null);
+  if (alt === null || punkte > alt) speicher.schreiben('s' + i, punkte);
+  navZeigen();
+}
+function weiterKnopf(text) {
+  return el('button', { type: 'button', class: 'primary gross', onclick: () => gehe(Math.min(station + 1, STATIONEN.length - 1)) }, text || 'Weiter →');
+}
+const titelOhneNr = nr => STATIONEN[nr].titel.replace(/^\d+ · /, '').replace(/ ★+$/, '');
+const sterne = nr => (STATIONEN[nr].titel.match(/★/g) || []).length || 1;
+const normal = s => String(s).trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.!?,;]+$/, '').replace(/ss/g, 'ß');
+/* drei andere Wörter derselben Wortart */
+const andere = (w, n) => mischen(ALLE.filter(x => x !== w && x.typ === w.typ)).slice(0, n || 3);
+
+/* ---------- Start ---------- */
+function start() {
+  fuellen(
+    el('h2', null, 'Hallo! 👋'),
+    el('p', { class: 'gross-text' }, 'Heute wiederholst du die Wörter zum Thema „Stadt und Land“.'),
+    el('div', { class: 'merke' },
+      el('h3', null, 'Die Wörter'),
+      el('p', null, el('b', null, 'Nomen: '), NOMEN.map(n => n.de).join(' · ')),
+      el('p', null, el('b', null, 'Verben: '), VERBEN.map(v => v.de).join(' · ')),
+      el('p', null, el('b', null, 'Adjektive: '), PAARE.map(p => p[0] + ' ↔ ' + p[1]).join(' · '))),
+    el('div', { class: 'merke' },
+      el('h3', null, 'So geht es'),
+      el('p', null, '👀 Sieh dir die Wörter an und hör sie an.'),
+      el('p', null, '🧩 Übe: Was heißt das? der, die oder das? Gegenteile, Hören.'),
+      el('p', null, '✍️ Schreib Wörter und ergänze Sätze.'),
+      el('p', null, '🏁 Am Ende machst du den Abschlusstest.')),
+    el('p', null, 'Du brauchst ungefähr 20 Minuten. Fehler sind erlaubt! Du kannst jede Station wiederholen.'),
+    Belohnung.hinweis(),
+    el('div', { class: 'aktionen' }, weiterKnopf('Los geht’s! →'))
+  );
+}
+
+/* ---------- 1 · Wörter ansehen und hören ---------- */
+function karte(w) {
+  return el('div', { class: 'karte' },
+    el('span', { class: 'emoji', 'aria-hidden': 'true' }, w.bild),
+    el('span', { class: 'wort' + (w.karte.length > 14 ? ' lang' : '') }, w.karte),
+    el('span', { class: 'en', lang: 'en' }, w.en),
+    w.satz ? el('span', { class: 'beispiel' }, w.satz) : null,
+    el('span', { class: 'knoepfe' }, hoerKnopf(w.karte, 'Wort'), w.satz ? hoerKnopf(w.satz, 'Satz') : null));
+}
+function woerter() {
+  fuellen(
+    el('h2', null, 'Wörter ansehen und hören'),
+    el('p', null, 'Lies das Wort und den Satz. Hör zu und sprich laut nach.'),
+    el('p', null, 'Tipp: Lerne Nomen immer mit ', el('b', null, 'der, die oder das'), '!'),
+    el('h3', { class: 'gruppe-titel' }, 'Nomen'),
+    el('div', { class: 'karten' }, ...NOMEN.map(karte)),
+    el('h3', { class: 'gruppe-titel' }, 'Verben'),
+    el('div', { class: 'karten' }, ...VERBEN.map(karte)),
+    el('h3', { class: 'gruppe-titel' }, 'Adjektive – immer zwei Gegenteile'),
+    el('div', { class: 'karten' }, ...ADJEKTIVE.map(karte)),
+    el('div', { class: 'merke' }, ...PAARE.map(([a, b, satz]) => el('p', null, el('b', null, a + ' ↔ ' + b), ' · ', satz, ' ', hoerKnopf(satz, 'Satz')))),
+    el('div', { class: 'aktionen' }, el('button', { type: 'button', class: 'primary gross',
+      onclick: () => { erledigt(1, ALLE.length); gehe(2); } }, 'Ich habe alle Wörter gelesen ✓'))
+  );
+}
+
+/* ---------- 2 · Was heißt das? (Deutsch → Englisch) ---------- */
+function merkeBedeutung() {
+  return el('div', { class: 'merke' }, el('p', null, 'Hör das Wort. Was heißt es auf Englisch? Tippe auf die richtige Antwort.'));
+}
+function aufgabeBedeutung(w) {
+  return {
+    frage: el('div', null, el('span', { class: 'satz' }, w.de)),
+    vorlesen: w.de, sofortVorlesen: true,
+    antworten: [w].concat(andere(w)).map(x => ({ text: x.en, wert: x.de })),
+    richtig: w.de, loesung: w.de + ' = ' + w.en
+  };
+}
+
+/* ---------- 3 · der, die oder das? ---------- */
+function merkeArtikel() {
+  return el('div', { class: 'merke' },
+    el('p', null, 'Welcher Artikel passt? ', el('b', null, 'der'), ', ', el('b', null, 'die'), ' oder ', el('b', null, 'das'), '?'),
+    el('p', null, 'Sieh dir das Bild an und lies das Wort.'));
+}
+function aufgabeArtikel(n) {
+  return {
+    frage: el('div', null, el('span', { class: 'emoji-gross', 'aria-hidden': 'true' }, n.bild),
+      el('span', { class: 'satz' }, '___ ' + n.wort)),
+    antworten: ['der', 'die', 'das'].map(a => ({ text: a, wert: a })),
+    richtig: n.art, loesung: n.de + (n.zusatz ? ' / ' + n.zusatz : '')
+  };
+}
+
+/* ---------- 4 · Gegenteile ---------- */
+function merkeGegenteile() {
+  return el('div', { class: 'merke' },
+    el('p', null, 'Finde das Gegenteil. Beispiel: ', el('b', null, 'groß ↔ klein'), '.'));
+}
+function aufgabeGegenteil(a) {
+  const falsch = mischen(ADJEKTIVE.filter(x => x !== a && x.de !== a.gegen)).slice(0, 3);
+  return {
+    frage: el('div', null, el('span', { class: 'emoji-gross', 'aria-hidden': 'true' }, a.bild),
+      el('span', { class: 'satz' }, a.de + ' ↔ ?')),
+    vorlesen: a.de,
+    antworten: [a.gegen].concat(falsch.map(x => x.de)).map(x => ({ text: x, wert: x })),
+    richtig: a.gegen, loesung: a.de + ' ↔ ' + a.gegen
+  };
+}
+
+/* ---------- 5 · Hören ---------- */
+function merkeHoeren() {
+  return el('div', { class: 'merke' },
+    el('p', null, 'Hör gut zu! Welches Wort hörst du? Du kannst es noch einmal anhören.'),
+    VKL.kannSprechen ? null : el('p', { class: 'feedback bad' }, 'Auf diesem Gerät gibt es leider keine Sprachausgabe. Frag deine Lehrkraft.'));
+}
+function aufgabeHoeren(w) {
+  return {
+    frage: el('div', null, el('span', { class: 'emoji-gross', 'aria-hidden': 'true' }, '👂'), el('span', { class: 'satz' }, 'Welches Wort hörst du?')),
+    vorlesen: w.de, sofortVorlesen: true,
+    antworten: [w].concat(andere(w)).map(x => ({ text: x.de, wert: x.de })),
+    richtig: w.de, loesung: w.de
+  };
+}
+
+/* ---------- 6 · Wörter schreiben (Englisch → Deutsch, eintippen) ---------- */
+function schreiben() {
+  const nr = 6, wert = sterne(nr);
+  const liste = mischen(SCHREIB_POOL).slice(0, ANZ_SCHREIBEN);
+  const zustand = liste.map(() => ({ fehler: 0, fertig: false, gezeigt: false }));
+  const felder = [];
+  const zusammenfassung = el('p', { class: 'zusammenfassung', 'aria-live': 'polite' });
+  const box = el('div', null, ...liste.map((n, i) => {
+    const feld = el('input', { type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+      'aria-label': 'Wort ' + (i + 1) + ': ' + n.en });
+    feld.addEventListener('input', () => feld.classList.remove('falsch'));
+    feld.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); const nx = felder[i + 1]; if (nx) nx.focus(); else pruefen(); }
+    });
+    felder.push(feld);
+    const rueck = el('div', { class: 'feedback', 'aria-live': 'polite' });
+    const hilfe = el('span', { hidden: true }, hoerKnopf(n.de, 'Tipp: anhören'));
+    const loes = el('button', { type: 'button', class: 'loes', hidden: true, onclick: () => {
+      zustand[i].gezeigt = true; zustand[i].fertig = true;
+      feld.value = n.de; feld.disabled = true; feld.classList.remove('falsch'); feld.classList.add('juste');
+      rueck.className = 'feedback ok'; rueck.textContent = 'Lösung: ' + n.de;
+      loes.hidden = true; hilfe.hidden = true; zaehlen();
+    } }, '💡 Lösung zeigen');
+    zustand[i].teile = { feld, rueck, loes, hilfe };
+    return el('div', { class: 'q' },
+      el('div', { class: 'zeile' }, el('span', null, (i + 1) + '.'), el('span', { class: 'emoji', 'aria-hidden': 'true' }, n.bild),
+        el('span', { class: 'en', lang: 'en' }, n.en), feld, hilfe),
+      rueck, loes);
+  }));
+  function zaehlen() {
+    const r = zustand.filter(z => z.fertig).length;
+    zusammenfassung.textContent = r + ' von ' + liste.length + ' Wörtern geschafft.';
+    if (r === liste.length) {
+      erledigt(nr, zustand.filter(z => !z.fehler && !z.gezeigt).length);
+      zusammenfassung.textContent += ' Super! 🎉';
+    }
+  }
+  function pruefen() {
+    liste.forEach((n, i) => {
+      const z = zustand[i], t = z.teile, eingabe = normal(t.feld.value);
+      if (z.fertig || !eingabe) return;   // leere Felder zählen nicht als Versuch
+      if (eingabe === normal(n.de)) {
+        z.fertig = true;
+        t.feld.value = n.de;
+        t.feld.classList.remove('falsch'); t.feld.classList.add('juste'); t.feld.disabled = true;
+        t.rueck.className = 'feedback ok'; t.rueck.textContent = '✓ Richtig! ' + n.de;
+        t.loes.hidden = true; t.hilfe.hidden = true;
+        VKL.sprechen(n.de);
+        Belohnung.gutschrift('s' + nr, n.de, Belohnung.punkte(wert, z.fehler, false));
+        return;
+      }
+      z.fehler++;
+      t.feld.classList.add('falsch');
+      t.rueck.className = 'feedback bad';
+      const teile = eingabe.split(' ');
+      const wortEingabe = teile[teile.length - 1], artEingabe = teile.length > 1 ? teile[0] : '';
+      let tipp;
+      if (teile.length === 1 && wortEingabe === normal(n.wort)) tipp = 'Das Wort stimmt! Schreib auch den Artikel: der, die oder das?';
+      else if (wortEingabe === normal(n.wort)) tipp = 'Das Wort stimmt, aber der Artikel nicht.';
+      else if (artEingabe === n.art) tipp = 'Der Artikel stimmt. Das Wort beginnt mit „' + n.wort.slice(0, 2) + '…“.';
+      else tipp = 'Das Wort beginnt mit „' + n.wort.slice(0, 2) + '…“. Hör es an!';
+      t.rueck.textContent = '✗ Noch nicht. ' + tipp;
+      t.hilfe.hidden = false;
+      if (z.fehler >= 2) t.loes.hidden = false;
+    });
+    zaehlen();
+  }
+  fuellen(
+    el('h2', null, titelOhneNr(nr)),
+    el('div', { class: 'merke' },
+      el('p', null, 'Wie heißt das Wort auf Deutsch? Schreib es ', el('b', null, 'mit Artikel'), '. Zum Beispiel: ', el('b', null, 'der Bus'), '.'),
+      el('p', null, 'Drück Enter für das nächste Wort. Prüf dann alle Wörter.')),
+    box,
+    el('div', { class: 'aktionen' },
+      el('button', { type: 'button', class: 'primary gross', onclick: pruefen }, 'Alle prüfen ✓'),
+      el('button', { type: 'button', onclick: () => gehe(nr) }, '🔁 Neue Wörter')),
+    zusammenfassung,
+    el('div', { class: 'aktionen' }, weiterKnopf('Nächste Station →'))
+  );
+}
+
+/* ---------- 7 · Lückensätze ---------- */
+function merkeLuecken() {
+  return el('div', { class: 'merke' },
+    el('p', null, 'Welches Wort passt in die Lücke?'),
+    el('p', null, 'Tipp: Achte auf ', el('b', null, 'der / die / das'), ' und auf die Endung beim Verb.'));
+}
+function aufgabeLuecke([satz, richtig, ...falsch]) {
+  const voll = satz.replace('___', richtig);
+  return {
+    frage: el('div', null, el('span', { class: 'satz' }, satz)),
+    antworten: [richtig].concat(falsch).map(x => ({ text: x, wert: x })),
+    richtig: richtig, loesung: voll
+  };
+}
+
+/* ---------- 8 · Abschlusstest (gemischt) ---------- */
+function abschlussAufgaben() {
+  const nomen = mischen(NOMEN), alle = mischen(ALLE);
+  const englisch = alle.slice(0, 4).map(w => ({
+    frage: el('div', null, el('span', { class: 'emoji-gross', 'aria-hidden': 'true' }, w.bild),
+      el('span', { class: 'en-gross', lang: 'en' }, w.en), el('span', { class: 'mitte', style: 'display:block' }, 'Wie heißt das auf Deutsch?')),
+    antworten: [w].concat(andere(w)).map(x => ({ text: x.de, wert: x.de })),
+    richtig: w.de, loesung: w.de
+  }));
+  const artikel = nomen.filter(n => englisch.every(a => a.richtig !== n.de)).slice(0, 3).map(aufgabeArtikel);
+  const gegen = mischen(ADJEKTIVE).slice(0, 2).map(aufgabeGegenteil);
+  const luecken = mischen(LUECKENSAETZE).slice(0, 3).map(aufgabeLuecke);
+  return englisch.concat(artikel, gegen, luecken);
+}
+
+/* ---------- Quiz-Stationen ---------- */
+function quizStation(nr, aufgaben, merke) {
+  const ziel = el('div');
+  fuellen(el('h2', null, titelOhneNr(nr)), merke, ziel);
+  VKL.quiz(ziel, {
+    belohnung: { gruppe: 's' + nr, wert: sterne(nr) },
+    aufgaben: mischen(aufgaben),
+    ende: (punkte, anzahl) => {
+      erledigt(nr, punkte);
+      const letzte = nr === STATIONEN.length - 1;
+      if (letzte) setTimeout(() => Belohnung.bilanz(), 600);
+      VKL.ergebnis(app, punkte, anzahl, [
+        el('button', { type: 'button', onclick: () => gehe(nr) }, '🔁 Noch einmal'),
+        letzte ? el('a', { class: 'knopf primary', href: '/#vkl' }, 'Zu allen Lernpfaden →') : weiterKnopf('Nächste Station →')
+      ]);
+      if (letzte) app.append(el('div', { class: 'merke' },
+        el('h3', null, 'Geschafft! 🎉'),
+        el('p', null, 'Du hast alle Stationen geschafft. Wiederhole die Wörter, die noch schwer sind.')));
+    }
+  });
+}
+
+/* Brezeln sammeln (brand/belohnung.js): Wert = Sterne der Station */
+Belohnung.start({ art: 'brezel', name: 'vkl-a12-stadt-land', gruppen: {
+  s2: 12 * 1, s3: 12 * 2, s4: ADJEKTIVE.length * 1, s5: 8 * 1, s6: ANZ_SCHREIBEN * 2, s7: 10 * 2, s8: 12 * 3 } });
+
+gehe(0);
+</script>
+</body>
+</html>
