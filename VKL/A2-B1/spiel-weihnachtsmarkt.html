@@ -161,7 +161,7 @@
       <li>🧣 Du bist <b>Alex</b>. Heute ist Weihnachtsmarkt in Lindenbach – und es schneit!</li>
       <li>🎯 <b>Dein Auftrag:</b> Um 18 Uhr sollen die Lichter am großen Tannenbaum leuchten. Aber die Lichterketten sind bei den Leuten auf dem Markt. Hilf ihnen: Für jede erledigte Aufgabe bekommst du eine Lichterkette. 💡</li>
       <li>💬 Zum Sprechen läufst du zu einer Person. <b>Die Reihenfolge ist egal</b> – du kannst mit jeder Person anfangen.</li>
-      <li><b style="color:#be185d">!</b> = Person mit Aufgabe · 🔊 = vorlesen lassen · Irgendwo versteckt sich ein Rentier … 🦌</li>
+      <li><b style="color:#be185d">!</b> = Person mit Aufgabe · 🔊 = vorlesen lassen · Irgendwo versteckt sich ein Rentier … 🦌 Und es gibt 3 geheime Überraschungen! 🥚</li>
     </ul>
     <div id="ansporn"></div>
     </div>
@@ -852,6 +852,13 @@ function bouger() {
   const vorher = [moi.x, moi.y];
   if (dx) { moi.dir = dx < 0 ? 'gauche' : 'droite'; if (!bloque(moi.x + dx * v, moi.y)) moi.x += dx * v; }
   if (dy) { if (!dx) moi.dir = dy < 0 ? 'haut' : 'bas'; if (!bloque(moi.x, moi.y + dy * v)) moi.y += dy * v; }
+  // Geheimnis: Flocke klaut am Crêpes-Stand einen Crêpe
+  if (tierSuit() && !(etat.eier && etat.eier.crepe) && Math.hypot(moi.x - (5 * TS + 2), moi.y - (11 * TS)) < 34) {
+    touches.clear(); moi.pas = 0;
+    dialogue('Luca', ['Hey! Wo ist mein Crêpe? Er war doch gerade noch hier! 😱', '(Flocke hat Zucker an der Nase und schaut ganz unschuldig in den Himmel.) 🦌', 'Luca: Dein Rentier hat meinen Crêpe gegessen! … Na gut. Rentiere essen bei mir gratis. 😂'],
+      () => ei('crepe'), true);
+    return;
+  }
   // Läuft man gegen eine Figur, fängt sie an zu reden (einmal, bis man sich wieder entfernt)
   const gegen = pnjEn(moi.x + dx * 5, moi.y + dy * 5);
   if (gegen && gegen !== contact) { contact = gegen; touches.clear(); moi.pas = 0; parler(gegen); return; }
@@ -938,6 +945,7 @@ function tuile(c, x, y, px, py) {
   if (c === 'L') { R(px + 1, py - 3, 14, 12, 'rgb(255 214 120 / .16)'); R(px + 3, py - 1, 10, 8, 'rgb(255 214 120 / .14)'); R(px + 5, py + 14, 6, 2, '#2c3645'); R(px + 7, py + 4, 2, 11, '#2c3645'); R(px + 8, py + 4, 1, 11, '#4a5568'); R(px + 4, py, 8, 2, '#2c3645'); R(px + 5, py + 2, 6, 3, '#ffe680'); R(px + 6, py + 2, 2, 2, '#fffbe0'); R(px + 5, py + 5, 6, 1, '#2c3645'); R(px + 3, py - 2, 10, 2, '#f7faff'); R(px + 3, py + 14, 10, 2, '#eef3fa'); R(px + 4, py + 13, 3, 1, '#f7faff'); }
   if (c === 'X') { R(px + 7, py + 8, 2, 8, '#6b4426'); R(px + 1, py + 2, 14, 8, '#6b4426'); R(px + 2, py + 3, 12, 6, '#be185d'); R(px + 3, py + 4, 10, 1, '#ffffff'); R(px + 3, py + 6, 7, 1, '#ffffff'); R(px + 1, py + 1, 14, 1, '#f7faff'); }
   if (c === 'K') { R(px + 1, py + 13, 14, 2, 'rgb(0 0 0 / .15)'); R(px + 1, py + 3, 14, 2, '#8a5a2f'); R(px + 1, py + 7, 14, 2, '#a86f3c'); R(px + 1, py + 6, 14, 1, '#f7faff'); R(px + 1, py + 9, 14, 1, '#6b4426'); R(px + 2, py + 10, 2, 4, '#3a3f4a'); R(px + 12, py + 10, 2, 4, '#3a3f4a'); }
+  if (c === 'S' && schneemannSpricht) px += ((temps / 6) | 0) % 2;
   if (c === 'S') {   // Schneemann mit Hut und Schal; die Karottennase liegt am Anfang vor ihm im Schnee
     R(px + 2, py + 14, 12, 2, 'rgb(40 60 100 / .16)');
     R(px + 2, py + 8, 12, 7, '#ffffff'); R(px + 3, py + 7, 10, 1, '#ffffff'); R(px + 11, py + 9, 2, 5, '#dbe6f2');
@@ -1133,7 +1141,7 @@ function rentier(px, py, dir, pas) {
   R(X(1, 11), py + 6, 11, 5, '#8a5a32'); R(X(3, 7), py + 9, 7, 2, '#d9b48a'); R(X(1, 11), py + 6, 11, 1, '#9e6c40');
   R(X(0, 2), py + 6 - b, 2, 2, '#f3ead8');                                          // Schwanz
   R(X(10, 3), py + 3, 3, 5, '#8a5a32');                                             // Hals
-  R(X(11, 4), py + 1, 4, 4, '#9e6c40'); R(X(14, 2), py + 3, 2, 2, '#9e6c40'); R(X(15, 1), py + 3, 1, 1, '#2c3645');
+  R(X(11, 4), py + 1, 4, 4, '#9e6c40'); R(X(14, 2), py + 3, 2, 2, '#9e6c40'); R(X(15, 1), py + 3, 1, 1, '#2c3645'); if (etat.eier && etat.eier.crepe) { R(X(14, 1), py + 2, 1, 1, '#ffffff'); R(X(15, 1), py + 4, 1, 1, '#ffffff'); }
   R(X(13, 1), py + 2, 1, 1, '#1d1410'); R(X(11, 1), py, 1, 2, '#7a4c26');
   R(X(11, 1), py - 4, 1, 4, '#e8d5b0'); R(X(10, 1), py - 4, 1, 1, '#e8d5b0'); R(X(12, 1), py - 3, 1, 1, '#e8d5b0');
   R(X(13, 1), py - 4, 1, 4, '#e8d5b0'); R(X(14, 1), py - 5, 1, 2, '#e8d5b0'); R(X(12, 1), py - 5, 1, 1, '#e8d5b0');
@@ -1236,6 +1244,17 @@ function interagir() {
   const s = SCHILDER.find(s => s.x === tx && s.y === ty);
   if (s) { dialogue('Schild', s.t); return; }
   const c = carte[ty] && carte[ty][tx];
+  if (c === 'B') {
+    const h = BATIMENTS.find(b => tx === b.porte && ty === b.y + b.h - 1);
+    if (h && h.id === 'baeckerei') {
+      dialogue('Bäckerin Rosi', ['(Die Tür geht einen kleinen Spalt auf.) Psst! Die Bäckerei ist heute zu. Aber ich habe ein Geheimnis für dich: einen Zungenbrecher! 👅',
+        'Sag ganz schnell – „Brautkleid bleibt Brautkleid und Blaukraut bleibt Blaukraut.“', 'Und jetzt noch schneller – „Fischers Fritz fischt frische Fische.“',
+        'Hast du dich versprochen? Das ist ganz normal! Das schaffen nicht mal die Deutschen. 😄 Tipp: Drück auf 🔊 und hör genau zu.'], () => ei('zunge'), true);
+      return;
+    }
+    if (h && h.id === 'rathaus') { dialogue('Rathaus', ['Die Tür ist zu. An der Tür hängt ein Zettel:', '„Bin auf dem Weihnachtsmarkt und esse eine Bratwurst. Der Bürgermeister.“ 🌭']); return; }
+    if (h) { dialogue('Die Tür', ['(Du klopfst. Niemand macht auf. Alle sind auf dem Weihnachtsmarkt!) 🚪']); return; }
+  }
   if (c === 'S' || (tx === KAROTTE.x && ty === KAROTTE.y)) { schneemann(); return; }
   if (c === 'H') {
     const b = BUDEN.find(b => tx >= b.x && tx <= b.x + 2 && ty >= b.y && ty <= b.y + 1);
@@ -1250,7 +1269,23 @@ function schneemann() {
     return;
   }
   if (!queteFinie(SCHNEEMANN)) { ouvrirQuete(SCHNEEMANN); return; }
-  dialogue('Der Schneemann', ['Der Schneemann hat wieder eine Nase. ⛄🥕', 'Jemand hat ein Schild an ihn gehängt: „Bitte nicht umwerfen!“ 😄']);
+  if (!(etat.eier && etat.eier.schneemann)) {
+    schneemannSpricht = 1;
+    dialogue('Der Schneemann', ['… Psst! Hallo! ⛄', 'Ja, ich kann sprechen! Aber nur im Winter. Sag es bitte niemandem!', 'Danke für meine Nase! Ohne Karotte rieche ich nichts – und hier riecht es so gut nach Crêpes! 👃',
+      'Mein größter Wunsch? Einmal im Sommer ein Eis essen … ohne zu schmelzen. ☀️😅'], () => { schneemannSpricht = 0; ei('schneemann'); }, true);
+    return;
+  }
+  dialogue('Der Schneemann', [['(Der Schneemann sagt nichts. Aber hat er gerade gezwinkert?) 😉', 'Jemand hat ein Schild an ihn gehängt: „Bitte nicht umwerfen!“ 😄', '(Der Schneemann summt leise ein Weihnachtslied …) 🎵'][bild % 3]]);
+}
+/* Geheimnisse (Easter Eggs): nur zum Spaß, ohne Brezeln */
+let schneemannSpricht = 0;
+const EIER = ['zunge', 'crepe', 'schneemann'];
+function ei(k) {
+  if (!etat.eier) etat.eier = {};
+  if (etat.eier[k]) return;
+  etat.eier[k] = true; sauver(); majQuete();
+  const n = EIER.filter(e => etat.eier[e]).length;
+  dialogue('Geheimnis', ['🥚 Du hast ein Geheimnis gefunden! (' + n + ' von ' + EIER.length + ')' + (n === EIER.length ? ' Du hast alle gefunden – du bist ein echter Detektiv! 🕵️' : '')]);
 }
 function parler(p) {
   if (p.id === 'flocke') {
@@ -1272,7 +1307,8 @@ function texteQuete() {
   return 'Lichterketten ' + n + ' / ' + t + ' 💡 – sprich mit allen Personen mit <span style="color:#be185d">!</span>, die Reihenfolge ist egal.';
 }
 function majQuete() {
-  document.getElementById('quete').innerHTML = 'Auftrag: <b>' + texteQuete() + '</b>';
+  const e = etat.eier ? EIER.filter(k => etat.eier[k]).length : 0;
+  document.getElementById('quete').innerHTML = 'Auftrag: <b>' + texteQuete() + '</b>' + (e ? ' · 🥚 Geheimnisse: ' + e + ' / ' + EIER.length : '');
   document.getElementById('quetePlein').innerHTML = '🧭 <b>' + texteQuete() + '</b>';
 }
 function finale() {
