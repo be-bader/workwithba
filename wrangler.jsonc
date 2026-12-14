@@ -8,5 +8,7 @@
     "directory": ".",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
-  }
+  },
+  // Vorschau für Pull Requests (npx wrangler preview): eigene Einstellungen sind nicht nötig, der Block muss aber da sein.
+  "previews": {}
 }
