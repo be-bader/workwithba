@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wörter: Stadt und Land · VKL A1.2 · workwithba</title>
-<meta name="description" content="Deutsch lernen (A1.2): Wortschatz „Stadt und Land“ wiederholen – Wörter hören, Bedeutung (Englisch), der/die/das, Gegenteile, Wörter schreiben, Lückensätze und Abschlusstest (ca. 20 min).">
+<meta name="description" content="Deutsch lernen (A1.2): Wortschatz „Stadt und Land“ wiederholen – Wörter ansehen, Bedeutung (Englisch), der/die/das, Gegenteile, Wörter schreiben, Lückensätze und Abschlusstest (ca. 20 min).">
 <script src="/brand/theme.js"></script>
 <script src="/brand/qr.js" defer></script>
 <script src="/brand/sprechblasen.js" defer></script>
@@ -15,8 +15,6 @@
   .karte .en { display: block; margin-bottom: .3rem; }
   .karte .wort.lang { font-size: 1.3rem; }
   .karte .beispiel { display: block; font-size: 1.05rem; margin: .3rem 0 .2rem; }
-  .karte .knoepfe { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-top: .4rem; }
-  .karte .hoeren { font-size: .95rem; padding: 6px 12px; }
   .gruppe-titel { margin: 1.2rem 0 .2rem; }
   .artikel-farben b { padding: 0 .25em; border-radius: 6px; }
   .q { margin: 12px 0; }
@@ -25,7 +23,6 @@
   .q .zeile .en { font-size: 1.1rem; }
   .q .zeile input { width: 12em; max-width: 100%; padding: 6px 10px; font-size: 1.15rem; }
   .q .loes { font-size: .95rem; padding: 4px 12px; margin-top: 6px; }
-  .q .hoeren { font-size: .95rem; padding: 4px 10px; }
   .zusammenfassung { font-weight: 700; font-size: 1.15rem; }
   .frage .en-gross { font-size: 1.6rem; font-weight: 600; text-align: center; display: block; }
   @media (max-width: 600px) {
@@ -35,7 +32,6 @@
     #app .karte .emoji { font-size: 2.4rem; }
     #app .karte .wort { font-size: 1.1rem; overflow-wrap: anywhere; }
     .karte .beispiel { font-size: .95rem; }
-    .karte .hoeren { font-size: .85rem; padding: 5px 8px; }
   }
 </style>
 <link rel="stylesheet" href="/brand/brand.css">
@@ -63,7 +59,10 @@
 
 <script>
 'use strict';
-const { el, mischen, hoerKnopf } = VKL;
+const { el, mischen } = VKL;
+/* Vorlesen nur in Station 5 „Hören“ (Wunsch der Lehrkraft): sonst lesen die Lernenden selbst.
+   ohneVorlesen: keine Stimmenauswahl, Lösungen werden nicht automatisch vorgelesen. */
+VKL.ohneVorlesen = true;
 
 /* ---------- Daten (Wortliste der Lehrkraft „Vokabeln: Stadt und Land“) ---------- */
 /* Übersetzung nur dort, wo eine Aufgabe sie braucht – auf Englisch. */
@@ -148,7 +147,7 @@ const ANZ_SCHREIBEN = 10;
 
 const STATIONEN = [
   { titel: 'Start', zeigen: start },
-  { titel: '1 · Wörter ansehen und hören', zeigen: woerter },
+  { titel: '1 · Wörter ansehen', zeigen: woerter },
   { titel: '2 · Was heißt das? ★', zeigen: () => quizStation(2, mischen(ALLE).slice(0, 12).map(aufgabeBedeutung), merkeBedeutung()) },
   { titel: '3 · der, die oder das? ★★', zeigen: () => quizStation(3, mischen(NOMEN).slice(0, 12).map(aufgabeArtikel), merkeArtikel()) },
   { titel: '4 · Gegenteile ★', zeigen: () => quizStation(4, ADJEKTIVE.map(aufgabeGegenteil), merkeGegenteile()) },
@@ -202,7 +201,7 @@ function start() {
       el('p', null, el('b', null, 'Adjektive: '), PAARE.map(p => p[0] + ' ↔ ' + p[1]).join(' · '))),
     el('div', { class: 'merke' },
       el('h3', null, 'So geht es'),
-      el('p', null, '👀 Sieh dir die Wörter an und hör sie an.'),
+      el('p', null, '👀 Sieh dir die Wörter an und lies sie laut.'),
       el('p', null, '🧩 Übe: Was heißt das? der, die oder das? Gegenteile, Hören.'),
       el('p', null, '✍️ Schreib Wörter und ergänze Sätze.'),
       el('p', null, '🏁 Am Ende machst du den Abschlusstest.')),
@@ -212,19 +211,18 @@ function start() {
   );
 }
 
-/* ---------- 1 · Wörter ansehen und hören ---------- */
+/* ---------- 1 · Wörter ansehen ---------- */
 function karte(w) {
   return el('div', { class: 'karte' },
     el('span', { class: 'emoji', 'aria-hidden': 'true' }, w.bild),
     el('span', { class: 'wort' + (w.karte.length > 14 ? ' lang' : '') }, w.karte),
     el('span', { class: 'en', lang: 'en' }, w.en),
-    w.satz ? el('span', { class: 'beispiel' }, w.satz) : null,
-    el('span', { class: 'knoepfe' }, hoerKnopf(w.karte, 'Wort'), w.satz ? hoerKnopf(w.satz, 'Satz') : null));
+    w.satz ? el('span', { class: 'beispiel' }, w.satz) : null);
 }
 function woerter() {
   fuellen(
-    el('h2', null, 'Wörter ansehen und hören'),
-    el('p', null, 'Lies das Wort und den Satz. Hör zu und sprich laut nach.'),
+    el('h2', null, 'Wörter ansehen'),
+    el('p', null, 'Lies das Wort und den Satz. Sprich leise oder laut mit.'),
     el('p', null, 'Tipp: Lerne Nomen immer mit ', el('b', null, 'der, die oder das'), '!'),
     el('h3', { class: 'gruppe-titel' }, 'Nomen'),
     el('div', { class: 'karten' }, ...NOMEN.map(karte)),
@@ -232,7 +230,7 @@ function woerter() {
     el('div', { class: 'karten' }, ...VERBEN.map(karte)),
     el('h3', { class: 'gruppe-titel' }, 'Adjektive – immer zwei Gegenteile'),
     el('div', { class: 'karten' }, ...ADJEKTIVE.map(karte)),
-    el('div', { class: 'merke' }, ...PAARE.map(([a, b, satz]) => el('p', null, el('b', null, a + ' ↔ ' + b), ' · ', satz, ' ', hoerKnopf(satz, 'Satz')))),
+    el('div', { class: 'merke' }, ...PAARE.map(([a, b, satz]) => el('p', null, el('b', null, a + ' ↔ ' + b), ' · ', satz))),
     el('div', { class: 'aktionen' }, el('button', { type: 'button', class: 'primary gross',
       onclick: () => { erledigt(1, ALLE.length); gehe(2); } }, 'Ich habe alle Wörter gelesen ✓'))
   );
@@ -240,12 +238,11 @@ function woerter() {
 
 /* ---------- 2 · Was heißt das? (Deutsch → Englisch) ---------- */
 function merkeBedeutung() {
-  return el('div', { class: 'merke' }, el('p', null, 'Hör das Wort. Was heißt es auf Englisch? Tippe auf die richtige Antwort.'));
+  return el('div', { class: 'merke' }, el('p', null, 'Lies das Wort. Was heißt es auf Englisch? Tippe auf die richtige Antwort.'));
 }
 function aufgabeBedeutung(w) {
   return {
     frage: el('div', null, el('span', { class: 'satz' }, w.de)),
-    vorlesen: w.de, sofortVorlesen: true,
     antworten: [w].concat(andere(w)).map(x => ({ text: x.en, wert: x.de })),
     richtig: w.de, loesung: w.de + ' = ' + w.en
   };
@@ -276,7 +273,6 @@ function aufgabeGegenteil(a) {
   return {
     frage: el('div', null, el('span', { class: 'emoji-gross', 'aria-hidden': 'true' }, a.bild),
       el('span', { class: 'satz' }, a.de + ' ↔ ?')),
-    vorlesen: a.de,
     antworten: [a.gegen].concat(falsch.map(x => x.de)).map(x => ({ text: x, wert: x })),
     richtig: a.gegen, loesung: a.de + ' ↔ ' + a.gegen
   };
@@ -313,17 +309,16 @@ function schreiben() {
     });
     felder.push(feld);
     const rueck = el('div', { class: 'feedback', 'aria-live': 'polite' });
-    const hilfe = el('span', { hidden: true }, hoerKnopf(n.de, 'Tipp: anhören'));
     const loes = el('button', { type: 'button', class: 'loes', hidden: true, onclick: () => {
       zustand[i].gezeigt = true; zustand[i].fertig = true;
       feld.value = n.de; feld.disabled = true; feld.classList.remove('falsch'); feld.classList.add('juste');
       rueck.className = 'feedback ok'; rueck.textContent = 'Lösung: ' + n.de;
-      loes.hidden = true; hilfe.hidden = true; zaehlen();
+      loes.hidden = true; zaehlen();
     } }, '💡 Lösung zeigen');
-    zustand[i].teile = { feld, rueck, loes, hilfe };
+    zustand[i].teile = { feld, rueck, loes };
     return el('div', { class: 'q' },
       el('div', { class: 'zeile' }, el('span', null, (i + 1) + '.'), el('span', { class: 'emoji', 'aria-hidden': 'true' }, n.bild),
-        el('span', { class: 'en', lang: 'en' }, n.en), feld, hilfe),
+        el('span', { class: 'en', lang: 'en' }, n.en), feld),
       rueck, loes);
   }));
   function zaehlen() {
@@ -343,8 +338,7 @@ function schreiben() {
         t.feld.value = n.de;
         t.feld.classList.remove('falsch'); t.feld.classList.add('juste'); t.feld.disabled = true;
         t.rueck.className = 'feedback ok'; t.rueck.textContent = '✓ Richtig! ' + n.de;
-        t.loes.hidden = true; t.hilfe.hidden = true;
-        VKL.sprechen(n.de);
+        t.loes.hidden = true;
         Belohnung.gutschrift('s' + nr, n.de, Belohnung.punkte(wert, z.fehler, false));
         return;
       }
@@ -357,9 +351,8 @@ function schreiben() {
       if (teile.length === 1 && wortEingabe === normal(n.wort)) tipp = 'Das Wort stimmt! Schreib auch den Artikel: der, die oder das?';
       else if (wortEingabe === normal(n.wort)) tipp = 'Das Wort stimmt, aber der Artikel nicht.';
       else if (artEingabe === n.art) tipp = 'Der Artikel stimmt. Das Wort beginnt mit „' + n.wort.slice(0, 2) + '…“.';
-      else tipp = 'Das Wort beginnt mit „' + n.wort.slice(0, 2) + '…“. Hör es an!';
+      else tipp = 'Das Wort beginnt mit „' + n.wort.slice(0, 2) + '…“.';
       t.rueck.textContent = '✗ Noch nicht. ' + tipp;
-      t.hilfe.hidden = false;
       if (z.fehler >= 2) t.loes.hidden = false;
     });
     zaehlen();
