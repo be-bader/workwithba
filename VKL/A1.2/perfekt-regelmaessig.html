@@ -16,7 +16,6 @@
   .paar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .paar > div { background: var(--flaeche); border: 2px solid var(--linie); border-radius: 14px; padding: 10px 14px; font-size: 1.2rem; }
   .paar .zeit { display: block; font-size: .85rem; color: var(--leise); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
-  .paar .hoeren { font-size: .9rem; padding: 4px 10px; margin-top: 6px; }
   @media (max-width: 600px) { .paar { grid-template-columns: 1fr; } }
   .v { background: light-dark(#fff1c2, #5a4416); border-radius: 4px; padding: 0 .2rem; font-weight: 600; }
 
@@ -85,7 +84,10 @@
 
 <script>
 'use strict';
-const { el, mischen, hoerKnopf } = VKL;
+const { el, mischen } = VKL;
+/* Kein Vorlesen in diesem Lernpfad (Wunsch der Lehrkraft): Die Lernenden lesen selbst.
+   Keine Hör-Knöpfe, keine Sprachausgabe nach Antworten, keine Stimmenauswahl im Fuß. */
+VKL.ohneVorlesen = true;
 
 /* ---------- Daten ----------
    Nur ganz regelmäßige Verben: haben + ge + Stamm + t.
@@ -287,8 +289,7 @@ function start() {
     el('p', { class: 'gross-text' }, 'Heute lernst du das Perfekt.'),
     el('p', null, 'Mit dem Perfekt erzählst du, was du gestern gemacht hast. Zum Beispiel:'),
     el('div', { class: 'merke' },
-      el('p', { class: 'gross-text' }, ...markiert('Gestern habe ich Fußball gespielt.')),
-      hoerKnopf('Gestern habe ich Fußball gespielt.', 'Anhören')),
+      el('p', { class: 'gross-text' }, ...markiert('Gestern habe ich Fußball gespielt.'))),
     el('div', { class: 'merke' },
       el('h3', null, 'So geht es'),
       el('p', null, '👀 Station 1: Lies Sätze von heute und von gestern. Was ist anders?'),
@@ -307,10 +308,10 @@ function entdecken() {
   const nr = 1, ziel = el('div');
   fuellen(
     el('h2', null, 'Heute oder gestern?'),
-    el('p', null, 'Lies die Sätze. Hör sie an. Was ist bei „gestern“ anders?'),
+    el('p', null, 'Lies die Sätze. Was ist bei „gestern“ anders?'),
     el('div', { class: 'paare' }, ...PAARE.map(([heute, gestern]) => el('div', { class: 'paar' },
-      el('div', null, el('span', { class: 'zeit' }, 'heute'), heute, el('br'), hoerKnopf(heute, 'Anhören')),
-      el('div', null, el('span', { class: 'zeit' }, 'gestern'), ...markiert(gestern), el('br'), hoerKnopf(gestern, 'Anhören'))))),
+      el('div', null, el('span', { class: 'zeit' }, 'heute'), heute),
+      el('div', null, el('span', { class: 'zeit' }, 'gestern'), ...markiert(gestern))))),
     el('h3', null, 'Was fällt dir auf?'),
     ziel
   );
@@ -432,7 +433,6 @@ function aufgabePartizip(v) {
   const antw = [v.partizip, 'ge' + v.stamm + 'en', v.stamm + 't'];
   return {
     frage: el('div', null, el('span', { class: 'emoji-gross', 'aria-hidden': 'true' }, v.bild), el('span', { class: 'satz' }, v.wort + ' → ?')),
-    vorlesen: v.wort,
     antworten: antw.map(a => ({ text: a, wert: a })),
     richtig: v.partizip, loesung: v.wort + ' → ' + v.partizip + '. ' + v.satz
   };
@@ -601,7 +601,6 @@ function bauenStation() {
       [pruefen, neu, loesungKnopf].forEach(b => { b.hidden = true; });
       weiter.hidden = false;
       malen();
-      if (!VKL.ohneVorlesen) VKL.sprechen(satzVon(folge));
       weiter.focus();
     }
     pruefen.addEventListener('click', () => {
@@ -638,13 +637,10 @@ function bauenStation() {
 /* ---------- 8 · Lesetext ---------- */
 function lesetext() {
   const nr = 8, ziel = el('div');
-  const ganzerText = LESETEXT.join(' ');
   fuellen(
     el('h2', null, 'Lesetext: Linas Wochenende'),
-    el('p', null, 'Lies den Text. Hör ihn auch an. Die Verben im Perfekt sind markiert. Beantworte dann die Fragen.'),
-    el('div', { class: 'merke lesetext' }, ...LESETEXT.map(t => el('p', null, ...markiert(t))),
-      el('div', { class: 'aktionen' }, hoerKnopf(ganzerText, 'Text anhören'),
-        VKL.kannSprechen ? el('button', { type: 'button', class: 'hoeren', onclick: () => speechSynthesis.cancel() }, '⏹ Stopp') : null)),
+    el('p', null, 'Lies den Text genau. Die Verben im Perfekt sind markiert. Beantworte dann die Fragen.'),
+    el('div', { class: 'merke lesetext' }, ...LESETEXT.map(t => el('p', null, ...markiert(t)))),
     ziel
   );
   starteQuiz(nr, ziel, LESEFRAGEN.map(([frage, antw]) => ({
