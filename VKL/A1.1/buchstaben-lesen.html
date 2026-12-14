@@ -221,6 +221,8 @@ function aufgabeHoeren(ziel) {
     antworten: [ziel, ...falsch].map(wortAntwort), richtig: ziel.wort, loesung: ziel.wort
   };
 }
+/* Lücke: Das Wort wird vorgelesen (🔊 zum Wiederholen). Die Buchstaben wählt man nach dem Hören,
+   nicht nach Wortschatz – viele Wörter kennen die Lernenden noch nicht. */
 function aufgabeLuecke(ziel) {
   const lg = ziel.g.lg, w = ziel.wort, i = w.toLowerCase().indexOf(lg);
   const gross = i === 0 && w[0] !== w[0].toLowerCase();
@@ -228,9 +230,13 @@ function aufgabeLuecke(ziel) {
   const andere = mischen(GRUPPEN.map(g => g.lg).filter(x => x !== lg && x !== GLEICHER_LAUT[lg])).slice(0, 2);
   const luecke = el('span', { class: 'luecke', 'aria-label': 'Wort mit Lücke' },
     w.slice(0, i), ...[...lg].map(() => el('span', { class: 'leer' }, '_')), w.slice(i + lg.length));
+  const hoeren = VKL.kannSprechen;
   return {
     frage: el('div', null, el('span', { class: 'emoji-gross', 'aria-hidden': 'true' }, ziel.bild), luecke,
-      el('span', { class: 'mitte', style: 'display:block' }, 'Welche Buchstaben fehlen?')),
+      el('span', { class: 'mitte', style: 'display:block' },
+        hoeren ? '🔊 Hör gut zu. Welche Buchstaben fehlen?' : 'Welche Buchstaben fehlen?'),
+      hoeren ? el('span', { class: 'mitte uk', style: 'display:block' }, 'Послухай слово. Яких букв не вистачає?') : null),
+    vorlesen: hoeren ? w : null, sofortVorlesen: hoeren,
     antworten: [lg, ...andere].map(x => ({ text: form(x), wert: x })), richtig: lg,
     loesung: w
   };
@@ -239,9 +245,10 @@ function aufgabenFinden() { return einWortJeGruppe().map(aufgabeFinden); }
 function aufgabenBild() { return einWortJeGruppe().map(aufgabeBild); }
 function aufgabenHoeren() { return einWortJeGruppe().map(aufgabeHoeren); }
 function aufgabenLuecke() { return einWortJeGruppe().map(aufgabeLuecke); }
+/* Abschluss: alles über das Hören – meist Lücke (Buchstaben nach Gehör wählen), dazu „Welches Wort hörst du?“ */
 function aufgabenAbschluss() {
   const w = mischen(ALLE).slice(0, 12);
-  return w.map((x, k) => [aufgabeFinden, aufgabeBild, aufgabeLuecke][k % 3](x));
+  return w.map((x, k) => [aufgabeLuecke, aufgabeLuecke, aufgabeHoeren][k % 3](x));
 }
 
 /* ---------- Quiz-Station ---------- */
@@ -249,8 +256,10 @@ function quizStation(nr, aufgaben) {
   const s = STATIONEN[nr];
   const ziel = el('div');
   fuellen(el('h2', null, s.titel.replace(/^\d+ · /, '').replace(/ ★+$/, '')), ziel);
-  if (nr === 4 && !VKL.kannSprechen)
-    app.insertBefore(el('p', { class: 'hinweis-ton' }, 'Dieser Browser kann nicht vorlesen. Du siehst deshalb Bilder statt Töne.'), ziel);
+  if (nr >= 4 && !VKL.kannSprechen)
+    app.insertBefore(el('p', { class: 'hinweis-ton' }, nr === 4
+      ? 'Dieser Browser kann nicht vorlesen. Du siehst deshalb Bilder statt Töne.'
+      : 'Dieser Browser kann nicht vorlesen. Lass dir die Wörter von deiner Lehrkraft vorlesen.'), ziel);
   VKL.quiz(ziel, {
     belohnung: { gruppe: 's' + nr, wert: sterne(nr) },
     aufgaben,
