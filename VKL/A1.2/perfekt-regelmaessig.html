@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perfekt: Was hast du gemacht? · VKL A1.2 · workwithba</title>
+<meta name="description" content="Deutsch lernen (A1.2): Das Perfekt mit regelmäßigen Verben – haben + ge…t (gespielt, gemacht, gekauft). In einfacher Sprache: entdecken, Heftaufschrieb, üben, Lesetext und Abschlusstest.">
+<script src="/brand/theme.js"></script>
+<script src="/brand/qr.js" defer></script>
+<script src="/brand/sprechblasen.js" defer></script>
+<script src="/brand/belohnung.js"></script>
+<script src="/brand/vkl.js"></script>
+<style>
+  /* Heute – gestern */
+  .paare { display: grid; gap: 10px; margin: 14px 0; }
+  .paar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .paar > div { background: var(--flaeche); border: 2px solid var(--linie); border-radius: 14px; padding: 10px 14px; font-size: 1.2rem; }
+  .paar .zeit { display: block; font-size: .85rem; color: var(--leise); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+  .paar .hoeren { font-size: .9rem; padding: 4px 10px; margin-top: 6px; }
+  @media (max-width: 600px) { .paar { grid-template-columns: 1fr; } }
+  .v { background: light-dark(#fff1c2, #5a4416); border-radius: 4px; padding: 0 .2rem; font-weight: 600; }
+
+  /* Merksatz und Heftaufschrieb */
+  .merksatz ol { padding-left: 1.3rem; margin: .4rem 0; }
+  .merksatz li { margin: .55rem 0; line-height: 1.9; }
+  .merksatz select { font: inherit; font-size: 1rem; padding: .2rem .4rem; border-radius: 8px; border: 2px solid var(--acc); background: var(--flaeche); color: var(--text); }
+  .merksatz select.richtig { border-color: light-dark(#22854c, #5fd49b); background: light-dark(#e0f5e8, #163a28); }
+  .merksatz select.falsch { border-color: var(--falsch); background: light-dark(#fdecea, #3d1c1f); }
+  .heft { background: light-dark(#fffdf3, #2c2430); border: 2px solid var(--sonne); border-radius: 14px; padding: 14px 18px; margin: 14px 0; }
+  .heft h3 { margin-top: 0; }
+  .heft p { margin: .35rem 0; }
+  .heft .bsp { padding-left: 1rem; font-size: 1.1rem; }
+  .heft table.formen { font-size: 1.1rem; margin: .3rem 0 .3rem 1rem; }
+  .heft table.formen td { padding: 2px 12px 2px 0; }
+
+  /* Lücken zum Eintippen */
+  .q .satz-luecke { font-size: 1.25rem; line-height: 2.2; }
+  .q .satz-luecke input { width: 7.5em; display: inline-block; padding: 6px 10px; margin: 0 .2em; font-size: 1.15rem; }
+  .q .verb { color: var(--leise); font-size: 1rem; }
+  .q .loes { font-size: .95rem; padding: 4px 12px; margin-top: 6px; }
+  .zusammenfassung { font-weight: 700; font-size: 1.15rem; }
+
+  /* Satz bauen */
+  .ablage { min-height: 70px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px;
+    border: 2px dashed var(--acc); border-radius: 14px; background: var(--flaeche); margin: 10px 0; }
+  .ablage .leer { color: var(--leise); }
+  .ablage.ok { border-style: solid; border-color: light-dark(#22854c, #5fd49b); background: light-dark(#e0f5e8, #163a28); }
+  .vorrat { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; min-height: 50px; }
+  .baustein { font: inherit; font-size: 1.15rem; line-height: 1.3; min-height: 46px; padding: .45rem .9rem; border-radius: 12px;
+    border: 2px solid var(--linie); background: var(--flaeche); color: var(--text); cursor: pointer; }
+  .baustein:hover:not(:disabled) { border-color: var(--acc); }
+  .baustein:disabled { cursor: default; opacity: 1; }
+  .zeichen { font-size: 1.4rem; font-weight: 600; align-self: center; }
+  .tipp { background: var(--zart); border-radius: 12px; padding: 10px 14px; margin: 10px 0; }
+
+  .lesetext { font-size: 1.2rem; line-height: 1.75; }
+  .lesetext p { margin: .4rem 0; }
+  .heft-aufgaben { font-size: 1.2rem; line-height: 1.6; padding-left: 1.6em; }
+  .heft-aufgaben li { margin: .45rem 0; }
+  @media (max-width: 600px) { .q .satz-luecke { font-size: 1.1rem; } }
+  @media print { .stationen, .aktionen, .qr-ecke, header .zurueck { display: none !important; } }
+</style>
+<link rel="stylesheet" href="/brand/brand.css">
+<link rel="stylesheet" href="/brand/lernpfad.css">
+<link rel="stylesheet" href="/brand/vkl.css">
+</head>
+<body>
+<div class="tricolore" aria-hidden="true"></div>
+<header class="kopf lp"><div class="wrap">
+  <p class="zurueck"><a href="/#vkl">← Alle Lernpfade</a></p>
+  <small>DEUTSCH · VKL · A1.2 · CA. 60 MIN</small>
+  <h1>Perfekt: Was hast du gemacht?</h1>
+  <p class="unter">regelmäßige Verben · haben + ge…t · gespielt, gemacht, gekauft</p>
+</div></header>
+
+<main>
+  <nav class="stationen" id="stationen" aria-label="Stationen"></nav>
+  <article id="app"></article>
+</main>
+
+<footer><div class="wrap">
+  <p>Dein Lernfortschritt wird nur in deinem Browser gespeichert.</p>
+  <p class="rechtl"><a href="/impressum">Impressum · Datenschutz</a></p>
+</div></footer>
+
+<script>
+'use strict';
+const { el, mischen, hoerKnopf } = VKL;
+
+/* ---------- Daten ----------
+   Nur ganz regelmäßige Verben: haben + ge + Stamm + t.
+   Keine unregelmäßigen Verben, kein Perfekt mit sein, keine Vorsilben (an-, be-, ver- …), keine -ieren-Verben,
+   kein Stamm auf -t/-d (gearbeitet). Beispielpersonen frei erfunden. */
+const VERBEN = [
+  { wort: 'machen',  bild: '📝', stamm: 'mach',  satz: 'Ich habe Hausaufgaben gemacht.' },
+  { wort: 'spielen', bild: '⚽', stamm: 'spiel', satz: 'Ich habe Fußball gespielt.' },
+  { wort: 'lernen',  bild: '📚', stamm: 'lern',  satz: 'Ich habe Deutsch gelernt.' },
+  { wort: 'kaufen',  bild: '🛒', stamm: 'kauf',  satz: 'Ich habe Brot gekauft.' },
+  { wort: 'kochen',  bild: '🍳', stamm: 'koch',  satz: 'Ich habe Nudeln gekocht.' },
+  { wort: 'hören',   bild: '🎧', stamm: 'hör',   satz: 'Ich habe Musik gehört.' },
+  { wort: 'fragen',  bild: '❓', stamm: 'frag',  satz: 'Ich habe die Lehrerin gefragt.' },
+  { wort: 'sagen',   bild: '💬', stamm: 'sag',   satz: 'Ich habe „Hallo“ gesagt.' },
+  { wort: 'tanzen',  bild: '💃', stamm: 'tanz',  satz: 'Ich habe getanzt.' },
+  { wort: 'malen',   bild: '🎨', stamm: 'mal',   satz: 'Ich habe ein Bild gemalt.' },
+  { wort: 'lachen',  bild: '😂', stamm: 'lach',  satz: 'Ich habe viel gelacht.' },
+  { wort: 'suchen',  bild: '🔍', stamm: 'such',  satz: 'Ich habe mein Handy gesucht.' }
+];
+VERBEN.forEach(v => { v.partizip = 'ge' + v.stamm + 't'; });
+
+const HABEN = [['ich', 'habe'], ['du', 'hast'], ['er/sie/es', 'hat'], ['wir', 'haben'], ['ihr', 'habt'], ['sie', 'haben']];
+
+/* Station 1: heute (Präsens) – gestern (Perfekt) */
+const PAARE = [
+  ['Heute spiele ich Fußball.', 'Gestern habe ich Fußball gespielt.'],
+  ['Heute kaufe ich Brot.', 'Gestern habe ich Brot gekauft.'],
+  ['Heute macht Leon Hausaufgaben.', 'Gestern hat Leon Hausaufgaben gemacht.'],
+  ['Heute hören wir Musik.', 'Gestern haben wir Musik gehört.']
+];
+const ENTDECKEN = [
+  ['Gestern habe ich Fußball gespielt. Welches Wort steht auf Platz 2?', ['habe', 'gestern', 'gespielt'], 'Auf Platz 2 steht habe. Das ist eine Form von haben.'],
+  ['Gestern habe ich Fußball gespielt. Wo steht „gespielt“?', ['am Ende', 'auf Platz 2', 'am Anfang'], '„gespielt“ steht am Ende.'],
+  ['spielen → gespielt. Was kommt vorne dazu?', ['ge', 'be', 'an'], 'Vorne kommt ge dazu: ge-spielt.'],
+  ['spielen → gespielt. Wie endet das Wort?', ['mit -t', 'mit -en', 'mit -e'], 'Das Wort endet mit -t: gespiel-t.']
+];
+
+/* Station 2: Merksatz (Lücken mit Auswahl, richtige Antwort zuerst) */
+const MERKSATZ = [
+  ['Mit dem Perfekt erzähle ich von ', ['gestern', 'morgen', 'jetzt'], ' (zum Beispiel: am Wochenende, letzte Woche).'],
+  ['Das Perfekt hat zwei Teile: eine Form von ', ['haben', 'machen', 'spielen'], ' und das Partizip (gespielt).'],
+  ['Die Form von haben steht auf ', ['Platz 2', 'Platz 1', 'am Ende'], '.'],
+  ['Das Partizip steht ', ['am Ende', 'auf Platz 2', 'am Anfang'], '.'],
+  ['So baue ich das Partizip: ge + Stamm + ', ['t', 'en', 'e'], '. spielen → ge-spiel-t'],
+];
+
+/* Station 5: [Satz mit ___, richtige Form von haben, Hilfe] */
+const HABEN_SAETZE = [
+  ['Ich ___ Pizza gekauft.', 'habe', 'ich → habe'],
+  ['Du ___ ein Bild gemalt.', 'hast', 'du → hast'],
+  ['Mein Vater ___ Suppe gekocht.', 'hat', 'mein Vater = er → hat'],
+  ['Wir ___ Deutsch gelernt.', 'haben', 'wir → haben'],
+  ['Ihr ___ viel gelacht.', 'habt', 'ihr → habt'],
+  ['Die Kinder ___ Fußball gespielt.', 'haben', 'die Kinder = sie (Plural) → haben'],
+  ['Meine Oma ___ Musik gehört.', 'hat', 'meine Oma = sie → hat'],
+  ['Ich ___ mein Handy gesucht.', 'habe', 'ich → habe'],
+  ['Du ___ die Lehrerin gefragt.', 'hast', 'du → hast'],
+  ['Das Mädchen ___ getanzt.', 'hat', 'das Mädchen = es → hat'],
+  ['Anna und ich ___ Hausaufgaben gemacht.', 'haben', 'Anna und ich = wir → haben'],
+  ['Du und Leon ___ „Hallo“ gesagt.', 'habt', 'du und Leon = ihr → habt']
+];
+
+/* Station 6: [Satz mit ___ ___, Verb, [haben-Form, Partizip], Hilfe] */
+const LUECKEN = [
+  ['Ich ___ gestern Pizza ___.', 'kaufen', ['habe', 'gekauft'], 'ich → habe · ge + kauf + t'],
+  ['Meine Mutter ___ Suppe ___.', 'kochen', ['hat', 'gekocht'], 'meine Mutter = sie → hat · ge + koch + t'],
+  ['Wir ___ am Samstag Fußball ___.', 'spielen', ['haben', 'gespielt'], 'wir → haben · ge + spiel + t'],
+  ['Du ___ ein schönes Bild ___.', 'malen', ['hast', 'gemalt'], 'du → hast · ge + mal + t'],
+  ['Ihr ___ laut ___.', 'lachen', ['habt', 'gelacht'], 'ihr → habt · ge + lach + t'],
+  ['Die Kinder ___ Musik ___.', 'hören', ['haben', 'gehört'], 'die Kinder = sie (Plural) → haben · ge + hör + t'],
+  ['Leon ___ für den Test ___.', 'lernen', ['hat', 'gelernt'], 'Leon = er → hat · ge + lern + t'],
+  ['Ich ___ meine Freundin ___.', 'fragen', ['habe', 'gefragt'], 'ich → habe · ge + frag + t'],
+  ['Das Mädchen ___ auf der Party ___.', 'tanzen', ['hat', 'getanzt'], 'das Mädchen = es → hat · ge + tanz + t'],
+  ['Wir ___ unsere Hausaufgaben ___.', 'machen', ['haben', 'gemacht'], 'wir → haben · ge + mach + t']
+];
+
+/* Station 7: Satz bauen – Satzteile (klein, Nomen groß) und alle richtigen Reihenfolgen */
+const BAUEN = [
+  { teile: ['ich', 'habe', 'Fußball', 'gespielt'], ok: ['ich habe fußball gespielt'] },
+  { teile: ['wir', 'haben', 'Pizza', 'gekauft'], ok: ['wir haben pizza gekauft'] },
+  { teile: ['meine Mutter', 'hat', 'gestern', 'gekocht'], ok: ['meine mutter hat gestern gekocht', 'gestern hat meine mutter gekocht'] },
+  { teile: ['du', 'hast', 'Musik', 'gehört'], ok: ['du hast musik gehört'] },
+  { teile: ['gestern', 'habe', 'ich', 'Deutsch', 'gelernt'], ok: ['gestern habe ich deutsch gelernt', 'ich habe gestern deutsch gelernt'] },
+  { teile: ['die Kinder', 'haben', 'viel', 'gelacht'], ok: ['die kinder haben viel gelacht'] },
+  { teile: ['am Samstag', 'haben', 'wir', 'getanzt'], ok: ['am samstag haben wir getanzt', 'wir haben am samstag getanzt'] },
+  { teile: ['Leon', 'hat', 'ein Bild', 'gemalt'], ok: ['leon hat ein bild gemalt'] }
+];
+
+/* Station 8: Lesetext */
+const LESETEXT = [
+  'Hallo, ich bin Lina. Am Samstag habe ich mit meiner Mutter gekocht. Wir haben Suppe gemacht.',
+  'Am Nachmittag habe ich mit meinem Bruder Fußball gespielt. Dann habe ich Musik gehört.',
+  'Am Sonntag habe ich für die Schule gelernt. Mein Bruder hat ein Bild gemalt.',
+  'Am Abend haben wir zusammen getanzt und viel gelacht. Das Wochenende war super!'
+];
+const LESEFRAGEN = [
+  ['Was hat Lina am Samstag mit ihrer Mutter gemacht?', ['Sie hat gekocht.', 'Sie hat getanzt.', 'Sie hat gemalt.']],
+  ['Was haben Lina und ihre Mutter gemacht?', ['Suppe', 'Pizza', 'Brot']],
+  ['Was hat Lina mit ihrem Bruder gespielt?', ['Fußball', 'Karten', 'Basketball']],
+  ['Was hat Lina am Sonntag gemacht?', ['Sie hat gelernt.', 'Sie hat gekocht.', 'Sie hat Fußball gespielt.']],
+  ['Wer hat ein Bild gemalt?', ['Linas Bruder', 'Lina', 'die Mutter']],
+  ['Was haben alle am Abend gemacht?', ['Sie haben getanzt und gelacht.', 'Sie haben gelernt.', 'Sie haben Brot gekauft.']]
+];
+
+/* Station 9: eigene Sätze ins Heft */
+const SCHREIBEN = [
+  ['ich', 'spielen'], ['ich', 'lernen'], ['meine Familie', 'kochen'], ['wir', 'lachen'], ['mein Freund / meine Freundin', 'machen']
+];
+
+/* Station 10: Abschlusstest [Frage, [richtig, falsch …], Lösungstext] */
+const ABSCHLUSS = [
+  ['machen → ?', ['gemacht', 'gemachen', 'macht'], 'machen → gemacht'],
+  ['hören → ?', ['gehört', 'gehören', 'hört'], 'hören → gehört'],
+  ['Ich ___ gestern Musik gehört.', ['habe', 'hat', 'haben'], 'Ich habe gestern Musik gehört.'],
+  ['Mein Bruder ___ Pizza gekauft.', ['hat', 'habe', 'habt'], 'Mein Bruder hat Pizza gekauft.'],
+  ['Ihr ___ viel gelacht.', ['habt', 'hat', 'haben'], 'Ihr habt viel gelacht.'],
+  ['Wir haben am Samstag ___.', ['getanzt', 'tanzen', 'getanzen'], 'Wir haben am Samstag getanzt.'],
+  ['Du hast ein Bild ___.', ['gemalt', 'malst', 'gemalen'], 'Du hast ein Bild gemalt.'],
+  ['Welcher Satz ist richtig?', ['Ich habe Fußball gespielt.', 'Ich habe gespielt Fußball.', 'Ich gespielt habe Fußball.'], 'Ich habe Fußball gespielt.'],
+  ['Welcher Satz ist richtig?', ['Gestern hat Lina gekocht.', 'Gestern Lina hat gekocht.', 'Gestern hat gekocht Lina.'], 'Gestern hat Lina gekocht.'],
+  ['Heute spiele ich. Gestern …', ['habe ich gespielt.', 'hat ich gespielt.', 'habe ich spielt.'], 'Gestern habe ich gespielt.'],
+  ['Welcher Satz ist im Perfekt?', ['Wir haben gelernt.', 'Wir lernen.', 'Wir lernen morgen.'], 'Wir haben gelernt. (haben + gelernt)'],
+  ['Die Kinder ___ ihre Mutter gefragt.', ['haben', 'hat', 'habt'], 'Die Kinder haben ihre Mutter gefragt.']
+];
+
+const STATIONEN = [
+  { titel: 'Start', zeigen: start },
+  { titel: '1 · Entdecken ★', zeigen: entdecken },
+  { titel: '2 · Heftaufschrieb 📓', zeigen: merksatz },
+  { titel: '3 · Partizip finden ★', zeigen: () => quizStation(3, VERBEN.map(aufgabePartizip), merkePartizip()) },
+  { titel: '4 · Partizip schreiben ★★', zeigen: () => tippStation(4, mischen(VERBEN).map(v => [v.wort + ' → ___', v.wort, [v.partizip], 'ge + ' + v.stamm + ' + t']),
+      'Schreibe das Partizip. Zum Beispiel: spielen → gespielt.', '(Partizip)') },
+  { titel: '5 · haben ★', zeigen: () => quizStation(5, HABEN_SAETZE.map(aufgabeHaben), merkeHaben()) },
+  { titel: '6 · Lückensätze ★★', zeigen: () => tippStation(6, LUECKEN,
+      'Schreibe die Form von haben und das Partizip. Zum Beispiel: Ich habe Brot gekauft.', null) },
+  { titel: '7 · Sätze bauen ★★', zeigen: bauenStation },
+  { titel: '8 · Lesetext ★★', zeigen: lesetext },
+  { titel: '9 · Mein Wochenende ins Heft 📓', zeigen: saetzeSchreiben },
+  { titel: '10 · Abschlusstest ★★★', zeigen: () => quizStation(10, ABSCHLUSS.map(aufgabeAbschluss)) }
+];
+const speicher = VKL.speicher('vkl-a12-perfekt');
+const app = document.getElementById('app');
+const fuellen = (...teile) => app.replaceChildren(...teile.filter(t => t !== null && t !== undefined && t !== false));
+let station = 0;
+
+/* Station 2: Heft muss von der Lehrkraft kontrolliert sein, sonst sind die Stationen 3–10 gesperrt */
+const HEFT_NR = 2;
+const heftKontrolliert = () => speicher.lesen('heft2', false) === true;
+const gesperrt = i => i > HEFT_NR && !heftKontrolliert();
+function navZeigen() {
+  document.getElementById('stationen').replaceChildren(...STATIONEN.map((s, i) => {
+    const fertig = i === HEFT_NR ? heftKontrolliert() : i > 0 && speicher.lesen('s' + i, null) !== null;
+    const zu = gesperrt(i);
+    return el('button', { type: 'button', class: i === station ? 'active' : '', 'aria-current': i === station ? 'step' : null,
+      disabled: zu ? '' : null, title: zu ? 'Erst Station 2: Deine Lehrkraft muss dein Heft kontrollieren.' : null,
+      onclick: () => gehe(i) }, zu ? '🔒 ' : null, s.titel, fertig ? el('span', { class: 'haken', 'aria-label': ' erledigt' }, ' ✓') : null);
+  }));
+}
+function gehe(i) {
+  if (gesperrt(i)) i = HEFT_NR;
+  station = i;
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  navZeigen();
+  STATIONEN[i].zeigen();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function erledigt(i, punkte) {
+  const alt = speicher.lesen('s' + i, null);
+  if (alt === null || punkte > alt) speicher.schreiben('s' + i, punkte);
+  navZeigen();
+}
+function weiterKnopf(text) {
+  return el('button', { type: 'button', class: 'primary gross', onclick: () => gehe(Math.min(station + 1, STATIONEN.length - 1)) }, text || 'Weiter →');
+}
+const titelOhneNr = nr => STATIONEN[nr].titel.replace(/^\d+ · /, '').replace(/ ★+$/, '');
+const sterne = nr => (STATIONEN[nr].titel.match(/★/g) || []).length || 1;
+const normal = s => String(s).trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.!?,;]+$/, '');
+const gross = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+/* Perfekt im Satz markieren: Form von haben gelb, ge- und -t im Partizip farbig */
+const HABEN_FORMEN = ['habe', 'hast', 'hat', 'haben', 'habt'];
+function markiert(satz) {
+  const teile = [];
+  satz.split(' ').forEach((w, i) => {
+    if (i) teile.push(' ');
+    const m = w.match(/^ge([a-zäöüß]+)t([.!?]?)$/);
+    if (HABEN_FORMEN.indexOf(w.toLowerCase()) >= 0) teile.push(el('span', { class: 'v' }, w));
+    else if (m) teile.push(el('span', { class: 'endung' }, 'ge'), m[1], el('span', { class: 'endung' }, 't'), m[2]);
+    else teile.push(w);
+  });
+  return teile;
+}
+
+/* ---------- Start ---------- */
+function start() {
+  fuellen(
+    el('h2', null, 'Hallo! 👋'),
+    el('p', { class: 'gross-text' }, 'Heute lernst du das Perfekt.'),
+    el('p', null, 'Mit dem Perfekt erzählst du, was du gestern gemacht hast. Zum Beispiel:'),
+    el('div', { class: 'merke' },
+      el('p', { class: 'gross-text' }, ...markiert('Gestern habe ich Fußball gespielt.')),
+      hoerKnopf('Gestern habe ich Fußball gespielt.', 'Anhören')),
+    el('div', { class: 'merke' },
+      el('h3', null, 'So geht es'),
+      el('p', null, '👀 Station 1: Lies Sätze von heute und von gestern. Was ist anders?'),
+      el('p', null, '📓 Station 2: Ergänze den Merksatz. Schreibe den Heftaufschrieb in dein Heft. Deine Lehrkraft kontrolliert dein Heft – dann geht es weiter.'),
+      el('p', null, '🧩 Stationen 3–7: Übe das Perfekt.'),
+      el('p', null, '📖 Station 8–10: Lies einen Text, schreibe über dein Wochenende und mach den Abschlusstest.')),
+    el('p', null, 'Arbeite langsam und genau. Fehler sind erlaubt! Du kannst jede Station wiederholen.'),
+    el('p', null, '🔁 Zur Wiederholung: ', el('a', { href: '/VKL/A1.2/verben-praesens' }, 'Verben im Präsens: 12 neue Verben'), '.'),
+    Belohnung.hinweis(),
+    el('div', { class: 'aktionen' }, weiterKnopf('Los geht’s! →'))
+  );
+}
+
+/* ---------- 1 · Entdecken ---------- */
+function entdecken() {
+  const nr = 1, ziel = el('div');
+  fuellen(
+    el('h2', null, 'Heute oder gestern?'),
+    el('p', null, 'Lies die Sätze. Hör sie an. Was ist bei „gestern“ anders?'),
+    el('div', { class: 'paare' }, ...PAARE.map(([heute, gestern]) => el('div', { class: 'paar' },
+      el('div', null, el('span', { class: 'zeit' }, 'heute'), heute, el('br'), hoerKnopf(heute, 'Anhören')),
+      el('div', null, el('span', { class: 'zeit' }, 'gestern'), ...markiert(gestern), el('br'), hoerKnopf(gestern, 'Anhören'))))),
+    el('h3', null, 'Was fällt dir auf?'),
+    ziel
+  );
+  starteQuiz(nr, ziel, ENTDECKEN.map(([frage, antw, erkl]) => ({
+    frage: el('div', null, el('span', { class: 'satz', style: 'font-size:1.35rem' }, frage)),
+    antworten: antw.map(a => ({ text: a, wert: a })),
+    richtig: antw[0], loesung: erkl
+  })), true, false);
+}
+
+/* ---------- 2 · Merksatz und Heftaufschrieb ---------- */
+function merksatz() {
+  const auswahl = [];
+  const liste = el('ol', null, ...MERKSATZ.map(([vor, optionen, nach]) => {
+    const s = el('select', { 'aria-label': 'Lücke' }, el('option', { value: '' }, '– wählen –'),
+      ...mischen(optionen).map(x => el('option', { value: x }, x)));
+    s.dataset.richtig = optionen[0];
+    s.addEventListener('change', () => s.classList.remove('richtig', 'falsch'));
+    auswahl.push(s);
+    return el('li', null, vor, s, nach);
+  }));
+  const rueck = el('p', { class: 'rueck', 'aria-live': 'polite' });
+  const heft = el('div');
+  function zeigeHeft(scrollen) {
+    heft.replaceChildren(heftaufschrieb(), heftAuftrag());
+    if (scrollen !== false) heft.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  let versuche = 0;
+  const pruefen = el('button', { type: 'button', class: 'primary' }, 'Prüfen');
+  const loesung = el('button', { type: 'button', onclick: () => {
+    auswahl.forEach(s => { s.value = s.dataset.richtig; s.dataset.loesung = '1'; s.classList.add('richtig'); s.classList.remove('falsch'); });
+    rueck.className = 'rueck ok'; rueck.textContent = 'Lösung eingesetzt. Lies den Merksatz genau.'; zeigeHeft();
+  } }, 'Lösung zeigen');
+  pruefen.addEventListener('click', () => {
+    if (auswahl.every(s => !s.value)) return;   // nichts gewählt zählt nicht als Versuch
+    let ok = 0;
+    auswahl.forEach((s, n) => {
+      const r = s.value === s.dataset.richtig;
+      s.classList.toggle('richtig', r); s.classList.toggle('falsch', !r);
+      if (r) { ok++; if (!s.dataset.loesung) Belohnung.gutschrift('s2', 'luecke' + n, Belohnung.punkte(1, +(s.dataset.fehler || 0), false)); }
+      else s.dataset.fehler = +(s.dataset.fehler || 0) + 1;
+    });
+    versuche++;
+    if (ok === auswahl.length) { rueck.className = 'rueck ok'; rueck.textContent = '✓ Alles richtig! Unten ist dein Heftaufschrieb.'; zeigeHeft(); }
+    else {
+      rueck.className = 'rueck nein';
+      rueck.textContent = '✗ ' + ok + ' von ' + auswahl.length + ' richtig. Die roten Lücken stimmen noch nicht. Tipp: Schau in Station 1 nach.';
+      if (versuche >= 2 && !loesung.isConnected) pruefen.after(loesung);
+    }
+  });
+  fuellen(
+    el('h2', null, 'Merksatz und Heftaufschrieb 📓'),
+    el('p', null, 'Ergänze die Lücken. Wenn alles stimmt, bekommst du den Heftaufschrieb. Den schreibst du in dein Heft.'),
+    el('div', { class: 'merke merksatz' }, el('h3', null, 'Merksatz: Das Perfekt'), liste),
+    el('div', { class: 'aktionen' }, pruefen), rueck, heft);
+  if (heftKontrolliert()) zeigeHeft(false);
+}
+function heftaufschrieb() {
+  const p = (...k) => el('p', { class: 'bsp' }, ...k);
+  return el('div', { class: 'heft' },
+    el('h3', null, '✍️ Heftaufschrieb: Das Perfekt (regelmäßige Verben)'),
+    el('p', null, el('b', null, '1. Wann? '), 'Ich erzähle von gestern, vom Wochenende, von letzter Woche.'),
+    el('p', null, el('b', null, '2. Perfekt = '), el('span', { class: 'v' }, 'haben'), ' + Partizip'),
+    el('p', null, el('b', null, '3. Das Partizip: '), 'ge + Stamm + t'),
+    p('spiel', el('span', { class: 'endung' }, 'en'), ' → ', el('span', { class: 'endung' }, 'ge'), 'spiel', el('span', { class: 'endung' }, 't')),
+    p('mach', el('span', { class: 'endung' }, 'en'), ' → ', el('span', { class: 'endung' }, 'ge'), 'mach', el('span', { class: 'endung' }, 't')),
+    p('kauf', el('span', { class: 'endung' }, 'en'), ' → ', el('span', { class: 'endung' }, 'ge'), 'kauf', el('span', { class: 'endung' }, 't')),
+    el('p', null, el('b', null, '4. Die Form von haben: ')),
+    el('table', { class: 'formen' }, el('tbody', null, ...HABEN.map(([p1, f]) =>
+      el('tr', null, el('td', null, p1), el('td', null, el('span', { class: 'v' }, f)), el('td', null, '… gespielt'))))),
+    el('p', null, el('b', null, '5. Wo steht was? '), 'haben steht auf Platz 2. Das Partizip steht am Ende.'),
+    p(...markiert('Ich habe gestern Fußball gespielt.')),
+    p(...markiert('Gestern habe ich Fußball gespielt.')));
+}
+function heftAuftrag() {
+  const kasten = el('div');
+  function malen() {
+    if (heftKontrolliert()) {
+      kasten.replaceChildren(
+        el('p', { class: 'rueck ok' }, '✓ Erledigt. Deine Lehrkraft hat dein Heft gesehen. Jetzt geht es weiter!'),
+        el('div', { class: 'aktionen' },
+          el('button', { type: 'button', onclick: () => window.print() }, '🖨️ Drucken'),
+          weiterKnopf('Weiter zu Station 3 →')));
+      return;
+    }
+    kasten.replaceChildren(
+      el('div', { class: 'merke heft' },
+        el('h3', null, '📓 Dein Auftrag: Heftaufschrieb ins Heft'),
+        el('p', null, el('b', null, '1. '), 'Schreibe die Überschrift: „Das Perfekt“.'),
+        el('p', null, el('b', null, '2. '), 'Schreibe den Heftaufschrieb ordentlich in dein Heft. Unterstreiche ', el('b', null, 'haben'), ' und das ', el('b', null, 'Partizip'), '.'),
+        el('p', null, el('b', null, '3. '), 'Schreibe ', el('b', null, '2 eigene Sätze'), ': Was hast du gestern gemacht? Zum Beispiel: Ich habe Musik gehört.'),
+        el('p', null, el('b', null, '4. '), 'Zeige dein Heft deiner Lehrkraft.'),
+        el('p', null, '🔒 Erst wenn deine Lehrkraft dein Heft kontrolliert hat, geht es mit Station 3 weiter.')),
+      el('div', { class: 'merke' },
+        el('h3', null, '✅ Prüfe selbst, bevor du dein Heft zeigst:'),
+        el('p', null, '☐ Ich habe alles abgeschrieben (1 bis 5).'),
+        el('p', null, '☐ haben und das Partizip sind unterstrichen.'),
+        el('p', null, '☐ Ich habe 2 eigene Sätze geschrieben.'),
+        el('p', null, '☐ Jeder Satz beginnt groß und endet mit einem Punkt.')),
+      el('div', { class: 'aktionen' },
+        el('button', { type: 'button', onclick: () => window.print() }, '🖨️ Drucken'),
+        el('button', { type: 'button', class: 'primary gross', onclick: () => {
+          speicher.schreiben('heft2', true);
+          erledigt(HEFT_NR, MERKSATZ.length);
+          malen();
+        } }, '📓 Meine Lehrkraft hat mein Heft kontrolliert ✓')));
+  }
+  malen();
+  return kasten;
+}
+
+/* ---------- 3 · Partizip finden ---------- */
+function merkePartizip() {
+  return el('div', { class: 'merke' },
+    el('p', null, 'Welches Partizip ist richtig? Denk an: ', el('b', null, 'ge + Stamm + t'), '.'),
+    el('p', null, 'spiel', el('span', { class: 'endung' }, 'en'), ' → ', el('span', { class: 'endung' }, 'ge'), 'spiel', el('span', { class: 'endung' }, 't')));
+}
+function aufgabePartizip(v) {
+  const antw = [v.partizip, 'ge' + v.stamm + 'en', v.stamm + 't'];
+  return {
+    frage: el('div', null, el('span', { class: 'emoji-gross', 'aria-hidden': 'true' }, v.bild), el('span', { class: 'satz' }, v.wort + ' → ?')),
+    vorlesen: v.wort,
+    antworten: antw.map(a => ({ text: a, wert: a })),
+    richtig: v.partizip, loesung: v.wort + ' → ' + v.partizip + '. ' + v.satz
+  };
+}
+
+/* ---------- 5 · haben ---------- */
+function merkeHaben() {
+  return el('div', { class: 'merke' },
+    el('h3', null, 'Merke: die Form von haben'),
+    el('table', { class: 'formen' }, el('tbody', null, ...HABEN.map(([p1, f]) => el('tr', null, el('td', null, p1), el('td', null, el('span', { class: 'v' }, f)))))),
+    el('p', null, 'der Vater = er → ', el('b', null, 'hat'), ' · die Kinder = sie (Plural) → ', el('b', null, 'haben')));
+}
+function aufgabeHaben([satz, form, hilfe]) {
+  const fertig = satz.replace('___', form);
+  return {
+    frage: el('div', null, el('span', { class: 'satz' }, satz)),
+    antworten: HABEN_FORMEN.map(f => ({ text: f, wert: f })),
+    richtig: form, loesung: fertig + ' (' + hilfe + ')'
+  };
+}
+
+/* ---------- 4 und 6 · Lücken zum Eintippen ----------
+   daten: [Satz mit ___, Verb, [Antworten je Lücke], Hilfe]. Ein Knopf prüft alle Lücken, leere Lücken zählen nicht. */
+function tippStation(nr, daten, auftrag, verbZusatz) {
+  const wert = sterne(nr);
+  const zustand = daten.map(() => ({ fehler: 0, fertig: false, gezeigt: false }));
+  const felder = [];
+  const zusammenfassung = el('p', { class: 'zusammenfassung', 'aria-live': 'polite' });
+  const liste = el('div', null, ...daten.map(([satz, verb, antw, hilfe], i) => {
+    const teile = satz.split('___');
+    const eigene = antw.map((a, j) => {
+      const feld = el('input', { type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': 'Aufgabe ' + (i + 1) + ', Lücke ' + (j + 1) });
+      const n = felder.length;
+      feld.addEventListener('input', () => feld.classList.remove('falsch'));
+      feld.addEventListener('keydown', e => {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        let k = n + 1;
+        while (felder[k] && felder[k].disabled) k++;
+        if (felder[k]) felder[k].focus(); else pruefen();
+      });
+      felder.push(feld);
+      return feld;
+    });
+    const rueck = el('div', { class: 'feedback', 'aria-live': 'polite' });
+    const loes = el('button', { type: 'button', class: 'loes', hidden: true, onclick: () => {
+      const z = zustand[i];
+      z.gezeigt = true; z.fertig = true;
+      eigene.forEach((f, j) => { f.value = antw[j]; f.disabled = true; f.classList.remove('falsch'); f.classList.add('juste'); });
+      rueck.className = 'feedback ok'; rueck.textContent = 'Lösung: ' + loesungsText(satz, antw);
+      loes.hidden = true; zaehlen();
+    } }, '💡 Lösung zeigen');
+    zustand[i].teile = { eigene, rueck, loes };
+    const zeile = [(i + 1) + '. ', teile[0]];
+    eigene.forEach((f, j) => zeile.push(f, teile[j + 1]));
+    return el('div', { class: 'q' },
+      el('div', { class: 'satz-luecke' }, ...zeile, ' ', el('span', { class: 'verb' }, verbZusatz || '(' + verb + ')')),
+      rueck, loes);
+  }));
+  function loesungsText(satz, antw) { let k = 0; return satz.replace(/___/g, () => antw[k++]); }
+  function zaehlen() {
+    const r = zustand.filter(z => z.fertig).length;
+    zusammenfassung.textContent = r + ' von ' + daten.length + ' gelöst.';
+    if (r === daten.length) {
+      erledigt(nr, zustand.filter(z => !z.fehler && !z.gezeigt).length);
+      zusammenfassung.textContent += ' Super! 🎉';
+    }
+  }
+  function pruefen() {
+    daten.forEach(([satz, verb, antw, hilfe], i) => {
+      const z = zustand[i], t = z.teile;
+      if (z.fertig || t.eigene.some(f => !f.disabled && !normal(f.value))) return;   // unvollständig zählt nicht als Versuch
+      let alle = true;
+      t.eigene.forEach((f, j) => {
+        if (f.disabled) return;
+        if (normal(f.value) === antw[j]) { f.classList.remove('falsch'); f.classList.add('juste'); f.disabled = true; }
+        else { f.classList.add('falsch'); alle = false; }
+      });
+      if (alle) {
+        z.fertig = true;
+        t.rueck.className = 'feedback ok'; t.rueck.textContent = '✓ Richtig! ' + loesungsText(satz, antw);
+        t.loes.hidden = true;
+        Belohnung.gutschrift('s' + nr, satz + '|' + antw.join(','), Belohnung.punkte(wert, z.fehler, false));
+      } else {
+        z.fehler++;
+        t.rueck.className = 'feedback bad';
+        t.rueck.textContent = '✗ Noch nicht. Tipp: ' + hilfe;
+        if (z.fehler >= 2) t.loes.hidden = false;
+      }
+    });
+    zaehlen();
+  }
+  fuellen(
+    el('h2', null, titelOhneNr(nr)),
+    el('div', { class: 'merke' },
+      el('p', null, auftrag),
+      el('p', null, 'Fülle alle Lücken aus. Drücke dann unten auf „Alle prüfen“. Groß- und Kleinschreibung ist egal.')),
+    liste,
+    el('div', { class: 'aktionen' },
+      el('button', { type: 'button', class: 'primary gross', onclick: pruefen }, 'Alle prüfen ✓'),
+      el('button', { type: 'button', onclick: () => gehe(nr) }, '🔁 Noch einmal')),
+    zusammenfassung,
+    el('div', { class: 'aktionen' }, weiterKnopf('Nächste Station →'))
+  );
+}
+
+/* ---------- 7 · Sätze bauen ---------- */
+function bauenStation() {
+  const nr = 7, wert = sterne(nr);
+  const aufgaben = mischen(BAUEN);
+  let k = 0, punkte = 0;
+  const ziel = el('div');
+  fuellen(el('h2', null, titelOhneNr(nr)),
+    el('div', { class: 'merke' },
+      el('p', null, 'Bau einen Satz im Perfekt. Klicke die Wörter in der richtigen Reihenfolge an.'),
+      el('p', null, 'Denk daran: haben auf Platz 2 – das Partizip am Ende.')),
+    ziel);
+  function zeige() {
+    if (k >= aufgaben.length) {
+      erledigt(nr, punkte);
+      VKL.ergebnis(app, punkte, aufgaben.length, [
+        el('button', { type: 'button', onclick: () => gehe(nr) }, '🔁 Noch einmal'),
+        weiterKnopf('Nächste Station →')]);
+      return;
+    }
+    const a = aufgaben[k];
+    let folge = [], fehler = 0, fertig = false, gezeigt = false;
+    let vorrat = a.teile.map((t, i) => ({ t, i }));
+    for (let n = 0; n < 8; n++) {   // nicht schon fertig anzeigen
+      vorrat = mischen(vorrat);
+      if (a.ok.indexOf(normal(vorrat.map(b => b.t).join(' '))) < 0) break;
+    }
+    const ablage = el('div', { class: 'ablage', 'aria-label': 'Dein Satz' });
+    const kasten = el('div', { class: 'vorrat', 'aria-label': 'Wörter' });
+    const rueck = el('p', { class: 'rueck', 'aria-live': 'polite' });
+    const satzVon = f => gross(f.map(b => b.t).join(' ')) + '.';
+    // Bausteine in der Reihenfolge der Musterlösung (mehrteilige Bausteine zusammen)
+    function musterFolge() {
+      const muster = a.ok[0].split(' '), rest = vorrat.slice(), f = [];
+      let pos = 0;
+      while (pos < muster.length) {
+        const b = rest.find(x => x.t.toLowerCase().split(' ').every((t, j) => muster[pos + j] === t));
+        if (!b) break;
+        f.push(b); rest.splice(rest.indexOf(b), 1); pos += b.t.split(' ').length;
+      }
+      return f;
+    }
+    const pruefen = el('button', { type: 'button', class: 'primary' }, 'Prüfen');
+    const neu = el('button', { type: 'button', onclick: () => { if (!fertig) { folge = []; malen(); } } }, '↺ Neu ordnen');
+    const loesungKnopf = el('button', { type: 'button', hidden: true }, 'Lösung zeigen');
+    const weiter = el('button', { type: 'button', class: 'primary gross', hidden: true, onclick: () => { k++; zeige(); } },
+      k === aufgaben.length - 1 ? 'Fertig ✓' : 'Weiter →');
+    function malen() {
+      ablage.replaceChildren(...(folge.length ? folge.map((b, i) => el('button', { type: 'button', class: 'baustein', disabled: fertig,
+        onclick: () => { folge.splice(i, 1); malen(); } }, i === 0 ? gross(b.t) : b.t)).concat(
+        folge.length === a.teile.length ? [el('span', { class: 'zeichen' }, '.')] : [])
+        : [el('span', { class: 'leer' }, 'Klicke unten die Wörter an.')]));
+      kasten.replaceChildren(...vorrat.filter(b => folge.indexOf(b) < 0).map(b => el('button', { type: 'button', class: 'baustein', disabled: fertig,
+        onclick: () => { folge.push(b); malen(); } }, b.t)));
+      pruefen.disabled = fertig || folge.length !== a.teile.length;
+    }
+    function geschafft(text) {
+      fertig = true;
+      ablage.classList.add('ok');
+      rueck.className = 'rueck ok'; rueck.textContent = text;
+      [pruefen, neu, loesungKnopf].forEach(b => { b.hidden = true; });
+      weiter.hidden = false;
+      malen();
+      if (!VKL.ohneVorlesen) VKL.sprechen(satzVon(folge));
+      weiter.focus();
+    }
+    pruefen.addEventListener('click', () => {
+      const satz = normal(folge.map(b => b.t).join(' '));
+      const hab = folge.findIndex(b => HABEN_FORMEN.indexOf(b.t) >= 0);
+      const letztes = folge[folge.length - 1].t;
+      // Richtig ist jede Reihenfolge mit haben auf Platz 2 und dem Partizip am Ende (z. B. auch „Pizza haben wir gekauft.“)
+      if (a.ok.indexOf(satz) >= 0 || (hab === 1 && /^ge.+t$/.test(letztes))) {
+        if (!fehler) punkte++;
+        Belohnung.gutschrift('s' + nr, a.ok[0], Belohnung.punkte(wert, fehler, gezeigt));
+        geschafft((fehler ? '✓ Jetzt stimmt es! ' : '✓ Richtig! Super! ') + satzVon(folge) +
+          (a.ok.indexOf(satz) < 0 ? ' Man sagt meistens: ' + satzVon(musterFolge()) : ''));
+        return;
+      }
+      fehler++;
+      rueck.className = 'rueck nein';
+      rueck.textContent = '✗ Noch nicht. ' + (!/^ge.+t$/.test(letztes) ? 'Tipp: Das Partizip steht am Ende.'
+        : hab !== 1 ? 'Tipp: Die Form von haben steht auf Platz 2.' : 'Tipp: Lies den Satz laut. Was passt am Anfang?');
+      if (fehler >= 2) loesungKnopf.hidden = false;
+    });
+    loesungKnopf.addEventListener('click', () => {
+      gezeigt = true;
+      folge = musterFolge();
+      geschafft('Lösung: ' + satzVon(folge));
+    });
+    ziel.replaceChildren(
+      el('div', { class: 'quizkopf' }, el('span', { class: 'tag' }, 'Aufgabe ' + (k + 1) + ' von ' + aufgaben.length)),
+      ablage, kasten, el('div', { class: 'aktionen' }, pruefen, neu, loesungKnopf), rueck, el('div', { class: 'aktionen' }, weiter));
+    malen();
+  }
+  zeige();
+}
+
+/* ---------- 8 · Lesetext ---------- */
+function lesetext() {
+  const nr = 8, ziel = el('div');
+  const ganzerText = LESETEXT.join(' ');
+  fuellen(
+    el('h2', null, 'Lesetext: Linas Wochenende'),
+    el('p', null, 'Lies den Text. Hör ihn auch an. Die Verben im Perfekt sind markiert. Beantworte dann die Fragen.'),
+    el('div', { class: 'merke lesetext' }, ...LESETEXT.map(t => el('p', null, ...markiert(t))),
+      el('div', { class: 'aktionen' }, hoerKnopf(ganzerText, 'Text anhören'),
+        VKL.kannSprechen ? el('button', { type: 'button', class: 'hoeren', onclick: () => speechSynthesis.cancel() }, '⏹ Stopp') : null)),
+    ziel
+  );
+  starteQuiz(nr, ziel, LESEFRAGEN.map(([frage, antw]) => ({
+    frage: el('div', null, el('span', { class: 'satz', style: 'font-size:1.4rem' }, frage)),
+    antworten: antw.map(a => ({ text: a, wert: a })),
+    richtig: antw[0], loesung: antw[0]
+  })), true);
+}
+
+/* ---------- 9 · Mein Wochenende ins Heft (Kontrolle durch die Lehrkraft) ---------- */
+function saetzeSchreiben() {
+  const nr = 9;
+  const fertig = speicher.lesen('s' + nr, null) !== null;
+  const bestaetigt = el('p', { class: 'zusammenfassung', 'aria-live': 'polite' },
+    fertig ? '✓ Erledigt. Deine Lehrkraft hat deine Sätze gesehen.' : '');
+  fuellen(
+    el('h2', null, 'Was hast du am Wochenende gemacht?'),
+    el('div', { class: 'merke heft' },
+      el('h3', null, '📓 Schreibe die Sätze in dein Heft!'),
+      el('p', null, 'Schreibe zu jeder Aufgabe einen ', el('b', null, 'ganzen Satz im Perfekt'), '. Schreibe die Nummer davor.'),
+      el('p', null, 'Zeige dann dein Heft deiner Lehrkraft. Sie kontrolliert deine Sätze.')),
+    el('p', null, 'Beispiel: ', el('b', null, ...markiert('Am Samstag habe ich Musik gehört.'))),
+    el('ol', { class: 'heft-aufgaben' }, ...SCHREIBEN.map(([wer, verb]) =>
+      el('li', null, 'Schreibe einen Satz mit „', el('b', null, wer), '“ und „', el('b', null, verb), '“.'))),
+    el('p', null, '⭐ Extra: Schreibe noch einen Satz mit einem anderen Verb aus diesem Lernpfad.'),
+    el('div', { class: 'merke' },
+      el('h3', null, '✅ Prüfe selbst, bevor du dein Heft zeigst:'),
+      el('p', null, '☐ In jedem Satz steht eine Form von haben auf Platz 2.'),
+      el('p', null, '☐ Das Partizip (ge…t) steht am Ende.'),
+      el('p', null, '☐ Die Form von haben passt zur Person (ich habe, er hat …).'),
+      el('p', null, '☐ Der Satz beginnt groß und endet mit einem Punkt.')),
+    el('div', { class: 'aktionen' },
+      el('button', { type: 'button', class: 'primary gross', onclick: () => {
+        erledigt(nr, SCHREIBEN.length);
+        bestaetigt.textContent = '✓ Erledigt. Deine Lehrkraft hat deine Sätze gesehen.';
+      } }, '📓 Meine Lehrkraft hat mein Heft kontrolliert ✓'),
+      weiterKnopf('Nächste Station →')),
+    bestaetigt
+  );
+}
+
+/* ---------- 10 · Abschlusstest ---------- */
+function aufgabeAbschluss([frage, antw, loesung]) {
+  return {
+    frage: el('div', null, el('span', { class: 'satz', style: 'font-size:1.5rem' }, frage)),
+    antworten: antw.map(a => ({ text: a, wert: a })),
+    richtig: antw[0], loesung: loesung
+  };
+}
+
+/* ---------- Quiz-Stationen ---------- */
+function quizStation(nr, aufgaben, merke) {
+  const ziel = el('div');
+  fuellen(el('h2', null, titelOhneNr(nr)), merke, ziel);
+  starteQuiz(nr, ziel, aufgaben, false);
+}
+function starteQuiz(nr, ziel, aufgaben, imZiel, gemischt) {
+  VKL.quiz(ziel, {
+    belohnung: { gruppe: 's' + nr, wert: sterne(nr) },
+    aufgaben: gemischt === false ? aufgaben : mischen(aufgaben),
+    ende: (punkte, anzahl) => {
+      erledigt(nr, punkte);
+      const letzte = nr === STATIONEN.length - 1;
+      if (letzte) setTimeout(() => Belohnung.bilanz(), 600);
+      VKL.ergebnis(imZiel ? ziel : app, punkte, anzahl, [
+        el('button', { type: 'button', onclick: () => gehe(nr) }, '🔁 Noch einmal'),
+        letzte ? el('a', { class: 'knopf primary', href: '/#vkl' }, 'Zu allen Lernpfaden →') : weiterKnopf('Nächste Station →')
+      ].filter(Boolean));
+      if (letzte) app.append(el('div', { class: 'merke' },
+        el('h3', null, 'Geschafft! 🎉'),
+        el('p', null, 'Du kannst jetzt das Perfekt mit regelmäßigen Verben. Erzähl deiner Lehrkraft: Was hast du gestern gemacht?')));
+    }
+  });
+}
+
+/* Brezeln sammeln (brand/belohnung.js): Wert = Sterne der Station, Merksatz-Lücke 1 */
+Belohnung.start({ art: 'brezel', name: 'vkl-a12-perfekt', gruppen: {
+  s1: ENTDECKEN.length * 1, s2: MERKSATZ.length * 1, s3: VERBEN.length * 1, s4: VERBEN.length * 2,
+  s5: HABEN_SAETZE.length * 1, s6: LUECKEN.length * 2, s7: BAUEN.length * 2, s8: LESEFRAGEN.length * 2,
+  s10: ABSCHLUSS.length * 3 } });
+
+gehe(0);
+</script>
+</body>
+</html>
