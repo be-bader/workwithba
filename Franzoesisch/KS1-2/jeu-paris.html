@@ -422,6 +422,25 @@ const QUETES = [
       { typ: 'mc', et: 2, qui: 'Papi Henri', dit: 'Trouve l’intrus : quelle forme n’est PAS au subjonctif ?', consigne: 'Choisis l’intrus.',
         opts: ['nous chantons', 'que je puisse', 'qu’ils fassent', 'que tu ailles'], pourquoi: '« nous chantons » est au présent de l’indicatif (subjonctif : que nous chantions).', indice: 'Au subjonctif, nous → -ions.' }
     ] },
+  { id: 'mohammad', nom: 'Mohammad sur le banc · Le week-end', pnj: 'mohammad', principale: false,
+    avant: ['Oh, salut ! Assieds-toi, il y a de la place sur le banc. 🙂', 'Moi, c’est Mohammad. J’attends mes amis, on va patiner au Trocadéro tout à l’heure.', 'On discute un peu en attendant ?'],
+    apres: ['Cool, ton week-end ! Moi, samedi dernier, j’ai joué au foot dans la neige … et le week-end prochain, j’irai voir mes cousins à Marseille. ☀️', 'Ah, voilà mes amis ! Bon, à plus ! 👋'],
+    taches: [
+      { typ: 'mc', et: 2, qui: 'Mohammad', dit: 'Alors, qu’est-ce que tu as fait le week-end dernier ?', consigne: 'Qu’est-ce que tu réponds ? Une seule phrase est correcte.',
+        opts: ['Samedi, mes amis et moi, nous sommes allés au cinéma, et dimanche, j’ai fait du vélo.',
+               'Samedi, mes amis et moi, nous avons allé au cinéma, et dimanche, j’ai fait du vélo.',
+               'Samedi, mes amis et moi, nous sommes allés au cinéma, et dimanche, j’ai faisé du vélo.'],
+        fautes: { 'Samedi, mes amis et moi, nous avons allé au cinéma, et dimanche, j’ai fait du vélo.': '✗ Attention à l’auxiliaire : aller est un verbe de mouvement → être (et l’accord !).',
+                  'Samedi, mes amis et moi, nous sommes allés au cinéma, et dimanche, j’ai faisé du vélo.': '✗ Attention au participe passé : faire est irrégulier.' },
+        pourquoi: 'aller → être + accord avec le sujet : nous sommes allés · faire → participe irrégulier : j’ai fait.', indice: 'Aller se conjugue avec être. Et le participe passé de faire ?' },
+      { typ: 'mc', et: 2, qui: 'Mohammad', dit: 'Et le week-end prochain, qu’est-ce que tu vas faire ?', consigne: 'Qu’est-ce que tu réponds ? Une seule phrase est correcte.',
+        opts: ['Samedi, je vais rendre visite à ma grand-mère, et dimanche, nous irons patiner.',
+               'Samedi, je vais rends visite à ma grand-mère, et dimanche, nous irons patiner.',
+               'Samedi, je vais rendre visite à ma grand-mère, et dimanche, nous allerons patiner.'],
+        fautes: { 'Samedi, je vais rends visite à ma grand-mère, et dimanche, nous irons patiner.': '✗ Attention au futur proche : après « je vais », le verbe reste à l’infinitif.',
+                  'Samedi, je vais rendre visite à ma grand-mère, et dimanche, nous allerons patiner.': '✗ Attention au futur simple : aller a un radical irrégulier.' },
+        pourquoi: 'futur proche : aller au présent + infinitif (je vais rendre visite) · futur simple : aller → ir- (nous irons).', indice: 'Futur proche = aller + infinitif. Futur simple de aller : j’irai, nous …' }
+    ] },
   { id: 'lina', nom: 'Lina, l’influenceuse · Révision mixte', pnj: 'lina', principale: false,
     avant: ['Coucou ! Moi, c’est Lina, je fais des vidéos sur Paris pour ma chaîne. 🤳', 'Tu veux être dans ma story ? Alors il faut que tes temps soient parfaits !'],
     apres: ['Trop bien ! Je te tague dans ma story. Tu seras célèbre ! ✨', 'Abonne-toi, hein !'],
@@ -476,7 +495,7 @@ const $ = (tag, attr, ...kinder) => {
    Quête-Fenster: Aufgaben nacheinander
    ========================================================= */
 const fen = document.getElementById('fenetre'), inhalt = document.getElementById('qfInhalt');
-const VISAGE = { 'Madame Rousseau': '👵', 'Karim': '☕', 'Madame Lemoine': '👩‍🍳', 'Chloé': '👩‍🎨', 'Malik': '🎸', 'M. Lefèvre': '📚', 'Madame Diallo': '👩🏾‍💼', 'Papi Henri': '👴', 'Lina': '🤳', 'M. Moreau': '🧺', 'Robin': '🙂' };
+const VISAGE = { 'Madame Rousseau': '👵', 'Karim': '☕', 'Madame Lemoine': '👩‍🍳', 'Chloé': '👩‍🎨', 'Malik': '🎸', 'M. Lefèvre': '📚', 'Madame Diallo': '👩🏾‍💼', 'Papi Henri': '👴', 'Lina': '🤳', 'M. Moreau': '🧺', 'Mohammad': '🧑🏽', 'Robin': '🙂' };
 let queteOuverte = null;
 document.getElementById('qfFermer').onclick = () => fen.close();
 fen.addEventListener('close', () => { queteOuverte = null; majQuete(); document.getElementById('cadre').focus(); });
@@ -568,7 +587,8 @@ const TYPEN = {
         const b = knoepfe.find(x => x.textContent === wahl);
         b.classList.remove('gewaehlt');
         if (wahl === t.opts[0]) { b.classList.add('juste'); knoepfe.forEach(x => x.disabled = true); return 'ok'; }
-        b.classList.add('faux'); b.disabled = true; wahl = null; return 'faux';
+        const faute = t.fautes && t.fautes[wahl];   // Rückmeldung zum typischen Fehler, falls vorhanden
+        b.classList.add('faux'); b.disabled = true; wahl = null; return faute || 'faux';
       },
       loesen() { knoepfe.forEach(x => { x.disabled = true; if (x.textContent === t.opts[0]) x.classList.add('juste'); }); }
     };
@@ -686,7 +706,7 @@ zone(18, 23, 20, 29, ','); zone(21, 26, 37, 26, ','); // Wege Champ de Mars
 zone(7, 11, 8, 12, 'O');                              // Brunnen im Jardin
 [[3, 9], [9, 9], [13, 9], [23, 9], [28, 9], [33, 9], [2, 24], [6, 27], [10, 24], [14, 28], [24, 28], [36, 28], [37, 23], [2, 14], [13, 14], [28, 1], [38, 1]].forEach(([x, y]) => pose(x, y, 'T'));
 [[3, 10], [4, 10], [12, 10], [13, 10], [3, 13], [4, 14], [9, 14], [10, 14], [22, 24], [23, 28], [27, 28], [34, 24], [35, 28], [5, 25], [12, 26]].forEach(([x, y]) => pose(x, y, 'f'));
-[[10, 13], [11, 13]].forEach(([x, y]) => pose(x, y, 'K'));                          // Bank im Jardin
+[[10, 13], [11, 13], [14, 24], [15, 24]].forEach(([x, y]) => pose(x, y, 'K'));      // Bank im Jardin, Bank auf dem Champ de Mars (Mohammad)
 [[6, 9], [16, 9], [26, 9], [36, 9], [17, 22], [21, 22]].forEach(([x, y]) => pose(x, y, 'L'));
 [[3, 17], [4, 17], [7, 17], [8, 17], [12, 17], [13, 17], [15, 17], [24, 17], [25, 17], [30, 17], [31, 17]].forEach(([x, y]) => pose(x, y, 'Q'));
 [[30, 2], [33, 2], [36, 3], [29, 4]].forEach(([x, y]) => pose(x, y, 'E'));        // Staffeleien
@@ -726,6 +746,7 @@ const LOOK = {
   diallo: { peau: '#6b4129', cheveux: '#1d1410', haut: '#f97316', bas: '#2c3645', detail: '#ffffff', chignon: 1, echarpe: '#2350c8' },
   henri: { peau: '#efc4a0', cheveux: '#eeeeee', haut: '#8a6a4a', bas: '#4a4f5a', detail: '#2c3645', beret: '#4a4f5a', echarpe: '#2350c8' },
   lina: { peau: '#f2c9a0', cheveux: '#2b1d14', haut: '#ff8fb3', bas: '#ffffff', detail: '#ffd600', long: 1, bonnet: '#ffffff', echarpe: '#ffd600' },
+  mohammad: { peau: '#b07a52', cheveux: '#1d1410', haut: '#d9772f', bas: '#2c3645', detail: '#ffffff', bonnet: '#c8202f', echarpe: '#ffd600', assis: 1 },
   moreau: { peau: '#e3b48c', cheveux: '#5b4636', haut: '#c8202f', bas: '#2c3645', detail: '#ffffff', casquette: '#2f6b4f', tablier: 1 },
   touriste: { peau: '#f6d2b0', cheveux: '#e0b04a', haut: '#3fa7a0', bas: '#e8d8b0', detail: '#ffffff', bonnet: '#2350c8', echarpe: '#ffd600' }
 };
@@ -740,6 +761,7 @@ const PNJ = [
   { id: 'henri', nom: 'Papi Henri', look: 'henri', ou: () => [12, 13] },
   { id: 'lina', nom: 'Lina', look: 'lina', ou: () => [24, 24] },
   { id: 'moreau', nom: 'M. Moreau', look: 'moreau', ou: () => [9, 25] },
+  { id: 'mohammad', nom: 'Mohammad', look: 'mohammad', ou: () => [14, 24] },   // sitzt auf der Bank (Kachel K)
   { id: 'touriste', nom: 'Un touriste', look: 'touriste', ou: () => [35, 7], parle: () => ['Excuse me … euh, pardon ! Où est la tour Eiffel ?', 'Ah, tout en bas, de l’autre côté de la Seine ? Merci beaucoup ! 🗺️', 'Oh, et là-bas, tout en bas à gauche, il y avait un petit chat roux tout seul … 🐱'] },
   // Katze Minette: versteckt am anderen Seine-Ufer; nach dem Ansprechen läuft sie mit
   { id: 'minette', nom: 'Minette', chat: true, ou: () => etat.chat ? null : [2, 28] },
@@ -1039,11 +1061,16 @@ function bateau(ox, oy) {
   R(px + (richtung > 0 ? -6 : 46), py + 14, 6, 1, '#a6cde3');
 }
 function personne(px, py, L, dir, pas) {
-  const marche = pas ? Math.floor(pas / 11) % 2 : 0, bob = marche;
-  R(px + 1, py + 15, 10, 2, 'rgb(0 0 0 / .2)');
-  const l1 = marche ? 1 : 0;
-  R(px + 3, py + 11, 2, 3 - l1, L.bas); R(px + 7, py + 11, 2, 3 + l1 - 1, L.bas);
-  R(px + 2, py + 14 - l1, 3, 1, '#2c3645'); R(px + 7, py + 14 + l1 - 1, 3, 1, '#2c3645');
+  const marche = pas ? Math.floor(pas / 11) % 2 : 0, bob = L.assis ? 4 : marche;
+  if (L.assis) {   // sitzt auf der Bank: Oberkörper höher, Oberschenkel auf der Sitzfläche, Unterschenkel hängen davor
+    R(px + 2, py + 7, 8, 2, L.bas); R(px + 3, py + 9, 2, 4, L.bas); R(px + 7, py + 9, 2, 4, L.bas);
+    R(px + 2, py + 13, 3, 1, '#2c3645'); R(px + 7, py + 13, 3, 1, '#2c3645');
+  } else {
+    R(px + 1, py + 15, 10, 2, 'rgb(0 0 0 / .2)');
+    const l1 = marche ? 1 : 0;
+    R(px + 3, py + 11, 2, 3 - l1, L.bas); R(px + 7, py + 11, 2, 3 + l1 - 1, L.bas);
+    R(px + 2, py + 14 - l1, 3, 1, '#2c3645'); R(px + 7, py + 14 + l1 - 1, 3, 1, '#2c3645');
+  }
   R(px + 2, py + 6 - bob, 8, 6, L.haut); R(px + 2, py + 10 - bob, 8, 2, 'rgb(0 0 0 / .15)'); R(px + 8, py + 6 - bob, 2, 6, 'rgb(0 0 0 / .1)');
   if (L.rayures) { R(px + 2, py + 7 - bob, 8, 1, '#2350c8'); R(px + 2, py + 9 - bob, 8, 1, '#2350c8'); }
   if (L.tablier) { R(px + 3, py + 8 - bob, 6, 5, '#1d1d1d'); }
@@ -1160,7 +1187,7 @@ function dessiner() {
     if (o.p.pigeon) { pigeon(px - 2, py); return; }
     personne(px, py, LOOK[o.p.look], 'bas', 0);
     const q = queteDe(o.p.id);
-    if (q && !queteFinie(q) && disponible(q)) marqueur(px, py, q.principale ? '!' : '?', q.principale ? '#2350c8' : '#f2b700');
+    if (q && !queteFinie(q) && disponible(q)) marqueur(px, py - (LOOK[o.p.look].assis ? 6 : 0), q.principale ? '!' : '?', q.principale ? '#2350c8' : '#f2b700');
   });
   if (finaleAn) { R(0, 0, VW, VH, 'rgb(25 35 80 / .18)'); scintiller(ox, oy); }
   neige(ox, oy);
