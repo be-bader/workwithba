@@ -1329,7 +1329,8 @@ const cadre = document.getElementById('cadre');
 const KEYS = { ArrowUp: 'haut', KeyW: 'haut', ArrowDown: 'bas', KeyS: 'bas', ArrowLeft: 'gauche', KeyA: 'gauche', ArrowRight: 'droite', KeyD: 'droite' };
 document.addEventListener('keydown', e => {
   // nur wenn das Spielfeld aktiv ist (sonst normal scrollen und Knöpfe bedienen)
-  if (!actif || fen.open || !cadre.contains(document.activeElement)) return;
+  // Fokus irgendwo im Spielfeld genügt (z. B. auf dem Zähler nach der Abschlusskarte), sonst reagieren die Pfeiltasten nicht mehr
+  if (!actif || fen.open || !document.getElementById('spielfeld').contains(document.activeElement)) return;
   if (e.code === 'Escape' && bulleOffen) { e.preventDefault(); bulleOffen.fermer(); return; }
   if (KEYS[e.code]) { touches.add(KEYS[e.code]); e.preventDefault(); }
   else if (e.code === 'Space' || e.code === 'KeyE' || e.code === 'Enter') { e.preventDefault(); if (!e.repeat) interagir(); }
@@ -1339,10 +1340,11 @@ window.addEventListener('blur', () => touches.clear());
 /* Joystick (brand/joystick.js): 8 Richtungen wie die Pfeiltasten.
    A reagiert auf pointerdown (bzw. touchstart auf iOS 12), sonst verliert iOS den Tipp, solange der andere Daumen auf dem Joystick liegt. */
 const RICHT = ['haut', 'bas', 'gauche', 'droite'], boutonA = document.getElementById('boutonA');
-const joystick = Joystick.an(document.querySelector('.pave .joystick'), r => {
+// Fehlt joystick.js (z. B. kurz während eines Updates der Seite), läuft das Spiel trotzdem – sonst bliebe alles stehen
+const joystick = window.Joystick ? Joystick.an(document.querySelector('.pave .joystick'), r => {
   RICHT.forEach(d => touches.delete(d));
   r.split(' ').forEach(d => { if (d) touches.add(d); });
-});
+}) : { loslassen() {} };
 let aZeit = 0;
 function aDruck(e) { e.preventDefault(); aZeit = Date.now(); boutonA.classList.add('gedrueckt'); setTimeout(() => boutonA.classList.remove('gedrueckt'), 150); interagir(); }
 if (window.PointerEvent) boutonA.addEventListener('pointerdown', aDruck);
