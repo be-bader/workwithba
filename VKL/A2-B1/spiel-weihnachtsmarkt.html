@@ -10,6 +10,7 @@
 <script src="/brand/qr.js" defer></script>
 <script src="/brand/sprechblasen.js" defer></script>
 <script src="/brand/belohnung.js"></script>
+<script src="/brand/joystick.js"></script>
 <script src="/brand/vkl.js"></script>
 <style>
   /* STIMME: kleiner Weihnachtsmarkt in einer Stadt in Baden-Württemberg, freundlich, du-Ansprache, einfache Sätze (A2–B1)
@@ -39,19 +40,19 @@
   .ecran p { margin: 0; max-width: 34rem; color: #e3e8f2; }
   .ecran button { font-size: 1.1rem; }
   .pave { display: none; gap: 14px; justify-content: space-between; align-items: center; margin-top: 10px; user-select: none; -webkit-user-select: none; touch-action: none; }
-  .pave .croix { display: grid; grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(3, 52px); gap: 4px; }
   .pave button { width: 52px; height: 52px; padding: 0; font-size: 1.3rem; border-radius: 12px; touch-action: none; }
   .pave .a { width: 76px; height: 76px; border-radius: 50%; font-weight: 700; font-size: 1.4rem; }
   @media (pointer: coarse), (max-width: 760px) { .pave { display: flex; } }
   body.tactile .pave { display: flex; }
   .pave button { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  .pave button.gedrueckt { filter: brightness(1.35); transform: scale(.92); }
   .tactile-seul, .quete-plein { display: none; }
   body.tactile .tactile-seul { display: inline; }
   body.tactile .clavier-seul { display: none; }
   .commandes { font-size: .9rem; color: var(--leise); margin: 8px 0 0; }
   .bulle .fermer-bulle { position: absolute; top: -12px; right: -8px; width: 30px; height: 30px; padding: 0; border-radius: 50%;
     background: #2c3645; color: #fbbf24; border: 2px solid #f2b700; font-size: .95rem; line-height: 1; }
-  /* Vollbild (auch auf dem Handy): Spiel groß, Steuerkreuz und A-Knopf darüber */
+  /* Vollbild (auch auf dem Handy): Spiel groß, Joystick und A-Knopf darüber */
   #spielfeld { position: relative; }
   #spielfeld .belohnung { position: absolute; left: 8px; top: 8px; }   /* Brezel-Zähler oben links im Spielfenster */
   #spielfeld .bl-plus { position: absolute; left: 14px; top: 34px; }
@@ -67,11 +68,10 @@
   #spielfeld.plein .pave .a { background: rgb(242 183 0 / .75); color: #2c3645; }
   @media (pointer: coarse) { #spielfeld.plein .pave { display: flex; } }
   body.tactile #spielfeld.plein .pave { display: flex; }
-  /* Handy quer: Sprechblase oben, damit Steuerkreuz und A-Knopf unten nichts verdecken */
+  /* Handy quer: Sprechblase oben, damit Joystick und A-Knopf unten nichts verdecken */
   @media (orientation: landscape) {
     body.tactile #spielfeld.plein .bulle { top: 44px; bottom: auto; left: 14%; right: 14%; }
     body.tactile #spielfeld.plein .pave button { width: 48px; height: 48px; }
-    body.tactile #spielfeld.plein .pave .croix { grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(3, 48px); }
     body.tactile #spielfeld.plein .pave .a { width: 72px; height: 72px; }
   }
   /* Handy hoch: oben der Auftrag, dann das Spiel, darunter Platz für die Sprechblase, unten die Steuerung */
@@ -83,7 +83,7 @@
     body.tactile #spielfeld.plein .bulle { top: calc(100% + 12px); bottom: auto; left: 10px; right: 10px; font-size: 1rem; }
     body.tactile #spielfeld.plein .pave { position: static; margin: auto 0 max(18px, env(safe-area-inset-bottom)); padding: 0 22px; width: 100%; }
     body.tactile #spielfeld.plein .pave button { width: 64px; height: 64px; font-size: 1.5rem; }
-    body.tactile #spielfeld.plein .pave .croix { grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(3, 64px); }
+    body.tactile #spielfeld.plein .pave .joystick { width: 160px; height: 160px; }
     body.tactile #spielfeld.plein .pave .a { width: 96px; height: 96px; font-size: 1.8rem; }
   }
 
@@ -180,7 +180,7 @@
       <div class="bulle" id="bulle" hidden><button type="button" class="vorlesen" id="vorlesenBulle" aria-label="Vorlesen" title="Vorlesen">🔊</button><button type="button" class="fermer-bulle" id="fermerBulle" aria-label="Gespräch beenden" title="Gespräch beenden (Esc)">✕</button><span class="qui"></span><span class="txt"></span><span class="suite"><span class="clavier-seul">▼ Leertaste / tippen</span><span class="tactile-seul">▼ A / tippen</span></span></div>
       <div class="ecran" id="titre">
         <h2>Lichterzauber auf dem Weihnachtsmarkt ❄️</h2>
-        <p><span class="clavier-seul">Laufen: Pfeiltasten oder WASD · Sprechen / weiter: Leertaste, E oder der Knopf A</span><span class="tactile-seul">Laufen: das Steuerkreuz · Sprechen / weiter: der Knopf A · Das Spiel öffnet sich im Vollbild.</span></p>
+        <p><span class="clavier-seul">Laufen: Pfeiltasten oder WASD · Sprechen / weiter: Leertaste, E oder der Knopf A</span><span class="tactile-seul">Laufen: den Joystick mit dem Daumen schieben · Sprechen / weiter: der Knopf A · Das Spiel öffnet sich im Vollbild.</span></p>
         <form id="verrou" hidden>
           <p>🔒 Dieses Spiel hat ein Passwort. Deine Lehrkraft sagt es dir.</p>
           <p><label for="mdp">Passwort:</label> <input id="mdp" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" style="font:inherit;padding:6px 10px;border-radius:10px;border:1px solid #f2b700;max-width:12rem">
@@ -191,15 +191,11 @@
       </div>
     </div>
     <div class="pave" aria-label="Steuerung zum Tippen">
-      <div class="croix">
-        <span></span><button type="button" data-dir="haut" aria-label="Hoch">▲</button><span></span>
-        <button type="button" data-dir="gauche" aria-label="Links">◀</button><span></span><button type="button" data-dir="droite" aria-label="Rechts">▶</button>
-        <span></span><button type="button" data-dir="bas" aria-label="Runter">▼</button><span></span>
-      </div>
+      <div class="joystick" aria-hidden="true"><span class="knauf"></span></div>
       <button type="button" class="a primary" id="boutonA" aria-label="Sprechen">A</button>
     </div>
     </div>
-    <p class="commandes"><span class="clavier-seul">Laufen: Pfeiltasten oder WASD · Zum Sprechen läufst du zu einer Person (oder Leertaste / E) · Weiter: Leertaste · Gespräch beenden: ✕ oder Esc · Auf Tablet und Handy: Steuerkreuz und Knopf A (auch im Vollbild).</span><span class="tactile-seul">📱 Laufen: das Steuerkreuz · Zum Sprechen läufst du zu einer Person oder drückst <b>A</b> · Weiter: <b>A</b> oder die Sprechblase antippen · Gespräch beenden: ✕ · Groß spielen: <b>⛶ Vollbild</b> (hochkant oder Handy drehen).</span></p>
+    <p class="commandes"><span class="clavier-seul">Laufen: Pfeiltasten oder WASD · Zum Sprechen läufst du zu einer Person (oder Leertaste / E) · Weiter: Leertaste · Gespräch beenden: ✕ oder Esc · Auf Tablet und Handy: Joystick und Knopf A (auch im Vollbild).</span><span class="tactile-seul">📱 Laufen: den Joystick mit dem Daumen schieben · Zum Sprechen läufst du zu einer Person oder drückst <b>A</b> · Weiter: <b>A</b> oder die Sprechblase antippen · Gespräch beenden: ✕ · Groß spielen: <b>⛶ Vollbild</b> (hochkant oder Handy drehen).</span></p>
 
     <details class="aide-memoire">
       <summary>Spickzettel 📓</summary>
@@ -1320,7 +1316,7 @@ function finale() {
 }
 
 /* Steuerung */
-/* Touch-Geräte erkennen: dann Steuerkreuz und A-Knopf immer zeigen und Hilfetexte für Touch */
+/* Touch-Geräte erkennen: dann Joystick und A-Knopf immer zeigen und Hilfetexte für Touch */
 const tactile = () => document.body.classList.contains('tactile');
 if ((window.matchMedia && matchMedia('(pointer: coarse)').matches) || navigator.maxTouchPoints > 0 || 'ontouchstart' in window) document.body.classList.add('tactile');
 window.addEventListener('touchstart', () => document.body.classList.add('tactile'), { once: true, passive: true });
@@ -1334,12 +1330,20 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('keyup', e => { if (KEYS[e.code]) touches.delete(KEYS[e.code]); });
 window.addEventListener('blur', () => touches.clear());
-document.querySelectorAll('.pave [data-dir]').forEach(b => {
-  const d = b.dataset.dir;
-  b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (err) {} touches.add(d); });
-  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => b.addEventListener(ev, () => touches.delete(d)));
+/* Joystick (brand/joystick.js): 8 Richtungen wie die Pfeiltasten.
+   A reagiert auf pointerdown (bzw. touchstart auf iOS 12), sonst verliert iOS den Tipp, solange der andere Daumen auf dem Joystick liegt. */
+const RICHT = ['haut', 'bas', 'gauche', 'droite'], boutonA = document.getElementById('boutonA');
+const joystick = Joystick.an(document.querySelector('.pave .joystick'), r => {
+  RICHT.forEach(d => touches.delete(d));
+  r.split(' ').forEach(d => { if (d) touches.add(d); });
 });
-document.getElementById('boutonA').addEventListener('click', () => interagir());
+window.addEventListener('blur', () => joystick.loslassen());
+let aZeit = 0;
+function aDruck(e) { e.preventDefault(); aZeit = Date.now(); boutonA.classList.add('gedrueckt'); setTimeout(() => boutonA.classList.remove('gedrueckt'), 150); interagir(); }
+if (window.PointerEvent) boutonA.addEventListener('pointerdown', aDruck);
+else boutonA.addEventListener('touchstart', aDruck, { passive: false });
+// Tastatur (Enter/Leertaste auf dem fokussierten Knopf) weiter über click, aber nicht doppelt nach einem Antippen
+boutonA.addEventListener('click', () => { if (Date.now() - aZeit > 600) interagir(); });
 cv.addEventListener('click', () => { cadre.focus(); if (bulleOffen) bulleOffen.weiter(); });
 /* Passwortschutz (nur eine Hürde im Unterricht, keine echte Sicherheit): gespeichert wird nur der Hash */
 const MDP_HASH = 'b9bb53276af20a7f8b04f9176a9f9e89567a36435cc85c92acd3c77a8f27616e';
