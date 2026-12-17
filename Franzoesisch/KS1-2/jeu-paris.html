@@ -120,6 +120,15 @@
   .retour { margin: 10px 0 0; min-height: 1.4em; font-weight: 600; }
   .retour.ok { color: light-dark(#08764c, #5fd49b); } .retour.bad { color: var(--falsch); }
   .indice, .solution { background: light-dark(#fff7cc, #3a3520); border-left: 4px solid #f2b700; border-radius: 10px; padding: 8px 12px; margin-top: 10px; }
+  /* Moritz: kleines Gesicht in den Aufgaben, zeigt die Grammatikregel (weniger Croissants) */
+  .moritz-knopf { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border-radius: 12px; }
+  .moritz-knopf canvas { width: 30px; height: 30px; image-rendering: pixelated; image-rendering: crisp-edges; border-radius: 8px; background: #dbe8ff; }
+  .moritz-regel { background: light-dark(#eef4ff, #1d2a44); border-left: 4px solid #2350c8; border-radius: 10px; padding: 8px 12px; margin-top: 10px; }
+  .moritz-regel .kopf { display: flex; align-items: center; gap: 8px; font-weight: 600; margin-bottom: 4px; }
+  .moritz-regel .kopf canvas { width: 36px; height: 36px; image-rendering: pixelated; image-rendering: crisp-edges; border-radius: 8px; background: #dbe8ff; flex: 0 0 auto; }
+  .moritz-regel ul { margin: .3rem 0; padding-left: 1.2rem; }
+  .moritz-regel li { margin: .25rem 0; }
+  .moritz-regel .outils { margin-top: 6px; }
   .victoire { text-align: center; padding: 10px 0; }
   .victoire .gros { font-size: 2.4rem; }
   .infos-kurz { list-style: none; padding: 0; margin: .4rem 0; }
@@ -149,6 +158,7 @@
       <li>🐶 Tu es <b>Robin</b>, en échange à Paris. <b>Praline</b>, la chienne de ta famille d’accueil, s’est enfuie !</li>
       <li>🎯 <b>Mission :</b> retrouve-la avant le réveillon de ce soir. 🎄</li>
       <li>💬 Pour parler, marche vers une personne. Chacune révise <b>un temps</b> avec toi.</li>
+      <li>🤓 <b>Moritz</b>, un copain allemand très fort en grammaire, est assis quelque part <b>sous la tour Eiffel</b>. Trouve-le : ensuite, il te suit et t’aide dans les tâches (mais tu gagnes moins de croissants).</li>
       <li><b style="color:#2350c8">!</b> = quête principale · <b style="color:#d9a200">?</b> = quête secondaire · Surprises cachées ! 🐱</li>
     </ul>
     <div id="ansporn"></div>
@@ -257,7 +267,7 @@
    Croissants: ★ = 1, ★★ = 2, ★★★ = 3; nach einem Fehler die Hälfte, mit Lösung 0.
    ========================================================= */
 const QUETES = [
-  { id: 'concierge', nom: 'Devant l’immeuble · L’imparfait', pnj: 'rousseau', principale: true,
+  { id: 'concierge', theme: 'imparfait', nom: 'Devant l’immeuble · L’imparfait', pnj: 'rousseau', principale: true,
     avant: ['Robin ! Mais qu’est-ce qui se passe ? Tu as une drôle de tête …', 'Praline a disparu ?! Oh là là … Ce matin, pourtant, tout était si calme. Je te raconte, mais aide-moi avec l’imparfait, hein !'],
     apres: ['Attends … Je l’ai vue courir vers le café de Karim, juste à côté. Elle adore les croissants !', 'Va vite lui demander !'],
     taches: [
@@ -277,7 +287,7 @@ const QUETES = [
         test: s => s.split(' ').length >= 5 && /[a-zà-ÿ](ais|ait|ions|iez|aient)\b/.test(s),
         exemple: 'Quand j’avais dix ans, je jouais au foot tous les samedis.', indice: 'Commence par « Quand j’avais dix ans, je … » + un verbe en -ais.' }
     ] },
-  { id: 'cafe', nom: 'Le Petit Zinc · Le passé composé', pnj: 'karim', principale: true,
+  { id: 'cafe', theme: 'pc', nom: 'Le Petit Zinc · Le passé composé', pnj: 'karim', principale: true,
     avant: ['Salut ! Tu cherches une petite chienne beige ? Ha ! Elle a fait un sacré spectacle dans mon café !', 'Je te raconte tout … au passé composé, évidemment. 😉'],
     apres: ['Après, elle est partie vers la boulangerie de Madame Lemoine. Elle avait encore faim, je crois !', 'Bonne chance, Robin !'],
     taches: [
@@ -297,7 +307,7 @@ const QUETES = [
         debut: 'Non, ', mots: ['elle', 'ne', 's’', 'est', 'pas', 'arrêtée'], ok: ['elle ne s\'est pas arrêtée'], fin: ' !',
         indice: 'ne … pas entoure l’auxiliaire, le pronom réfléchi reste devant : elle ne s’est pas …' }
     ] },
-  { id: 'boulangerie', nom: 'La boulangerie · Passé composé ou imparfait ?', pnj: 'lemoine', principale: true,
+  { id: 'boulangerie', theme: 'pcimp', nom: 'La boulangerie · Passé composé ou imparfait ?', pnj: 'lemoine', principale: true,
     avant: ['Bonjour ! Ah, la petite voleuse ! C’est ta chienne ?', 'Il faut que je te raconte … Mais attention : passé composé ou imparfait ?'],
     apres: ['Ensuite, elle est montée vers la place du Tertre, là où les peintres travaillent. Tout en haut, à droite !', 'Et dis-lui qu’elle me doit une baguette ! 😄'],
     taches: [
@@ -314,7 +324,7 @@ const QUETES = [
         opts: ['À décrire le décor, les situations et les habitudes', 'À raconter une action soudaine', 'À parler de l’avenir'],
         pourquoi: 'L’imparfait est l’arrière-plan du récit, le passé composé fait avancer l’histoire.', indice: 'Pense à « Il était midi. Les clients attendaient. »' }
     ] },
-  { id: 'tertre', nom: 'Place du Tertre · Conditionnel et phrases avec si', pnj: 'chloe', principale: true,
+  { id: 'tertre', theme: 'si', nom: 'Place du Tertre · Conditionnel et phrases avec si', pnj: 'chloe', principale: true,
     avant: ['Bonjour ! Une chienne beige ? Oui, elle a posé devant mon chevalet, comme une star ! 🎨', 'Ah, si j’avais eu le temps, je l’aurais peinte … On rêve un peu ensemble ?'],
     apres: ['Après, elle a descendu la rue vers le métro. Le musicien Malik joue toujours là-bas, à côté du jardin.', 'Si tu la retrouves, reviens me voir. Je ferai son portrait ! 🖼️'],
     taches: [
@@ -333,7 +343,7 @@ const QUETES = [
         test: s => s.split(' ').length >= 5 && /[a-zà-ÿ](rais|rait|rions|riez|raient)\b/.test(s),
         exemple: 'Si j’étais artiste, je peindrais la Seine au coucher du soleil.', indice: 'Si j’étais artiste, je peindr-ais …' }
     ] },
-  { id: 'metro', nom: 'Le métro · Le gérondif', pnj: 'malik', principale: true,
+  { id: 'metro', theme: 'gerondif', nom: 'Le métro · Le gérondif', pnj: 'malik', principale: true,
     avant: ['🎸 Salut ! Tu cherches ta chienne ? Elle a dansé devant moi en remuant la queue !', 'Moi, je joue en chantant, je chante en souriant … Le gérondif, c’est ma vie ! On révise ?'],
     apres: ['En descendant vers la Seine, elle a aboyé après les bateaux. Va voir M. Lefèvre, le bouquiniste sur le quai !', 'Et en passant, mets une pièce dans ma guitare ! 😄'],
     taches: [
@@ -349,7 +359,7 @@ const QUETES = [
         opts: ['Pendant que je jouais, Praline dansait.', 'Pendant que je jouais, je chantais.', 'Quand j’ai vu Praline, j’ai souri.'],
         pourquoi: 'Le gérondif n’est possible que si les deux actions ont le même sujet. Ici : je joue, mais Praline danse.', indice: 'Regarde les sujets des deux actions.' }
     ] },
-  { id: 'quai', nom: 'Les quais de Seine · Le futur simple', pnj: 'lefevre', principale: true,
+  { id: 'quai', theme: 'futur', nom: 'Les quais de Seine · Le futur simple', pnj: 'lefevre', principale: true,
     avant: ['Bonjour ! Tu aimes les vieux livres ? … Ah, tu cherches une chienne beige ? Elle a reniflé tous mes livres …', 'Ne t’inquiète pas : tu la retrouveras. Mais parlons d’abord de l’avenir … au futur simple !'],
     apres: ['Je l’ai vue traverser le pont vers la tour Eiffel. Madame Diallo, la guide, est là-bas. Elle voit tout !', 'Allez, file ! Et reviens acheter un livre un jour. 📚'],
     taches: [
@@ -369,7 +379,7 @@ const QUETES = [
         test: s => s.split(' ').length >= 5 && /[a-zà-ÿ](rai|ras|ra|rons|rez|ront)\b/.test(s),
         exemple: 'Après mon bac, je ferai un voyage et j’étudierai à Paris.', indice: 'Après mon bac, je ferai / j’irai / je travaillerai …' }
     ] },
-  { id: 'tour', nom: 'La tour Eiffel · Le subjonctif', pnj: 'diallo', principale: true,
+  { id: 'tour', theme: 'subj', nom: 'La tour Eiffel · Le subjonctif', pnj: 'diallo', principale: true,
     avant: ['Bonjour ! Je suis Madame Diallo, guide à la tour Eiffel. Quelque chose ne va pas ?', 'Une chienne beige ? Il me semble que j’ai vu quelque chose … Mais d’abord, il faut que tu m’aides avec le subjonctif !'],
     apres: ['Regarde ! Là-bas, juste sous la tour … C’est elle, non ? 🐶', 'Va la chercher, doucement !'],
     taches: [
@@ -386,7 +396,7 @@ const QUETES = [
         paires: [['il faut que', 'nécessité'], ['c’est dommage que', 'sentiment, jugement'], ['vouloir que', 'volonté, souhait'], ['bien que', 'conjonction']],
         indice: 'Il faut → c’est nécessaire · dommage → un sentiment · vouloir → un souhait · bien que → un mot qui relie deux phrases.' }
     ] },
-  { id: 'marche', nom: 'Le marché · Les expressions de quantité', pnj: 'moreau', principale: false,
+  { id: 'marche', theme: 'quantite', nom: 'Le marché · Les expressions de quantité', pnj: 'moreau', principale: false,
     avant: ['Bonjour ! Des fraises, des tomates, du fromage … tout est frais ! 🍓🧀', 'Mais attention : chez moi, on commande correctement ! Un kilo DE tomates, pas un kilo DES tomates, hein ! 😉'],
     apres: ['Parfait ! Tu commandes comme un vrai Parisien. Tiens, une pomme pour toi … et un croissant ! 🍎🥐', 'À samedi prochain au marché !'],
     taches: [
@@ -409,7 +419,7 @@ const QUETES = [
         test: s => (s.match(/\b(beaucoup|peu|assez|trop|plus|moins|kilos?|grammes?|bouteilles?|pots?|paquets?|bo[iî]tes?|douzaines?|tranches?|litres?|morceaux?|sachets?|bottes?|livres?) d(e |')/g) || []).length >= 2,
         exemple: 'J’achète une baguette, un morceau de fromage, un kilo de cerises et une bouteille d’eau.', indice: 'un kilo de …, une bouteille d’…, beaucoup de …' }
     ] },
-  { id: 'henri', nom: 'Papi Henri · Le cocktail de verbes', pnj: 'henri', principale: false,
+  { id: 'henri', theme: 'apercu', nom: 'Papi Henri · Le cocktail de verbes', pnj: 'henri', principale: false,
     avant: ['Bonjour, jeune homme … ou jeune fille ? Mes yeux ne sont plus ce qu’ils étaient ! 👴', 'Assieds-toi. Je donne à manger aux pigeons et je mélange les temps, comme un cocktail. Tu les reconnais ?'],
     apres: ['Bravo ! Tu connais tes temps mieux que moi. Tiens, un petit croissant pour la route. 🥐', 'Les pigeons et moi, on te dit merci !'],
     taches: [
@@ -422,7 +432,7 @@ const QUETES = [
       { typ: 'mc', et: 2, qui: 'Papi Henri', dit: 'Trouve l’intrus : quelle forme n’est PAS au subjonctif ?', consigne: 'Choisis l’intrus.',
         opts: ['nous chantons', 'que je puisse', 'qu’ils fassent', 'que tu ailles'], pourquoi: '« nous chantons » est au présent de l’indicatif (subjonctif : que nous chantions).', indice: 'Au subjonctif, nous → -ions.' }
     ] },
-  { id: 'mohammad', nom: 'Mohammad sur le banc · Le week-end', pnj: 'mohammad', principale: false,
+  { id: 'mohammad', theme: 'pc', nom: 'Mohammad sur le banc · Le week-end', pnj: 'mohammad', principale: false,
     avant: ['Oh, salut ! Assieds-toi, il y a de la place sur le banc. 🙂', 'Moi, c’est Mohammad. J’attends mes amis, on va patiner au Trocadéro tout à l’heure.', 'On discute un peu en attendant ?'],
     apres: ['Cool, ton week-end ! Moi, samedi dernier, j’ai joué au foot dans la neige … et le week-end prochain, j’irai voir mes cousins à Marseille. ☀️', 'Ah, voilà mes amis ! Bon, à plus ! 👋'],
     taches: [
@@ -433,7 +443,7 @@ const QUETES = [
         fautes: { 'Samedi, mes amis et moi, nous avons allé au cinéma, et dimanche, j’ai fait du vélo.': '✗ Attention à l’auxiliaire : aller est un verbe de mouvement → être (et l’accord !).',
                   'Samedi, mes amis et moi, nous sommes allés au cinéma, et dimanche, j’ai faisé du vélo.': '✗ Attention au participe passé : faire est irrégulier.' },
         pourquoi: 'aller → être + accord avec le sujet : nous sommes allés · faire → participe irrégulier : j’ai fait.', indice: 'Aller se conjugue avec être. Et le participe passé de faire ?' },
-      { typ: 'mc', et: 2, qui: 'Mohammad', dit: 'Et le week-end prochain, qu’est-ce que tu vas faire ?', consigne: 'Qu’est-ce que tu réponds ? Une seule phrase est correcte.',
+      { typ: 'mc', et: 2, theme: 'futur', qui: 'Mohammad', dit: 'Et le week-end prochain, qu’est-ce que tu vas faire ?', consigne: 'Qu’est-ce que tu réponds ? Une seule phrase est correcte.',
         opts: ['Samedi, je vais rendre visite à ma grand-mère, et dimanche, nous irons patiner.',
                'Samedi, je vais rends visite à ma grand-mère, et dimanche, nous irons patiner.',
                'Samedi, je vais rendre visite à ma grand-mère, et dimanche, nous allerons patiner.'],
@@ -441,7 +451,7 @@ const QUETES = [
                   'Samedi, je vais rendre visite à ma grand-mère, et dimanche, nous allerons patiner.': '✗ Attention au futur simple : aller a un radical irrégulier.' },
         pourquoi: 'futur proche : aller au présent + infinitif (je vais rendre visite) · futur simple : aller → ir- (nous irons).', indice: 'Futur proche = aller + infinitif. Futur simple de aller : j’irai, nous …' }
     ] },
-  { id: 'lina', nom: 'Lina, l’influenceuse · Révision mixte', pnj: 'lina', principale: false,
+  { id: 'lina', theme: 'apercu', nom: 'Lina, l’influenceuse · Révision mixte', pnj: 'lina', principale: false,
     avant: ['Coucou ! Moi, c’est Lina, je fais des vidéos sur Paris pour ma chaîne. 🤳', 'Tu veux être dans ma story ? Alors il faut que tes temps soient parfaits !'],
     apres: ['Trop bien ! Je te tague dans ma story. Tu seras célèbre ! ✨', 'Abonne-toi, hein !'],
     taches: [
@@ -457,6 +467,62 @@ const QUETES = [
         exemple: 'Ce matin, il faisait beau. J’ai promené Praline, mais elle s’est enfuie et je l’ai cherchée partout !', indice: 'Imparfait pour le décor (il faisait beau, j’étais …), passé composé pour les actions (j’ai vu, je suis allé·e …).' }
     ] }
 ];
+
+/* =========================================================
+   Moritz' Grammatikregeln (auf Deutsch wie das Aide-mémoire).
+   Jede Quête hat ein theme, einzelne Aufgaben können es mit eigenem theme ersetzen.
+   ========================================================= */
+const REGLES = {
+  imparfait: { titre: 'Imparfait', regel: [
+    '<b>Bildung:</b> Stamm der 1. Person Plural Präsens + <b>-ais, -ais, -ait, -ions, -iez, -aient</b><br>nous <b>finiss</b>ons → je finiss<b>ais</b> · nous <b>pren</b>ons → ils pren<b>aient</b>',
+    'Einzige Ausnahme: être → <b>ét-</b> (j’étais, nous étions)',
+    'Verben auf -ger / -cer: il neige<b>ait</b>, je mange<b>ais</b>, je commen<b>ç</b>ais (aber: nous mangions)',
+    '<b>Gebrauch:</b> Beschreibung, Zustand, Hintergrund, Gewohnheit (toujours, souvent, tous les jours, quand j’étais petit·e)'] },
+  pc: { titre: 'Passé composé', regel: [
+    '<b>Bildung:</b> <b>avoir</b> oder <b>être</b> im Präsens + participe passé',
+    'Partizip: -er → <b>-é</b> (mangé) · -ir → <b>-i</b> (fini, sorti) · -re → <b>-u</b> (vendu) · unregelmäßig: faire → fait, voir → vu, prendre → pris, mettre → mis, dire → dit, être → été, avoir → eu',
+    '<b>être</b> bei Verben der Bewegung / Zustandsänderung (aller, venir, arriver, partir, entrer, sortir, monter, descendre, tomber, rester, naître, mourir, retourner …) und bei <b>allen reflexiven Verben</b> (se cacher → elle s’est cachée)',
+    '<b>Angleichung:</b> bei être nach dem Subjekt (elles sont sorti<b>es</b>, nous sommes allé<b>s</b>) · bei avoir nur nach einem vorangestellten direkten Objekt (Praline ? Je <b>l’</b>ai vu<b>e</b>.)',
+    '<b>Verneinung</b> um das Hilfsverb: je <b>n’</b>ai <b>pas</b> mangé · elle <b>ne</b> s’est <b>pas</b> arrêtée'] },
+  pcimp: { titre: 'Passé composé oder imparfait?', regel: [
+    '<b>imparfait</b> = Hintergrund: Beschreibung, Situation (il était midi, il y avait …), Gewohnheit, Handlung, die gerade lief (pendant que …)',
+    '<b>passé composé</b> = Vordergrund: einmalige, abgeschlossene Handlung, Handlungskette, plötzlich einsetzende Handlung (tout à coup, soudain, un jour)',
+    'Trick: „Wie war es? Was lief gerade?“ → imparfait · „Was ist dann passiert?“ → passé composé',
+    'Les clients attend<b>aient</b> (imparfait) quand, tout à coup, Praline <b>a volé</b> une baguette (passé composé).'] },
+  si: { titre: 'Conditionnel und Si-Sätze', regel: [
+    '<b>Conditionnel I:</b> Futurstamm + Imparfait-Endungen <b>-ais, -ais, -ait, -ions, -iez, -aient</b> · je peindr<b>ais</b>, nous ir<b>ions</b>, ils voudr<b>aient</b>',
+    'Unregelmäßige Stämme wie beim Futur: être → ser-, avoir → aur-, aller → ir-, faire → fer-, pouvoir → pourr-, vouloir → voudr-, venir → viendr-',
+    '<b>Conditionnel II:</b> conditionnel von avoir / être + participe passé (j’aurais peint, elle serait partie)',
+    'Si + présent → futur simple (oder présent / impératif) · Si + imparfait → conditionnel I · Si + plus-que-parfait → conditionnel II',
+    '<b>Nie</b> Futur oder Conditionnel direkt nach si!'] },
+  gerondif: { titre: 'Gérondif', regel: [
+    '<b>Bildung:</b> en + Stamm der 1. Person Plural Präsens + <b>-ant</b>: nous chant-ons → en chant<b>ant</b> · nous fais-ons → en fais<b>ant</b>',
+    'Nur 3 Ausnahmen: être → en <b>étant</b>, avoir → en <b>ayant</b>, savoir → en <b>sachant</b>',
+    'Pronomen stehen zwischen en und Verb: en <b>me</b> voyant, en <b>se</b> promenant',
+    '<b>Gebrauch:</b> zwei Handlungen gleichzeitig (oder Art und Weise, Bedingung) – nur wenn beide Handlungen <b>dasselbe Subjekt</b> haben: Je joue en chantant. ✓'] },
+  futur: { titre: 'Futur simple und futur proche', regel: [
+    '<b>Futur simple:</b> Infinitiv + <b>-ai, -as, -a, -ons, -ez, -ont</b> (je parler<b>ai</b>, tu finir<b>as</b>) · bei -re fällt das e weg: vendre → je vendr<b>ai</b>',
+    'Unregelmäßige Stämme: être → ser-, avoir → aur-, aller → ir-, faire → fer-, venir → viendr-, voir → verr-, pouvoir → pourr-, vouloir → voudr-, savoir → saur-, devoir → devr-, falloir → faudr-, envoyer → enverr-',
+    'Nach <b>quand</b> mit Zukunftsbedeutung steht das Futur: Quand tu la trouver<b>as</b>, … (im Deutschen Präsens!)',
+    '<b>Futur proche:</b> aller im Präsens + Infinitiv (je <b>vais rendre</b> visite, nous <b>allons patiner</b>)'] },
+  subj: { titre: 'Subjonctif', regel: [
+    '<b>Bildung:</b> Stamm der 3. Person Plural Präsens (ils regard-ent, ils prenn-ent) + <b>-e, -es, -e, -ions, -iez, -ent</b>: que tu regard<b>es</b>, qu’il prenn<b>e</b>',
+    'Unregelmäßig: être (sois, soit, <b>soyons</b>, soyez, soient) · avoir (aie, <b>ait</b>, ayons) · aller (<b>aille</b>, allions) · faire (<b>fasse</b>) · pouvoir (<b>puisse</b>) · savoir (sache) · vouloir (veuille)',
+    '<b>Auslöser:</b> Notwendigkeit (il faut que, il est important que), Wille / Wunsch (vouloir que), Gefühl / Wertung (être content·e que, c’est dommage que), Zweifel (je ne pense pas que), Konjunktionen (bien que, pour que, avant que)',
+    '<b>Aber Indicatif</b> nach je pense que, je crois que, espérer que, être sûr que, parce que'] },
+  quantite: { titre: 'Mengenangaben mit de', regel: [
+    'Nach Mengenangaben steht nur <b>de / d’</b> ohne Artikel: beaucoup de, peu de, assez de, trop de, plus de, moins de · un kilo de, 500 grammes de, une bouteille d’, un pot de, un paquet de, une douzaine d’, une tranche de',
+    'Vor Vokal: <b>d’</b> (une bouteille d’eau, une douzaine d’œufs)',
+    'Ohne Mengenangabe: Teilungsartikel <b>du, de la, de l’, des</b> (du pain, de la confiture, des cerises)',
+    'Nach Verneinung: <b>pas de</b> (je n’ai pas de pain)'] },
+  apercu: { titre: 'Die Zeiten erkennen', regel: [
+    '<b>imparfait:</b> Stamm von nous + -ais, -ait, -ions, -iez, -aient (il aim<b>ait</b>) · toujours, souvent, quand j’étais petit·e',
+    '<b>passé composé:</b> avoir / être + Partizip (nous <b>sommes allés</b>, je <b>suis montée</b>) · hier, samedi dernier, tout à coup',
+    '<b>futur simple:</b> Infinitiv / Futurstamm + -ai, -as, -a … (je jouer<b>ai</b>) · demain, l’année prochaine',
+    '<b>conditionnel:</b> Futurstamm + -ais, -ait, -iez … (vous aimer<b>iez</b>) · nach si + imparfait, Wünsche (je voudrais)',
+    '<b>gérondif:</b> en + -ant (en chant<b>ant</b>) · <b>subjonctif:</b> que + Stamm von ils + -e … (qu’il dans<b>e</b>, que nous chant<b>ions</b>) · il faut que, vouloir que',
+    'Achtung: je jouer<b>ai</b> (futur) ≠ je jouer<b>ais</b> (conditionnel) · nous chant<b>ons</b> (présent) ≠ que nous chant<b>ions</b> (subjonctif)'] }
+};
 
 /* =========================================================
    Spielstand und Belohnung
@@ -523,13 +589,36 @@ function montrerTache(q, k) {
   const solK = $('button', { type: 'button', hidden: true }, 'Voir la solution');
   const suite = $('button', { type: 'button', class: 'primary', hidden: true }, k < q.taches.length - 1 ? 'Tâche suivante →' : 'Terminer la quête ✓');
   const pruefer = TYPEN[t.typ](corps, t);
+  // Moritz (erst, wenn man ihn unter dem Eiffelturm gefunden hat): kleines Gesicht → Grammatikregel, dafür weniger Croissants
+  let moritz = false;
+  const regle = REGLES[t.theme || q.theme];
+  const moritzK = etat.moritz && regle ? $('button', { type: 'button', class: 'moritz-knopf', title: 'Demander la règle à Moritz (moins de croissants)', 'aria-label': 'Demander la règle à Moritz (moins de croissants)' }, visageMoritz(), 'Moritz') : null;
+  const regleZeigen = () => {
+    extra.querySelectorAll('.moritz-regel').forEach(e => e.remove());
+    extra.append($('div', { class: 'moritz-regel', lang: 'de' },
+      $('div', { class: 'kopf' }, visageMoritz(), 'Moritz: „Psst! Hier ist die Regel – ' + regle.titre + '“'),
+      $('ul', null, ...regle.regel.map(r => $('li', { html: r })))));
+  };
+  if (moritzK) moritzK.onclick = () => {
+    if (fini) return;
+    if (moritz) { regleZeigen(); return; }
+    extra.querySelectorAll('.moritz-regel').forEach(e => e.remove());
+    const max = Belohnung.punkte(t.et, fehler + 1, false);
+    const frage = $('div', { class: 'moritz-regel' },
+      $('div', { class: 'kopf' }, visageMoritz(), 'Moritz : « Tu veux que je te rappelle la règle ? »'),
+      $('p', { style: 'margin:0' }, 'Avec l’aide de Moritz, cette tâche rapporte au maximum ' + max + ' 🥐 (au lieu de ' + Belohnung.punkte(t.et, fehler, false) + ').'),
+      $('div', { class: 'outils' },
+        $('button', { type: 'button', class: 'primary', onclick: () => { moritz = true; moritzK.classList.add('gewaehlt'); regleZeigen(); } }, 'Oui, aide-moi'),
+        $('button', { type: 'button', onclick: () => frage.remove() }, 'Non, merci')));
+    extra.append(frage);
+  };
   indiceK.onclick = () => { if (!extra.querySelector('.indice')) extra.append($('div', { class: 'indice', html: '<b>Indice :</b> ' + t.indice })); };
   const abschliessen = () => {
     fini = true; etat.fait[tid(q, k)] = true; sauver();
-    const p = Belohnung.punkte(t.et, fehler, solution);
+    const p = Belohnung.punkte(t.et, fehler + (moritz ? 1 : 0), solution);   // Moritz' Hilfe zählt wie ein Fehler
     Belohnung.gutschrift(q.id, tid(q, k), p);
     punkteZeile(q);
-    verifier.hidden = true; solK.hidden = true; indiceK.disabled = true; suite.hidden = false; suite.focus();
+    verifier.hidden = true; solK.hidden = true; indiceK.disabled = true; if (moritzK) moritzK.disabled = true; suite.hidden = false; suite.focus();
     return p;
   };
   verifier.onclick = () => {
@@ -539,7 +628,7 @@ function montrerTache(q, k) {
     if (r === 'ok') {
       const p = abschliessen();
       retour.className = 'retour ok';
-      retour.innerHTML = (fehler ? '✓ Maintenant, c’est juste ! ' : '✓ Super, c’est juste ! ') + (p ? '+' + p + ' 🥐 ' : '') + (t.pourquoi ? '<br><span style="font-weight:400">' + t.pourquoi + '</span>' : '');
+      retour.innerHTML = (fehler ? '✓ Maintenant, c’est juste ! ' : moritz ? '✓ C’est juste – merci, Moritz ! ' : '✓ Super, c’est juste ! ') + (p ? '+' + p + ' 🥐 ' : '') + (t.pourquoi ? '<br><span style="font-weight:400">' + t.pourquoi + '</span>' : '');
       if (t.typ === 'libre') extra.append($('div', { class: 'solution', html: '<b>Autre réponse possible :</b> ' + t.exemple }));
     } else {
       fehler++;
@@ -557,7 +646,7 @@ function montrerTache(q, k) {
   inhalt.replaceChildren(
     $('div', { class: 'dit' }, $('span', { class: 'visage', 'aria-hidden': 'true' }, VISAGE[t.qui] || '💬'), $('div', { class: 'texte', html: '<b>' + t.qui + '</b>' + t.dit })),
     $('p', { class: 'consigne' }, $('span', { class: 'etoiles', 'aria-label': t.et + ' étoile(s)' }, '★'.repeat(t.et) + ' '), t.consigne),
-    corps, $('div', { class: 'outils' }, verifier, indiceK, solK, suite), retour, extra);
+    corps, $('div', { class: 'outils' }, verifier, indiceK, moritzK, solK, suite), retour, extra);
   fen.scrollTop = 0;
   // Fokus nur in Eingabefelder; sonst auf die Überschrift – damit keine Antwort vorab umrandet ist
   const erst = corps.querySelector('input, textarea');
@@ -674,6 +763,19 @@ const TYPEN = {
     };
   }
 };
+/* Moritz' Gesicht als kleines Pixelbild (12 × 12, per CSS vergrößert) */
+function visageMoritz() {
+  const c = document.createElement('canvas'); c.width = 12; c.height = 12; c.setAttribute('aria-hidden', 'true');
+  const g = c.getContext('2d'), P = (x, y, w, h, f) => { g.fillStyle = f; g.fillRect(x, y, w, h); };
+  P(3, 10, 6, 2, '#2f6b4f'); P(5, 10, 2, 1, '#ffd600');                    // Pulli
+  P(2, 2, 8, 8, '#f2c9a0'); P(9, 3, 1, 6, 'rgb(0 0 0 / .08)');             // Gesicht
+  P(2, 0, 8, 3, '#c9873a'); P(1, 1, 1, 4, '#c9873a'); P(10, 1, 1, 3, '#c9873a'); P(4, 0, 3, 1, '#e0a65a');   // Haare
+  P(2, 4, 3, 3, '#2c3645'); P(6, 4, 3, 3, '#2c3645'); P(5, 5, 1, 1, '#2c3645');   // Brille
+  P(3, 5, 1, 1, '#bfe0ff'); P(7, 5, 1, 1, '#bfe0ff');
+  P(2, 7, 1, 1, '#f5a3a3'); P(9, 7, 1, 1, '#f5a3a3');
+  P(4, 8, 4, 1, '#c26a5a'); P(3, 7, 1, 1, '#c26a5a'); P(8, 7, 1, 1, '#c26a5a');   // Lächeln
+  return c;
+}
 // „Vérifier“ der offenen Aufgabe (für Enter in der letzten Lücke)
 function verifierAktuell() { const b = inhalt.querySelector('.outils .primary:not([hidden])'); if (b) b.click(); }
 
@@ -731,6 +833,7 @@ const BATIMENTS = [
 BATIMENTS.forEach(b => zone(b.x, b.y, b.x + b.w - 1, b.y + b.h - 1, 'B'));
 const TOUR = { x: 31, y: 26 };                         // Mitte unten (in Kacheln)
 zone(29, 24, 33, 25, 'B');
+pose(31, 25, '.');                                    // Platz für Moritz unter dem Bogen
 zone(7, 24, 9, 24, 'S');                              // Marktstand
 const SOLIDE = new Set(['T', 'w', 'K', 'O', 'L', 'X', 'B', 'Q', 'E', 'k', 'M', 'S', 'N']);
 
@@ -748,6 +851,8 @@ const LOOK = {
   lina: { peau: '#f2c9a0', cheveux: '#2b1d14', haut: '#ff8fb3', bas: '#ffffff', detail: '#ffd600', long: 1, bonnet: '#ffffff', echarpe: '#ffd600' },
   mohammad: { peau: '#b07a52', cheveux: '#1d1410', haut: '#d9772f', bas: '#2c3645', detail: '#ffffff', bonnet: '#c8202f', echarpe: '#ffd600', assis: 1 },
   moreau: { peau: '#e3b48c', cheveux: '#5b4636', haut: '#c8202f', bas: '#2c3645', detail: '#ffffff', casquette: '#2f6b4f', tablier: 1 },
+  moritz: { peau: '#f2c9a0', cheveux: '#c9873a', haut: '#2f6b4f', bas: '#4a4f5a', detail: '#ffd600', lunettes: 1, echarpe: '#2350c8' },
+  moritzAssis: { peau: '#f2c9a0', cheveux: '#c9873a', haut: '#2f6b4f', bas: '#4a4f5a', detail: '#ffd600', lunettes: 1, echarpe: '#2350c8', assis: 1, livre: 1 },
   touriste: { peau: '#f6d2b0', cheveux: '#e0b04a', haut: '#3fa7a0', bas: '#e8d8b0', detail: '#ffffff', bonnet: '#2350c8', echarpe: '#ffd600' }
 };
 const PNJ = [
@@ -766,6 +871,8 @@ const PNJ = [
   // Katze Minette: versteckt am anderen Seine-Ufer; nach dem Ansprechen läuft sie mit
   { id: 'minette', nom: 'Minette', chat: true, ou: () => etat.chat ? null : [2, 28] },
   { id: 'pigeon', nom: 'Un pigeon', pigeon: true, ou: () => [4, 11], parle: () => ['Rrrou, rrrou ! 🐦', '(C’est sûrement le pigeon que Praline a poursuivi ce matin. Il a l’air très fier de lui.)'] },
+  // Moritz: sitzt mit seinem Grammatikbuch unter dem Eiffelturm; nach dem Ansprechen läuft er mit und hilft in den Aufgaben
+  { id: 'moritz', nom: 'Moritz', look: 'moritzAssis', ou: () => etat.moritz ? null : [31, 25] },
   // Praline: erscheint nach der letzten Hauptquest unter dem Turm; nach dem Streicheln läuft sie mit
   { id: 'praline', nom: 'Praline', chien: true, ou: () => queteFinie(Q('tour')) && !etat.chien ? [31, 27] : null }
 ];
@@ -786,10 +893,14 @@ function pnjEn(px, py) {
 let contact = null;
 /* Praline folgt Robins Spur mit etwas Abstand */
 const spur = [];
-const chienSuit = () => !!etat.chien;
-function posChien() { return spur.length > 14 ? spur[spur.length - 15] : [moi.x - (moi.dir === 'gauche' ? -14 : 14), moi.y + 4, moi.dir]; }
-const chatSuit = () => !!etat.chat;
-function posChat() { const n = chienSuit() ? 29 : 15; return spur.length > n ? spur[spur.length - n - 1] : [moi.x - (moi.dir === 'gauche' ? -(chienSuit() ? 26 : 14) : (chienSuit() ? 26 : 14)), moi.y + 5, moi.dir]; }
+/* Wer mitläuft, folgt Robins Spur in einer Reihe: Moritz, dann Praline, dann Minette */
+const chienSuit = () => !!etat.chien, chatSuit = () => !!etat.chat, moritzSuit = () => !!etat.moritz;
+function posSuiveur(nom) {
+  const reihe = [moritzSuit() && 'moritz', chienSuit() && 'chien', chatSuit() && 'chat'].filter(Boolean);
+  const k = Math.max(0, reihe.indexOf(nom)), n = 14 * (k + 1);
+  return spur.length > n ? spur[spur.length - n - 1] : [moi.x - (moi.dir === 'gauche' ? -1 : 1) * 13 * (k + 1), moi.y, moi.dir];
+}
+const posChien = () => posSuiveur('chien'), posChat = () => posSuiveur('chat'), posMoritz = () => posSuiveur('moritz');
 function bloque(px, py) {
   // Fußbereich 10 × 6 px
   const pts = [[px + 1, py + 10], [px + 10, py + 10], [px + 1, py + 15], [px + 10, py + 15]];
@@ -1087,10 +1198,15 @@ function personne(px, py, L, dir, pas) {
   if (L.bonnet) { R(px + 2, py - 2 - bob, 8, 3, L.bonnet); R(px + 2, py - bob, 8, 1, '#ffffff'); R(px + 5, py - 4 - bob, 2, 2, '#ffffff'); }
   if (L.echarpe) { R(px + 3, py + 6 - bob, 6, 2, L.echarpe); R(px + 7, py + 8 - bob, 2, 3, L.echarpe); }
   if (L.guitare) { R(px + 6, py + 7 - bob, 6, 5, '#b07a3a'); R(px + 7, py + 8 - bob, 2, 2, '#4a2c14'); R(px + 11, py + 3 - bob, 2, 5, '#7a4c26'); R(px + 11, py + 2 - bob, 3, 1, '#2c3645'); }
+  if (L.livre) {   // aufgeschlagenes Grammatikbuch (rot) auf den Knien
+    R(px + 1, py + 9 - bob, 10, 4, '#c8202f'); R(px + 2, py + 9 - bob, 4, 3, '#fffdf5'); R(px + 6, py + 9 - bob, 4, 3, '#f3efe2'); R(px + 6, py + 9 - bob, 1, 3, '#c9c3b6');
+    R(px + 3, py + 10 - bob, 2, 1, '#5b6170'); R(px + 7, py + 10 - bob, 2, 1, '#5b6170'); R(px + 1, py + 11 - bob, 1, 1, L.peau); R(px + 10, py + 11 - bob, 1, 1, L.peau); }
   if (dir === 'haut') { R(px + 3, py + 1 - bob, 6, 5, L.cheveux); return; }
   const ex = dir === 'gauche' ? -1 : dir === 'droite' ? 1 : 0;
   R(px + 4 + ex, py + 3 - bob, 1, 2, '#2c3645'); R(px + 7 + ex, py + 3 - bob, 1, 2, '#2c3645');
   R(px + 4 + ex, py + 3 - bob, 1, 1, '#5b6170'); R(px + 7 + ex, py + 3 - bob, 1, 1, '#5b6170');
+  if (L.lunettes) { R(px + 3 + ex, py + 2 - bob, 3, 1, '#2c3645'); R(px + 6 + ex, py + 2 - bob, 3, 1, '#2c3645'); R(px + 3 + ex, py + 4 - bob, 3, 1, '#2c3645'); R(px + 6 + ex, py + 4 - bob, 3, 1, '#2c3645');
+    R(px + 3 + ex, py + 3 - bob, 1, 1, '#bfe0ff'); R(px + 5 + ex, py + 3 - bob, 2, 1, '#2c3645'); R(px + 8 + ex, py + 3 - bob, 1, 1, '#bfe0ff'); }
   R(px + 3 + ex, py + 5 - bob, 1, 1, '#f5a3a3'); R(px + 8 + ex, py + 5 - bob, 1, 1, '#f5a3a3');
   R(px + 5 + ex, py + 5 - bob, 2, 1, '#c26a5a');
 }
@@ -1173,6 +1289,7 @@ function dessiner() {
   liste.push({ moi: true, x: moi.x, y: moi.y });
   liste.push({ tour: true, x: 0, y: TOUR.y * TS - 18 });
   liste.push({ sapin: true, x: 19 * TS, y: 13 * TS });
+  if (moritzSuit()) { const f = posMoritz(); liste.push({ moritzSuit: true, x: f[0], y: f[1], dir: f[2] }); }
   if (chienSuit()) { const f = posChien(); liste.push({ chienSuit: true, x: f[0], y: f[1] + 4, dir: f[2] }); }
   if (chatSuit()) { const f = posChat(); liste.push({ chatSuit: true, x: f[0], y: f[1] + 3, dir: f[2] }); }
   liste.sort((a, b) => a.y - b.y).forEach(o => {
@@ -1180,6 +1297,7 @@ function dessiner() {
     if (o.sapin) { sapin(Math.round(o.x - ox), Math.round(o.y - oy)); return; }
     const px = Math.round(o.x - ox), py = Math.round(o.y - oy);
     if (o.moi) { personne(px, py, LOOK.moi, moi.dir, moi.pas); return; }
+    if (o.moritzSuit) { personne(px, py, LOOK.moritz, o.dir, moi.pas); return; }
     if (o.chienSuit) { if (baignade) chienBassin(ox, oy); else chien(px, py, o.dir, moi.pas); return; }
     if (o.chatSuit) { chat(px - 1, py, o.dir, moi.pas); return; }
     if (o.p.chien) { chien(px, py + 4, 'bas', 0); marqueur(px, py, '!', '#2350c8'); return; }
@@ -1220,6 +1338,7 @@ function interagir() {
   const px = cx0 + vor[0], py = cy0 + vor[1];
   let best = null, bd = 22;
   PNJ.forEach(p => { const o = p.ou(); if (!o) return; const d = Math.hypot(o[0] * TS + 8 - px, o[1] * TS + 10 - py); if (d < bd) { bd = d; best = p; } });
+  if (!best && moritzSuit()) { const f = posMoritz(); if (Math.hypot(f[0] + 6 - cx0, f[1] + 10 - cy0) < 22) best = PNJ.find(p => p.id === 'moritz'); }
   if (!best && chienSuit()) { const f = posChien(); if (Math.hypot(f[0] + 6 - cx0, f[1] + 12 - cy0) < 22) best = PNJ.find(p => p.id === 'praline'); }
   if (!best && chatSuit()) { const f = posChat(); if (Math.hypot(f[0] + 6 - cx0, f[1] + 12 - cy0) < 22) best = PNJ.find(p => p.id === 'minette'); }
   if (best) { parler(best); return; }
@@ -1235,6 +1354,12 @@ function parler(p) {
     if (!etat.chat) dialogue('Minette', ['Miaou ? 🐱', 'Robin : Oh, un petit chat roux ! Tu es toute seule ? Viens, Minette …', '(Minette se frotte contre ta jambe et ronronne.)', '(Minette te suit maintenant partout ! 🐾)'],
       () => { etat.chat = true; sauver(); const plus = Belohnung.gutschrift('bonus', 'chat', 1); if (plus) dialogue('Minette', ['Miaou ! (+1 croissant bonus 🥐)']); }, true);
     else dialogue('Minette', [['Miaou ! 🐱', '(Minette ronronne.)', '(Minette regarde les pigeons avec de grands yeux …)', chienSuit() ? '(Minette et Praline sont déjà les meilleures amies du monde.)' : '(Minette veut un câlin.)'][bild % 4]]);
+    return;
+  }
+  if (p.id === 'moritz') {
+    if (!etat.moritz) dialogue('Moritz', ['Oh ! Salut … Pardon, j’étais plongé dans mon livre de grammaire. 🤓📘', 'Moi, c’est Moritz. Je suis allemand, comme toi en échange à Paris. Les temps, les accords, le subjonctif … j’adore ça !', 'Tu cherches une chienne ? Je viens avec toi ! Je peux t’aider pour les tâches.', 'Dans chaque tâche, clique sur mon petit visage : je te rappelle la règle (en allemand). Mais attention : avec mon aide, tu gagnes moins de croissants. 😉', '(Moritz te suit maintenant partout !)'],
+      () => { etat.moritz = true; sauver(); }, true);
+    else dialogue('Moritz', [['Je suis là ! Dans les tâches, clique sur mon visage 🤓 si tu as besoin de la règle.', 'Tu savais ? Après « quand » avec un sens futur, on met le futur simple. Fascinant, non ? 🤓', 'Psst … je pense que Praline aime les croissants autant que moi. 🥐', 'Le subjonctif, c’est mon temps préféré ! Il faut que tu le saches. 😄'][bild % 4]]);
     return;
   }
   if (p.id === 'praline') {
