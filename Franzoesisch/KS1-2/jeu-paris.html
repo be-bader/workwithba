@@ -112,6 +112,18 @@
   .ablage .leer { color: var(--leise); }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; min-height: 44px; }
   .chips button, .ablage button { border-radius: 10px; padding: 6px 12px; }
+  /* Dialog ordnen (Brücke): Repliken als Knöpfe, oben der eigene Dialog, unten der Vorrat */
+  .repliques { display: grid; gap: 6px; margin: 6px 0; }
+  .repliques.ablage-dialogue { min-height: 56px; padding: 8px; border: 2px dashed var(--acc); border-radius: 12px; background: var(--flaeche); margin: 8px 0; }
+  .repliques.ablage-dialogue.fertig { border-style: solid; }
+  .repliques .leer { margin: 6px 4px; color: var(--leise); }
+  .repliques button { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; text-align: left; border-radius: 12px; padding: 7px 12px; line-height: 1.35; }
+  .repliques button.vendeur { margin-left: 1.5rem; }
+  .repliques .nr { font-weight: 600; color: var(--leise); min-width: 1.4em; }
+  .repliques .role { flex: 0 0 auto; font-size: .78em; font-weight: 600; padding: 1px 8px; border-radius: 8px; background: #dbe8ff; color: #2350c8; }
+  .repliques .role.vendeur { background: #fde2e2; color: #a3111c; }
+  .repliques button.juste { background: light-dark(#e0f5e8, #163a28); border-color: light-dark(#22854c, #5fd49b); color: light-dark(#125b2d, #b9f0d0); opacity: 1; }
+  .repliques button.faux { background: light-dark(#fdecea, #3d1c1f); border-color: var(--falsch); color: light-dark(#87261e, #ffb4b0); opacity: 1; }
   .paire { display: grid; grid-template-columns: minmax(8rem, 12rem) 1fr; gap: 8px; align-items: center; margin: 6px 0; }
   .paire select { font: inherit; padding: 6px; border-radius: 8px; border: 1px solid var(--linie); background: var(--flaeche); color: var(--text); max-width: 100%; }
   .paire select.faux { border-color: var(--falsch); } .paire select.juste { border-color: light-dark(#22854c, #5fd49b); }
@@ -158,6 +170,7 @@
       <li>🐶 Tu es <b>Robin</b>, en échange à Paris. <b>Praline</b>, la chienne de ta famille d’accueil, s’est enfuie !</li>
       <li>🎯 <b>Mission :</b> retrouve-la avant le réveillon de ce soir. 🎄</li>
       <li>💬 Pour parler, marche vers une personne. Chacune révise <b>un temps</b> avec toi.</li>
+      <li>🌭 Attention : le <b>pont</b> vers la tour Eiffel est bloqué par les restes du marché de Noël de Nagold. Aide <b>Jürgen</b>, le marchand, pour le libérer !</li>
       <li>🤓 <b>Maurice</b>, un lycéen parisien très fort en grammaire, est assis quelque part <b>sous la tour Eiffel</b>. Trouve-le : ensuite, il te suit et t’aide dans les tâches (mais tu gagnes moins de croissants).</li>
       <li><b style="color:#2350c8">!</b> = quête principale · <b style="color:#d9a200">?</b> = quête secondaire · Surprises cachées ! 🐱</li>
     </ul>
@@ -227,6 +240,12 @@
           <li>Verneinung: en ne disant pas · mit Pronomen: en le voyant, en se promenant</li>
           <li>Nur möglich, wenn beide Handlungen <b>dasselbe Subjekt</b> haben.</li>
         </ul>
+        <h3>Einkaufen am Stand (Verkaufsgespräch)</h3>
+        <ul>
+          <li>Verkäufer: Qu’est-ce que je vous sers ? / Vous désirez ? · Et avec ceci ? (Sonst noch etwas?) · Ce sera tout ? / Ça sera tout ? (Ist das alles?)</li>
+          <li>Kunde: Je voudrais … / Je vais prendre …, s’il vous plaît (höflich, nicht „je veux“) · Oui, c’est tout, merci. · Ça fait combien ? / Je vous dois combien ?</li>
+          <li>Zum Schluss: Voilà votre monnaie. · Merci, bonne journée ! – Merci, vous aussi ! Au revoir !</li>
+        </ul>
         <h3>Mengenangaben mit de</h3>
         <ul>
           <li>Nach Mengenangaben steht nur <b>de / d’</b> ohne Artikel: beaucoup de, peu de, assez de, trop de, plus de, moins de, un peu de · un kilo de, 500 grammes de, une bouteille d’, un pot de, un paquet de, une douzaine d’, une tranche de</li>
@@ -262,7 +281,7 @@
 'use strict';
 /* =========================================================
    Daten: Quêtes und Aufgaben (alle Personen frei erfunden)
-   Aufgabentypen: mc (eine Antwort wählen, opts[0] ist richtig), luecke (Lücken tippen), ordre (Satz bauen),
+   Aufgabentypen: mc (eine Antwort wählen, opts[0] ist richtig), luecke (Lücken tippen), ordre (Satz bauen), dialogue (Repliken ordnen),
    paires (zuordnen), libre (freie Antwort, Prüfung über Muster).
    Croissants: ★ = 1, ★★ = 2, ★★★ = 3; nach einem Fehler die Hälfte, mit Lösung 0.
    ========================================================= */
@@ -396,6 +415,30 @@ const QUETES = [
         paires: [['il faut que', 'nécessité'], ['c’est dommage que', 'sentiment, jugement'], ['vouloir que', 'volonté, souhait'], ['bien que', 'conjonction']],
         indice: 'Il faut → c’est nécessaire · dommage → un sentiment · vouloir → un souhait · bien que → un mot qui relie deux phrases.' }
     ] },
+  // Brücke: am Anfang voller Würste und Brötchen vom Nagolder Weihnachtsmarkt – erst nach dem Verkaufsgespräch frei (siehe pontLibre)
+  { id: 'pont', theme: 'achats', nom: 'Le pont · Au stand de Jürgen', pnj: 'juergen', principale: false,
+    avant: ['Hallo … euh, bonjour ! 😅 Moi, c’est Jürgen. J’ai un stand au marché de Noël de Nagold, en Allemagne.',
+            'Hier soir, le marché était fini, alors j’ai apporté mes restes à Paris : des saucisses, des petits pains … 🌭🥖',
+            'Et voilà : mon chariot s’est renversé ! Tout le pont est bloqué. Personne ne peut passer.',
+            'Les Parisiens veulent bien acheter, mais mes fiches pour parler aux clients sont toutes mélangées ! Tu m’aides à les remettre dans l’ordre ?'],
+    apres: ['Danke … euh, merci ! Avec ce dialogue, j’ai tout vendu en dix minutes ! 🍷🌭', 'Le pont est libre. Et les miettes ? Les pigeons s’en occupent. Bonne journée !'],
+    taches: [
+      { typ: 'dialogue', et: 3, qui: 'Jürgen', dit: 'Voilà mes fiches. Une cliente achète un vin chaud et des saucisses … mais dans quel ordre ?',
+        consigne: 'Remets le dialogue dans le bon ordre : clique sur les répliques, de la première à la dernière.', roles: ['Le vendeur', 'La cliente'],
+        repliques: [['V', 'Bonjour ! Qu’est-ce que je vous sers ?'],
+                    ['C', 'Bonjour, monsieur ! Je voudrais un vin chaud, s’il vous plaît.'],
+                    ['V', 'Un vin chaud, voilà. Et avec ceci ?'],
+                    ['C', 'Je vais prendre aussi deux saucisses grillées dans un petit pain.'],
+                    ['V', 'Avec de la moutarde ?'],
+                    ['C', 'Oui, avec beaucoup de moutarde, s’il vous plaît.'],
+                    ['V', 'Voilà vos saucisses. Ça sera tout ?'],
+                    ['C', 'Oui, c’est tout, merci. Ça fait combien ?'],
+                    ['V', 'Ça fait neuf euros cinquante, s’il vous plaît.'],
+                    ['C', 'Voilà dix euros.'],
+                    ['V', 'Et voilà votre monnaie : cinquante centimes. Merci, bonne journée !'],
+                    ['C', 'Merci, vous aussi ! Au revoir !']],
+        indice: 'Saluer → commander (je voudrais …) → « Et avec ceci ? » → encore une chose → « Ça sera tout ? » → « Oui, c’est tout » → payer (Ça fait combien ?) → la monnaie → « Bonne journée ! »' }
+    ] },
   { id: 'marche', theme: 'quantite', nom: 'Le marché · Les expressions de quantité', pnj: 'moreau', principale: false,
     avant: ['Bonjour ! Des fraises, des tomates, du fromage … tout est frais ! 🍓🧀', 'Mais attention : chez moi, on commande correctement ! Un kilo DE tomates, pas un kilo DES tomates, hein ! 😉'],
     apres: ['Parfait ! Tu commandes comme un vrai Parisien. Tiens, une pomme pour toi … et un croissant ! 🍎🥐', 'À samedi prochain au marché !'],
@@ -515,6 +558,12 @@ const REGLES = {
     'Devant une voyelle : <b>d’</b> (une bouteille d’eau, une douzaine d’œufs)',
     'Sans quantité : article partitif <b>du, de la, de l’, des</b> (du pain, de la confiture, des cerises)',
     'Après une négation : <b>pas de</b> (je n’ai pas de pain)'] },
+  achats: { titre: 'Faire des achats au marché', regel: [
+    '<b>Saluer :</b> Bonjour, monsieur / madame ! · <b>Le vendeur :</b> Qu’est-ce que je vous sers ? · Vous désirez ?',
+    '<b>Commander poliment :</b> Je voudrais … / Je vais prendre … , s’il vous plaît (pas : « je veux »)',
+    '<b>Le vendeur demande s’il faut encore quelque chose :</b> Et avec ceci ? · Ce sera tout ? / Ça sera tout ? → Oui, c’est tout, merci. (ou : Non, je voudrais aussi …)',
+    '<b>Payer :</b> Ça fait combien ? / Je vous dois combien ? → Ça fait neuf euros cinquante. · Voilà votre monnaie.',
+    '<b>Prendre congé :</b> Merci, bonne journée ! → Merci, vous aussi ! Au revoir !'] },
   apercu: { titre: 'Reconnaître les temps', regel: [
     '<b>imparfait :</b> radical de nous + -ais, -ait, -ions, -iez, -aient (il aim<b>ait</b>) · toujours, souvent, quand j’étais petit·e',
     '<b>passé composé :</b> avoir / être + participe passé (nous <b>sommes allés</b>, je <b>suis montée</b>) · hier, samedi dernier, tout à coup',
@@ -539,6 +588,8 @@ const PRINC = QUETES.filter(q => q.principale);
 // Hauptquests nacheinander, Nebenquests jederzeit und in beliebiger Reihenfolge
 const disponible = q => q.principale ? PRINC.indexOf(q) === 0 || queteFinie(PRINC[PRINC.indexOf(q) - 1]) : true;
 const prochaine = () => PRINC.find(q => !queteFinie(q));
+// Die Brücke ist frei, sobald Jürgens Verkaufsgespräch geordnet ist
+const pontLibre = () => queteFinie(Q('pont'));
 
 Belohnung.start({ art: 'croissant', name: 'fr-ks-jeu-paris',
   gruppen: Object.assign(Object.fromEntries(QUETES.map(q => [q.id, q.taches.reduce((n, t) => n + t.et, 0)])), { bonus: 2 }) });   // bonus: Praline im Brunnen, Katze Minette gefunden
@@ -562,7 +613,7 @@ const $ = (tag, attr, ...kinder) => {
    Quête-Fenster: Aufgaben nacheinander
    ========================================================= */
 const fen = document.getElementById('fenetre'), inhalt = document.getElementById('qfInhalt');
-const VISAGE = { 'Madame Rousseau': '👵', 'Karim': '☕', 'Madame Lemoine': '👩‍🍳', 'Chloé': '👩‍🎨', 'Malik': '🎸', 'M. Lefèvre': '📚', 'Madame Diallo': '👩🏾‍💼', 'Papi Henri': '👴', 'Lina': '🤳', 'M. Moreau': '🧺', 'Mohammad': '🧑🏽', 'Robin': '🙂' };
+const VISAGE = { 'Madame Rousseau': '👵', 'Karim': '☕', 'Madame Lemoine': '👩‍🍳', 'Chloé': '👩‍🎨', 'Malik': '🎸', 'M. Lefèvre': '📚', 'Madame Diallo': '👩🏾‍💼', 'Papi Henri': '👴', 'Lina': '🤳', 'M. Moreau': '🧺', 'Mohammad': '🧑🏽', 'Jürgen': '🌭', 'Robin': '🙂' };
 let queteOuverte = null;
 document.getElementById('qfFermer').onclick = () => fen.close();
 fen.addEventListener('close', () => { queteOuverte = null; majQuete(); document.getElementById('cadre').focus(); });
@@ -625,7 +676,7 @@ function montrerTache(q, k) {
   verifier.onclick = () => {
     if (fini) return;
     const r = pruefer.pruefen();
-    if (r === 'leer') { retour.className = 'retour bad'; retour.textContent = 'Réponds d’abord à toutes les questions.'; return; }
+    if (r === 'leer') { retour.className = 'retour bad'; retour.textContent = pruefer.leerText || 'Réponds d’abord à toutes les questions.'; return; }
     if (r === 'ok') {
       const p = abschliessen();
       retour.className = 'retour ok';
@@ -660,7 +711,7 @@ function victoireQuete(q) {
     $('div', { class: 'gros', 'aria-hidden': 'true' }, q.principale ? '⭐' : '🎁'),
     $('h3', null, q.principale ? 'Étape réussie !' : 'Quête secondaire réussie !'),
     $('p', null, 'Tu as maintenant ' + d.hat + ' croissants sur ' + d.max + '.'),
-    $('button', { type: 'button', class: 'primary', onclick: () => { fen.close(); dialogue(nomPnj(q.pnj), q.apres, null, true); } }, 'Retour au jeu →')));
+    $('button', { type: 'button', class: 'primary', onclick: () => { fen.close(); dialogue(nomPnj(q.pnj), q.apres, null, true); if (q.id === 'pont') pontDegage(); } }, 'Retour au jeu →')));
 }
 
 /* ---------- Aufgabentypen: rendern + prüfen + lösen ---------- */
@@ -729,6 +780,44 @@ const TYPEN = {
         return '✗ Ce n’est pas encore le bon ordre. Regarde bien où se placent ne … pas.';
       },
       loesen() { folge = mots.slice(); fertig = true; malen(); }
+    };
+  },
+  dialogue(ziel, t) {
+    // t.repliques in der richtigen Reihenfolge, je [Rolle V/C, Text]; geprüft wird die Reihenfolge der Werte, angezeigt gemischt
+    const items = t.repliques.map(([r, txt], i) => ({ r, txt, i }));
+    const vorrat = melanger(items);
+    let folge = [], sicher = 0, rot = -1, fertig = false;
+    const ablage = $('div', { class: 'repliques ablage-dialogue', 'aria-label': 'Ton dialogue' });
+    const pool = $('div', { class: 'repliques', 'aria-label': 'Répliques à placer' });
+    const rolle = x => $('span', { class: 'role' + (x.r === 'V' ? ' vendeur' : '') }, x.r === 'V' ? t.roles[0] : t.roles[1]);
+    // Nach dem Klick den Fokus auf den nächsten Knopf an gleicher Stelle setzen (Tastatur)
+    const fokus = (box, k) => { const b = box.querySelectorAll('button:not([disabled])'); if (b.length) b[Math.min(k, b.length - 1)].focus(); };
+    const malen = () => {
+      ablage.classList.toggle('fertig', fertig);
+      ablage.replaceChildren(...(folge.length ? folge.map((x, k) => $('button', { type: 'button', lang: 'fr', class: (x.r === 'V' ? 'vendeur ' : '') + (k < sicher ? 'juste' : k === rot ? 'faux' : ''),
+        disabled: fertig || k < sicher, title: 'Retirer', onclick: () => { folge.splice(k, 1); rot = -1; malen(); fokus(ablage, k - sicher); } },
+        $('span', { class: 'nr' }, (k + 1) + '.'), rolle(x), $('span', null, x.txt)))
+        : [$('p', { class: 'leer' }, 'Clique sur les répliques ci-dessous dans le bon ordre. (Pour retirer une réplique, clique dessus.)')]));
+      const rest = vorrat.filter(x => folge.indexOf(x) < 0);
+      pool.replaceChildren(...rest.map((x, k) => $('button', { type: 'button', lang: 'fr', class: x.r === 'V' ? 'vendeur' : null, disabled: fertig,
+        onclick: () => { folge.push(x); rot = -1; malen(); fokus(pool, k); } }, rolle(x), $('span', null, x.txt))));
+      pool.hidden = !rest.length;
+    };
+    ziel.append(ablage, pool, $('button', { type: 'button', onclick: () => { if (!fertig) { folge = folge.slice(0, sicher); rot = -1; malen(); } } }, '↺ Effacer'));
+    malen();
+    return {
+      pruefen() {
+        if (folge.length !== items.length) return 'leer';
+        let k = 0;
+        while (k < folge.length && folge[k].i === k) k++;
+        if (k === folge.length) { fertig = true; sicher = k; malen(); return 'ok'; }
+        sicher = k; rot = k; malen();
+        const r = ablage.querySelector('.faux'); if (r && r.scrollIntoView) r.scrollIntoView({ block: 'center' });
+        return (k > 1 ? '✗ Les ' + k + ' premières répliques sont justes (en vert). ' : k ? '✗ La première réplique est juste (en vert). ' : '✗ Le début n’est pas encore juste. ')
+          + 'La réplique en rouge n’est pas à sa place : clique dessus pour la retirer, puis continue.';
+      },
+      leerText: 'Place d’abord toutes les répliques.',
+      loesen() { folge = items.slice(); sicher = items.length; rot = -1; fertig = true; malen(); }
     };
   },
   paires(ziel, t) {
@@ -804,6 +893,7 @@ zone(1, 15, 38, 16, ',');                             // Quai haut
 zone(1, 17, 38, 17, '_');                             // Quai der Bouquinisten
 zone(1, 18, 38, 21, 'w');                             // Seine
 zone(18, 18, 20, 21, 'P');                            // Pont
+zone(18, 18, 20, 19, 'W');                            // Brückenteil mit den Resten vom Nagolder Weihnachtsmarkt (fest, bis pontLibre())
 zone(1, 22, 38, 22, '_');                             // Quai sud
 zone(18, 23, 20, 29, ','); zone(21, 26, 37, 26, ','); // Wege Champ de Mars
 zone(7, 11, 8, 12, 'O');                              // Brunnen im Jardin
@@ -854,6 +944,7 @@ const LOOK = {
   moreau: { peau: '#e3b48c', cheveux: '#5b4636', haut: '#c8202f', bas: '#2c3645', detail: '#ffffff', casquette: '#2f6b4f', tablier: 1 },
   maurice: { peau: '#f2c9a0', cheveux: '#c9873a', haut: '#2f6b4f', bas: '#4a4f5a', detail: '#ffd600', lunettes: 1, echarpe: '#2350c8' },
   mauriceAssis: { peau: '#f2c9a0', cheveux: '#c9873a', haut: '#2f6b4f', bas: '#4a4f5a', detail: '#ffd600', lunettes: 1, echarpe: '#2350c8', assis: 1, livre: 1 },
+  juergen: { peau: '#f2c9a0', cheveux: '#c9a06a', haut: '#2f6b4f', bas: '#2c3645', detail: '#ffffff', tablier: 1, bonnet: '#c8202f', echarpe: '#ffd600' },
   touriste: { peau: '#f6d2b0', cheveux: '#e0b04a', haut: '#3fa7a0', bas: '#e8d8b0', detail: '#ffffff', bonnet: '#2350c8', echarpe: '#ffd600' }
 };
 const PNJ = [
@@ -868,6 +959,7 @@ const PNJ = [
   { id: 'lina', nom: 'Lina', look: 'lina', ou: () => [24, 24] },
   { id: 'moreau', nom: 'M. Moreau', look: 'moreau', ou: () => [9, 25] },
   { id: 'mohammad', nom: 'Mohammad', look: 'mohammad', ou: () => [14, 24] },   // sitzt auf der Bank (Kachel K)
+  { id: 'juergen', nom: 'Jürgen', look: 'juergen', ou: () => [17, 17] },   // Marktverkäufer aus Nagold, links vor der Brücke
   { id: 'touriste', nom: 'Un touriste', look: 'touriste', ou: () => [35, 7], parle: () => ['Excuse me … euh, pardon ! Où est la tour Eiffel ?', 'Ah, tout en bas, de l’autre côté de la Seine ? Merci beaucoup ! 🗺️', 'Oh, et là-bas, tout en bas à gauche, il y avait un petit chat roux tout seul … 🐱'] },
   // Katze Minette: versteckt am anderen Seine-Ufer; nach dem Ansprechen läuft sie mit
   { id: 'minette', nom: 'Minette', chat: true, ou: () => etat.chat ? null : [2, 28] },
@@ -883,6 +975,7 @@ const queteDe = id => QUETES.find(q => q.pnj === id);
 /* Spieler */
 const depart = { x: 3 * TS + 2, y: 7 * TS };
 const moi = { x: etat.x ?? depart.x, y: etat.y ?? depart.y, dir: 'bas', pas: 0 };
+if (!pontLibre() && moi.y > 17 * TS) { moi.x = 19 * TS + 2; moi.y = 16 * TS; }   // Spielstand von vor der Brückensperre: nicht südlich festsitzen
 const touches = new Set();
 let actif = false, bulleOffen = null, temps = 0, finaleAn = 0;
 
@@ -908,6 +1001,7 @@ function bloque(px, py) {
   for (const [x, y] of pts) {
     const tx = Math.floor(x / TS), ty = Math.floor(y / TS);
     if (tx < 0 || ty < 0 || tx >= MW || ty >= MH || SOLIDE.has(carte[ty][tx])) return true;
+    if (carte[ty][tx] === 'W' && !pontLibre()) return true;
   }
   if (pnjEn(px, py)) return true;
   return false;
@@ -978,6 +1072,30 @@ function pont(px, py, x, y) {
   if (x === 18) { R(px, py, 3, TS, '#b8ab8a'); R(px, py, 3, 2, '#f7faff'); R(px, py, 1, TS, '#9a8e70'); if (y % 2) R(px + 1, py + 6, 2, 4, '#ffd98a'); }
   if (x === 20) { R(px + 13, py, 3, TS, '#b8ab8a'); R(px + 13, py, 3, 2, '#f7faff'); R(px + 15, py, 1, TS, '#9a8e70'); if (y % 2) R(px + 13, py + 6, 2, 4, '#ffd98a'); }
 }
+/* Übriggebliebene Würste und Brötchen vom Weihnachtsmarkt in Nagold, quer über die Brücke (bis das Verkaufsgespräch geordnet ist) */
+function restes(px, py, x, y) {
+  R(px + 1, py + 2, 14, 13, 'rgb(60 40 20 / .18)');
+  const saucisse = (sx, sy, quer) => {
+    if (quer) { R(px + sx, py + sy, 8, 3, '#9a4a26'); R(px + sx + 1, py + sy, 6, 1, '#c8743f'); R(px + sx, py + sy + 1, 1, 1, '#6e3016'); R(px + sx + 7, py + sy + 1, 1, 1, '#6e3016');
+      R(px + sx + 2, py + sy + 2, 1, 1, '#6e3016'); R(px + sx + 5, py + sy + 2, 1, 1, '#6e3016'); }
+    else { R(px + sx, py + sy, 3, 8, '#9a4a26'); R(px + sx, py + sy + 1, 1, 6, '#c8743f'); R(px + sx + 2, py + sy + 3, 1, 1, '#6e3016'); }
+  };
+  const brot = (sx, sy) => {
+    R(px + sx + 1, py + sy, 5, 1, '#f0c070'); R(px + sx, py + sy + 1, 7, 3, '#d9a24a'); R(px + sx + 1, py + sy + 4, 5, 1, '#b07a30');
+    R(px + sx + 2, py + sy + 2, 3, 1, '#b07a30'); R(px + sx + 1, py + sy + 1, 2, 1, '#f7d58f');
+  };
+  for (let i = 0; i < 6; i++) {
+    const h = hash(x * 11 + i, y * 17 + i * 3), sx = 1 + ((hash(x + i * 5, y) * 8) | 0), sy = 1 + ((hash(y + i * 7, x) * 9) | 0);
+    if (h < .45) saucisse(sx, sy, h < .3); else brot(sx, sy);
+    if (h > .8) R(px + sx + 2, py + sy - 1, 2, 1, '#ffd600');   // Senf
+  }
+  if (hash(x, y + 9) > .5) R(px + 3 + ((hash(y, x + 2) * 8) | 0), py + 1, 4, 1, '#f7faff');   // Schnee
+  if (x === 20 && y === 18) {   // umgekippter Wagen mit Schild „NAGOLD“
+    R(px + 6, py - 6, 10, 8, '#8a5a2f'); R(px + 6, py - 6, 10, 1, '#b07a3a'); R(px + 7, py - 4, 8, 3, '#c8202f');
+    cx.font = 'bold 3px sans-serif'; cx.fillStyle = '#ffffff'; cx.textAlign = 'center'; cx.fillText('NAGOLD', px + 11, py - 1.5);
+    R(px + 13, py + 2, 3, 3, '#2c3645'); R(px + 14, py + 3, 1, 1, '#9a8e70');
+  }
+}
 function arbre(px, py) {
   // Kahle Platane mit Schnee auf den Ästen und Lichterkette
   R(px + 2, py + 13, 12, 3, 'rgb(40 60 100 / .16)');
@@ -994,7 +1112,7 @@ function tuile(c, x, y, px, py) {
     case '_': case 'Q': quai(px, py, x, y); break;
     case 'w': eau(px, py, x, y); break;
     case 'S': gras(px, py, x, y); break;
-    case 'P': pont(px, py, x, y); break;
+    case 'P': case 'W': pont(px, py, x, y); break;
     case 'L': case 'X': if (y === 17 || y === 22) quai(px, py, x, y); else if (y >= 6 && y <= 9) pave(px, py, x, y); else gras(px, py, x, y); break;
     default: gras(px, py, x, y);
   }
@@ -1004,6 +1122,7 @@ function tuile(c, x, y, px, py) {
     R(px + 5, py + 9, 2, 2, '#e1000f'); R(px + 9, py + 10, 2, 2, '#e1000f'); R(px + 7, py + 7, 1, 1, '#ff5a5a');
   }
   if (c === 'T') arbre(px, py);
+  if (c === 'W' && !pontLibre()) restes(px, py, x, y);
   if (c === 'L') { R(px + 1, py - 3, 14, 12, 'rgb(255 214 120 / .16)'); R(px + 3, py - 1, 10, 8, 'rgb(255 214 120 / .14)'); R(px + 5, py + 14, 6, 2, '#24402f'); R(px + 7, py + 4, 2, 11, '#24402f'); R(px + 8, py + 4, 1, 11, '#3f6b4f'); R(px + 4, py, 8, 2, '#24402f'); R(px + 5, py + 2, 6, 3, '#ffe680'); R(px + 6, py + 2, 2, 2, '#fffbe0'); R(px + 5, py + 5, 6, 1, '#24402f'); R(px + 3, py - 1, 10, 1, '#24402f'); }
   if (c === 'X') { R(px + 7, py + 8, 2, 8, '#24402f'); R(px + 1, py + 2, 14, 8, '#24402f'); R(px + 2, py + 3, 12, 6, '#2350c8'); R(px + 3, py + 4, 10, 1, '#ffffff'); R(px + 3, py + 6, 7, 1, '#ffffff'); }
   if (c === 'K') { R(px + 1, py + 13, 14, 2, 'rgb(0 0 0 / .15)'); R(px + 1, py + 3, 14, 2, '#2f6b4f'); R(px + 1, py + 7, 14, 2, '#3f8a62'); R(px + 1, py + 9, 14, 1, '#24533d'); R(px + 2, py + 5, 1, 2, '#24402f'); R(px + 13, py + 5, 1, 2, '#24402f'); R(px + 2, py + 10, 2, 4, '#24402f'); R(px + 12, py + 10, 2, 4, '#24402f'); }
@@ -1313,6 +1432,11 @@ function dessiner() {
   if (etincelles.length) { etincelles = etincelles.filter(e => (e.x += e.vx, e.y += e.vy, e.vy += .08, --e.v > 0)); etincelles.forEach(e => R(e.x, e.y, 2, 2, e.c)); }
 }
 let etincelles = [];
+/* Brücke frei: Krümel und Sterne fliegen auf */
+function pontDegage() {
+  const bx = 19 * TS + 8 - camX, by = 19 * TS - camY, C = ['#d9a24a', '#9a4a26', '#ffd600', '#f7faff'];
+  for (let i = 0; i < 36; i++) etincelles.push({ x: bx + (Math.random() - .5) * 40, y: by + (Math.random() - .5) * 24, vx: (Math.random() - .5) * 2, vy: -1.5 - Math.random() * 1.5, v: 40, c: C[i % 4] });
+}
 
 /* Sprechblase */
 const bulle = document.getElementById('bulle');
@@ -1347,6 +1471,7 @@ function interagir() {
   const s = SCHILDER.find(s => s.x === tx && s.y === ty);
   if (s) { dialogue('Panneau', s.t); return; }
   if (carte[ty] && carte[ty][tx] === 'Q') { dialogue('Les bouquinistes', ['De vieux livres, des affiches, des cartes postales de Paris … 📚']); return; }
+  if (carte[ty] && carte[ty][tx] === 'W' && !pontLibre()) { dialogue('Le pont', ['Des saucisses, des petits pains … partout ! Tout le pont est bloqué. 🌭🥖', 'Le marchand, à côté du pont, a peut-être besoin d’aide.']); return; }
   if (carte[ty] && carte[ty][tx] === 'M') { dialogue('Le métro', ['Ligne 12 – direction Mairie d’Issy. Pas le temps de prendre le métro : il faut retrouver Praline !']); return; }
   if (Math.hypot(px - (TOUR.x * TS + 8), py - (TOUR.y * TS - 20)) < 40) dialogue('La tour Eiffel', ['Elle est immense ! On dit que la nuit, elle scintille pendant cinq minutes toutes les heures. ✨']);
 }
@@ -1387,7 +1512,8 @@ function texteQuete(n) {
   return { concierge: 'Praline a disparu ! Demande à Madame Rousseau, la concierge, devant ton immeuble.', cafe: 'Va au café « Le Petit Zinc » et parle avec Karim.',
     boulangerie: 'Demande à Madame Lemoine, à la boulangerie.', tertre: 'Monte à la place du Tertre (en haut à droite) et parle avec la peintre Chloé.',
     metro: 'Va au métro, à côté du jardin : le musicien Malik a peut-être vu Praline.', quai: 'Descends sur les quais de la Seine, chez le bouquiniste M. Lefèvre.',
-    tour: 'Traverse le pont et parle avec Madame Diallo, la guide, près de la tour Eiffel.' }[n.id];
+    tour: pontLibre() ? 'Traverse le pont et parle avec Madame Diallo, la guide, près de la tour Eiffel.'
+      : 'Le pont est bloqué ! Aide d’abord Jürgen, le marchand de Nagold, devant le pont.' }[n.id];
 }
 function majQuete() {
   const n = prochaine(), sec = QUETES.filter(q => !q.principale && disponible(q) && !queteFinie(q)).length;
