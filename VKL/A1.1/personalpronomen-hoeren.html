@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alle Personen hören: ich, du, er, sie, es, wir, ihr, sie · VKL A1.1 · workwithba</title>
+<meta name="description" content="Deutsch lernen (A1.1) über das Hören: alle Personalpronomen und die Verbformen dazu (machen, gehen, lernen, kochen, singen, malen, trinken, schreiben) – mit natürlicher Stimme, Bildern und ukrainischen Hilfen zum Anhören.">
+<script src="/brand/theme.js"></script>
+<script src="/brand/qr.js" defer></script>
+<script src="/brand/sprechblasen.js" defer></script>
+<script src="/brand/belohnung.js"></script>
+<script src="/brand/vkl.js"></script>
+<style>
+  /* Endungen in Farben: -e, -st, -t, -en */
+  .e-e  { color: #c2410c; }
+  .e-st { color: #be185d; }
+  .e-t  { color: #08764c; }
+  .e-en { color: #1d4ed8; }
+  .endung { font-weight: 800; }
+
+  /* Hör-Knöpfe */
+  .hoerzeile { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: .4rem 0 .8rem; }
+  button.ton-gross { font-size: 1.25rem; padding: 12px 22px; border-radius: 999px; font-weight: 700; }
+  button.ton-gross.laeuft, button.hoeren.laeuft { background: #fde68a; border-color: #fbbf24; color: #2c3645; }
+
+  /* Personen-Karten */
+  .personen-karten { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin: 14px 0; }
+  button.pkarte {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    padding: 12px 8px; border-radius: 16px; border: 2px solid var(--linie); background: var(--flaeche);
+    min-height: 150px; font: inherit; color: var(--text); cursor: pointer;
+  }
+  button.pkarte:hover { border-color: var(--acc); }
+  button.pkarte.spricht { background: #fff7cc; border-color: #fbbf24; box-shadow: 0 0 0 4px #fde68a; }
+  .pbild { font-size: 2.6rem; line-height: 1.15; letter-spacing: -.05em; white-space: nowrap; }
+  .pwort { font-size: 1.7rem; font-weight: 800; color: var(--acc); }
+  .puk { font-size: .95rem; color: var(--leise); }
+  .pzusatz { font-size: .85rem; color: var(--leise); }
+
+  /* Verb-Lied */
+  .verbwahl { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+  .verbwahl button { font-size: 1.1rem; border-radius: 12px; padding: 8px 12px; }
+  .verbwahl button.aktiv { background: var(--acc); border-color: var(--acc); color: var(--auf-acc); }
+  .verbwahl button .haken { color: #08764c; font-weight: 800; }
+  .verbwahl button.aktiv .haken { color: var(--auf-acc); }
+  .lied { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 6px; }
+  .lied li {
+    display: grid; grid-template-columns: 3.4rem 4.6rem 1fr auto; align-items: center; gap: 8px;
+    padding: 6px 10px; border-radius: 12px; background: var(--flaeche); border: 2px solid var(--linie);
+    font-size: 1.45rem; cursor: pointer;
+  }
+  .lied li.jetzt { background: #fff7cc; border-color: #fbbf24; box-shadow: 0 0 0 3px #fde68a; }
+  .lied li.du-dran { background: #e0f2fe; border-color: #38bdf8; }
+  .lied .lbild { font-size: 1.6rem; letter-spacing: -.08em; white-space: nowrap; overflow: hidden; }
+  .lied .lpron { font-weight: 800; color: var(--acc); }
+  .lied .lform { font-weight: 600; }
+  .lied .lnr { font-size: 1rem; color: var(--leise); }
+  .lied-knoepfe { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .echo-hinweis { font-weight: 700; min-height: 1.5em; color: #0369a1; }
+
+  /* Endungs-Tabelle */
+  .endtabelle { border-collapse: collapse; font-size: 1.3rem; margin: 8px 0; }
+  .endtabelle td { padding: 4px 12px; border-bottom: 1px solid var(--linie); }
+  .endtabelle td:first-child { font-size: 1.4rem; letter-spacing: -.06em; white-space: nowrap; }
+  .endtabelle td:nth-child(2) { font-weight: 800; color: var(--acc); }
+
+  /* Hör-Quiz */
+  .hoerfrage { text-align: center; margin: 8px 0 14px; }
+  .hoerfrage .gross-ohr { font-size: 4rem; line-height: 1; display: block; }
+  .hoerfrage .zeige { font-size: 3.2rem; line-height: 1.2; display: block; letter-spacing: -.04em; }
+  .hoerfrage .wort-klein { font-size: 1.4rem; font-weight: 700; display: block; }
+  .hoerfrage .verbhilfe { font-size: 1.2rem; display: block; color: var(--leise); }
+  .hoerfrage .aufloesung { font-size: 1.6rem; font-weight: 800; display: block; min-height: 1.4em; margin-top: .3rem; }
+  button.antwort.pbutton { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; min-height: 110px; }
+  button.antwort.pbutton .pbild { font-size: 2.4rem; }
+  button.antwort.pbutton .pwort { font-size: 1.3rem; color: inherit; }
+  .option { display: flex; flex-direction: column; gap: 6px; }
+  .option button.hoeren { align-self: center; }
+  .option button.antwort .etikett { font-size: 1rem; font-weight: 600; display: block; }
+  .ab-buchstabe { font-size: 1.6rem; font-weight: 800; }
+
+  /* Selbst sprechen */
+  .sprechkarte { text-align: center; }
+  .sprechkarte .zeige { font-size: 3.2rem; line-height: 1.2; display: block; letter-spacing: -.04em; }
+  .sprechkarte .plus { font-size: 2rem; color: var(--leise); margin: 0 .3em; }
+  .sprechkarte .loesung { font-size: 2rem; font-weight: 800; min-height: 1.4em; }
+  .schritte { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 12px 0; }
+  .schritt { border: 2px solid var(--linie); border-radius: 14px; padding: 10px 12px; background: var(--flaeche); text-align: center; }
+  .schritt h3 { margin: 0 0 .4rem; font-size: 1.1rem; }
+  .aufnahme.laeuft { background: var(--himbeer); border-color: var(--himbeer); color: #fff; }
+  .punkte-reihe { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .punkte-reihe button { min-width: 2.4em; border-radius: 999px; padding: 4px 8px; }
+  .punkte-reihe button.fertig { background: #e0f5e8; border-color: #22854c; }
+  .punkte-reihe button.jetzt { outline: 3px solid var(--acc); }
+  .heft { font-weight: 600; }
+
+  @media (max-width: 600px) {
+    .personen-karten { grid-template-columns: 1fr 1fr; }
+    .lied li { font-size: 1.2rem; padding: 6px 6px; gap: 4px; }
+    .pbild { font-size: 2.2rem; }
+    .hoerfrage .zeige, .sprechkarte .zeige { font-size: 2.6rem; }
+    button.antwort.pbutton .pbild { font-size: 2rem; }
+    .endtabelle { font-size: 1.1rem; }
+    .endtabelle td { padding: 4px 6px; }
+    .endtabelle td:first-child { display: none; }
+    .endtabelle td:nth-child(2) { white-space: nowrap; }
+    .lied li { grid-template-columns: 3.3rem 2.8rem 1fr auto; }
+    .lied .lbild { font-size: 1.1rem; }
+  }
+</style>
+<link rel="stylesheet" href="/brand/brand.css">
+<link rel="stylesheet" href="/brand/lernpfad.css">
+<link rel="stylesheet" href="/brand/vkl.css">
+</head>
+<body>
+<div class="tricolore" aria-hidden="true"></div>
+<header class="kopf lp"><div class="wrap">
+  <p class="zurueck"><a href="/#vkl">← Alle Lernpfade</a></p>
+  <small>DEUTSCH · VKL · A1.1 · HÖREN · CA. 60 MIN</small>
+  <h1>Alle Personen hören: ich, du, er, sie, es, wir, ihr, sie</h1>
+  <p class="unter">Hören · Nachsprechen · Verbformen</p>
+</div></header>
+
+<main>
+  <nav class="stationen" id="stationen" aria-label="Stationen"></nav>
+  <article id="app"></article>
+</main>
+
+<footer><div class="wrap">
+  <p>Dein Lernfortschritt wird nur in deinem Browser gespeichert. Aufnahmen deiner Stimme bleiben nur kurz auf deinem Gerät und werden nicht gespeichert oder gesendet.</p>
+  <p>Stimmen: vorab erzeugt mit Piper (Stimmen „Thorsten“ und „Lada“), liegen als Dateien auf dieser Seite.</p>
+  <p class="rechtl"><a href="/impressum">Impressum · Datenschutz</a></p>
+</div></footer>
+
+<script>
+'use strict';
+const { el, mischen, zufall } = VKL;
+VKL.ohneVorlesen = true;   // eigene Audiodateien statt Sprachausgabe; keine Stimmenauswahl im Fuß
+
+/* =====================================================================================
+   Ton: vorab erzeugte Audiodateien (natürliche Stimme, tools/audio_erzeugen.py).
+   Dateiname = Sprache + Prüfsumme des gesprochenen Textes. Fehlt eine Datei,
+   liest die Sprachausgabe des Geräts vor (Ersatz).
+   ===================================================================================== */
+const Ton = (function () {
+  const ORDNER = '/VKL/A1.1/audio/personalpronomen/';
+  const player = new Audio();
+  player.preload = 'auto';
+  let lauf = 0, tempo = 1, entsperrt = false;
+
+  function pruefsumme(s) {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return ('0000000' + h.toString(16)).slice(-8);
+  }
+  function gesprochen(lang, text) {
+    return lang === 'uk' ? String(text).replace(/\s+/g, ' ').trim() : VKL.ausspracheText(text);
+  }
+  function normal(lang, text) {
+    return gesprochen(lang, text).toLowerCase().replace(/[\s.!?…,;:]+$/, '').trim();
+  }
+  function datei(lang, text) { return ORDNER + lang + '-' + pruefsumme(lang + '|' + normal(lang, text)) + '.mp3'; }
+
+  // iOS: Audio erst nach einer Berührung freischalten, danach darf die Seite selbst abspielen.
+  function entsperren() {
+    if (entsperrt) return;
+    entsperrt = true;
+    try {
+      player.src = ORDNER + 'stille.mp3';
+      const p = player.play();
+      if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
+  }
+  document.addEventListener('touchend', entsperren, true);
+  document.addEventListener('click', entsperren, true);
+
+  function ersatz(lang, text, nr) {
+    return new Promise(function (fertig) {
+      if (!VKL.kannSprechen) { fertig(); return; }
+      try {
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(gesprochen(lang, text));
+        u.lang = lang === 'uk' ? 'uk-UA' : 'de-DE';
+        const st = VKL.stimmeFuer(u.lang);
+        if (st) u.voice = st;
+        u.rate = lang === 'uk' ? .9 : .75 * tempo;
+        u.onend = u.onerror = function () { fertig(); };
+        if (nr !== lauf) { fertig(); return; }
+        speechSynthesis.speak(u);
+      } catch (e) { fertig(); }
+    });
+  }
+  // Einen Text abspielen. Promise: erfüllt, wenn fertig (oder abgebrochen).
+  function einzeln(lang, text, nr) {
+    return new Promise(function (fertig) {
+      if (nr !== lauf) { fertig(); return; }
+      let erledigt = false;
+      const ende = function () { if (erledigt) return; erledigt = true; player.onended = player.onerror = null; fertig(); };
+      player.onended = ende;
+      player.onerror = function () {
+        if (erledigt) return;
+        erledigt = true; player.onended = player.onerror = null;
+        if (window.console) console.warn('Audio fehlt:', lang, text);
+        ersatz(lang, text, nr).then(fertig);
+      };
+      player.src = datei(lang, text);
+      try { player.playbackRate = tempo; } catch (e) {}
+      const p = player.play();
+      if (p && p.catch) p.catch(function (err) {
+        if (err && err.name === 'NotAllowedError') ende();   // Browser blockiert Autoplay: einfach überspringen
+      });
+    });
+  }
+  const warte = (ms, nr) => new Promise(r => setTimeout(r, nr === lauf ? ms : 0));
+  return {
+    datei, normal, gesprochen,
+    stopp() { lauf++; try { player.pause(); } catch (e) {} if (window.speechSynthesis) speechSynthesis.cancel(); },
+    // Liste: Texte (Deutsch) oder {uk: 'текст'} oder {pause: ms}. opt.vor(i) / opt.nach(i) für Markierungen.
+    folge(liste, opt) {
+      this.stopp();
+      const nr = lauf;
+      opt = opt || {};
+      tempo = opt.langsam ? .75 : 1;
+      let kette = Promise.resolve();
+      liste.forEach(function (t, i) {
+        kette = kette.then(function () {
+          if (nr !== lauf) return;
+          if (t && t.pause) return warte(t.pause, nr);
+          if (opt.vor) opt.vor(i);
+          const p = (t && t.uk) ? einzeln('uk', t.uk, nr) : einzeln('de', t, nr);
+          return p.then(function () { if (opt.nach && nr === lauf) opt.nach(i); })
+            .then(function () { return opt.abstand && i < liste.length - 1 ? warte(opt.abstand, nr) : null; });
+        });
+      });
+      return kette.then(function () { return nr === lauf; });   // true = ganz durchgelaufen
+    },
+    de(text, opt) { return this.folge([text], opt); },
+    uk(text) { return this.folge([{ uk: text }]); },
+    laeuftNr() { return lauf; }
+  };
+})();
+
+/* Knopf „🔊“ für einen oder mehrere Texte */
+function tonKnopf(texte, beschriftung, klasse) {
+  const liste = Array.isArray(texte) ? texte : [texte];
+  const b = el('button', { type: 'button', class: klasse || 'hoeren', 'aria-label': (beschriftung || 'Anhören') });
+  b.textContent = '🔊 ' + (beschriftung || 'Anhören');
+  b.addEventListener('click', function () {
+    b.classList.add('laeuft');
+    Ton.folge(liste, { abstand: 350 }).then(function () { b.classList.remove('laeuft'); });
+  });
+  return b;
+}
+function langsamKnopf(texte) {
+  const liste = Array.isArray(texte) ? texte : [texte];
+  return el('button', { type: 'button', class: 'hoeren', onclick: () => Ton.folge(liste, { langsam: true, abstand: 450 }) }, '🐢 Langsam');
+}
+
+/* Ukrainische Texte (zum Antippen und Anhören). sprechen = gesprochene Fassung (deutsche Wörter kyrillisch). */
+const UK = {
+  start: { t: 'Привіт! Сьогодні ти вчиш маленькі слова: я, ти, він, вона, воно, ми, ви, вони. І ти чуєш, як змінюється дієслово.' },
+  soGeht: { t: 'Тут треба багато слухати і мало читати. Натискай на 🔊, слухай уважно і повторюй уголос.' },
+  fehler: { t: 'Кожну вправу можна повторити. Помилятися можна!' },
+  s1: { t: 'Натискай на картки. Слухай німецьке слово і повторюй уголос.' },
+  s1sie: { t: 'Увага: «sie» означає «вона» або «вони». «Sie» з великої літери – це ввічливе «Ви», наприклад до вчителя.',
+    sprechen: 'Увага: слово «зі» означає «вона» або «вони». Ввічливе «Ви», наприклад до вчителя, теж звучить «зі».' },
+  s2: { t: 'Слухай слово. Натисни на правильний малюнок.' },
+  s3: { t: 'Це пісенька дієслова. Слухай і повторюй кожен рядок уголос. Потім вибери інше дієслово.' },
+  s3echo: { t: 'Кнопка «Nachsprechen»: після кожного рядка є пауза. У паузі ти говориш сам.',
+    sprechen: 'Друга кнопка: після кожного рядка є пауза. У паузі ти говориш сам.' },
+  s3merke: { t: 'Кінець дієслова показує, хто це робить: ich -e, du -st, er/sie/es -t, wir -en, ihr -t, sie/Sie -en.',
+    sprechen: 'Кінець дієслова показує, хто це робить. Слухай кінець слова і дивись на кольори.' },
+  s3heft: { t: 'Перепиши таблицю у зошит. Говори тихо, коли пишеш.' },
+  s4: { t: 'Ти чуєш тільки дієслово. Слухай кінець слова. Хто це?' },
+  s5: { t: 'Подивись на малюнки. Яка форма правильна? Послухай варіанти і вибери.' },
+  s6: { t: 'Послухай А і Б. Що звучить правильно?' },
+  s7: { t: 'Одна людина чи багато? Слухай кінець дієслова: -t – одна, -en – багато.',
+    sprechen: 'Одна людина чи багато? Слухай кінець дієслова дуже уважно.' },
+  s8: { t: 'Слухай речення. Хто це робить?' },
+  s9: { t: 'Подивись на малюнки. Скажи форму вголос. Потім послухай і перевір себе.' },
+  s10: { t: 'Підсумковий тест. Слухай уважно! Можна слухати кілька разів.' },
+  brezeln: { t: 'Тут ти можеш зібрати багато брецелів, тобто кренделів. Правильно з першого разу – усі брецелі. Після однієї помилки – половина. З підказкою – жодного.' }
+};
+function ukP(k, klasse) {
+  const u = UK[k];
+  return el('p', { class: 'uk' + (klasse ? ' ' + klasse : ''), 'data-sprechen': u.sprechen || null }, u.t);
+}
+/* Antippen ukrainischer Texte: eigene Audiodatei statt Gerätestimme */
+VKL.ukAnklickbar();
+let ukAktiv = null;
+VKL.ukVorlesen = function (z) {
+  if (ukAktiv === z) { Ton.stopp(); z.classList.remove('uk-spricht'); ukAktiv = null; return; }
+  if (ukAktiv) ukAktiv.classList.remove('uk-spricht');
+  const text = z.getAttribute('data-sprechen') || VKL.ukAusspracheText(z.textContent);
+  if (!text) return;
+  ukAktiv = z; z.classList.add('uk-spricht');
+  Ton.uk(text).then(function () { if (ukAktiv === z) { z.classList.remove('uk-spricht'); ukAktiv = null; } });
+};
+
+/* =====================================================================================
+   Inhalte
+   ===================================================================================== */
+/* Personen: Endung e | st | t | en. Sie (höflich) klingt wie sie (viele). */
+const PERSONEN = [
+  { k: 'ich',  wort: 'ich', bild: '🙋', uk: 'я', end: 'e' },
+  { k: 'du',   wort: 'du',  bild: '👉🧒', uk: 'ти', end: 'st' },
+  { k: 'er',   wort: 'er',  bild: '👦', uk: 'він', end: 't' },
+  { k: 'sie',  wort: 'sie', bild: '👧', uk: 'вона', end: 't' },
+  { k: 'es',   wort: 'es',  bild: '👶', uk: 'воно', end: 't', zusatz: 'das Kind' },
+  { k: 'wir',  wort: 'wir', bild: '🙋👫', uk: 'ми', end: 'en' },
+  { k: 'ihr',  wort: 'ihr', bild: '👉👫', uk: 'ви (усі)', end: 't' },
+  { k: 'sieP', wort: 'sie', bild: '👧👦👦', uk: 'вони', end: 'en', zusatz: 'viele' },
+  { k: 'Sie',  wort: 'Sie', bild: '👉🤵', uk: 'Ви (ввічливо)', end: 'en', zusatz: 'höflich' }
+];
+const P = {}; PERSONEN.forEach(p => { P[p.k] = p; });
+/* einzelne ukrainische Wörter klingen allein unklar – deshalb mit kurzem Rahmen */
+const ukWort = w => 'Українською: ' + w + '.';
+const UK_WORT = { ich: 'я', du: 'ти', er: 'він', sie: 'вона', es: 'воно', wir: 'ми', ihr: 'ви', sieP: 'вони', Sie: 'Ви' };
+
+/* bekannte Verben (aus „Verben lesen“ und „Verben: ich – du – er/sie/es“), alle regelmäßig */
+const VERBEN = [
+  { wort: 'machen',    stamm: 'mach',    bild: '⚽', uk: 'робити',    rest: 'Sport',       restBild: '⚽' },
+  { wort: 'gehen',     stamm: 'geh',     bild: '🚶', uk: 'іти',       rest: 'nach Hause',  restBild: '🏠' },
+  { wort: 'lernen',    stamm: 'lern',    bild: '📚', uk: 'вчитися',   rest: 'Deutsch',     restBild: '🇩🇪' },
+  { wort: 'kochen',    stamm: 'koch',    bild: '🍳', uk: 'готувати',  rest: 'Suppe',       restBild: '🍲' },
+  { wort: 'singen',    stamm: 'sing',    bild: '🎤', uk: 'співати',   rest: 'ein Lied',    restBild: '🎵' },
+  { wort: 'malen',     stamm: 'mal',     bild: '🎨', uk: 'малювати',  rest: 'ein Bild',    restBild: '🖼️' },
+  { wort: 'trinken',   stamm: 'trink',   bild: '🥤', uk: 'пити',      rest: 'Wasser',      restBild: '💧' },
+  { wort: 'schreiben', stamm: 'schreib', bild: '✍️', uk: 'писати',    rest: 'ins Heft',    restBild: '📓' }
+];
+const ENDUNGEN = ['e', 'st', 't', 'en'];
+const form = (v, end) => v.stamm + end;
+const formP = (v, p) => form(v, p.end);
+const gross = t => t.charAt(0).toUpperCase() + t.slice(1);
+const zeile = (v, p) => p.wort + ' ' + formP(v, p);                       // „wir machen“
+const satz = (v, p) => gross(p.wort) + ' ' + formP(v, p) + ' ' + v.rest + '.';   // „Wir machen Sport.“
+/* typische Fehler für „Was klingt richtig?“ */
+const FALSCH = { ich: 'en', du: 't', er: 'en', sie: 'en', es: 'st', wir: 'st', ihr: 'en', sieP: 't', Sie: 't' };
+const falscheZeile = (v, p) => p.wort + ' ' + form(v, FALSCH[p.k]);
+/* Personen ohne „Sie“ (klingt wie „sie“ viele) für Hör-Aufgaben */
+const HOERPERSONEN = PERSONEN.filter(p => p.k !== 'Sie');
+
+/* Bausteine */
+function endungSpan(v, end) {
+  return el('span', null, v.stamm, el('span', { class: 'endung e-' + end }, end));
+}
+function personBild(p, mitWort) {
+  return el('span', { class: 'pbox' }, el('span', { class: 'pbild', 'aria-hidden': 'true' }, p.bild),
+    mitWort ? el('span', { class: 'pwort' }, p.wort) : null);
+}
+
+/* =====================================================================================
+   Stationen
+   ===================================================================================== */
+const STATIONEN = [
+  { titel: 'Start', zeigen: start },
+  { titel: '1 · Personen hören', zeigen: personenHoeren },
+  { titel: '2 · Wer ist das? ★', zeigen: () => quizStation(2, 's2', mischen(HOERPERSONEN).map(aufgabePronomen)) },
+  { titel: '3 · Das Verb-Lied', zeigen: verbLied },
+  { titel: '4 · Endung hören ★', zeigen: () => quizStation(4, 's4', mischen(alleKombis(HOERPERSONEN)).slice(0, 12).map(aufgabeEndung)) },
+  { titel: '5 · Welche Form? ★★', zeigen: () => quizStation(5, 's5', mischen(alleKombis(PERSONEN)).slice(0, 12).map(aufgabeForm)) },
+  { titel: '6 · Was klingt richtig? ★★', zeigen: () => quizStation(6, 's6', mischen(alleKombis(HOERPERSONEN)).slice(0, 10).map(aufgabeAB)) },
+  { titel: '7 · Einer oder viele? ★★', zeigen: () => quizStation(7, 's7', aufgabenEinerViele(8)) },
+  { titel: '8 · Sätze hören ★★', zeigen: () => quizStation(8, 's8', mischen(alleKombis(HOERPERSONEN)).slice(0, 10).map(aufgabeSatzWer)) },
+  { titel: '9 · Selbst sprechen', zeigen: selbstSprechen },
+  { titel: '10 · Abschlusstest ★★★', zeigen: () => quizStation(10, 's10', aufgabenAbschluss()) }
+];
+const HOERAUFTRAG = {
+  1: 'Tippe auf die Karten. Hör zu und sprich nach.',
+  2: 'Hör zu. Tippe auf das richtige Bild.',
+  3: 'Hör das Lied. Sprich jede Zeile nach.',
+  4: 'Hör nur das Verb. Wer ist das?',
+  5: 'Welche Form passt? Hör die Formen an und wähle.',
+  6: 'Hör A und B. Was klingt richtig?',
+  7: 'Einer oder viele? Hör auf das Ende.',
+  8: 'Hör den Satz. Wer macht das?',
+  9: 'Sag die Form laut. Dann hör die Lösung.',
+  10: 'Abschlusstest. Hör genau zu.'
+};
+const speicher = VKL.speicher('vkl-a11-personalpronomen');
+const app = document.getElementById('app');
+const fuellen = (...teile) => app.replaceChildren(...teile.filter(t => t !== null && t !== undefined && t !== false));
+let station = 0;
+
+function alleKombis(personen) {
+  const liste = [];
+  VERBEN.forEach(v => personen.forEach(p => liste.push([v, p])));
+  return liste;
+}
+function navZeigen() {
+  document.getElementById('stationen').replaceChildren(...STATIONEN.map((s, i) => {
+    const fertig = i > 0 && speicher.lesen('s' + i, null) !== null;
+    return el('button', { type: 'button', class: i === station ? 'active' : '', 'aria-current': i === station ? 'step' : null,
+      onclick: () => gehe(i) }, s.titel, fertig ? el('span', { class: 'haken', 'aria-label': ' erledigt' }, ' ✓') : null);
+  }));
+}
+function gehe(i) {
+  station = i;
+  Ton.stopp();
+  aufnahmeStopp(true);
+  navZeigen();
+  STATIONEN[i].zeigen();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function erledigt(i, punkte) {
+  const alt = speicher.lesen('s' + i, null);
+  if (alt === null || punkte > alt) speicher.schreiben('s' + i, punkte);
+  navZeigen();
+}
+function weiterKnopf(text) {
+  return el('button', { type: 'button', class: 'primary gross', onclick: () => gehe(Math.min(station + 1, STATIONEN.length - 1)) }, text || 'Weiter →');
+}
+function kopf(nr, ukSchluessel) {
+  return [
+    el('h2', null, STATIONEN[nr].titel.replace(/^\d+ · /, '').replace(/ ★+$/, '')),
+    el('div', { class: 'hoerzeile' }, el('span', { class: 'gross-text' }, '👂 ' + HOERAUFTRAG[nr]), tonKnopf(HOERAUFTRAG[nr], 'Aufgabe')),
+    ukP(ukSchluessel)
+  ];
+}
+
+/* ---------- Start ---------- */
+function start() {
+  const intro = ['Hallo!', 'Heute lernst du alle Personen.'].concat(PERSONEN.filter(p => p.k !== 'Sie').map(p => p.wort), ['Hör gut zu und sprich laut nach.']);
+  fuellen(
+    el('h2', null, 'Hallo! 👋'),
+    el('div', { class: 'hoerzeile' }, tonKnopf(intro, 'Hör zu', 'primary ton-gross')),
+    el('p', { class: 'gross-text' }, 'Heute lernst du alle Personen: ich, du, er, sie, es, wir, ihr, sie.'),
+    ukP('start'),
+    el('div', { class: 'personen-karten', 'aria-hidden': 'true' }, ...PERSONEN.map(p =>
+      el('div', { class: 'karte' }, el('span', { class: 'pbild' }, p.bild), el('span', { class: 'pwort', style: 'display:block' }, p.wort)))),
+    el('div', { class: 'merke' },
+      el('h3', null, 'So geht es'),
+      el('p', null, '🔊 Hör zu. Du musst wenig lesen.'),
+      el('p', null, '🗣️ Sprich laut nach – immer!'),
+      el('p', null, '👆 Tippe auf die Bilder.'),
+      ukP('soGeht')),
+    el('p', null, 'Du kannst jede Übung wiederholen. Fehler sind erlaubt!'),
+    ukP('fehler'),
+    VKL.ukTipp(),
+    brezelHinweis(),
+    el('div', { class: 'aktionen' }, weiterKnopf('Los geht’s! →'))
+  );
+}
+
+/* Brezel-Hinweis: gesprochene Fassung ohne Zahl (die ukrainische Stimme kann keine Ziffern lesen) */
+function brezelHinweis() {
+  const h = Belohnung.hinweis({ uk: true });
+  const u = h && h.querySelector('.uk');
+  if (u) u.setAttribute('data-sprechen', UK.brezeln.t);
+  return h;
+}
+
+/* ---------- 1 · Personen hören ---------- */
+function personenHoeren() {
+  const karten = PERSONEN.map(p => {
+    const b = el('button', { type: 'button', class: 'pkarte', 'aria-label': p.wort + ' – ' + p.uk },
+      el('span', { class: 'pbild', 'aria-hidden': 'true' }, p.bild),
+      el('span', { class: 'pwort' }, p.wort),
+      p.zusatz ? el('span', { class: 'pzusatz' }, p.zusatz) : null,
+      el('span', { class: 'puk', lang: 'uk' }, p.uk));
+    b.addEventListener('click', () => {
+      karten.forEach(k => k.classList.remove('spricht'));
+      b.classList.add('spricht');
+      Ton.folge([p.wort, { pause: 250 }, { uk: ukWort(UK_WORT[p.k]) }, { pause: 300 }, p.wort])
+        .then(() => b.classList.remove('spricht'));
+    });
+    return b;
+  });
+  const alle = el('button', { type: 'button', class: 'primary ton-gross' }, '▶ Alle anhören');
+  alle.addEventListener('click', () => {
+    alle.classList.add('laeuft');
+    Ton.folge(PERSONEN.filter(p => p.k !== 'Sie').map(p => p.wort), { abstand: 700,
+      vor: i => { karten.forEach(k => k.classList.remove('spricht')); karten[i].classList.add('spricht'); },
+      nach: i => karten[i].classList.remove('spricht') }).then(() => alle.classList.remove('laeuft'));
+  });
+  fuellen(
+    ...kopf(1, 's1'),
+    el('div', { class: 'hoerzeile' }, alle),
+    el('div', { class: 'personen-karten' }, ...karten),
+    el('div', { class: 'merke' },
+      el('h3', null, 'Achtung: sie'),
+      el('p', { class: 'gross-text' }, '👧 sie = eine Person · 👧👦👦 sie = viele · 👉🤵 Sie = höflich'),
+      ukP('s1sie')),
+    el('div', { class: 'aktionen' }, el('button', { type: 'button', class: 'primary gross',
+      onclick: () => { erledigt(1, PERSONEN.length); gehe(2); } }, 'Ich habe alle gehört und nachgesprochen ✓'))
+  );
+}
+
+/* ---------- Hör-Quiz (eigene Fassung von VKL.quiz: Fragen werden automatisch vorgespielt) ----------
+   aufgabe = { hoeren: [Texte], zeige: Node, antworten: [{ inhalt: Node|String, wert, ton?: Text, klein?: true }],
+               richtig, loesungTon: Text, loesungText: String, schluessel } */
+function hoerQuiz(ziel, opt) {
+  const aufgaben = opt.aufgaben;
+  let nr = 0, punkte = 0;
+  function zeigen() {
+    ziel.replaceChildren();
+    Ton.stopp();
+    if (nr >= aufgaben.length) { opt.ende(punkte, aufgaben.length); return; }
+    const a = aufgaben[nr];
+    let fehlerZahl = 0, fertig = false;
+    const kopfzeile = el('div', { class: 'quizkopf' },
+      el('span', { class: 'tag' }, 'Aufgabe ' + (nr + 1) + ' von ' + aufgaben.length),
+      el('span', { class: 'sterne', 'aria-label': punkte + ' Sterne' }, '⭐ ' + punkte));
+    const balken = el('div', { class: 'balken', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': aufgaben.length, 'aria-valuenow': nr },
+      el('div', { style: 'width:' + (100 * nr / aufgaben.length) + '%' }));
+    const aufloesung = el('span', { class: 'aufloesung', 'aria-live': 'polite' });
+    const frage = el('div', { class: 'hoerfrage' },
+      a.hoeren ? el('span', { class: 'gross-ohr', 'aria-hidden': 'true' }, '👂') : null,
+      a.zeige || null,
+      a.hoeren ? el('div', { class: 'hoerzeile', style: 'justify-content:center' },
+        tonKnopf(a.hoeren, 'Noch einmal hören', 'primary ton-gross'), langsamKnopf(a.hoeren)) : null,
+      aufloesung);
+    const rueck = el('p', { class: 'rueck', 'aria-live': 'polite' });
+    const weiter = el('button', { type: 'button', class: 'primary gross', hidden: true,
+      onclick: () => { nr++; zeigen(); window.scrollTo({ top: ziel.offsetTop - 20, behavior: 'smooth' }); } },
+      nr === aufgaben.length - 1 ? 'Fertig ✓' : 'Weiter →');
+    const mitTon = a.antworten.some(x => x.ton);
+    const wahl = el('div', { class: 'wahl' + (a.antworten.some(x => x.bildwahl) ? ' bilder' : '') });
+    const knoepfe = [];
+    (a.festeReihenfolge ? a.antworten : mischen(a.antworten)).forEach(x => {
+      const b = el('button', { type: 'button', class: 'antwort' + (x.bildwahl ? ' pbutton' : ''), 'aria-label': x.aria || null });
+      if (x.inhalt instanceof Node) b.append(x.inhalt); else b.textContent = x.inhalt;
+      knoepfe.push(b);
+      b.addEventListener('click', () => {
+        if (fertig || b.disabled) return;
+        if (x.wert === a.richtig) {
+          fertig = true;
+          if (!fehlerZahl) punkte++;
+          if (opt.belohnung && window.Belohnung) {
+            Belohnung.gutschrift(opt.belohnung.gruppe, a.schluessel, Belohnung.punkte(opt.belohnung.wert || 1, fehlerZahl, false));
+          }
+          b.classList.add('richtig');
+          knoepfe.forEach(k => { k.disabled = true; });
+          rueck.className = 'rueck ok';
+          rueck.textContent = fehlerZahl ? '✓ Jetzt stimmt es!' : '✓ Richtig! Super!';
+          if (a.loesungText) aufloesung.textContent = a.loesungText;
+          if (a.loesungTon) Ton.folge([{ pause: 200 }].concat(a.loesungTon));
+          weiter.hidden = false;
+          weiter.focus();
+        } else {
+          fehlerZahl++;
+          b.classList.add('falsch');
+          b.disabled = true;
+          rueck.className = 'rueck nein';
+          rueck.textContent = '✗ Noch nicht. Hör noch einmal genau hin.';
+          if (a.hoeren) Ton.folge([{ pause: 300 }].concat(a.hoeren), { abstand: 350 });
+        }
+      });
+      if (mitTon && x.ton) {
+        const hk = tonKnopf(x.ton, x.tonText || 'Anhören');
+        wahl.append(el('div', { class: 'option' }, hk, b));
+      } else wahl.append(b);
+    });
+    ziel.append(kopfzeile, balken, frage, wahl, rueck, el('div', { class: 'aktionen' }, weiter));
+    if (a.hoeren) setTimeout(() => Ton.folge(a.hoeren, { abstand: 350 }), 300);
+  }
+  zeigen();
+}
+
+/* ---------- 2 · Wer ist das? (Pronomen hören → Bild) ---------- */
+function bildAntwort(p) {
+  return { inhalt: personBild(p, true), wert: p.k, bildwahl: true, aria: p.wort + (p.zusatz ? ' (' + p.zusatz + ')' : '') };
+}
+/* andere Personen, die man beim Hören nicht verwechseln kann */
+function andere(p, n, pool, passt) {
+  const verwechselbar = k => (p.k === 'sie' || p.k === 'sieP' || p.k === 'Sie') && (k === 'sie' || k === 'sieP' || k === 'Sie');
+  return mischen(pool.filter(q => q.k !== p.k && !verwechselbar(q.k) && (!passt || passt(q)))).slice(0, n);
+}
+function aufgabePronomen(p) {
+  return {
+    hoeren: [p.wort],
+    antworten: [bildAntwort(p)].concat(andere(p, 3, HOERPERSONEN).map(bildAntwort)),
+    richtig: p.k, loesungText: p.wort + ' = ' + p.uk, schluessel: 'pron|' + p.k
+  };
+}
+
+/* ---------- 3 · Das Verb-Lied ---------- */
+let liedVerb = 0;
+function verbLied() {
+  const v = VERBEN[liedVerb];
+  const gehoert = speicher.lesen('lied', {});
+  const zeilen = PERSONEN.map(p => el('li', { 'aria-label': zeile(v, p) },
+    el('span', { class: 'lbild', 'aria-hidden': 'true' }, p.bild),
+    el('span', { class: 'lpron' }, p.wort),
+    el('span', { class: 'lform' }, endungSpan(v, p.end)),
+    el('span', { class: 'lnr', 'aria-hidden': 'true' }, '🔊')));
+  zeilen.forEach((li, i) => li.addEventListener('click', () => {
+    markiere(i);
+    Ton.de(zeile(v, PERSONEN[i])).then(() => markiere(-1));
+  }));
+  const echo = el('p', { class: 'echo-hinweis', 'aria-live': 'polite' });
+  function markiere(i, duDran) {
+    zeilen.forEach((z, k) => { z.classList.toggle('jetzt', k === i && !duDran); z.classList.toggle('du-dran', k === i && !!duDran); });
+  }
+  function merken() {
+    gehoert[v.wort] = true; speicher.schreiben('lied', gehoert);
+    if (Object.keys(gehoert).length >= 3) erledigt(3, Object.keys(gehoert).length);
+  }
+  const texte = PERSONEN.map(p => zeile(v, p));
+  const spielen = el('button', { type: 'button', class: 'primary ton-gross' }, '▶ Lied anhören');
+  spielen.addEventListener('click', () => {
+    echo.textContent = '';
+    Ton.folge(texte, { abstand: 450, vor: i => markiere(i), nach: () => markiere(-1) })
+      .then(ganz => { if (ganz) merken(); });
+  });
+  const nachsprechen = el('button', { type: 'button', class: 'ton-gross' }, '🗣️ Nachsprechen (mit Pause)');
+  nachsprechen.addEventListener('click', () => {
+    const liste = [];
+    texte.forEach(t => { liste.push(t); liste.push({ pause: 2200 }); });
+    let zeileNr = -1;
+    Ton.folge(liste, {
+      vor: i => {
+        if (i % 2 === 0) { zeileNr = i / 2; markiere(zeileNr); echo.textContent = '👂 Hör zu …'; }
+        else { markiere(zeileNr, true); echo.textContent = '🗣️ Jetzt du! Sprich laut nach.'; }
+      }
+    }).then(ganz => { markiere(-1); echo.textContent = ganz ? '👍 Super! Noch ein Verb?' : ''; if (ganz) merken(); });
+  });
+  const tabelle = el('table', { class: 'endtabelle' }, el('tbody', null,
+    ...[['🙋', 'ich', 'e'], ['👉🧒', 'du', 'st'], ['👦👧👶', 'er / sie / es', 't'], ['🙋👫', 'wir', 'en'], ['👉👫', 'ihr', 't'], ['👧👦👦 👉🤵', 'sie / Sie', 'en']]
+      .map(([b, p, e]) => el('tr', null, el('td', { 'aria-hidden': 'true' }, b), el('td', null, p),
+        el('td', null, endungSpan(v, e)), el('td', null, el('span', { class: 'endung e-' + e }, '-' + e))))));
+  fuellen(
+    ...kopf(3, 's3'),
+    el('div', { class: 'verbwahl', role: 'group', 'aria-label': 'Verb wählen' }, ...VERBEN.map((x, k) =>
+      el('button', { type: 'button', class: k === liedVerb ? 'aktiv' : '', onclick: () => { liedVerb = k; Ton.stopp(); verbLied(); } },
+        x.bild + ' ' + x.wort, gehoert[x.wort] ? el('span', { class: 'haken', 'aria-label': ' gehört' }, ' ✓') : null))),
+    el('p', { class: 'gross-text' }, v.bild + ' ' + v.wort, ' ', el('span', { class: 'uk', lang: 'uk', 'data-sprechen': ukWort(v.uk) }, v.uk)),
+    el('div', { class: 'lied-knoepfe' }, spielen, nachsprechen, langsamKnopf(texte)),
+    ukP('s3echo'),
+    echo,
+    el('ol', { class: 'lied' }, ...zeilen),
+    el('div', { class: 'merke' },
+      el('h3', null, 'Merke: Die Endung zeigt, wer es ist.'),
+      tabelle,
+      ukP('s3merke'),
+      el('p', { class: 'heft' }, '📓 Schreib die Tabelle von „' + v.wort + '“ in dein Heft.'),
+      ukP('s3heft')),
+    el('p', { class: 'hinweis-ton' }, 'Hör mindestens 3 Verben an. Dann geht es weiter.'),
+    el('div', { class: 'aktionen' },
+      liedVerb < VERBEN.length - 1 ? el('button', { type: 'button', onclick: () => { liedVerb++; verbLied(); window.scrollTo({ top: 0, behavior: 'smooth' }); } },
+        'Nächstes Verb: ' + VERBEN[liedVerb + 1].bild + ' ' + VERBEN[liedVerb + 1].wort + ' →') : null,
+      weiterKnopf('Zur Übung →'))
+  );
+}
+
+/* ---------- 4 · Endung hören (nur das Verb) ---------- */
+function aufgabeEndung([v, p]) {
+  const f = formP(v, p);
+  return {
+    hoeren: [f],
+    zeige: el('span', { class: 'verbhilfe' }, v.bild + ' ' + v.wort),
+    antworten: [bildAntwort(p)].concat(andere(p, 2, HOERPERSONEN, q => q.end !== p.end).map(bildAntwort)),
+    richtig: p.k, loesungText: zeile(v, p), loesungTon: [zeile(v, p)], schluessel: 'end|' + v.wort + '|' + p.k
+  };
+}
+
+/* ---------- 5 · Welche Form? ---------- */
+function aufgabeForm([v, p]) {
+  const andereEnden = mischen(ENDUNGEN.filter(e => e !== p.end)).slice(0, 2);
+  return {
+    hoeren: [p.wort, { pause: 250 }, v.wort],
+    zeige: el('span', null, el('span', { class: 'zeige', 'aria-hidden': 'true' }, p.bild + ' + ' + v.bild),
+      el('span', { class: 'wort-klein' }, p.wort + (p.zusatz ? ' (' + p.zusatz + ')' : '') + ' + ' + v.wort)),
+    antworten: [p.end].concat(andereEnden).map(e => ({ inhalt: endungSpan(v, e), wert: e, ton: form(v, e) })),
+    richtig: p.end, loesungText: zeile(v, p), loesungTon: [zeile(v, p)], schluessel: 'form|' + v.wort + '|' + p.k
+  };
+}
+
+/* ---------- 6 · Was klingt richtig? (A oder B) ---------- */
+function aufgabeAB([v, p]) {
+  const richtigZuerst = Math.random() < .5;
+  const r = zeile(v, p), f = falscheZeile(v, p);
+  const A = richtigZuerst ? r : f, B = richtigZuerst ? f : r;
+  return {
+    hoeren: ['A', { pause: 150 }, A, { pause: 700 }, 'B', { pause: 150 }, B],
+    zeige: el('span', { class: 'zeige', 'aria-hidden': 'true' }, p.bild + ' ' + v.bild),
+    festeReihenfolge: true,
+    antworten: [
+      { inhalt: el('span', null, el('span', { class: 'ab-buchstabe' }, 'A'), el('span', { class: 'etikett' }, '✓ klingt richtig')), wert: 'A', ton: A, tonText: 'A' },
+      { inhalt: el('span', null, el('span', { class: 'ab-buchstabe' }, 'B'), el('span', { class: 'etikett' }, '✓ klingt richtig')), wert: 'B', ton: B, tonText: 'B' }
+    ],
+    richtig: richtigZuerst ? 'A' : 'B', loesungText: zeile(v, p) + ' ✓', loesungTon: [r], schluessel: 'ab|' + v.wort + '|' + p.k
+  };
+}
+
+/* ---------- 7 · Einer oder viele? (sie singt / sie singen) ---------- */
+function aufgabeEinerViele(v, viele) {
+  const p = viele ? P.sieP : P.sie;
+  return {
+    hoeren: [satz(v, p)],
+    zeige: el('span', { class: 'zeige', 'aria-hidden': 'true' }, v.bild + ' ' + v.restBild),
+    festeReihenfolge: true,
+    antworten: [
+      { inhalt: el('span', null, el('span', { class: 'pbild' }, '👧'), el('span', { class: 'pwort' }, 'eine')), wert: 'eine', bildwahl: true, aria: 'eine Person' },
+      { inhalt: el('span', null, el('span', { class: 'pbild' }, '👧👦👦'), el('span', { class: 'pwort' }, 'viele')), wert: 'viele', bildwahl: true, aria: 'viele Personen' }
+    ],
+    richtig: viele ? 'viele' : 'eine',
+    loesungText: satz(v, p) + (viele ? ' (-en = viele)' : ' (-t = eine)'), loesungTon: [satz(v, p)],
+    schluessel: 'ev|' + v.wort + '|' + (viele ? 'v' : 'e')
+  };
+}
+function aufgabenEinerViele(n) {
+  return mischen(VERBEN).slice(0, n).map((v, i) => aufgabeEinerViele(v, i % 2 === 0)).sort(() => Math.random() - .5);
+}
+
+/* ---------- 8 · Sätze hören → wer? ---------- */
+function aufgabeSatzWer([v, p]) {
+  return {
+    hoeren: [satz(v, p)],
+    zeige: el('span', { class: 'zeige', 'aria-hidden': 'true' }, v.bild + ' ' + v.restBild),
+    antworten: [bildAntwort(p)].concat(andere(p, 3, HOERPERSONEN).map(bildAntwort)),
+    richtig: p.k, loesungText: satz(v, p), schluessel: 'satz|' + v.wort + '|' + p.k
+  };
+}
+
+/* ---------- 9 · Selbst sprechen ---------- */
+const kannAufnehmen = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+let rec = null, recStream = null, recTimer = null, recUrl = null;
+function aufnahmeStopp(verwerfen) {
+  clearTimeout(recTimer);
+  if (rec && rec.state !== 'inactive') { if (verwerfen) rec.ondataavailable = null; try { rec.stop(); } catch (e) {} }
+  if (recStream) { recStream.getTracks().forEach(t => t.stop()); recStream = null; }
+  if (verwerfen && recUrl) { URL.revokeObjectURL(recUrl); recUrl = null; }
+}
+let sprechListe = null, sprechNr = 0;
+function selbstSprechen() {
+  if (!sprechListe) sprechListe = mischen(alleKombis(PERSONEN.filter(p => p.k !== 'Sie'))).slice(0, 10);
+  const [v, p] = sprechListe[sprechNr];
+  aufnahmeStopp(true);
+  const loesung = el('div', { class: 'loesung', 'aria-live': 'polite' });
+  const zeigeLoesung = el('button', { type: 'button', class: 'primary ton-gross' }, '🔊 Lösung hören');
+  zeigeLoesung.addEventListener('click', () => {
+    loesung.replaceChildren(el('span', null, p.wort + ' '), endungSpan(v, p.end));
+    Ton.de(zeile(v, p));
+    bewertung.hidden = false;
+  });
+  const meine = el('button', { type: 'button', disabled: true, onclick: () => { if (recUrl) new Audio(recUrl).play().catch(() => {}); } }, '▶️ Meine Stimme');
+  const status = el('p', { class: 'hinweis-ton', 'aria-live': 'polite' });
+  const aufKnopf = el('button', { type: 'button', class: 'aufnahme' }, '🎙️ Aufnehmen');
+  aufKnopf.addEventListener('click', async () => {
+    if (rec && rec.state === 'recording') { aufnahmeStopp(false); return; }
+    try {
+      Ton.stopp();
+      recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const stuecke = [];
+      rec = new MediaRecorder(recStream);
+      rec.ondataavailable = e => { if (e.data && e.data.size) stuecke.push(e.data); };
+      rec.onstop = () => {
+        aufKnopf.classList.remove('laeuft'); aufKnopf.textContent = '🎙️ Noch einmal';
+        if (!stuecke.length) return;
+        if (recUrl) URL.revokeObjectURL(recUrl);
+        recUrl = URL.createObjectURL(new Blob(stuecke, { type: rec.mimeType || 'audio/webm' }));
+        meine.disabled = false;
+        status.textContent = 'Hör dich an und vergleiche. · Послухай себе й порівняй.';
+      };
+      rec.start();
+      aufKnopf.classList.add('laeuft'); aufKnopf.textContent = '⏹ Stopp';
+      status.textContent = '🔴 Sprich jetzt! · Говори зараз!';
+      recTimer = setTimeout(() => aufnahmeStopp(false), 6000);
+    } catch (e) {
+      aufnahmeStopp(true);
+      status.textContent = 'Das Mikrofon geht hier nicht. Sprich einfach laut. · Мікрофон не працює – просто говори вголос.';
+    }
+  });
+  const naechste = gut => {
+    const ergebnis = speicher.lesen('sprechen', {});
+    ergebnis[sprechNr] = gut ? 'gut' : 'ueben';
+    speicher.schreiben('sprechen', ergebnis);
+    if (Object.keys(ergebnis).length >= sprechListe.length) erledigt(9, Object.keys(ergebnis).filter(k => ergebnis[k] === 'gut').length);
+    if (sprechNr < sprechListe.length - 1) { sprechNr++; selbstSprechen(); }
+    else { sprechNr = 0; sprechListe = null; gehe(10); }
+  };
+  const bewertung = el('div', { class: 'aktionen', hidden: true },
+    el('button', { type: 'button', class: 'primary gross', onclick: () => naechste(true) }, '👍 Ich hatte es richtig'),
+    el('button', { type: 'button', class: 'gross', onclick: () => { Ton.de(zeile(v, p)); } }, '🔁 Noch einmal hören'),
+    el('button', { type: 'button', class: 'gross', onclick: () => naechste(false) }, 'Weiter →'));
+  fuellen(
+    ...kopf(9, 's9'),
+    el('div', { class: 'punkte-reihe', 'aria-label': 'Aufgaben' }, ...sprechListe.map((_, k) =>
+      el('button', { type: 'button', class: (k === sprechNr ? 'jetzt' : ''), 'aria-label': 'Aufgabe ' + (k + 1),
+        onclick: () => { sprechNr = k; selbstSprechen(); } }, String(k + 1)))),
+    el('div', { class: 'sprechkarte frage' },
+      el('span', { class: 'zeige', 'aria-hidden': 'true' }, p.bild, el('span', { class: 'plus' }, '+'), v.bild),
+      el('span', { class: 'wort-klein gross-text', style: 'display:block' }, p.wort + (p.zusatz ? ' (' + p.zusatz + ')' : '') + ' + ' + v.wort),
+      el('div', { class: 'hoerzeile', style: 'justify-content:center' }, tonKnopf([p.wort, { pause: 250 }, v.wort], 'Aufgabe hören')),
+      loesung),
+    el('div', { class: 'schritte' },
+      el('div', { class: 'schritt' }, el('h3', null, '1 · Sprich 🗣️'), el('p', null, 'Sag die Form laut.'), el('p', { class: 'uk' }, 'Скажи вголос.')),
+      kannAufnehmen ? el('div', { class: 'schritt' }, el('h3', null, '2 · Aufnehmen 🎙️ (freiwillig)'), aufKnopf, ' ', meine, status) : null,
+      el('div', { class: 'schritt' }, el('h3', null, '3 · Prüfen 👂'), zeigeLoesung)),
+    bewertung
+  );
+}
+
+/* ---------- 10 · Abschlusstest ---------- */
+function aufgabenAbschluss() {
+  const k1 = mischen(alleKombis(HOERPERSONEN)), k2 = mischen(alleKombis(PERSONEN));
+  return mischen([
+    ...k1.slice(0, 3).map(aufgabeEndung),
+    ...k2.slice(0, 3).map(aufgabeForm),
+    ...k1.slice(3, 5).map(aufgabeAB),
+    ...aufgabenEinerViele(2),
+    ...k1.slice(5, 7).map(aufgabeSatzWer)
+  ]);
+}
+
+/* ---------- Quiz-Station ---------- */
+function stationEnde(nr, punkte, anzahl) {
+  erledigt(nr, punkte);
+  if (nr === STATIONEN.length - 1) setTimeout(() => Belohnung.bilanz(), 600);
+  VKL.ergebnis(app, punkte, anzahl, [
+    el('button', { type: 'button', onclick: () => gehe(nr) }, '🔁 Noch einmal'),
+    nr < STATIONEN.length - 1 ? weiterKnopf('Nächste Station →')
+      : el('a', { class: 'knopf primary', href: '/#vkl' }, 'Zu allen Lernpfaden →')
+  ]);
+}
+function quizStation(nr, ukSchluessel, aufgaben) {
+  const ziel = el('div');
+  fuellen(...kopf(nr, ukSchluessel), ziel);
+  hoerQuiz(ziel, {
+    belohnung: { gruppe: 's' + nr, wert: sterne(nr) },
+    aufgaben,
+    ende: (punkte, anzahl) => stationEnde(nr, punkte, anzahl)
+  });
+}
+
+/* Brezeln sammeln (brand/belohnung.js): Wert = Sterne der Station */
+const sterne = nr => (STATIONEN[nr].titel.match(/★/g) || []).length || 1;
+Belohnung.start({ art: 'brezel', name: 'vkl-a11-personalpronomen', gruppen: {
+  s2: HOERPERSONEN.length, s4: 12, s5: 12 * 2, s6: 10 * 2, s7: 8 * 2, s8: 10 * 2, s10: 12 * 3 } });
+
+/* =====================================================================================
+   Alle Texte für tools/audio_erzeugen.py (Aufruf der Seite mit ?texte)
+   ===================================================================================== */
+function alleTexte() {
+  const de = [], uk = [];
+  const flach = l => l.forEach(t => { if (typeof t === 'string') de.push(t); else if (t && t.uk) uk.push(t.uk); });
+  flach(['A', 'B', 'Hallo!', 'Heute lernst du alle Personen.', 'Hör gut zu und sprich laut nach.']);
+  Object.keys(HOERAUFTRAG).forEach(k => de.push(HOERAUFTRAG[k]));
+  PERSONEN.forEach(p => { de.push(p.wort); uk.push(ukWort(UK_WORT[p.k])); });
+  VERBEN.forEach(v => {
+    de.push(v.wort); uk.push(ukWort(v.uk));
+    ENDUNGEN.forEach(e => de.push(form(v, e)));
+    PERSONEN.forEach(p => { de.push(zeile(v, p)); de.push(falscheZeile(v, p)); de.push(satz(v, p)); });
+  });
+  Object.keys(UK).forEach(k => uk.push(UK[k].sprechen || VKL.ukAusspracheText(UK[k].t)));
+  // ukrainische Texte, die erst beim Anzeigen entstehen (Hinweise aus vkl.js und belohnung.js)
+  STATIONEN.forEach((s, i) => {
+    gehe(i);
+    document.querySelectorAll('.uk, [data-uk]').forEach(z => {
+      const t = z.getAttribute('data-sprechen') || VKL.ukAusspracheText(z.textContent);
+      if (t) uk.push(t);
+    });
+  });
+  const aus = [], gesehen = {};
+  de.forEach(t => { const d = Ton.datei('de', t); if (!gesehen[d]) { gesehen[d] = 1; aus.push({ lang: 'de', datei: d, text: Ton.gesprochen('de', t) }); } });
+  uk.forEach(t => { const d = Ton.datei('uk', t); if (!gesehen[d]) { gesehen[d] = 1; aus.push({ lang: 'uk', datei: d, text: Ton.gesprochen('uk', t) }); } });
+  return aus;
+}
+if (/[?&]texte\b/.test(location.search)) {
+  const liste = alleTexte();
+  document.body.append(el('pre', { id: 'texte-json' }, JSON.stringify(liste)));
+} else {
+  gehe(0);
+}
+</script>
+</body>
+</html>
