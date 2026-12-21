@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Körperteile: der Kopf – die Köpfe · VKL A1.1 · workwithba</title>
+<meta name="description" content="Deutsch lernen (A1.1): Körperteile wiederholen – Kopf, Bauch, Hals, Mund, Nase, Auge, Ohr, Haare, Arm, Hand, Bein, Fuß, Rücken mit Artikel, Singular und Plural, mit Bildern, Vorlesen und ukrainischen Hilfen.">
+<script src="/brand/theme.js"></script>
+<script src="/brand/qr.js" defer></script>
+<script src="/brand/sprechblasen.js" defer></script>
+<script src="/brand/belohnung.js"></script>
+<script src="/brand/vkl.js"></script>
+<style>
+  /* Artikel-Farben: der – die – das */
+  .art { font-weight: 800; }
+  .art.der { color: #1d4ed8; }
+  .art.die { color: #c81e2a; }
+  .art.das { color: #15803d; }
+  .artikel-legende { display: flex; gap: 14px; flex-wrap: wrap; font-size: 1.15rem; margin: 8px 0; }
+
+  /* Figur mit markiertem Körperteil */
+  svg.fig { display: block; margin: 0 auto; width: auto; max-width: 100%; height: 110px; }
+  svg.fig.nah { height: 84px; } svg.fig.oben { height: 96px; } svg.fig.mitte { height: 120px; } svg.fig.ganz { height: 150px; }
+  .frage svg.fig.nah { height: 150px; } .frage svg.fig.oben { height: 170px; } .frage svg.fig.mitte { height: 210px; } .frage svg.fig.ganz { height: 250px; }
+  button.antwort.bild svg.fig { height: 110px; }
+  button.antwort.bild svg.fig.mitte { height: 130px; } button.antwort.bild svg.fig.ganz { height: 160px; }
+  svg.fig .haut { fill: #f6c9a8; stroke: #7a3b1e; stroke-width: 1.5; }
+  svg.fig .haar { fill: #6b3e1f; stroke: #3f220f; stroke-width: 1.2; }
+  svg.fig .straehne { fill: none; stroke: #6b3e1f; stroke-width: 2.4; stroke-linecap: round; }
+  svg.fig .shirt { fill: #93c5fd; stroke: #1e40af; stroke-width: 1.5; }
+  svg.fig .hose { fill: #1e3a8a; stroke: #172554; stroke-width: 1.5; }
+  svg.fig .auge { fill: #1f2937; }
+  svg.fig .nase { fill: #eab08a; stroke: #7a3b1e; stroke-width: 1; }
+  svg.fig .mund { fill: #b91c1c; stroke: #7f1d1d; stroke-width: 1; }
+  svg.fig .nabel { fill: #1e40af; }
+  svg.fig .bauch { fill: none; stroke: none; }
+  /* markiert: kräftiges Gelb mit Magenta-Rand, leicht pulsierend */
+  svg.fig .an { fill: #facc15; stroke: #be185d; stroke-width: 2.6; animation: puls 1.4s ease-in-out infinite; }
+  svg.fig .straehne.an { fill: none; stroke: #be185d; stroke-width: 3.6; }
+  svg.fig .ring { fill: none; stroke: #be185d; stroke-width: 2; stroke-dasharray: 4 3; }
+  @keyframes puls { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+  @media (prefers-reduced-motion: reduce) { svg.fig .an { animation: none; } }
+
+  .karte .bilder2 { display: flex; justify-content: center; align-items: flex-end; gap: 10px; flex-wrap: wrap; margin-bottom: .3rem; }
+  .karte .bilder2 { flex-wrap: nowrap; }
+  .karte .bilder2 > div { text-align: center; flex: 0 1 auto; min-width: 0; }
+  table.formen td { white-space: nowrap; }
+  .karte .zahl { display: block; font-size: .85rem; color: var(--leise); }
+  .karte .plural { display: block; font-size: 1.3rem; font-weight: 700; margin: .1rem 0 .35rem; }
+  .karte .knoepfe { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+  .karte .hoeren { font-size: .95rem; padding: 6px 12px; }
+  .karte .notiz { display: block; font-size: .9rem; color: var(--leise); margin-top: .3rem; }
+  #app .karten { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+  .frage .wortgross { display: block; text-align: center; font-size: 2rem; font-weight: 800; }
+  button.antwort.artwahl { font-size: 1.8rem; }
+  @media (max-width: 600px) {
+    #app .karten { grid-template-columns: 1fr 1fr; gap: 8px; }
+    #app .karte { padding: 8px 6px; }
+    #app .karte .wort { font-size: 1.25rem; }
+    #app .karte .plural { font-size: 1.1rem; }
+    #app .karte .uk { font-size: .9rem; }
+    #app .karte .hoeren { font-size: .85rem; padding: 5px 9px; }
+    svg.fig.nah { height: 60px; } svg.fig.oben { height: 72px; } svg.fig.mitte { height: 96px; } svg.fig.ganz { height: 120px; }
+    .frage svg.fig.nah { height: 120px; } .frage svg.fig.oben { height: 140px; } .frage svg.fig.mitte { height: 170px; } .frage svg.fig.ganz { height: 200px; }
+    button.antwort.bild svg.fig { height: 96px; }
+    button.antwort.bild svg.fig.mitte { height: 116px; } button.antwort.bild svg.fig.ganz { height: 140px; }
+    .frage .wortgross { font-size: 1.6rem; }
+  }
+</style>
+<link rel="stylesheet" href="/brand/brand.css">
+<link rel="stylesheet" href="/brand/lernpfad.css">
+<link rel="stylesheet" href="/brand/vkl.css">
+</head>
+<body>
+<div class="tricolore" aria-hidden="true"></div>
+<header class="kopf lp"><div class="wrap">
+  <p class="zurueck"><a href="/#vkl">← Alle Lernpfade</a></p>
+  <small>DEUTSCH · VKL · A1.1 · CA. 30–45 MIN</small>
+  <h1>Körperteile: der Kopf – die Köpfe</h1>
+  <p class="unter">Wörter wiederholen · der, die, das · eins oder viele</p>
+</div></header>
+
+<main>
+  <nav class="stationen" id="stationen" aria-label="Stationen"></nav>
+  <article id="app"></article>
+</main>
+
+<footer><div class="wrap">
+  <p>Dein Lernfortschritt wird nur in deinem Browser gespeichert.</p>
+  <p class="rechtl"><a href="/impressum">Impressum · Datenschutz</a></p>
+</div></footer>
+
+<script>
+'use strict';
+VKL.ukAnklickbar();   // ukrainische Erklärungen (class="uk") zum Antippen und Anhören
+const { el, mischen, hoerKnopf } = VKL;
+
+/* Wort, Artikel, Plural, Ukrainisch (eins / viele), paarig (ein Mensch hat zwei/viele davon), falsche Pluralformen */
+const W = (wort, art, plural, uk, ukPl, paar, falsch) => ({ wort, art, plural, uk, ukPl, paar, falsch });
+const WOERTER = [
+  W('Kopf', 'der', 'Köpfe', 'голова', 'голови', false, ['Kopfe', 'Köpfer']),
+  W('Bauch', 'der', 'Bäuche', 'живіт', 'животи', false, ['Bauche', 'Bäucher']),
+  W('Hals', 'der', 'Hälse', 'шия', 'шиї', false, ['Halse', 'Hälser']),
+  W('Mund', 'der', 'Münder', 'рот', 'роти', false, ['Munde', 'Münde']),
+  W('Nase', 'die', 'Nasen', 'ніс', 'носи', false, ['Nases', 'Näsen']),
+  W('Auge', 'das', 'Augen', 'око', 'очі', true, ['Auges', 'Äuger']),
+  W('Ohr', 'das', 'Ohren', 'вухо', 'вуха', true, ['Ohre', 'Öhrer']),
+  W('Haar', 'das', 'Haare', 'волосина', 'волосся', true, ['Haarer', 'Häre']),
+  W('Arm', 'der', 'Arme', 'рука', 'руки', true, ['Ärme', 'Armer']),
+  W('Hand', 'die', 'Hände', 'кисть руки', 'кисті рук', true, ['Hande', 'Hands']),
+  W('Bein', 'das', 'Beine', 'нога', 'ноги', true, ['Beiner', 'Beins']),
+  W('Fuß', 'der', 'Füße', 'стопа', 'стопи', true, ['Fuße', 'Füßer']),
+  W('Rücken', 'der', 'Rücken', 'спина', 'спини', false, ['Rückens', 'Rücker'])
+];
+const mitArt = w => w.art + ' ' + w.wort;
+const mitArtPl = w => 'die ' + w.plural;
+
+/* ---------- Figur (SVG) mit markiertem Körperteil ---------- */
+function person(dx, teil, viele) {
+  const an = (name, nr) => (teil === name && (viele || !nr)) ? ' an' : '';
+  const g = (s) => '<g transform="translate(' + dx + ',0)">' + s + '</g>';
+  if (teil === 'Rücken') {   // von hinten
+    return g(
+      '<rect class="haut" x="53" y="54" width="14" height="16"/>' +
+      '<rect class="haut" x="24" y="70" width="13" height="46" rx="6"/><rect class="haut" x="83" y="70" width="13" height="46" rx="6"/>' +
+      '<circle class="haut" cx="30.5" cy="121" r="7.5"/><circle class="haut" cx="89.5" cy="121" r="7.5"/>' +
+      '<rect class="shirt" x="23" y="67" width="16" height="16" rx="5"/><rect class="shirt" x="81" y="67" width="16" height="16" rx="5"/>' +
+      '<rect class="haut" x="44" y="128" width="13" height="46" rx="5"/><rect class="haut" x="63" y="128" width="13" height="46" rx="5"/>' +
+      '<ellipse class="haut" cx="50" cy="178" rx="8" ry="5"/><ellipse class="haut" cx="70" cy="178" rx="8" ry="5"/>' +
+      '<rect class="hose" x="40" y="114" width="40" height="20" rx="4"/>' +
+      '<rect class="shirt an" x="38" y="66" width="44" height="52" rx="10"/>' +
+      '<ellipse class="haut" cx="38" cy="40" rx="5" ry="7"/><ellipse class="haut" cx="82" cy="40" rx="5" ry="7"/>' +
+      '<circle class="haar" cx="60" cy="37" r="22.5"/>');
+  }
+  return g(
+    '<rect class="haut' + an('Hals') + '" x="53" y="54" width="14" height="16"/>' +
+    '<rect class="haut' + an('Arm', 0) + '" x="24" y="70" width="13" height="46" rx="6"/>' +
+    '<rect class="haut' + an('Arm', 1) + '" x="83" y="70" width="13" height="46" rx="6"/>' +
+    '<circle class="haut' + an('Hand', 0) + '" cx="30.5" cy="122" r="8"/>' +
+    '<circle class="haut' + an('Hand', 1) + '" cx="89.5" cy="122" r="8"/>' +
+    '<rect class="shirt" x="23" y="67" width="16" height="16" rx="5"/><rect class="shirt" x="81" y="67" width="16" height="16" rx="5"/>' +
+    '<rect class="haut' + an('Bein', 0) + '" x="44" y="128" width="13" height="46" rx="5"/>' +
+    '<rect class="haut' + an('Bein', 1) + '" x="63" y="128" width="13" height="46" rx="5"/>' +
+    '<ellipse class="haut' + an('Fuß', 0) + '" cx="46" cy="179" rx="10" ry="5.5"/>' +
+    '<ellipse class="haut' + an('Fuß', 1) + '" cx="74" cy="179" rx="10" ry="5.5"/>' +
+    '<rect class="hose" x="40" y="114" width="40" height="20" rx="4"/>' +
+    '<rect class="shirt" x="38" y="66" width="44" height="52" rx="10"/>' +
+    (teil === 'Bauch' ? '<ellipse class="bauch an" cx="60" cy="101" rx="17" ry="13"/>' : '') +
+    '<circle class="nabel" cx="60" cy="104" r="1.6"/>' +
+    '<ellipse class="haut' + an('Ohr', 0) + '" cx="38" cy="40" rx="5" ry="7"/>' +
+    '<ellipse class="haut' + an('Ohr', 1) + '" cx="82" cy="40" rx="5" ry="7"/>' +
+    '<circle class="haut' + an('Kopf') + '" cx="60" cy="38" r="22"/>' +
+    '<path class="haar' + (teil === 'Haar' && viele ? ' an' : '') + '" d="M38,37 Q37,13 60,13 Q83,13 82,37 Q76,24 60,24 Q44,24 38,37Z"/>' +
+    '<path class="straehne' + (teil === 'Haar' && !viele ? ' an' : '') + '" d="M60,14 Q65,8 61,2"/>' +
+    (teil === 'Haar' && !viele ? '<circle class="ring" cx="61" cy="8" r="8"/>' : '') +
+    '<circle class="auge' + an('Auge', 0) + '" cx="52" cy="37" r="' + (teil === 'Auge' ? 3.6 : 3) + '"/>' +
+    '<circle class="auge' + an('Auge', 1) + '" cx="68" cy="37" r="' + (teil === 'Auge' ? 3.6 : 3) + '"/>' +
+    '<ellipse class="nase' + an('Nase') + '" cx="60" cy="44" rx="3" ry="4"/>' +
+    '<path class="mund' + an('Mund') + '" d="M52,50 Q60,57 68,50 Q60,53 52,50Z"/>' +
+    ringe(teil, viele));
+}
+/* gestrichelter Kreis um kleine Teile, damit man sie sofort findet */
+const RINGE = { Hand: [[30.5, 122], [89.5, 122], 13], 'Fuß': [[46, 179], [74, 179], 14], Auge: [[52, 37], [68, 37], 7],
+  Ohr: [[38, 40], [82, 40], 10], Nase: [[60, 44], null, 8], Mund: [[60, 51.5], null, 10], Hals: [[60, 62], null, 12] };
+function ringe(teil, viele) {
+  const r = RINGE[teil];
+  if (!r) return '';
+  return [r[0], viele ? r[1] : null].filter(Boolean)
+    .map(p => '<circle class="ring" cx="' + p[0] + '" cy="' + p[1] + '" r="' + r[2] + '"/>').join('');
+}
+/* Ausschnitt je Körperteil, damit kleine Teile gut zu sehen sind */
+const AUSSCHNITT = { Auge: 'nah', Nase: 'nah', Mund: 'nah', Ohr: 'nah', Haar: 'nah', Kopf: 'oben', Hals: 'oben',
+  Arm: 'mitte', Hand: 'mitte', Bauch: 'mitte', 'Rücken': 'mitte', Bein: 'ganz', 'Fuß': 'ganz' };
+const BOX = { nah: [26, 0, 68, 66], oben: [14, 0, 92, 92], mitte: [14, 0, 92, 136], ganz: [14, 0, 92, 188] };
+/* viele: bei paarigen Teilen alle markiert, sonst zwei Menschen */
+function figur(w, viele) {
+  const zwei = viele && !w.paar;
+  const art = AUSSCHNITT[w.wort];
+  const b = BOX[art];
+  const box = [b[0], b[1], b[2] + (zwei ? 100 : 0), b[3]].join(' ');
+  const svg = '<svg class="fig ' + art + (zwei ? ' zwei' : '') + '" viewBox="' + box + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+    person(0, w.wort, viele) + (zwei ? person(100, w.wort, true) : '') + '</svg>';
+  return el('span', { html: svg, style: 'display:block' });
+}
+
+const STATIONEN = [
+  { titel: 'Start', zeigen: start },
+  { titel: '1 · Wörter hören', zeigen: woerterHoeren },
+  { titel: '2 · Hören → Bild ★', zeigen: () => quizStation(2, WOERTER.map(aufgabeHoerenBild)) },
+  { titel: '3 · Bild → Wort ★', zeigen: () => quizStation(3, WOERTER.map(aufgabeBildWort)) },
+  { titel: '4 · der, die oder das? ★★', zeigen: () => quizStation(4, WOERTER.map(aufgabeArtikel), merkeArtikel()) },
+  { titel: '5 · Eins oder viele? ★', zeigen: () => quizStation(5, mischen(WOERTER).map((w, k) => aufgabeEinsViele(w, k % 2 === 0))) },
+  { titel: '6 · Viele heißt … ★★', zeigen: () => quizStation(6, WOERTER.map(aufgabePlural), merkePlural()) },
+  { titel: '7 · Abschlusstest ★★★', zeigen: () => quizStation(7, aufgabenAbschluss()) }
+];
+const speicher = VKL.speicher('vkl-a11-koerperteile');
+const app = document.getElementById('app');
+const fuellen = (...teile) => app.replaceChildren(...teile.filter(t => t !== null && t !== undefined && t !== false));
+let station = 0;
+
+function navZeigen() {
+  document.getElementById('stationen').replaceChildren(...STATIONEN.map((s, i) => {
+    const fertig = i > 0 && speicher.lesen('s' + i, null) !== null;
+    return el('button', { type: 'button', class: i === station ? 'active' : '', 'aria-current': i === station ? 'step' : null,
+      onclick: () => gehe(i) }, s.titel, fertig ? el('span', { class: 'haken', 'aria-label': ' erledigt' }, ' ✓') : null);
+  }));
+}
+function gehe(i) {
+  station = i;
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  navZeigen();
+  STATIONEN[i].zeigen();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function erledigt(i, punkte) {
+  const alt = speicher.lesen('s' + i, null);
+  if (alt === null || punkte > alt) speicher.schreiben('s' + i, punkte);
+  navZeigen();
+}
+function weiterKnopf(text) {
+  return el('button', { type: 'button', class: 'primary gross', onclick: () => gehe(Math.min(station + 1, STATIONEN.length - 1)) }, text || 'Weiter →');
+}
+function artikel(w, plural) {
+  const a = plural ? 'die' : w.art;
+  return el('span', null, el('span', { class: 'art ' + a }, a), ' ' + (plural ? w.plural : w.wort));
+}
+function andere(ziel, n) { return mischen(WOERTER.filter(v => v !== ziel)).slice(0, n); }
+function titelVon(nr) { return STATIONEN[nr].titel.replace(/^\d+ · /, '').replace(/ ★+$/, ''); }
+const zeile = (text, klasse) => el('span', { class: 'mitte' + (klasse ? ' ' + klasse : ''), style: 'display:block' }, text);
+
+/* ---------- Start ---------- */
+function start() {
+  fuellen(
+    el('h2', null, 'Hallo! 👋 Heute wiederholen wir die Körperteile.'),
+    el('div', { style: 'max-width:180px;margin:0 auto' }, figur(WOERTER[0], false)),
+    el('p', { class: 'uk' }, 'Сьогодні ми повторюємо частини тіла.'),
+    el('div', { class: 'merke' },
+      el('h3', null, 'So geht es'),
+      el('p', null, '👂 Hör die Wörter an.'),
+      el('p', null, '🔵 🔴 🟢 Lerne das Wort mit ', el('span', { class: 'art der' }, 'der'), ', ', el('span', { class: 'art die' }, 'die'), ' oder ', el('span', { class: 'art das' }, 'das'), '.'),
+      el('p', null, '☝️ eins – 👐 viele: der Arm – die Arme.'),
+      el('p', { class: 'uk', 'data-sprechen': 'Послухай слова. Вивчи кожне слово з артиклем. Один – багато.' }, 'Послухай слова. Вивчи кожне слово з артиклем (der, die, das). Один – багато.')),
+    el('p', null, 'Du kannst jede Station wiederholen. Fehler sind erlaubt!'),
+    el('p', { class: 'uk' }, 'Кожну станцію можна повторити. Помилятися можна!'),
+    VKL.kannSprechen ? null : el('p', { class: 'hinweis-ton' },
+      'Hinweis: Dieser Browser kann nicht vorlesen. Lies die Wörter dann gemeinsam mit deiner Lehrkraft.'),
+    VKL.ukTipp(),
+    Belohnung.hinweis({ uk: true }),
+    el('div', { class: 'aktionen' }, weiterKnopf('Los geht’s! →'))
+  );
+}
+
+/* ---------- 1 · Wörter hören ---------- */
+function karte(w) {
+  return el('div', { class: 'karte' },
+    el('div', { class: 'bilder2' },
+      el('div', null, figur(w, false), el('span', { class: 'zahl' }, 'eins')),
+      el('div', null, figur(w, true), el('span', { class: 'zahl' }, 'viele'))),
+    el('span', { class: 'wort' }, artikel(w)),
+    el('span', { class: 'plural' }, artikel(w, true)),
+    el('span', { class: 'uk' }, w.uk + ' · ' + w.ukPl),
+    w.wort === 'Haar' ? el('span', { class: 'notiz' }, 'Meistens sagt man: die Haare.') : null,
+    w.wort === 'Rücken' ? el('span', { class: 'notiz' }, 'Gleiches Wort! Nur der Artikel ist anders.') : null,
+    el('div', { class: 'knoepfe' }, hoerKnopf(mitArt(w), 'Eins'), hoerKnopf(mitArtPl(w), 'Viele')));
+}
+function woerterHoeren() {
+  fuellen(
+    el('h2', null, 'Wörter hören und lesen'),
+    el('p', null, 'Schau das Bild an: Das gelbe Teil ist das Wort. Klicke auf 🔊. Hör zu. Sprich laut nach.'),
+    el('p', { class: 'uk' }, 'Подивись на малюнок: жовта частина – це слово. Натисни 🔊. Послухай. Повтори вголос.'),
+    el('div', { class: 'artikel-legende' },
+      el('span', null, el('span', { class: 'art der' }, 'der'), ' Kopf'),
+      el('span', null, el('span', { class: 'art die' }, 'die'), ' Nase'),
+      el('span', null, el('span', { class: 'art das' }, 'das'), ' Auge')),
+    el('div', { class: 'karten' }, ...WOERTER.map(karte)),
+    el('div', { class: 'aktionen' }, el('button', { type: 'button', class: 'primary gross',
+      onclick: () => { erledigt(1, WOERTER.length); gehe(2); } }, 'Ich habe alle Wörter gehört ✓'))
+  );
+}
+
+/* ---------- Aufgaben ---------- */
+function aufgabeHoerenBild(w) {
+  return {
+    frage: el('div', null, el('span', { class: 'emoji-gross', 'aria-hidden': 'true' }, '👂'),
+      zeile('Hör zu. Welches Bild passt?'), zeile('Послухай. Який малюнок підходить?', 'uk')),
+    vorlesen: mitArt(w), sofortVorlesen: true,
+    antworten: [w, ...andere(w, 3)].map((x, k) => ({ text: figur(x, false), wert: x.wort, bild: true, aria: 'Bild ' + (k + 1) })),
+    richtig: w.wort, loesung: mitArt(w)
+  };
+}
+function aufgabeBildWort(w) {
+  return {
+    frage: el('div', null, figur(w, false), zeile('Was ist gelb?'), zeile('Що позначено жовтим?', 'uk')),
+    antworten: [w, ...andere(w, 3)].map(x => ({ text: mitArt(x), wert: x.wort })),
+    richtig: w.wort, loesung: mitArt(w)
+  };
+}
+function merkeArtikel() {
+  const gruppe = a => el('p', null, el('span', { class: 'art ' + a }, a), ' ' + WOERTER.filter(w => w.art === a).map(w => w.wort).join(', '));
+  return el('div', { class: 'merke' },
+    el('h3', null, 'Merke: der, die, das'),
+    gruppe('der'), gruppe('die'), gruppe('das'),
+    el('p', { class: 'uk', 'data-sprechen': 'Вивчай кожне слово разом з артиклем.' }, 'Вивчай кожне слово разом з артиклем: der, die, das.'));
+}
+function aufgabeArtikel(w) {
+  return {
+    frage: el('div', null, figur(w, false), el('span', { class: 'wortgross' }, '___ ' + w.wort),
+      zeile('der, die oder das?')),
+    vorlesen: w.wort,
+    antworten: ['der', 'die', 'das'].map(a => ({ text: el('span', { class: 'art ' + a }, a), wert: a })),
+    richtig: w.art, loesung: mitArt(w)
+  };
+}
+function aufgabeEinsViele(w, viele) {
+  const frage = el('div', null, figur(w, viele),
+    zeile(viele ? (w.paar ? 'Alle! Was ist richtig?' : 'Zwei Menschen! Was ist richtig?') : 'Eins! Was ist richtig?'),
+    zeile(viele ? 'Багато! Що правильно?' : 'Один! Що правильно?', 'uk'));
+  return {
+    frage,
+    antworten: [{ text: mitArt(w), wert: 'eins|' + w.wort }, { text: mitArtPl(w), wert: 'viele|' + w.wort }],
+    richtig: (viele ? 'viele|' : 'eins|') + w.wort, loesung: viele ? mitArtPl(w) : mitArt(w)
+  };
+}
+function merkePlural() {
+  return el('div', { class: 'merke' },
+    el('h3', null, 'Merke: eins – viele'),
+    el('table', { class: 'formen' }, el('tbody', null,
+      ...WOERTER.map(w => el('tr', null, el('td', null, artikel(w)), el('td', null, artikel(w, true)))))),
+    el('p', null, 'Viele → immer ', el('span', { class: 'art die' }, 'die'), '. Oft kommt ein ', el('b', null, 'ä, ö, ü'), ': Kopf → Köpfe, Hand → Hände.'),
+    el('p', { class: 'uk', 'data-sprechen': 'Один – багато. У множині завжди «ді».' }, 'один – багато. У множині завжди „die“.'));
+}
+function aufgabePlural(w) {
+  return {
+    frage: el('div', null, figur(w, true), el('span', { class: 'wortgross' }, mitArt(w) + ' → die …?'),
+      zeile('Viele: Was ist richtig?'), zeile('Багато: що правильно?', 'uk')),
+    antworten: [w.plural, ...w.falsch].map(x => ({ text: 'die ' + x, wert: x })),
+    richtig: w.plural, loesung: mitArt(w) + ' → ' + mitArtPl(w)
+  };
+}
+function aufgabenAbschluss() {
+  const typen = [aufgabeHoerenBild, aufgabeArtikel, aufgabePlural, w => aufgabeEinsViele(w, true)];
+  return mischen(WOERTER).slice(0, 12).map((w, k) => typen[k % typen.length](w));
+}
+
+/* ---------- Quiz-Station ---------- */
+function quizStation(nr, aufgaben, merke) {
+  const ziel = el('div');
+  fuellen(...[el('h2', null, titelVon(nr)), merke, ziel].filter(Boolean));
+  VKL.quiz(ziel, {
+    belohnung: { gruppe: 's' + nr, wert: sterne(nr) },
+    aufgaben: mischen(aufgaben),
+    ende: (punkte, anzahl) => {
+      erledigt(nr, punkte);
+      if (nr === STATIONEN.length - 1) setTimeout(() => Belohnung.bilanz(), 600);
+      VKL.ergebnis(app, punkte, anzahl, [
+        el('button', { type: 'button', onclick: () => gehe(nr) }, '🔁 Noch einmal'),
+        nr < STATIONEN.length - 1 ? weiterKnopf('Nächste Station →')
+          : el('a', { class: 'knopf primary', href: '/#vkl' }, 'Zu allen Lernpfaden →')
+      ]);
+    }
+  });
+}
+
+/* Brezeln sammeln (brand/belohnung.js): Wert = Sterne der Station */
+const sterne = nr => (STATIONEN[nr].titel.match(/★/g) || []).length || 1;
+const N = WOERTER.length;
+Belohnung.start({ art: 'brezel', name: 'vkl-a11-koerperteile', gruppen: {
+  s2: N, s3: N, s4: N * 2, s5: N, s6: N * 2, s7: 12 * 3 } });
+
+gehe(0);
+</script>
+</body>
+</html>
