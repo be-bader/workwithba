@@ -206,6 +206,7 @@
           <li><b>Die Kleidung:</b> der Schal · die Mütze · die Handschuhe · die Winterjacke · der Pullover · der Wintermantel</li>
           <li><b>Das Essen und das Trinken:</b> die Suppe · der Crêpe · die Bratwurst · der Tee · der Punsch (Kinderpunsch: ohne Alkohol) · der Glühwein ⚠️ <b>Alkohol!</b> (Wein: erst ab 16 Jahren)</li>
           <li><b>Die Aktivitäten:</b> Ski fahren · Eisbahn fahren · Schlittschuh laufen</li>
+          <li><b>Die Schule 🏫:</b> die Schule · das Klassenzimmer · die Tafel · das Buch · das Heft · der Lehrer / die Lehrerin · das Sekretariat · die Note</li>
           <li><b>Der Schneemann ⛄:</b> die Karotte (die Nase) · der Hut · der Schal</li>
           <li><b>Weihnachten:</b> der Weihnachtsmarkt · den Tannenbaum schmücken · die Dekoration · das Licht (die Lichter)</li>
         </ul>
@@ -466,8 +467,20 @@ const SCHNEEMANN = { id: 'schneemann', nom: 'Der Schneemann · Wörter mit Artik
       paires: [['Nummer 1', 'die Karotte'], ['Nummer 2', 'der Hut'], ['Nummer 3', 'der Schal'], ['Nummer 4', 'der Schneemann']], ablenker: ['die Mütze', 'die Handschuhe'],
       indice: 'Die Nase ist orange und man kann sie essen. Auf dem Kopf trägt er einen schwarzen … Um den Hals hat er einen … Und alles zusammen ist ein …' }
   ] };
+/* Extra (keine Lichterkette): Nach seiner Aufgabe fragt Emil nach Wörtern aus der Schule */
+const SCHULE = { id: 'schule', nom: 'Emils Schul-Wörter · Wörter mit Artikel', extra: true, pnj: 'emil', gros: '🏫', titel: 'Super! Emils Wörterliste für die Schule ist fertig.',
+  avant: ['Ach, eine Sache noch! 🏫 Für die nächste Ausgabe schreibe ich einen Artikel für neue Schülerinnen und Schüler: „Unsere Schule“.', 'Auf meinem Zettel stehen die Erklärungen, aber die Wörter fehlen. Hilfst du mir? Für die Lichterketten zählt das nicht – aber es gibt Brezeln! 🥨'],
+  apres: ['Danke! Jetzt finden sich die Neuen in unserer Schule sofort zurecht. 🏫', 'Nach den Ferien hänge ich den Artikel ins Klassenzimmer. 📰'],
+  taches: [
+    { typ: 'paires', et: 2, qui: 'Emil', dit: 'Was ist was in der Schule? Bitte immer mit Artikel!', consigne: 'Wähle zu jeder Erklärung das passende Wort mit Artikel.',
+      paires: [['Hier schreibt die Lehrerin mit Kreide.', 'die Tafel'], ['Daraus liest du im Unterricht Texte.', 'das Buch'], ['Hier schreibst du deine Aufgaben hinein.', 'das Heft'],
+               ['In diesem Raum hat deine Klasse Unterricht.', 'das Klassenzimmer'], ['Er unterrichtet die Klasse.', 'der Lehrer'],
+               ['Hier meldest du dich krank oder gibst Formulare ab.', 'das Sekretariat'], ['Eine 1 im Test ist eine sehr gute …', 'die Note'], ['Dahin gehst du jeden Morgen zum Lernen.', 'die Schule']],
+      ablenker: ['die Pause', 'der Stundenplan'],
+      indice: 'die Tafel · das Buch · das Heft · das Klassenzimmer · der Lehrer · das Sekretariat · die Note · die Schule. Achte auf die Erklärung: Ist es ein Raum, eine Person oder eine Sache?' }
+  ] };
 const GRUPPEN = { bonus: 2 };   // bonus: Rentier Flocke gefunden, Flocke auf der Eisbahn
-QUETES.concat([SCHNEEMANN]).forEach(q => { GRUPPEN[q.id] = q.taches.reduce((n, t) => n + t.et, 0); });
+QUETES.concat([SCHNEEMANN, SCHULE]).forEach(q => { GRUPPEN[q.id] = q.taches.reduce((n, t) => n + t.et, 0); });
 Belohnung.start({ art: 'brezel', name: 'vkl-a2b1-jeu-weihnachtsmarkt', gruppen: GRUPPEN });
 document.getElementById('ansporn').append(Belohnung.hinweis({ kurz: true }));
 
@@ -578,10 +591,10 @@ function victoireQuete(q) {
   const d = Belohnung.stand(), n = nbFinies();
   if (q.extra) {
     inhalt.replaceChildren($('div', { class: 'victoire' },
-      $('div', { class: 'gros', 'aria-hidden': 'true' }, '⛄'),
-      $('h3', null, 'Super! Der Schneemann ist wieder komplett.'),
+      $('div', { class: 'gros', 'aria-hidden': 'true' }, q.gros || '⛄'),
+      $('h3', null, q.titel || 'Super! Der Schneemann ist wieder komplett.'),
       $('p', null, 'Brezeln: ' + d.hat + ' von ' + d.max + '.'),
-      $('button', { type: 'button', class: 'primary', onclick: () => { schliessen(fen); dialogue('Der Schneemann', q.apres); } }, 'Zurück zum Spiel →')));
+      $('button', { type: 'button', class: 'primary', onclick: () => { schliessen(fen); dialogue(q.pnj ? nomPnj(q.pnj) : 'Der Schneemann', q.apres); } }, 'Zurück zum Spiel →')));
     return;
   }
   inhalt.replaceChildren($('div', { class: 'victoire' },
@@ -1192,6 +1205,7 @@ function dessiner() {
     personne(px, py, LOOK[o.p.look], 'bas', 0);
     const q = queteDe(o.p.id);
     if (q && !queteFinie(q)) marqueur(px, py, '!', '#be185d');
+    else if (q && q.id === 'zeitung' && !queteFinie(SCHULE)) marqueur(px, py, '?', '#f97316');
   });
   if (!queteFinie(SCHNEEMANN)) marqueur(23 * TS + 2 - ox, 25 * TS - 6 - oy, '?', '#f97316');
   if (finaleAn) R(0, 0, VW, VH, 'rgb(255 200 120 / .06)');
@@ -1293,7 +1307,10 @@ function parler(p) {
   const q = queteDe(p.id);
   if (p.parle && !q) { dialogue(p.nom, p.parle()); return; }
   if (!q) return;
-  if (queteFinie(q)) { dialogue(p.nom, q.apres); return; }
+  if (queteFinie(q)) {
+    if (q.id === 'zeitung' && !queteFinie(SCHULE)) { dialogue(p.nom, SCHULE.avant, () => ouvrirQuete(SCHULE)); return; }
+    dialogue(p.nom, queteFinie(SCHULE) && q.id === 'zeitung' ? SCHULE.apres : q.apres); return;
+  }
   dialogue(p.nom, q.avant, () => ouvrirQuete(q));
 }
 function texteQuete() {
